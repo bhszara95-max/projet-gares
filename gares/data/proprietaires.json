@@ -1,0 +1,115 @@
+{
+  "avertissement": "Données FICTIVES créées pour le projet (section 4). Noms inventés.",
+  "proprietaires": [
+    {
+      "id": "P1",
+      "nom": "Foncière Lumière",
+      "parts": [
+        {
+          "centre": "GARE_NORD",
+          "pourcentage": 60
+        },
+        {
+          "centre": "GARE_EST",
+          "pourcentage": 25
+        },
+        {
+          "centre": "GARE_ST_LAZARE",
+          "pourcentage": 10
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "nom": "Rail Patrimoine",
+      "parts": [
+        {
+          "centre": "GARE_EST",
+          "pourcentage": 45
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "nom": "Holding Haussmann",
+      "parts": [
+        {
+          "centre": "GARE_ST_LAZARE",
+          "pourcentage": 55
+        },
+        {
+          "centre": "GARE_LYON",
+          "pourcentage": 15
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "nom": "Capital Maine",
+      "parts": [
+        {
+          "centre": "GARE_MONTPARNASSE",
+          "pourcentage": 70
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "nom": "Fonds Bercy Capital",
+      "parts": [
+        {
+          "centre": "GARE_LYON",
+          "pourcentage": 75
+        },
+        {
+          "centre": "GARE_NORD",
+          "pourcentage": 5
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "nom": "Actionnaires Nord",
+      "parts": [
+        {
+          "centre": "GARE_NORD",
+          "pourcentage": 35
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "nom": "Rive Gauche Partners",
+      "parts": [
+        {
+          "centre": "GARE_LYON",
+          "pourcentage": 10
+        },
+        {
+          "centre": "GARE_MONTPARNASSE",
+          "pourcentage": 30
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "nom": "Est Immobilier",
+      "parts": [
+        {
+          "centre": "GARE_EST",
+          "pourcentage": 30
+        }
+      ]
+    },
+    {
+      "id": "P9",
+      "nom": "Commerces Saint-Lazare",
+      "parts": [
+        {
+          "centre": "GARE_ST_LAZARE",
+          "pourcentage": 35
+        }
+      ]
+    }
+  ]
+}

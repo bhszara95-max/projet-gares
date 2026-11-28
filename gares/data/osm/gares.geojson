@@ -1,0 +1,12 @@
+{
+"type": "FeatureCollection",
+"name": "gares",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "id": "GARE_NORD", "nom": "Paris Gare du Nord" }, "geometry": { "type": "Point", "coordinates": [ 2.3549733, 48.8804003 ] } },
+{ "type": "Feature", "properties": { "id": "GARE_EST", "nom": "Paris Gare de l'Est" }, "geometry": { "type": "Point", "coordinates": [ 2.3594905, 48.8770979 ] } },
+{ "type": "Feature", "properties": { "id": "GARE_ST_LAZARE", "nom": "Paris-Saint-Lazare" }, "geometry": { "type": "Point", "coordinates": [ 2.3252374, 48.87653 ] } },
+{ "type": "Feature", "properties": { "id": "GARE_LYON", "nom": "Gare de Lyon" }, "geometry": { "type": "Point", "coordinates": [ 2.3737743, 48.8446832 ] } },
+{ "type": "Feature", "properties": { "id": "GARE_MONTPARNASSE", "nom": "Gare Montparnasse" }, "geometry": { "type": "Point", "coordinates": [ 2.3191085, 48.8400624 ] } }
+]
+}

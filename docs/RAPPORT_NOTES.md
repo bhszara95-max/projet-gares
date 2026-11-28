@@ -1,0 +1,127 @@
+# Notes pour le rapport : justifications, complexités et réponses
+
+Ce document reprend les choix de modélisation **tels qu'ils sont implémentés dans le code**. Chaque point renvoie au fichier concerné, ce qui permet de vérifier.
+
+## 1. Zone (macro-graphe) — `gares/core/graphe.py`, `gares/data/gares_paris.json`
+
+- Le graphe est **non orienté** (les connexions sont à double sens) et pondéré. Il est stocké comme une liste d'adjacence, `Graphe._adj`.
+- **Nœuds** :
+  - 20 nœuds sources (`parking`, `quartier`, `gare_RER`, `gare_routiere`), de capacité infinie. Ils génèrent `flux_generation` personnes par minute.
+  - 5 macro-nœuds `gare`. Chacun pointe vers son graphe interne et a pour capacité la somme des capacités de ses nœuds internes.
+- **Arêtes** : chaque connexion a une `capacite_max` (pers/min), une `longueur` (km), une accessibilité PMR et un `temps_traversee` (min).
+
+### Palette d'occupation (question 1.1)
+
+| Couleur | Seuil | Lecture |
+|---|---|---|
+| vert | τ < 0,4 | circulation libre |
+| orange | 0,4 ≤ τ < 0,8 | circulation contrainte, plus de dépassement possible |
+| rouge | τ ≥ 0,8 | proche de la saturation, risque de bousculade en évacuation |
+
+- Ces seuils correspondent à peu près aux niveaux de service piéton de Fruin (fluide → contraint → saturé).
+- Ils sont centralisés dans `gares/config.py`.
+- L'interface propose une palette daltonienne (Okabe-Ito), touche `D`.
+
+### Itinéraires (question 1.2) — `gares/core/chemins.py`
+
+Algorithme : **Dijkstra avec tas binaire**, de complexité **O((n + m) log n)**. On l'utilise parce que tous les coûts sont positifs.
+
+| Critère | Fonction de coût w(e = (u, v)) | Commentaire |
+|---|---|---|
+| Plus court | `longueur(e)` | |
+| Moins encombré | `longueur(e) · (1 + β·τ_e² + β·τ_v²)`, β = 4 | Quadratique : quasi neutre à faible charge (τ = 0,3 → +36 %), dissuasif près de la saturation (τ = 1 → ×9). Les τ sont ceux de la simulation au pas courant. |
+| PMR | `longueur(e)` si `pmr(e)`, sinon +∞ (arête retirée) | Même complexité. |
+
+Règles communes aux trois critères :
+- un nœud ou une arête **bloqué** est retiré du graphe ;
+- un élément **enfumé** voit son coût multiplié par 3 ;
+- pour les personnes valides, un ascenseur coûte ×8 : elles prennent l'escalier, et l'ascenseur reste disponible pour les PMR.
+
+Exemple, du quartier Saint-Lazare à Montparnasse :
+
+| Critère | Chemin | Distance |
+|---|---|---|
+| Plus court | métro 13 | 3,9 km |
+| PMR | métro 14 jusqu'à Gare de Lyon, puis bus 91 | 9,9 km (le métro 13 n'est pas accessible) |
+
+Pour l'évacuation, on fait **un seul Dijkstra sur le graphe transposé**, en partant de toutes les sorties à la fois. On obtient ainsi, pour chaque nœud, le prochain pas vers la sortie la plus proche, en O((n + m) log n). C'est la fonction `prochains_pas_vers`.
+
+## 2. Simulation de flux — `gares/core/flux.py`
+
+**Modèle minimal imposé**, à chaque pas Δt = 10 s :
+- une arête transporte au plus c_e·Δt personnes, tous sens confondus ;
+- un nœud accepte au plus c_v − o_v(t) nouvelles personnes.
+
+La population est représentée par des quantités groupées par (destination, PMR). Un pas se déroule ainsi :
+1. calcul des tables de routage ;
+2. calcul des demandes ;
+3. réduction proportionnelle par arête : s_e = min(1, c_e·Δt / demande) ;
+4. réduction proportionnelle par nœud d'arrivée : s_v = min(1, place libre / entrées) ;
+5. transfert simultané.
+
+La répartition proportionnelle ne dépend pas de l'ordre de parcours des nœuds.
+
+**Invariants testés** : `tests/test_core.py::test_invariants_capacite` vérifie o_v ≤ c_v et φ_e ≤ c_e·Δt à chaque pas, sur 200 pas et pour les 5 gares.
+
+### Extensions (justifiées)
+
+On peut les désactiver avec `echanges=False, deux_passes=False`.
+1. **Échanges à contre-sens** : m personnes vont de u vers v pendant que m autres vont de v vers u. L'occupation des deux nœuds ne change pas. Cela évite l'interblocage de deux nœuds pleins, par exemple un quai plein de gens qui sortent et un hall plein de gens qui y vont.
+2. **Seconde passe** : la place libérée par les personnes parties d'un nœud pendant le pas est réutilisable. La place libre est recalculée à partir de l'occupation réelle, donc l'invariant tient toujours.
+3. **Temps de traversée** : une personne engagée sur une arête arrive au bout de ⌈temps / Δt⌉ pas. Sa place est **réservée** dans le nœud d'arrivée, ce qui préserve o_v ≤ c_v à l'arrivée. Sans cela, une évacuation de 2 000 personnes prenait moins d'une minute.
+
+### Comportement
+
+- **Gare** : les voyageurs entrent par les sorties reliées aux sources, au débit `flux_generation`. Leur destination est un quai (82 %), un magasin (14 %) ou des sanitaires (4 %), pondérée par la place libre. Des trains arrivent périodiquement.
+- **Macro** : 80 % des voyageurs générés par une source vont vers leur gare, 20 % vers les autres gares.
+- 2 % des voyageurs sont des personnes à mobilité réduite (PMR), routées avec le critère PMR.
+
+## 3. Incendie — `gares/core/fumee.py`
+
+**Diffusion** : on utilise la règle du sujet, f_v(t+1) = min(100, f_v + α Σ (f_u − f_v)⁺ + s_v), avec une mise à jour synchrone.
+- Paramètres par défaut : α = 0,06, source = 12 par pas, θ1 = 30, θ2 = 75, δ = 6 pas (1 min).
+- f est croissante et bornée par 100, car (·)⁺ est positif et on prend le min avec 100.
+
+On distingue **l'état physique et l'état connu** :
+- un nœud avec f ≥ θ2 est infranchissable, **qu'il soit détecté ou non** ;
+- le statut affiché (« enfumé » ou « bloqué ») n'est connu que quand le nœud est détecté : tout de suite si le nœud a un capteur, δ pas après avoir franchi θ1 sinon.
+
+On peut donc montrer l'intérêt des capteurs : des voyageurs peuvent être envoyés vers un nœud qui n'est pas encore détecté.
+
+**Mise à jour du graphe** : les éléments bloqués sont retirés (coût +∞), les éléments enfumés pénalisés (coût ×3). Les chemins d'évacuation sont **recalculés à chaque pas**.
+
+### Questions de modélisation
+
+- **Personnes déjà engagées dans une arête qui devient bloquée.** Elles terminent leur traversée, puisque leur place est réservée. Si le nœud d'arrivée est devenu infranchissable à leur arrivée, elles sont comptées comme **piégées dans le couloir** (`pieges_couloir`). Les autres sont re-routées au pas suivant.
+- **Une arête enfumée perd-elle de la capacité ?** Oui : quand la fumée moyenne de ses deux extrémités dépasse θ1, sa capacité est divisée par 2 (visibilité réduite, ralentissement). Son coût de routage est aussi multiplié par 3.
+- **Connaissance globale ou locale ?** Les deux sont implémentées, avec un sélecteur dans l'interface.
+  - *Globale* : les occupants connaissent tous les statuts détectés (annonces, signalétique dynamique).
+  - *Locale* : un occupant ne connaît que l'état de son nœud et de ses voisins ; ailleurs, il suppose que tout est libre. Il peut donc s'engager vers une zone bloquée et devoir rebrousser chemin. On compare les durées d'évacuation et le nombre de personnes piégées entre les deux modes.
+
+## 4. Graphe des propriétés — `gares/core/proprietes.py`
+
+Les données sont fictives (`gares/data/proprietaires.json`). Tous les algorithmes sont codés à la main et vérifiés contre networkx dans les tests.
+
+1. **Connexité** : G_P est **connexe**. La recherche se fait par un parcours en largeur, en O(n + m).
+2. **Cliques** : si un propriétaire p possède les centres c1, …, ck, alors chaque paire {ci, cj} vérifie la condition de définition, avec p comme propriétaire commun. Ses centres forment donc une clique K_k. Ainsi E_P est l'union de ces cliques, et **|E_P| ≤ Σ_p C(k_p, 2)**, avec égalité quand les cliques ne partagent aucune arête. Sur nos données, 6 ≤ 6.
+3. **Points d'articulation** : avec l'algorithme de Tarjan (valeurs low, O(n + m)), on trouve **Gare de Lyon**. Montparnasse n'est reliée au reste que par elle, via Rive Gauche Partners.
+   - Les propriétaires dont la disparition scinde le réseau sont **Rive Gauche Partners**, qui isolerait Montparnasse, et **Foncière Lumière**, qui isolerait Gare de l'Est.
+4. **Graphe de contrôle G→P** :
+   - Arcs : Nord → Est et Nord → Saint-Lazare (Foncière Lumière, 60 % de Nord), Saint-Lazare → Lyon (Holding Haussmann, 55 %), Lyon → Nord (Fonds Bercy, 75 %).
+   - Composantes fortement connexes (Tarjan) : **{Nord, Saint-Lazare, Lyon}**, une chaîne de contrôle circulaire, puis {Est} et {Montparnasse}.
+   - Le graphe réduit est **acyclique**, comme tout graphe quotient par les CFC. On le vérifie avec l'algorithme de Kahn.
+   - Sa source est le bloc {Nord, Saint-Lazare, Lyon}. Son puits est {Est}, contrôlé sans rien contrôler. Montparnasse est isolée : Capital Maine la contrôle, mais ne détient rien d'autre.
+
+## Limites
+
+- Les flux de voyageurs sont des estimations du groupe, et les plans intérieurs sont simplifiés.
+- **Données OpenStreetMap** (`scripts/extraire_osm.py`, détail dans `docs/CORRECTIONS.md`). Les positions des gares et des sources, les longueurs source → gare, la marche Nord ↔ Est (0,65 km) et le tracé de la Seine viennent d'OSM. Ces données ont leurs propres limites :
+  - **Une seule source par type** : le point OSM le plus proche de la gare. Une vraie gare a plusieurs parkings, arrêts et bouches de métro, et on les agrège en un seul point.
+  - **Le réseau piéton OSM ne connaît pas l'intérieur des gares**. Si une source est à moins de 150 m à vol d'oiseau et que la marche dépasse 3 fois cette distance, on prend vol d'oiseau × 1,3 (cas de la Gare de Lyon, RER : 62 m au lieu de 351 m). On impose aussi un minimum de 50 m (parking sous Montparnasse : 0 m dans OSM).
+  - **Le point « quartier »** est le centre du quartier OSM le plus proche, hors du bâtiment de la gare. Il peut donc être loin : 827 m pour la Gare de l'Est, 936 m pour Saint-Lazare. À Montparnasse, OSM n'a aucun point de quartier à moins de 900 m : on prend l'entrée « Porte Océane », côté place Raoul-Dautry.
+  - **Deux choix faits à la main** : la bouche « Galerie marchande » (Gare de l'Est) est écartée, et les parkings sont refusés comme gare routière.
+  - **Le temps de marche** se calcule à vitesse constante (1,2 m/s), sans escaliers ni foule.
+  - **Ce qui reste estimé** : les connexions métro / RER / bus entre gares (OSM ne donne pas de temps de trajet), les flux de voyageurs et les capacités.
+  - **Instantané figé** : les données OSM sont extraites une fois et ne se mettent pas à jour. L'appli ne fait aucun appel réseau, et sans `gares/data/osm/` elle reprend les valeurs estimées.
+- **Carte** : les pictos des sources sont placés en couronne autour de leur gare, pour la lisibilité, et non à leur position GPS. Le contour des arrondissements reste le contour simplifié d'origine.
+- La population est continue : on manipule des quantités réelles, pas des agents individuels. C'est un modèle macroscopique.

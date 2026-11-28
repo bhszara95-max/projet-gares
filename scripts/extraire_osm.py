@@ -1,0 +1,344 @@
+"""Extraction OpenStreetMap (à lancer une fois, avec internet) :  python scripts/extraire_osm.py
+
+Pour chaque gare :
+- position réelle de la gare (nœud OSM ``railway=station`` dont le nom correspond) ;
+- pour chaque type de source (parking, gare routière, gare RER / métro, quartier), UN seul point :
+  celui qui est le plus proche de la gare à vol d'oiseau (projection Lambert-93, EPSG:2154) ;
+- distance à pied réelle (plus court chemin sur le réseau piéton OSM) de la source à la gare.
+Puis : distances à pied entre gares, tracé de la Seine. (Les arrondissements ne sont pas
+téléchargés : la carte garde le contour de gares/data/carte/.)
+
+Résultat dans gares/data/osm/ :
+  gares.geojson, sources.geojson, seine.geojson, seine_carte.json, distances.json
+Option : --seine-seule  recalcule seine_carte.json depuis seine.geojson, sans internet.
+L'application ne fait jamais d'appel réseau : elle relit seulement ces fichiers.
+
+Dépendances (uniquement pour ce script) : pip install osmnx geopandas shapely   (osmnx >= 2.0)
+Données © contributeurs OpenStreetMap, licence ODbL.
+"""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import geopandas as gpd
+import networkx as nx
+import numpy as np
+import osmnx as ox
+from shapely.geometry import Point
+
+SORTIE = Path(__file__).resolve().parent.parent / "gares" / "data" / "osm"
+RAYON = 500            # m : rayon de recherche des sources autour de la gare
+RAYON_QUARTIER = 900   # m : les points « quartier » d'OSM sont plus espacés
+LAMBERT = "EPSG:2154"
+LONGUEUR_MIN = 50      # m : longueur minimale d'une arête source -> gare
+SEUIL_VOL = 150        # m : en dessous, on soupçonne un accès par l'intérieur de la gare…
+FACTEUR_DETOUR = 3     # … si la distance à pied dépasse 3 × la distance à vol d'oiseau
+COEF_VOL = 1.3         # alors longueur = vol d'oiseau × 1,3 (OSM ne connaît pas l'intérieur des gares)
+# Repli « quartier » quand OSM n'a aucun point de quartier : entrée principale de la gare, côté repère
+REPERE_ENTREE = {"GARE_MONTPARNASSE": "Place Raoul-Dautry, Paris"}
+# Points OSM écartés à la main (décision du groupe) : (gare, type) -> noms refusés
+EXCLUS = {("GARE_EST", "gare_RER"): ["Galerie marchande"]}  # -> bouche « Place du 11 novembre 1918 »
+
+# id, mot-clé du nom OSM, position approximative (lat, lon) servant de point de départ
+GARES = {
+    "GARE_NORD": ("Nord", (48.8809, 2.3553)),
+    "GARE_EST": ("Est", (48.8768, 2.3592)),
+    "GARE_ST_LAZARE": ("Saint-Lazare", (48.8763, 2.3253)),
+    "GARE_LYON": ("Lyon", (48.8443, 2.3743)),
+    "GARE_MONTPARNASSE": ("Montparnasse", (48.8412, 2.3209)),
+}
+SOURCES = {
+    "parking": {"amenity": "parking"},
+    "gare_routiere": {"amenity": ["taxi", "bus_station"], "highway": "bus_stop"},
+    "gare_RER": {"railway": "subway_entrance"},
+    "quartier": {"place": ["quarter", "neighbourhood"]},
+}
+
+ox.settings.use_cache = True
+ox.settings.cache_folder = str(Path.home() / ".cache" / "osmnx_gares")
+ox.settings.log_console = False
+SERVEURS = ["https://overpass-api.de/api", "https://overpass.private.coffee/api",
+            "https://maps.mail.ru/osm/tools/overpass/api"]
+
+
+def osm(fonction, *args, **kwargs):
+    """Appelle une fonction osmnx en réessayant : serveur principal d'abord (le cache osmnx dépend
+    de l'adresse du serveur, donc les réponses déjà téléchargées sont relues sans requête), puis miroirs."""
+    derniere: Exception | None = None
+    for essai in range(2):
+        for url in SERVEURS:
+            ox.settings.overpass_url = url
+            try:
+                return fonction(*args, **kwargs)
+            except ox._errors.InsufficientResponseError:
+                raise
+            except Exception as e:  # délai dépassé, serveur saturé (429/504)…
+                derniere = e
+                print(f"    [réseau] échec sur {url} ({type(e).__name__}), on essaie ailleurs…", flush=True)
+        time.sleep(60)
+    raise RuntimeError("Aucun serveur Overpass ne répond, relance le script plus tard.") from derniere
+
+
+def _features(centre: tuple[float, float], tags: dict, dist: int) -> gpd.GeoDataFrame:
+    """Objets OSM autour d'un point ; GeoDataFrame vide si rien n'est trouvé."""
+    try:
+        return osm(ox.features_from_point, centre, tags, dist=dist)
+    except ox._errors.InsufficientResponseError:
+        return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326")
+
+
+def position_gare(mot: str, approx: tuple[float, float]) -> tuple[float, float, str]:
+    """Nœud OSM de la gare SNCF (railway=station, pas une station de métro) dont le nom contient `mot`."""
+    f = _features(approx, {"railway": "station"}, 600)
+    if not f.empty and "name" in f:
+        f = f[f["name"].fillna("").str.contains(mot, case=False)]
+        if "station" in f:
+            f = f[f["station"].fillna("") != "subway"]
+        if "train" in f:
+            trains = f[f["train"].fillna("") == "yes"]
+            f = trains if not trains.empty else f
+        if not f.empty:
+            c = f.to_crs(LAMBERT).geometry.centroid
+            ref = gpd.GeoSeries([Point(approx[1], approx[0])], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
+            proche = c.distance(ref).idxmin()
+            p = c.to_crs("EPSG:4326")
+            return p[proche].y, p[proche].x, str(f.loc[proche, "name"])
+    lat, lon = osm(ox.geocode, f"Gare {mot}, Paris")
+    return lat, lon, f"(géocodage) Gare {mot}"
+
+
+def longueur_retenue(vol_m: float, marche_m: float | None) -> tuple[int, str]:
+    """Longueur (m) gardée pour l'arête source -> gare, et la règle appliquée (décisions du groupe, étape 2).
+
+    - réseau piéton muet, ou source à moins de SEUIL_VOL m avec un détour > FACTEUR_DETOUR × vol d'oiseau :
+      le réseau OSM ne connaît pas l'intérieur de la gare, on prend vol d'oiseau × COEF_VOL ;
+    - sinon la distance à pied OSM ;
+    - dans tous les cas au moins LONGUEUR_MIN m.  O(1).
+    """
+    if marche_m is None:
+        L, regle = vol_m * COEF_VOL, "vol×1,3 (pas de chemin OSM)"
+    elif vol_m < SEUIL_VOL and marche_m > FACTEUR_DETOUR * vol_m:
+        L, regle = vol_m * COEF_VOL, "vol×1,3 (détour > 3×)"
+    else:
+        L, regle = marche_m, "à pied OSM"
+    if L < LONGUEUR_MIN:
+        L, regle = LONGUEUR_MIN, f"minimum {LONGUEUR_MIN} m"
+    return round(L), regle
+
+
+def emprise_gare(lat: float, lon: float):
+    """Union (Lambert-93) des bâtiments de gare OSM qui touchent un cercle de 80 m autour de la gare, ou None."""
+    f = _features((lat, lon), {"building": "train_station", "railway": "station",
+                               "public_transport": "station"}, 400)
+    if f.empty:
+        return None
+    f = f[f.geometry.type.isin(["Polygon", "MultiPolygon"])].to_crs(LAMBERT)
+    centre = gpd.GeoSeries([Point(lon, lat)], crs="EPSG:4326").to_crs(LAMBERT).iloc[0].buffer(80)
+    f = f[f.intersects(centre)]
+    return None if f.empty else f.geometry.union_all()
+
+
+def entree_principale(gid: str, lat: float, lon: float) -> dict | None:
+    """Entrée de la gare OSM la plus proche du repère REPERE_ENTREE[gid] (ex. place Raoul-Dautry), ou None."""
+    if gid not in REPERE_ENTREE:
+        return None
+    f = _features((lat, lon), {"railway": "train_station_entrance", "entrance": "main"}, 500)
+    if f.empty:
+        return None
+    try:
+        rlat, rlon = osm(ox.geocode, REPERE_ENTREE[gid])
+    except Exception:
+        return None
+    return _plus_proche(f, rlat, rlon, (lat, lon))
+
+
+def _plus_proche(f: gpd.GeoDataFrame, lat: float, lon: float, gare: tuple[float, float] | None = None) -> dict:
+    """Ligne de `f` la plus proche du point (lat, lon) ; vol d'oiseau mesuré jusqu'à `gare` (défaut : ce point)."""
+    ref = gpd.GeoSeries([Point(lon, lat)], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
+    g = ref if gare is None else gpd.GeoSeries([Point(gare[1], gare[0])], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
+    centres = f.to_crs(LAMBERT).geometry.centroid
+    i = centres.distance(ref).idxmin()
+    pt = gpd.GeoSeries([centres[i]], crs=LAMBERT).to_crs("EPSG:4326").iloc[0]
+    ligne = f.loc[i]
+    nom = ligne.get("name") if isinstance(ligne.get("name"), str) else ""
+    detail = next((f"{k}={ligne[k]}" for k in ("amenity", "highway", "railway", "place", "entrance")
+                   if k in ligne and isinstance(ligne[k], str)), "")
+    return {"lat": round(pt.y, 6), "lon": round(pt.x, 6), "nom": nom, "tag": detail,
+            "osm_id": f"{i[0]}/{i[1]}", "vol_oiseau_m": round(float(centres[i].distance(g)))}
+
+
+def _texte(f: gpd.GeoDataFrame, col: str) -> gpd.pd.Series:
+    return f[col].fillna("").astype(str) if col in f else gpd.pd.Series("", index=f.index)
+
+
+def source_la_plus_proche(typ: str, lat: float, lon: float, emprise=None, exclus: list[str] = ()) -> dict | None:
+    """Le point OSM du type `typ` le plus proche de la gare (lat, lon), après filtres, ou None.
+
+    Filtres : parkings privés exclus ; pour la gare routière, tout parking refusé (amenity=parking,
+    clé parking=*, ou « parking » dans le nom, ex. dépose-minute) ; pour le quartier, tout point
+    situé dans l'emprise du bâtiment de la gare refusé.
+    """
+    f = _features((lat, lon), SOURCES[typ], RAYON_QUARTIER if typ == "quartier" else RAYON)
+    if f.empty:
+        return None
+    if typ == "parking":
+        f = f[~_texte(f, "access").isin(["private", "no", "customers"])]
+    if typ == "gare_routiere":
+        f = f[(_texte(f, "amenity") != "parking") & (_texte(f, "parking") == "")
+              & ~_texte(f, "name").str.contains("parking", case=False)]
+    if exclus:
+        f = f[~_texte(f, "name").isin(exclus)]
+    if typ == "quartier" and emprise is not None and not f.empty:
+        f = f[~f.to_crs(LAMBERT).geometry.centroid.within(emprise)]
+    if f.empty:
+        return None
+    return _plus_proche(f, lat, lon)
+
+
+def distance_marche(g: nx.MultiDiGraph, a: tuple[float, float], b: tuple[float, float]) -> float | None:
+    """Distance à pied (m) entre deux points (lat, lon) sur le réseau piéton `g`, projeté en Lambert-93.
+
+    Dijkstra de networkx sur l'attribut 'length' : O((V + E) log V). Script hors appli, networkx autorisé ici.
+    """
+    pa, pb = gpd.GeoSeries([Point(a[1], a[0]), Point(b[1], b[0])], crs="EPSG:4326").to_crs(LAMBERT)
+    ids = list(g.nodes)
+    xy = np.array([(g.nodes[n]["x"], g.nodes[n]["y"]) for n in ids])
+    na, nb = (ids[int(np.argmin(np.hypot(xy[:, 0] - p.x, xy[:, 1] - p.y)))] for p in (pa, pb))
+    try:
+        return round(nx.shortest_path_length(g, na, nb, weight="length"))
+    except nx.NetworkXNoPath:
+        return None
+
+
+def seine_pour_carte(seine: gpd.GeoDataFrame, tolerance_m: float = 12, ile_min_m2: float = 10_000) -> dict:
+    """Seine au format de gares/data/carte/seine.json (lu par l'appli, sans shapely) :
+    {"seine": [[lon, lat], ...] (axe du fleuve, une seule ligne), "iles": [[[lon, lat], ...], ...]}.
+
+    Axe : morceaux OSM recollés (linemerge), plus longue ligne gardée, simplifiée (Douglas-Peucker,
+    tolérance `tolerance_m`). Îles : trous de la surface en eau de plus de `ile_min_m2` m².
+    """
+    from shapely import LineString, Polygon
+    from shapely.ops import linemerge
+
+    s = seine.to_crs(LAMBERT)
+    lignes = [g for g in s[s["partie"] == "axe"].geometry for g in getattr(g, "geoms", [g])
+              if g.geom_type == "LineString"]
+    # aux îles le fleuve a deux bras : on relie les morceaux en graphe et on garde le chemin
+    # (Dijkstra) qui part de l'extrémité la plus à l'est et va le plus loin, d'est en ouest
+    morceaux = list(getattr(linemerge(lignes), "geoms", [linemerge(lignes)]))
+    G = nx.Graph()
+    for k, m in enumerate(morceaux):
+        G.add_edge(m.coords[0], m.coords[-1], weight=m.length, k=k)
+    est = max(G.nodes, key=lambda n: n[0])
+    dist, chemins = nx.single_source_dijkstra(G, est)
+    ouest = max(dist, key=dist.get)
+    coords: list = []
+    for u, v in zip(chemins[ouest], chemins[ouest][1:]):
+        c = list(morceaux[G.edges[u, v]["k"]].coords)
+        coords += (c if c[0] == u else c[::-1])[1 if coords else 0:]
+    axe = LineString(coords).simplify(tolerance_m)
+    iles = []
+    for g in s[s["partie"] == "surface"].geometry:
+        for poly in getattr(g, "geoms", [g]):
+            if poly.geom_type != "Polygon":
+                continue
+            for trou in poly.interiors:
+                ile = Polygon(trou)
+                if ile.area >= ile_min_m2:
+                    iles.append(ile.simplify(tolerance_m / 2))
+
+    def wgs(geom) -> list[list[float]]:
+        coords = gpd.GeoSeries([geom], crs=LAMBERT).to_crs("EPSG:4326").iloc[0]
+        coords = coords.exterior.coords if coords.geom_type == "Polygon" else coords.coords
+        return [[round(x, 5), round(y, 5)] for x, y in coords]
+
+    return {"source": "© contributeurs OpenStreetMap (ODbL) : waterway=river « La Seine » et water=river, "
+                      "découpés sur Paris, simplifiés par scripts/extraire_osm.py",
+            "seine": wgs(axe), "iles": [wgs(i) for i in sorted(iles, key=lambda i: -i.area)]}
+
+
+def ecrire_seine_carte() -> None:
+    """(Re)génère seine_carte.json à partir de seine.geojson déjà téléchargé : aucun appel réseau."""
+    carte = seine_pour_carte(gpd.read_file(SORTIE / "seine.geojson"))
+    (SORTIE / "seine_carte.json").write_text(json.dumps(carte, ensure_ascii=False), "utf-8")
+    print(f"seine_carte.json : {len(carte['seine'])} points, {len(carte['iles'])} îles")
+
+
+def main() -> None:
+    SORTIE.mkdir(parents=True, exist_ok=True)
+    resultats: dict = {"gares": {}, "paires_marche_km": {}}
+    pts_gares, pts_sources = [], []
+
+    for gid, (mot, approx) in GARES.items():
+        lat, lon, nom = position_gare(mot, approx)
+        print(f"\n{gid} : {nom}  ({lat:.5f}, {lon:.5f})")
+        g = osm(ox.graph_from_point, (lat, lon), dist=RAYON_QUARTIER + 400, network_type="walk")
+        g = ox.project_graph(g, to_crs=LAMBERT)
+        resultats["gares"][gid] = {"nom_osm": nom, "lat": round(lat, 6), "lon": round(lon, 6), "sources": {}}
+        pts_gares.append({"id": gid, "nom": nom, "geometry": Point(lon, lat)})
+        emprise = emprise_gare(lat, lon)
+        for typ in SOURCES:
+            s = source_la_plus_proche(typ, lat, lon, emprise, EXCLUS.get((gid, typ), []))
+            if s is None and typ == "quartier":
+                s = entree_principale(gid, lat, lon)
+                if s is not None:
+                    s["repli"] = f"entrée de la gare côté {REPERE_ENTREE[gid].split(',')[0]}"
+            if s is None:
+                print(f"  {typ:14s} : rien trouvé -> valeur estimée conservée")
+                continue
+            s["marche_m"] = distance_marche(g, (s["lat"], s["lon"]), (lat, lon))
+            s["longueur_m"], s["regle"] = longueur_retenue(s["vol_oiseau_m"], s["marche_m"])
+            resultats["gares"][gid]["sources"][typ] = s
+            pts_sources.append({"gare": gid, "type": typ, **{k: v for k, v in s.items() if k not in ("lat", "lon")},
+                                "geometry": Point(s["lon"], s["lat"])})
+            print(f"  {typ:14s} : {s['nom'] or s['tag']:32s} vol {s['vol_oiseau_m']:4d} m  "
+                  f"marche {s['marche_m']} m  -> retenu {s['longueur_m']} m ({s['regle']})"
+                  + (f"  [{s['repli']}]" if "repli" in s else ""))
+
+    gpd.GeoDataFrame(pts_gares, crs="EPSG:4326").to_file(SORTIE / "gares.geojson", driver="GeoJSON")
+    gpd.GeoDataFrame(pts_sources, crs="EPSG:4326").to_file(SORTIE / "sources.geojson", driver="GeoJSON")
+
+    # distances à pied entre gares : un seul graphe piéton couvrant les 5 gares
+    coords = {gid: (v["lat"], v["lon"]) for gid, v in resultats["gares"].items()}
+    lats = [c[0] for c in coords.values()]
+    lons = [c[1] for c in coords.values()]
+    m = 0.006
+    print("\nRéseau piéton entre les gares (peut prendre quelques minutes)…")
+    gw = osm(ox.graph_from_bbox, (min(lons) - m, min(lats) - m, max(lons) + m, max(lats) + m), network_type="walk")
+    gw = ox.project_graph(gw, to_crs=LAMBERT)
+    ids = list(coords)
+    for i, a in enumerate(ids):
+        for b in ids[i + 1:]:
+            d = distance_marche(gw, coords[a], coords[b])
+            resultats["paires_marche_km"][f"{a}|{b}"] = None if d is None else round(d / 1000, 2)
+
+    # Seine : axe du fleuve + surface en eau, découpés sur Paris
+    paris = osm(ox.geocode_to_gdf, "Paris, France")
+    axe = osm(ox.features_from_place, "Paris, France", {"waterway": "river"})
+    axe = axe[axe["name"].fillna("").str.contains("Seine")]
+    axe = axe[axe.geometry.type.isin(["LineString", "MultiLineString"])]
+    eau = osm(ox.features_from_place, "Paris, France", {"water": "river"})
+    eau = eau[eau.geometry.type.isin(["Polygon", "MultiPolygon"])]
+    axe = gpd.clip(axe[["geometry"]], paris).assign(partie="axe")
+    eau = gpd.clip(eau[["geometry"]], paris).assign(partie="surface")
+    gpd.GeoDataFrame(gpd.pd.concat([axe, eau]), crs="EPSG:4326").to_file(SORTIE / "seine.geojson", driver="GeoJSON")
+
+    ecrire_seine_carte()
+    # arrondissements : on garde le contour de gares/data/carte/ (l'appli n'utilise pas celui d'OSM)
+
+    resultats["licence"] = "© contributeurs OpenStreetMap, ODbL"
+    (SORTIE / "distances.json").write_text(json.dumps(resultats, indent=2, ensure_ascii=False), "utf-8")
+    print("\nPaires (km à pied) :")
+    for k, v in resultats["paires_marche_km"].items():
+        print(f"  {k:35s} {v}")
+    print("\nDonnées OSM écrites dans", SORTIE)
+
+
+if __name__ == "__main__":
+    import sys
+    if "--seine-seule" in sys.argv:   # sans internet : recalcule seulement le tracé pour la carte
+        ecrire_seine_carte()
+    else:
+        main()

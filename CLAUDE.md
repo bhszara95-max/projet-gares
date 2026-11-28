@@ -1,0 +1,127 @@
+# CLAUDE.md — Projet Graphes : les gares de Paris
+
+> Claude Code lit ce fichier automatiquement au début de chaque session. Il donne le contexte du projet et les règles à respecter quand on modifie quelque chose.
+> **Garde-le à jour** : si tu changes la structure, une convention ou une commande, mets ce fichier à jour dans le même commit.
+
+---
+
+## Le projet en bref
+
+Il s'agit d'un projet d'école en théorie des graphes : CY Tech, double diplôme ingénieur informatique + design. Le sujet complet est dans `docs/ref/projet_3.pdf`.
+
+Le sujet parle d'une « zone commerciale composée de centres ». Notre adaptation, ce sont **les 5 grandes gares de Paris** : Nord, Est, Saint-Lazare, Lyon et Montparnasse.
+
+- **Macro-graphe** : nœuds sources (parking, gare routière, RER/métro, quartier) → gares (macro-nœuds), avec des connexions inter-gares par lignes de métro.
+- **Graphe interne** de chaque gare : magasins, sanitaires, carrefours, sorties (et éventuellement quais et halls).
+- **Fonctionnalités** :
+  - itinéraires (le plus court, le moins encombré, PMR) ;
+  - simulation de flux en temps discret ;
+  - incendie (diffusion de fumée, blocage, évacuation recalculée) ;
+  - graphe des propriétés.
+- **Le design compte autant que l'algo** : le rendu visuel doit rester très soigné et ne jamais ressembler à un template.
+
+Les documents de référence sont dans `docs/ref/` : le sujet, nos notes de départ et notre carte de Paris. Ce dossier reste **local** : il est dans `.gitignore` et n'est pas publié sur GitHub. Rien dans le code ni dans les tests ne doit en dépendre.
+
+## Commandes
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
+pip install -r requirements.txt                      # installer les dépendances
+python -m gares                                      # lancer l'application
+python -m gares --captures                           # régénérer docs/captures/
+pytest                                               # tests unitaires
+python scripts/generer_donnees.py                    # régénérer les JSON (lit gares/data/osm/ s'il existe)
+python scripts/extraire_osm.py                       # re-télécharger les données OpenStreetMap (internet)
+python scripts/extraire_osm.py --seine-seule         # recalculer seine_carte.json, sans internet
+pygbag .                                             # version web (GitHub Pages), entrée : main.py
+```
+Python 3.11+. Tout le projet est **100 % Python** : pas de JavaScript, pas de HTML écrit à la main.
+> Si une commande change, mets cette section à jour.
+
+## Structure
+
+```
+gares/core/      algorithmes purs (aucun import pygame) : graphe.py, chemins.py, flux.py, fumee.py, proprietes.py
+gares/data/      JSON : macro-graphe, graphes internes des gares, proprietaires.json
+gares/ui/        app.py (navigation accueil → gare → pages, menu, fil d'Ariane, timeline, mise à l'échelle)
+                 reponses.py (carte d'itinéraire), vue_carte.py, vue_gare.py,
+                 widgets.py, particules.py, rendu.py (primitives de dessin), scenario.py (historique)
+gares/style.py   tokens de design (couleurs, polices, espacements, durées, easings)
+gares/config.py  paramètres (seuils τ, α, θ1, θ2, δ, Δt, vitesse)
+gares/data/osm/  extraits OpenStreetMap : distances.json (positions, distances à pied, règles appliquées),
+                 gares.geojson, sources.geojson, seine.geojson, seine_carte.json (Seine prête pour la carte)
+scripts/         extraire_osm.py (osmnx/Overpass) — seul endroit qui touche au réseau ;
+                 generer_donnees.py, valider.py, visualiser.py
+assets/          polices (.ttf), pictos, carte de Paris
+tests/           tests pytest du core
+docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
+```
+> Adapte si la structure réelle diffère, puis corrige ce bloc.
+
+## Règles à respecter quand tu modifies quelque chose
+
+### Données
+- **Les JSON sont générés par `scripts/generer_donnees.py`.** Pour changer une donnée, modifie le script puis relance-le. Ne modifie jamais les JSON à la main. Ensuite, lance `python scripts/valider.py`, puis `python scripts/visualiser.py` pour régénérer les planches.
+- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 69 tests (dont `tests/test_osm.py` : chargement OSM et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
+- Si tu changes un modèle (coût, flux, fumée), mets à jour `docs/RAPPORT_NOTES.md` et lance `python -m gares --captures`.
+- Le JSON des graphes internes **doit garder le format imposé** par la section 2.3 du sujet, avec ses clés en français : `noeuds`, `aretes`, `capacite_max`, `occupation`, `capteur_fumee`, `niveau_fumee`, `statut`, `sens`, `pmr`, `longueur`. Ne renomme jamais ces clés.
+- Les IDs sont en MAJUSCULES_AVEC_UNDERSCORE et doivent être uniques. Chaque gare a ses 4 sources.
+- Toute modification de données (valeurs, nouvelles gares, nouvelles arêtes) est notée dans `docs/CORRECTIONS.md`.
+- **OpenStreetMap** : l'appli ne fait jamais d'appel réseau. Elle lit seulement `gares/data/osm/`. Pour changer de zone ou de rayon, modifie `scripts/extraire_osm.py` et relance-le, puis `generer_donnees.py`.
+- **Repli obligatoire** : sans `gares/data/osm/`, le générateur, l'appli et les tests doivent marcher avec les valeurs estimées (`DECALAGE`, `ACCES` dans `generer_donnees.py`, Seine de `gares/data/carte/seine.json`).
+- **Règles OSM décidées par le groupe** (constantes en tête de `extraire_osm.py`) : une source par type, la plus proche ; longueur minimale de 50 m ; vol d'oiseau × 1,3 si la source est à moins de 150 m et que la marche dépasse 3 fois cette distance ; gare routière sans parkings ; quartier hors du bâtiment de la gare. Les liaisons métro, RER et bus entre gares ne viennent pas d'OSM.
+- **osmnx** : toute modification de `ox.settings` qui change le texte des requêtes (par exemple `requests_timeout`) invalide le cache `~/.cache/osmnx_gares`. Tout serait alors retéléchargé (~30 min). Les distances viennent du réseau piéton OSM (projection EPSG:2154). La mention « © contributeurs OpenStreetMap » doit rester visible dans l'appli et dans le README (licence ODbL).
+- Unités : capacités en personnes par pas de temps, distances en km entre les gares et en m à l'intérieur d'une gare.
+
+### Algorithmes
+- `gares/core/` reste **pur** : aucun import de pygame. L'UI appelle le core, jamais l'inverse.
+- Les invariants `occupation ≤ capacite_max` (nœuds) et `flux ≤ capacite_max` (arêtes) doivent tenir à chaque pas de temps.
+- Tout changement dans `gares/core/` → ajouter ou mettre à jour un test. **`pytest` doit passer avant chaque commit.**
+- Les algorithmes (Dijkstra, flux, diffusion, Tarjan, CFC) sont **codés à la main**. `networkx` est autorisé seulement dans les tests, pour vérifier nos résultats.
+- Code typé (type hints), dataclasses pour les nœuds et arêtes, docstrings en français avec la complexité des algorithmes.
+- Si tu changes une fonction de coût, un seuil ou une règle de diffusion, mets à jour la justification dans `docs/RAPPORT_NOTES.md`. On s'en sert pour le rapport.
+
+### Design
+- Toutes les couleurs, typos, durées et easings passent par les **tokens** de `gares/style.py`. Pas de couleur en dur dans les composants.
+- Seuils d'occupation par défaut : vert si τ < 0,4, orange si 0,4 ≤ τ < 0,8, rouge si τ ≥ 0,8. Ils sont définis une seule fois, dans un fichier de config.
+- Le mode daltonien doit continuer à marcher après chaque changement de palette.
+- Interdits : look « fenêtre pygame par défaut » (fond noir, police système, rectangles bruts), widgets gris génériques, emojis en guise d'icônes. Polices `.ttf` choisies dans `assets/`, anticrénelage partout (`pygame.gfxdraw`), surfaces semi-transparentes et effets de lueur (glow).
+- Les animations doivent rester fluides (60 fps) : boucle à `dt` fixe pour la simulation, rendu découplé, surfaces mises en cache, particules dans des tableaux numpy.
+- Après un changement visuel, lance l'appli, vérifie le rendu (capture avec `pygame.image.save`) (capture d'écran si possible) et décris ce qui a changé.
+
+### Git
+- Fais des petits commits, avec des messages clairs en français (`feat:`, `fix:`, `style:`, `data:`, `docs:`).
+- Ne casse jamais la version web (pygbag → GitHub Pages).
+
+## Navigation (à respecter)
+- Accueil = carte de Paris. Clic sur une gare → plan de la gare (animé, raccourcis) → 5 pages : Flux, Incendie, Chemin le plus court / moins encombré / PMR (`PAGES` dans `app.py`).
+- Le site ne contient QUE l'interactif. Explications, JSON, section 4 = rapport papier (`docs/RAPPORT_NOTES.md`), pas de page pour ça.
+- Chaque page ne montre QUE les contrôles utiles à sa consigne. Pas de détails non pertinents.
+- Ajouter une page : une entrée dans `PAGES`, une branche dans `construire()` et `vue_active()`.
+- Résolution logique 1440 × 900, mise à l'échelle automatique de la fenêtre : dessine toujours en coordonnées logiques.
+- Sous Windows, l'environnement Python est dans `C:\venvs\gares` (hors OneDrive) : `C:\venvs\gares\Scripts\python -m gares`.
+
+## Recettes : où changer quoi
+
+| Je veux…                                     | Fichier(s) à toucher                                  |
+|----------------------------------------------|-------------------------------------------------------|
+| changer un flux, une capacité, une distance  | `gares/data/` (+ `docs/CORRECTIONS.md`)               |
+| ajouter une gare ou une source               | `gares/data/` macro-graphe + nouveau JSON interne + position sur la carte |
+| changer le rayon ou les types de sources OSM  | `scripts/extraire_osm.py` puis le relancer            |
+| changer une règle de longueur OSM / écarter un point OSM | `LONGUEUR_MIN`, `SEUIL_VOL`, `EXCLUS`… dans `scripts/extraire_osm.py`, relancer, puis `generer_donnees.py` + `CORRECTIONS.md` |
+| placer les pictos / étiquettes sur la carte   | `ANGLES`, `ETIQUETTE`, `DECALAGE_BADGE_MARCHE` dans `gares/ui/vue_carte.py` |
+| modifier le plan intérieur d'une gare        | `gares/data/<gare>_interne.json`                      |
+| changer les seuils vert/orange/rouge         | `gares/config.py` + `RAPPORT_NOTES.md`                |
+| régler α, θ1, θ2, δ par défaut               | `gares/config.py`                                     |
+| changer couleurs / typos / animations        | `gares/style.py` (thèmes NUIT et SIGNALETIQUE)        |
+| modifier le comportement des voyageurs       | `gares/core/flux.py` (ReglesGare, ReglesMacro)        |
+| régler la fumée                              | `gares/core/fumee.py` + `gares/config.py`             |
+| modifier une vue (carte, gare, incendie…)    | `gares/ui/`                                           |
+| changer un algo de chemin ou de flux         | `gares/core/` + `tests/`                              |
+
+> Complète ce tableau avec les vrais noms de fichiers dès qu'ils existent.
+
+## Comment travailler avec nous
+- On est en groupe et pas tous développeurs. **Explique tes changements simplement, en français.**
+- Avant une grosse modification (refonte d'une vue, changement de modèle), propose un plan court et attends notre accord.
+- Pour un retour visuel, on t'envoie souvent une capture d'écran avec un commentaire. Pars de ce qu'on voit, pas de ce que le code est censé faire.

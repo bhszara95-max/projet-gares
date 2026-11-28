@@ -1,0 +1,273 @@
+{
+  "gares": {
+    "GARE_NORD": {
+      "nom_osm": "Paris Gare du Nord",
+      "lat": 48.8804,
+      "lon": 2.354973,
+      "sources": {
+        "parking": {
+          "lat": 48.881174,
+          "lon": 2.354405,
+          "nom": "Parking Gare du Nord",
+          "tag": "amenity=parking",
+          "osm_id": "relation/6056803",
+          "vol_oiseau_m": 96,
+          "marche_m": 121,
+          "longueur_m": 121,
+          "regle": "à pied OSM"
+        },
+        "gare_routiere": {
+          "lat": 48.879927,
+          "lon": 2.355286,
+          "nom": "Gare du Nord - Dunkerque",
+          "tag": "highway=bus_stop",
+          "osm_id": "node/2043864963",
+          "vol_oiseau_m": 57,
+          "marche_m": 53,
+          "longueur_m": 53,
+          "regle": "à pied OSM"
+        },
+        "gare_RER": {
+          "lat": 48.879736,
+          "lon": 2.35488,
+          "nom": "",
+          "tag": "railway=subway_entrance",
+          "osm_id": "node/329991820",
+          "vol_oiseau_m": 74,
+          "marche_m": 102,
+          "longueur_m": 102,
+          "regle": "à pied OSM"
+        },
+        "quartier": {
+          "lat": 48.883939,
+          "lon": 2.349371,
+          "nom": "Barbès",
+          "tag": "place=neighbourhood",
+          "osm_id": "node/2155711675",
+          "vol_oiseau_m": 569,
+          "marche_m": 686,
+          "longueur_m": 686,
+          "regle": "à pied OSM"
+        }
+      }
+    },
+    "GARE_EST": {
+      "nom_osm": "Paris Gare de l'Est",
+      "lat": 48.877098,
+      "lon": 2.359491,
+      "sources": {
+        "parking": {
+          "lat": 48.877432,
+          "lon": 2.359257,
+          "nom": "",
+          "tag": "amenity=parking",
+          "osm_id": "relation/6048792",
+          "vol_oiseau_m": 41,
+          "marche_m": 51,
+          "longueur_m": 51,
+          "regle": "à pied OSM"
+        },
+        "gare_routiere": {
+          "lat": 48.876424,
+          "lon": 2.359262,
+          "nom": "",
+          "tag": "amenity=taxi",
+          "osm_id": "node/1113454548",
+          "vol_oiseau_m": 77,
+          "marche_m": 89,
+          "longueur_m": 89,
+          "regle": "à pied OSM"
+        },
+        "gare_RER": {
+          "lat": 48.876386,
+          "lon": 2.359625,
+          "nom": "Place du 11 novembre 1918",
+          "tag": "railway=subway_entrance",
+          "osm_id": "node/4051270978",
+          "vol_oiseau_m": 80,
+          "marche_m": 117,
+          "longueur_m": 117,
+          "regle": "à pied OSM"
+        },
+        "quartier": {
+          "lat": 48.877801,
+          "lon": 2.367887,
+          "nom": "Grange aux Belles",
+          "tag": "place=neighbourhood",
+          "osm_id": "node/8830167357",
+          "vol_oiseau_m": 621,
+          "marche_m": 827,
+          "longueur_m": 827,
+          "regle": "à pied OSM"
+        }
+      }
+    },
+    "GARE_ST_LAZARE": {
+      "nom_osm": "Paris-Saint-Lazare",
+      "lat": 48.87653,
+      "lon": 2.325237,
+      "sources": {
+        "parking": {
+          "lat": 48.876319,
+          "lon": 2.325679,
+          "nom": "Parking -3",
+          "tag": "amenity=parking",
+          "osm_id": "way/407725211",
+          "vol_oiseau_m": 40,
+          "marche_m": 55,
+          "longueur_m": 55,
+          "regle": "à pied OSM"
+        },
+        "gare_routiere": {
+          "lat": 48.875936,
+          "lon": 2.326176,
+          "nom": "Gare Saint-Lazare",
+          "tag": "highway=bus_stop",
+          "osm_id": "node/2874953974",
+          "vol_oiseau_m": 95,
+          "marche_m": 146,
+          "longueur_m": 146,
+          "regle": "à pied OSM"
+        },
+        "gare_RER": {
+          "lat": 48.875981,
+          "lon": 2.326119,
+          "nom": "",
+          "tag": "railway=subway_entrance",
+          "osm_id": "node/4051218210",
+          "vol_oiseau_m": 89,
+          "marche_m": 146,
+          "longueur_m": 146,
+          "regle": "à pied OSM"
+        },
+        "quartier": {
+          "lat": 48.878097,
+          "lon": 2.334702,
+          "nom": "Nouvelle Athènes",
+          "tag": "place=neighbourhood",
+          "osm_id": "relation/7981217",
+          "vol_oiseau_m": 716,
+          "marche_m": 936,
+          "longueur_m": 936,
+          "regle": "à pied OSM"
+        }
+      }
+    },
+    "GARE_LYON": {
+      "nom_osm": "Gare de Lyon",
+      "lat": 48.844683,
+      "lon": 2.373774,
+      "sources": {
+        "parking": {
+          "lat": 48.84395,
+          "lon": 2.372892,
+          "nom": "Parc Paris-Lyon",
+          "tag": "amenity=parking",
+          "osm_id": "node/252115504",
+          "vol_oiseau_m": 104,
+          "marche_m": 275,
+          "longueur_m": 275,
+          "regle": "à pied OSM"
+        },
+        "gare_routiere": {
+          "lat": 48.845346,
+          "lon": 2.373618,
+          "nom": "",
+          "tag": "amenity=taxi",
+          "osm_id": "node/4798803336",
+          "vol_oiseau_m": 75,
+          "marche_m": 106,
+          "longueur_m": 106,
+          "regle": "à pied OSM"
+        },
+        "gare_RER": {
+          "lat": 48.844321,
+          "lon": 2.373429,
+          "nom": "Tour de l'Horloge",
+          "tag": "railway=subway_entrance",
+          "osm_id": "node/4086641820",
+          "vol_oiseau_m": 48,
+          "marche_m": 351,
+          "longueur_m": 62,
+          "regle": "vol×1,3 (détour > 3×)"
+        },
+        "quartier": {
+          "lat": 48.848655,
+          "lon": 2.372546,
+          "nom": "Quinze-Vingts",
+          "tag": "place=quarter",
+          "osm_id": "node/13311131358",
+          "vol_oiseau_m": 451,
+          "marche_m": 556,
+          "longueur_m": 556,
+          "regle": "à pied OSM"
+        }
+      }
+    },
+    "GARE_MONTPARNASSE": {
+      "nom_osm": "Gare Montparnasse",
+      "lat": 48.840062,
+      "lon": 2.319109,
+      "sources": {
+        "parking": {
+          "lat": 48.84003,
+          "lon": 2.319126,
+          "nom": "Parking Pasteur",
+          "tag": "amenity=parking",
+          "osm_id": "way/409819224",
+          "vol_oiseau_m": 4,
+          "marche_m": 0,
+          "longueur_m": 50,
+          "regle": "minimum 50 m"
+        },
+        "gare_routiere": {
+          "lat": 48.840164,
+          "lon": 2.317365,
+          "nom": "Gare Montparnasse",
+          "tag": "highway=bus_stop",
+          "osm_id": "node/13597501639",
+          "vol_oiseau_m": 128,
+          "marche_m": 333,
+          "longueur_m": 333,
+          "regle": "à pied OSM"
+        },
+        "gare_RER": {
+          "lat": 48.841631,
+          "lon": 2.320195,
+          "nom": "Montparnasse Bienvenüe",
+          "tag": "railway=subway_entrance",
+          "osm_id": "node/4103516284",
+          "vol_oiseau_m": 192,
+          "marche_m": 228,
+          "longueur_m": 228,
+          "regle": "à pied OSM"
+        },
+        "quartier": {
+          "lat": 48.84149,
+          "lon": 2.320279,
+          "nom": "Porte Océane",
+          "tag": "railway=train_station_entrance",
+          "osm_id": "node/4034392523",
+          "vol_oiseau_m": 181,
+          "repli": "entrée de la gare côté Place Raoul-Dautry",
+          "marche_m": 203,
+          "longueur_m": 203,
+          "regle": "à pied OSM"
+        }
+      }
+    }
+  },
+  "paires_marche_km": {
+    "GARE_NORD|GARE_EST": 0.65,
+    "GARE_NORD|GARE_ST_LAZARE": 2.51,
+    "GARE_NORD|GARE_LYON": 4.54,
+    "GARE_NORD|GARE_MONTPARNASSE": 5.8,
+    "GARE_EST|GARE_ST_LAZARE": 2.79,
+    "GARE_EST|GARE_LYON": 4.13,
+    "GARE_EST|GARE_MONTPARNASSE": 5.66,
+    "GARE_ST_LAZARE|GARE_LYON": 5.72,
+    "GARE_ST_LAZARE|GARE_MONTPARNASSE": 4.73,
+    "GARE_LYON|GARE_MONTPARNASSE": 4.84
+  },
+  "licence": "© contributeurs OpenStreetMap, ODbL"
+}

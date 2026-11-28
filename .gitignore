@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environnements virtuels (sous Windows, l'environnement est dans C:\venvs\gares, hors du projet)
+.venv/
+venv/
+env/
+
+# Exports et sorties temporaires
+exports/
+
+# Version web (pygbag) : générée par « pygbag . »
+build/
+
+# Cache osmnx (normalement dans ~/.cache/osmnx_gares, ignoré au cas où il serait créé ici)
+cache/
+.cache/
+
+# Éditeurs / système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Réglages locaux de Claude Code
+.claude/settings.local.json
+
+# Documents de référence (sujet de l'école, nos notes, notre carte) : gardés en local, non publiés
+docs/ref/
