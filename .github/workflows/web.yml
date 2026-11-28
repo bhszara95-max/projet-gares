@@ -1,0 +1,44 @@
+# Construit la version web (pygbag) et la publie sur GitHub Pages à chaque push sur main.
+name: Version web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer pygbag
+        run: pip install pygbag==0.9.3
+      - name: Préparer le dossier web (seulement ce que l'appli lit)
+        run: python scripts/preparer_web.py
+      - name: Construire avec pygbag
+        run: python -m pygbag --build --ume_block 0 --title "Gares de Paris" build/site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site/build/web
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4

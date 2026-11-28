@@ -1,5 +1,7 @@
 # Gares de Paris : flux, évacuation et graphes
 
+**▶ Essayer dans le navigateur : https://bhszara95-max.github.io/projet-gares/** (rien à installer ; le premier chargement prend une vingtaine de secondes)
+
 Projet de théorie des graphes (CY Tech). Il s'agit de modéliser et simuler une « zone commerciale ». Notre adaptation porte sur **les 5 grandes gares de Paris**, chacune vue comme un macro-nœud qui contient son propre graphe interne.
 
 ![Accueil](docs/captures/00_accueil.png)
@@ -62,16 +64,17 @@ docs/           notes pour le rapport, corrections, captures
 
 Les justifications, les complexités et les réponses aux questions du sujet sont dans [`docs/RAPPORT_NOTES.md`](docs/RAPPORT_NOTES.md).
 
-## Version web (lien git)
+## Version web
 
-[pygbag](https://pypi.org/project/pygbag/) permet de faire tourner l'application dans un navigateur. La boucle principale est déjà asynchrone et `main.py` sert de point d'entrée.
+[pygbag](https://pypi.org/project/pygbag/) fait tourner l'application dans un navigateur (Python compilé en WebAssembly). `main.py` sert de point d'entrée et la boucle principale est asynchrone.
+
+À chaque push sur `main`, le workflow `.github/workflows/web.yml` construit la version web et la publie sur GitHub Pages. Pour la tester en local :
 
 ```bash
 pip install pygbag
-pygbag .            # puis publier build/web sur GitHub Pages
+python scripts/preparer_web.py      # build/site : seulement ce que l'appli lit (pas tests/, docs/, scripts/)
+python -m pygbag --ume_block 0 build/site   # puis ouvrir http://localhost:8000 (#debug pour voir les erreurs)
 ```
-
-Cette version web n'a pas encore été testée.
 
 ## Données et crédits
 

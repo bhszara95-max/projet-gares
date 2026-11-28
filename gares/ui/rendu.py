@@ -5,7 +5,7 @@ import math
 from functools import lru_cache
 
 import pygame
-import pygame.gfxdraw as gfx
+from pygame import gfxdraw as gfx
 
 from .. import style
 

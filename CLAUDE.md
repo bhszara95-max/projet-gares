@@ -33,7 +33,8 @@ pytest                                               # tests unitaires
 python scripts/generer_donnees.py                    # régénérer les JSON (lit gares/data/osm/ s'il existe)
 python scripts/extraire_osm.py                       # re-télécharger les données OpenStreetMap (internet)
 python scripts/extraire_osm.py --seine-seule         # recalculer seine_carte.json, sans internet
-pygbag .                                             # version web (GitHub Pages), entrée : main.py
+python scripts/preparer_web.py && python -m pygbag --ume_block 0 build/site   # version web en local (http://localhost:8000)
+                                                     # publiée sur GitHub Pages par .github/workflows/web.yml à chaque push
 ```
 Python 3.11+. Tout le projet est **100 % Python** : pas de JavaScript, pas de HTML écrit à la main.
 > Si une commande change, mets cette section à jour.
@@ -51,7 +52,7 @@ gares/config.py  paramètres (seuils τ, α, θ1, θ2, δ, Δt, vitesse)
 gares/data/osm/  extraits OpenStreetMap : distances.json (positions, distances à pied, règles appliquées),
                  gares.geojson, sources.geojson, seine.geojson, seine_carte.json (Seine prête pour la carte)
 scripts/         extraire_osm.py (osmnx/Overpass) — seul endroit qui touche au réseau ;
-                 generer_donnees.py, valider.py, visualiser.py
+                 generer_donnees.py, valider.py, visualiser.py, preparer_web.py (dossier de la version web)
 assets/          polices (.ttf), pictos, carte de Paris
 tests/           tests pytest du core
 docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
@@ -91,7 +92,11 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 
 ### Git
 - Fais des petits commits, avec des messages clairs en français (`feat:`, `fix:`, `style:`, `data:`, `docs:`).
-- Ne casse jamais la version web (pygbag → GitHub Pages).
+- Ne casse jamais la version web (pygbag → GitHub Pages, https://bhszara95-max.github.io/projet-gares/) :
+  - `main.py` doit garder `import pygame` (sinon pygbag ne charge pas pygame) ;
+  - écrire `from pygame import gfxdraw`, jamais `import pygame.gfxdraw` (pygbag le prend pour un paquet PyPI) ;
+  - l'appli n'importe que la bibliothèque standard et pygame (pas numpy, matplotlib, networkx, osmnx) ;
+  - un nouveau fichier de données lu par l'appli dans `gares/data/osm/` doit être ajouté à `OSM_LUS` dans `scripts/preparer_web.py`.
 
 ## Navigation (à respecter)
 - Accueil = carte de Paris. Clic sur une gare → plan de la gare (animé, raccourcis) → 5 pages : Flux, Incendie, Chemin le plus court / moins encombré / PMR (`PAGES` dans `app.py`).

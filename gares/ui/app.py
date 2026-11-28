@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import sys
 from pathlib import Path
 
 import pygame
@@ -806,7 +807,11 @@ class App:
 
 
 def taille_fenetre() -> tuple[int, int]:
-    """La plus grande fenêtre au format 1440 × 900 qui tient dans l'écran (avec une marge)."""
+    """La plus grande fenêtre au format 1440 × 900 qui tient dans l'écran (avec une marge).
+
+    Dans le navigateur (pygbag), taille logique fixe : la page met le canevas à l'échelle."""
+    if sys.platform == "emscripten":
+        return W, H
     try:
         dw, dh = pygame.display.get_desktop_sizes()[0]
     except Exception:
@@ -817,7 +822,8 @@ def taille_fenetre() -> tuple[int, int]:
 
 async def principal() -> None:
     pygame.init()
-    fenetre = pygame.display.set_mode(taille_fenetre(), pygame.RESIZABLE)
+    web = sys.platform == "emscripten"  # navigateur : taille fixe, la page met à l'échelle
+    fenetre = pygame.display.set_mode(taille_fenetre(), 0 if web else pygame.RESIZABLE)
     app = App(fenetre)
     while app.en_cours:
         app.frame()

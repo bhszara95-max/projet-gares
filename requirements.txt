@@ -4,4 +4,4 @@ matplotlib>=3.8
 pytest>=8
 networkx>=3
 # optionnel : extraction OpenStreetMap -> osmnx geopandas shapely
-# optionnel : version web -> pygbag
+# optionnel : version web -> pygbag (voir scripts/preparer_web.py)
