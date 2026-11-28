@@ -45,8 +45,8 @@ Le site ne montre que ce qu'on manipule. Les justifications (fonctions de coût,
 
 | | |
 |---|---|
-| ![](docs/captures/02_g_flux.png) | ![](docs/captures/03_f_sim.png) |
-| ![](docs/captures/04_z_court.png) | ![](docs/captures/07_incendie_nuit.png) |
+| ![](docs/captures/02_g_flux.png) | ![](docs/captures/04_f_sim.png) |
+| ![](docs/captures/05_z_court.png) | ![](docs/captures/08_incendie_nuit.png) |
 
 ## Organisation
 

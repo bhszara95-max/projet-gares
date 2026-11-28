@@ -50,6 +50,33 @@ class Bouton(Widget):
         R.texte(surf, lab, self.rect.center, style.T_PETIT + 1, coul, style.TEXTE, "center")
 
 
+class Repli(Widget):
+    """En-tête cliquable d'une section repliable (« Réglages avancés ») : trait fin, libellé, chevron."""
+
+    def __init__(self, rect, libelle: str, lire: Callable[[], bool], basculer: Callable[[], None]) -> None:
+        super().__init__(rect)
+        self.libelle, self.lire, self.basculer = libelle, lire, basculer
+        self.angle = 1.0 if lire() else 0.0   # 0 : fermé (chevron →), 1 : ouvert (chevron ↓)
+
+    def maj(self, dt, souris) -> None:
+        super().maj(dt, souris)
+        self.angle += ((1.0 if self.lire() else 0.0) - self.angle) * min(1.0, dt / style.D_SURVOL)
+
+    def evenement(self, e) -> bool:
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.rect.collidepoint(e.pos):
+            self.basculer()
+            return True
+        return False
+
+    def dessiner(self, surf, th) -> None:
+        trait = R.melange(th.panneau, th.texte, .12)
+        pygame.draw.line(surf, trait, (self.rect.x, self.rect.y), (self.rect.right, self.rect.y), 1)
+        coul = R.melange(th.texte_doux, th.texte, self.survol)
+        R.texte(surf, self.libelle.upper(), (self.rect.x, self.rect.centery + 2), style.T_MINI, coul,
+                style.CHIFFRES_GRAS, "midleft")
+        R.chevron(surf, coul, (self.rect.right - 6, self.rect.centery + 2), self.angle * 1.5708, 5, 2)
+
+
 class Interrupteur(Widget):
     def __init__(self, rect, libelle: str, lire: Callable[[], bool], basculer: Callable[[], None]) -> None:
         super().__init__(rect)

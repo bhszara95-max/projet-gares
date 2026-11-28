@@ -22,17 +22,17 @@ from .reponses import carte_reponse
 from .scenario import scenario_gare, scenario_macro
 from .vue_carte import VueCarte
 from .vue_gare import VueGare
-from .widgets import Bouton, Curseur, Segments
+from .widgets import Bouton, Curseur, Repli, Segments
 
 W, H, BARRE, MENU = config.LARGEUR, config.HAUTEUR, config.BARRE, config.MENU
-H_TIMELINE = 64
+H_TIMELINE = 34  # barre fine : position + repères FEU / ALARME
 COLONNE = 320
 
 GROUPES = [("1", "Simulation"), ("2", "Itinéraires")]
 PAGES = [  # clé, titre, groupe, étiquette, description courte
     ("gare", "La gare", "0", "", "Choisissez ce que vous voulez explorer."),
     ("g_flux", "Flux de voyageurs", "1", "Simulation", "Les voyageurs circulent dans la gare ; chaque zone est colorée selon son taux d'occupation."),
-    ("f_sim", "Incendie & évacuation", "1", "Simulation", "Cliquez sur un nœud du plan pour allumer un feu, puis observez l'évacuation."),
+    ("f_sim", "Incendie & évacuation", "1", "Simulation", "Un feu se déclare : la fumée se propage et les voyageurs évacuent par les sorties encore libres."),
     ("z_court", "Chemin le plus court", "2", "Itinéraire", "Cliquez un point de départ sur la carte : le chemin le plus court jusqu'à la gare."),
     ("z_fluide", "Chemin le moins encombré", "2", "Itinéraire", "Cliquez un point de départ sur la carte : le chemin qui évite les zones chargées."),
     ("z_pmr", "Chemin accessible PMR", "2", "Itinéraire", "Cliquez un point de départ sur la carte : un chemin praticable en fauteuil roulant."),
@@ -77,6 +77,8 @@ class App:
         self.carte_iti.mode = "itineraire"
         self.vgare = VueGare(self)
         self.selection = None
+        self.avance_ouvert = False          # section « Réglages avancés » repliée par défaut
+        self.titres_avances: list[tuple[int, str]] = []
         self.accu, self.en_cours, self.glisse_timeline = 0.0, True, False
         self.transition = None
         self.souris = (0, 0)
@@ -195,43 +197,68 @@ class App:
             self.vgare.preparer(plan, self.gare_active)
             self.timeline = pygame.Rect(self.corps.x, plan.bottom + 8, self.corps.w, H_TIMELINE)
             self.colonne = pygame.Rect(plan.right + 16, self.corps.y, COLONNE, plan.h)
+            self._n_widgets_fixes = len(self.widgets)
             self._controles("flux" if p == "g_flux" else "incendie")
 
     def _controles(self, p: str) -> None:
+        """Colonne de droite : au plus 2 boutons et le chiffre clé de la page.
+        Tous les autres réglages vont dans « Réglages avancés », repliée par défaut."""
         c = self.colonne
         x, w, y = c.x + 20, c.w - 40, c.y + 20
-        bw = (w - 8) / 2
-        self.bouton_lecture = Bouton(pygame.Rect(x, y, bw, 40), "Pause" if self.lecture else "Lecture", self._basculer_lecture, principal=True)
-        self.widgets += [self.bouton_lecture, Bouton(pygame.Rect(x + bw + 8, y, bw, 40), "Recommencer", self.reinitialiser)]
-        y += 62
-        self.widgets.append(Curseur(pygame.Rect(x, y, w, 30), "Vitesse (pas / s)", 1, 30, lambda: self.pas_par_seconde,
-                                    lambda v: setattr(self, "pas_par_seconde", v), "{:.0f}", 1))
-        y += 46
+        hw = (w - 16) / 2
+        self.titres_avances = []
+        if p == "flux":  # visibles : Lecture/Pause, Affluence, « Personnes dans la gare »
+            self.bouton_lecture = Bouton(pygame.Rect(x, y, w, 40), "Pause" if self.lecture else "Lecture",
+                                         self._basculer_lecture, principal=True)
+            self.widgets += [self.bouton_lecture,
+                             Curseur(pygame.Rect(x, y + 64, w, 30), "Affluence", .3, 2.5, lambda: self.affluence,
+                                     lambda v: (setattr(self, "affluence", v), self.appliquer()), "× {:.1f}", .1)]
+            self.y_chiffres = y + 124
+            y_repli = y + 206
+        else:  # visibles : Recommencer, « Évacués », « Bloqués » (+ durée à la fin)
+            self.widgets.append(Bouton(pygame.Rect(x, y, w, 40), "Recommencer", self.reinitialiser, principal=True))
+            self.y_chiffres = y + 66
+            y_repli = y + 66 + 3 * 34 + 14
+        self.widgets.append(Repli(pygame.Rect(x, y_repli, w, 30), "Réglages avancés", lambda: self.avance_ouvert,
+                                  self._basculer_avance))
+        if not self.avance_ouvert:
+            return
+        y = y_repli + 46
+        vitesse = lambda r: Curseur(r, "Vitesse (pas / s)", 1, 30, lambda: self.pas_par_seconde,  # noqa: E731
+                                    lambda v: setattr(self, "pas_par_seconde", v), "{:.0f}", 1)
         if p == "flux":
+            self.titres_avances = [(y + 50, "Routage des voyageurs")]
             self.widgets += [
-                Curseur(pygame.Rect(x, y, w, 30), "Affluence", .3, 2.5, lambda: self.affluence,
-                        lambda v: (setattr(self, "affluence", v), self.appliquer()), "× {:.1f}", .1),
-                Segments(pygame.Rect(x, y + 66, w, 34), [("court", "Plus court"), ("fluide", "Moins encombré")],
+                vitesse(pygame.Rect(x, y, w, 30)),
+                Segments(pygame.Rect(x, y + 68, w, 34), [("court", "Plus court"), ("fluide", "Moins encombré")],
                          lambda: self.critere, lambda v: (setattr(self, "critere", v), self.appliquer())),
+                Bouton(pygame.Rect(x, y + 118, w, 36), "Recommencer", self.reinitialiser),
             ]
-            self.y_stats = y + 124
         else:
-            hw = (w - 16) / 2
+            self.bouton_lecture = Bouton(pygame.Rect(x, y - 4, hw, 34), "Pause" if self.lecture else "Lecture",
+                                         self._basculer_lecture)
+            self.titres_avances = [(y + 140, "Information des voyageurs")]
             self.widgets += [
-                Curseur(pygame.Rect(x, y, hw, 30), "α diffusion", .02, .5, lambda: self.params_feu.alpha,
+                self.bouton_lecture,
+                vitesse(pygame.Rect(x + hw + 16, y, hw, 30)),
+                Curseur(pygame.Rect(x, y + 46, hw, 30), "α diffusion", .02, .5, lambda: self.params_feu.alpha,
                         lambda v: self._feu("alpha", v), "{:.2f}", .01),
-                Curseur(pygame.Rect(x + hw + 16, y, hw, 30), "δ retard", 0, 20, lambda: self.params_feu.delta,
+                Curseur(pygame.Rect(x + hw + 16, y + 46, hw, 30), "δ retard", 0, 20, lambda: self.params_feu.delta,
                         lambda v: self._feu("delta", int(v)), "{:.0f}", 1),
-                Curseur(pygame.Rect(x, y + 44, hw, 30), "θ1 enfumé", 5, 90, lambda: self.params_feu.theta1,
+                Curseur(pygame.Rect(x, y + 92, hw, 30), "θ1 enfumé", 5, 90, lambda: self.params_feu.theta1,
                         lambda v: self._feu("theta1", min(v, self.params_feu.theta2 - 5)), "{:.0f}", 1),
-                Curseur(pygame.Rect(x + hw + 16, y + 44, hw, 30), "θ2 bloqué", 10, 100, lambda: self.params_feu.theta2,
+                Curseur(pygame.Rect(x + hw + 16, y + 92, hw, 30), "θ2 bloqué", 10, 100, lambda: self.params_feu.theta2,
                         lambda v: self._feu("theta2", max(v, self.params_feu.theta1 + 5)), "{:.0f}", 1),
-                Segments(pygame.Rect(x, y + 106, w, 34), [("globale", "Info globale"), ("locale", "Info locale")],
+                Segments(pygame.Rect(x, y + 158, w, 34), [("globale", "Info globale"), ("locale", "Info locale")],
                          lambda: self.connaissance, lambda v: (setattr(self, "connaissance", v), self.appliquer())),
-                Bouton(pygame.Rect(x, y + 152, w, 38), "Déclencher l'évacuation", self.evacuer),
+                Bouton(pygame.Rect(x, y + 206, w, 36), "Déclencher l'évacuation", self.evacuer),
             ]
-            self.y_stats = y + 214
-        self.y_titre_routage = y + 48 if p == "flux" else y + 88
+
+    def _basculer_avance(self) -> None:
+        """Ouvre / ferme « Réglages avancés » sans recréer le plan (les particules et la fumée continuent)."""
+        self.avance_ouvert = not self.avance_ouvert
+        del self.widgets[self._n_widgets_fixes:]
+        self._controles("flux" if self.page == "g_flux" else "incendie")
 
     # -- actions ----------------------------------------------------------------------------------
     def reinitialiser(self) -> None:
@@ -277,7 +304,6 @@ class App:
         g, ci = self.macro.g, self.carte_iti
         crit = p[2:]
         ch, _ = ci.itineraires.get(crit, ([], 0))
-        court, _ = ci.itineraires.get("court", ([], 0))
         nd = g.noeuds[ci.depart]
         dep = nd.nom.replace("Paris ", "") if nd.type == "gare" else \
             f"{nd.nom.split(' — ')[0]}, {g.noeuds[nd.extra['gare']].nom.replace('Paris ', '')}"
@@ -293,9 +319,7 @@ class App:
         temps = sum(g.arete(u, v).temps_traversee for u, v in zip(ch, ch[1:]))
         b += [("espace", 6), ("valeur", ("Distance", f"{longueur_chemin(g, ch):.1f} km")),
               ("valeur", ("Durée estimée", f"{temps:.0f} min"))]
-        if crit != "court" and court and abs(longueur_chemin(g, ch) - longueur_chemin(g, court)) > 1e-9:
-            b.append(("valeur", ("Détour / plus court", f"+ {longueur_chemin(g, ch) - longueur_chemin(g, court):.1f} km")))
-        return b
+        return b  # départ, arrivée, trajet, distance, durée : rien d'autre
 
     # -- dessin : cadre -------------------------------------------------------------------------------
     def dessiner_barre(self, surf) -> None:
@@ -437,74 +461,96 @@ class App:
         fond = th.panneau if th.sombre else (255, 255, 255)
         R.rect_arrondi(surf, fond, c, 14, 1 if th.sombre else 2, th.panneau_bord if th.sombre else th.texte)
         x, w = c.x + 20, c.w - 40
-        sc = self.scenario_page
-        sim = sc.sim
-        if self.page == "g_flux":
-            R.texte(surf, "ROUTAGE DES VOYAGEURS", (x, self.y_titre_routage), 10, th.texte_doux, style.CHIFFRES_GRAS)
-            occ = sim.total()
-            lignes = [("Personnes dans la gare", f"{occ:,.0f}"), ("Entrées", f"{sim.compteurs.entres:,.0f}"),
-                      ("Parties en train", f"{sim.compteurs.partis_train:,.0f}")]
-            y = self.y_stats
+        sim = self.scenario_page.sim
+        y = self.y_chiffres
+        if self.page == "g_flux":  # le chiffre clé de la page
+            R.texte(surf, "PERSONNES DANS LA GARE", (x, y), 10, th.texte_doux, style.CHIFFRES_GRAS)
+            R.texte(surf, f"{sim.total():,.0f}".replace(",", " "), (x, y + 16), 34, th.texte, style.TITRE)
+            self._legende(surf, [("texte", "occupation"), (("taux", .1), "< 0,4"), (("taux", .5), "0,4 – 0,8"),
+                                 (("taux", .9), "≥ 0,8")])
         else:
-            R.texte(surf, "INFORMATION DES VOYAGEURS", (x, self.y_titre_routage), 10, th.texte_doux, style.CHIFFRES_GRAS)
-            y = self.y_stats
-            etat = "ÉVACUATION" if sim.evacuation else ("FEU NON DÉTECTÉ" if sim.incendie else "AUCUN FEU")
-            coul = th.haut if sim.evacuation else (th.feu if sim.incendie else th.bas)
-            pill = pygame.Rect(x, y, R.taille_texte(etat, 11, style.CHIFFRES_GRAS)[0] + 18, 22)
-            R.rect_arrondi(surf, coul, pill, 11)
-            R.texte(surf, etat, pill.center, 11, th.sur_accent if not th.sombre else th.texte_inverse, style.CHIFFRES_GRAS, "center")
-            y += 34
             c_ = sim.compteurs
             piege = (sum(sim.bloques.values()) + sum(sim.pieges_couloir.values())) if sim.evacuation else 0
-            lignes = [("Personnes dans la gare", f"{sim.total():,.0f}"), ("Évacuées", f"{c_.evacues:,.0f}"),
-                      ("Bloquées", f"{piege:,.0f}")]
+            lignes = [("Évacués", f"{c_.evacues:,.0f}"), ("Bloqués", f"{piege:,.0f}")]
             if c_.t_fin_evacuation is not None and c_.t_alarme is not None:
                 lignes.append(("Durée d'évacuation", f"{(c_.t_fin_evacuation - c_.t_alarme) * sim.dt:.1f} min"))
-            if not sim.incendie:
-                R.texte(surf, "→ cliquez sur un nœud du plan", (x, c.bottom - 30), 12, th.feu, style.TEXTE)
-        for k, (lab, v) in enumerate(lignes):
-            yy = y + k * 24
-            R.texte(surf, lab, (x, yy), 12, th.texte_doux)
-            R.texte(surf, v.replace(",", " "), (x + w, yy), 13, th.texte, style.CHIFFRES_GRAS, "topright")
-        if self.page == "g_flux":
-            yy = y + len(lignes) * 24 + 18
-            R.texte(surf, "τ = occupation / capacité", (x, yy), 11, th.texte_doux)
-            for k, (lab, t) in enumerate([("< 0,4", .1), ("0,4 – 0,8", .5), ("≥ 0,8", .9)]):
-                cx = x + k * 92
-                R.rect_arrondi(surf, self.couleur_taux(t), pygame.Rect(cx, yy + 24, 16, 9), 3)
-                R.texte(surf, lab, (cx + 22, yy + 19), 11, th.texte, style.CHIFFRES)
+            for k, (lab, v) in enumerate(lignes):
+                yy = y + k * 34
+                R.texte(surf, lab, (x, yy + 4), 13, th.texte_doux)
+                R.texte(surf, v.replace(",", " "), (x + w, yy), 20, th.haut if lab == "Bloqués" and piege > .5 else th.texte,
+                        style.CHIFFRES_GRAS, "topright")
+            if not sim.incendie:  # avant le feu : une seule phrase, au centre du plan
+                self._phrase_centrale(surf, "Cliquez un endroit pour déclencher un feu")
+            else:
+                self._legende(surf, [("feu", "feu"), ("fumee", "fumée"), ("bloque", "bloqué"),
+                                     ("evac", "évacuation"), ("evac_pmr", "évacuation PMR")])
+        for yy, titre in self.titres_avances:
+            R.texte(surf, titre.upper(), (x, yy), 10, th.texte_doux, style.CHIFFRES_GRAS)
         self.dessiner_timeline(surf)
 
+    def _phrase_centrale(self, surf, s: str) -> None:
+        """Une phrase au centre du plan. Un voile léger pâlit le plan derrière, qui reste visible et cliquable."""
+        th = self.theme
+        voile = pygame.Surface(self.vgare.rect.size, pygame.SRCALPHA)
+        voile.fill((*th.fond[:3], 120))
+        surf.blit(voile, self.vgare.rect)
+        tw, thh = R.taille_texte(s, 18, style.TITRE)
+        r = pygame.Rect(0, 0, tw + 48, thh + 26)
+        r.center = self.vgare.rect.center
+        plaque = pygame.Surface(r.size, pygame.SRCALPHA)
+        pygame.draw.rect(plaque, (*th.fond[:3], 225), plaque.get_rect(), border_radius=r.h // 2)
+        surf.blit(plaque, r)
+        R.rect_arrondi(surf, None, r, r.h // 2, 2, th.feu)
+        R.texte(surf, s, r.center, 18, th.texte, style.TITRE, "center")
+
+    def _legende(self, surf, items) -> None:
+        """Légende sur une seule ligne, en haut à gauche du plan (zone vide). items : (symbole, libellé)."""
+        th = self.theme
+        r = self.vgare.rect
+        tailles = [R.taille_texte(lab, 11)[0] for _, lab in items]
+        largeur = sum(t + (8 if sym == "texte" else 30) for (sym, _), t in zip(items, tailles)) + 10
+        boite = pygame.Rect(r.x + 4, r.y + 4, largeur, 26)
+        plaque = pygame.Surface(boite.size, pygame.SRCALPHA)
+        pygame.draw.rect(plaque, (*th.fond[:3], 220), plaque.get_rect(), border_radius=13)
+        surf.blit(plaque, boite)
+        x, y = boite.x + 12, boite.centery
+        for (sym, lab), tw in zip(items, tailles):
+            if sym == "texte":
+                R.texte(surf, lab, (x, y), 11, th.texte_doux, style.TEXTE, "midleft")
+                x += tw + 14
+                continue
+            cx = x + 6
+            if isinstance(sym, tuple):  # pastille d'occupation
+                R.rect_arrondi(surf, self.couleur_taux(sym[1]), pygame.Rect(cx - 7, y - 4, 14, 8), 3)
+            elif sym == "feu":
+                R.disque(surf, th.feu, (cx, y), 5)
+            elif sym == "fumee":
+                R.disque(surf, th.fumee, (cx, y), 6)
+            elif sym == "bloque":
+                for s in (-1, 1):
+                    R.ligne(surf, th.haut, (cx - 5, y - 5 * s), (cx + 5, y + 5 * s), 2.4)
+            elif sym in ("evac", "evac_pmr"):
+                R.chevron(surf, th.evacuation if sym == "evac" else style.PMR, (cx, y), 0, 5, 2.4)
+            R.texte(surf, lab, (cx + 12, y), 11, th.texte, style.TEXTE, "midleft")
+            x = cx + 12 + tw + 18
+
     def dessiner_timeline(self, surf) -> None:
+        """Barre fine : la position dans le temps et les repères FEU / ALARME (glisser pour revenir en arrière)."""
         th = self.theme
         r = self.timeline
-        fond = th.panneau if th.sombre else (255, 255, 255)
-        R.rect_arrondi(surf, fond, r, 12, 1 if th.sombre else 2, th.panneau_bord if th.sombre else th.texte)
         sc = self.scenario_page
-        zone = pygame.Rect(r.x + 150, r.y + 14, r.w - 176, r.h - 28)
+        zone = pygame.Rect(r.x + 8, r.y + 22, r.w - 16, 3)
         self.zone_timeline = zone
-        t_min = sc.sim.t * sc.sim.dt
-        R.texte(surf, f"TEMPS  {int(t_min):02d}:{int(t_min * 60) % 60:02d}", (r.x + 20, r.y + 14), 10, th.texte_doux, style.CHIFFRES_GRAS)
-        R.texte(surf, "glisser pour revenir" if sc.au_present else "◀ dans le passé", (r.x + 20, r.y + 32), 11,
-                th.texte_doux if sc.au_present else th.accent_2, style.TEXTE)
+        R.rect_arrondi(surf, R.melange(th.fond, th.texte, .14 if th.sombre else .2), zone, 2)
         n = len(sc.series)
-        m = max(sc.series) or 1
-        pts = [(zone.x + zone.w * i / max(1, n - 1), zone.bottom - zone.h * v / m) for i, v in enumerate(sc.series)]
-        if len(pts) > 1:
-            pas = max(1, len(pts) // 400)
-            pts = pts[::pas] + [pts[-1]]
-            couche = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
-            R.polygone(couche, (*th.accent_2, 40), [(zone.x, zone.bottom)] + pts + [(pts[-1][0], zone.bottom)])
-            surf.blit(couche, (0, 0))
-            R.polyligne(surf, th.accent_2, pts, 2)
-        for j, (t, lab) in enumerate(sc.evenements):
+        for t, lab in sc.evenements:
             ex = zone.x + zone.w * (t - sc.historique[0]["t"]) / max(1, n - 1)
             coul = th.feu if lab == "feu" else th.haut
-            pygame.draw.line(surf, coul, (ex, zone.y - 4), (ex, zone.bottom), 2)
-            R.texte(surf, lab.upper(), (ex + 4, zone.y - 4 + (j % 2) * 13), 9, coul, style.CHIFFRES_GRAS)
+            pygame.draw.line(surf, coul, (ex, zone.y - 7), (ex, zone.bottom + 5), 2)
+            R.texte(surf, lab.upper(), (ex, zone.y - 9), 9, coul, style.CHIFFRES_GRAS, "midbottom")
         px = zone.x + zone.w * sc.index / max(1, n - 1)
-        pygame.draw.line(surf, th.texte, (px, zone.y - 6), (px, zone.bottom + 4), 2)
-        R.disque(surf, th.accent, (px, zone.bottom + 4), 6)
+        R.disque(surf, th.accent, (px, zone.centery), 7)
+        R.cercle(surf, th.texte if not th.sombre else th.fond, (px, zone.centery), 7, 2)
 
     def dessiner_gare(self, surf) -> None:
         """Page d'une gare : son plan, en grand et animé, avec des raccourcis vers les 5 pages."""
@@ -512,10 +558,7 @@ class App:
         n = self.macro.g.noeuds[self.gare_active]
         x0, y0 = self.contenu.x + 28, self.contenu.y + 18
         R.texte(surf, n.nom.replace("Paris ", ""), (x0, y0 + 4), 30, th.texte, style.TITRE)
-        g = self.sc_flux[self.gare_active].g
-        R.texte(surf, f"Plan de la gare · {len(g.noeuds)} nœuds · {len(g.aretes)} couloirs · {len(g.sorties())} sorties",
-                (x0 + 1, y0 + 46), 13, th.texte_doux)
-        self.vgare.dessiner(surf)
+        self.vgare.dessiner(surf)  # plan neutre : seulement les noms des quais et des sorties
         # raccourcis
         self.liens_cartes = []
         x, y = self.corps.x, self.corps.y - 8
@@ -532,12 +575,6 @@ class App:
             R.texte(surf, lab, (r.x + 42, r.centery), 13, th.texte, ancre="midleft")
             self.liens_cartes.append((r, cle))
             x += w + 10
-        lx, ly = self.corps.x + 6, self.corps.bottom - 24
-        R.texte(surf, "occupation", (lx, ly), 11, th.texte_doux)
-        for k, (lab, t) in enumerate([("< 0,4", .1), ("0,4 – 0,8", .5), ("≥ 0,8", .9)]):
-            cx = lx + 80 + k * 92
-            R.rect_arrondi(surf, self.couleur_taux(t), pygame.Rect(cx, ly + 4, 14, 8), 3)
-            R.texte(surf, lab, (cx + 20, ly), 11, th.texte, style.CHIFFRES)
 
     def _icone(self, surf, kind: str, c, petit: bool = False) -> None:
         th = self.theme
@@ -552,7 +589,7 @@ class App:
             R.disque(surf, (255, 210, 110), (x, y + 5), 4)
             R.polygone(surf, th.feu, [(x - 7, y), (x, y - 13), (x + 7, y)])
         else:
-            coul = {"court": th.accent_2, "fluide": th.accent, "pmr": (196, 132, 252)}[kind]
+            coul = {"court": th.accent_2, "fluide": th.accent, "pmr": style.PMR}[kind]
             R.polyligne(surf, coul, [(x - 11, y + 8), (x - 3, y - 2), (x + 4, y + 4), (x + 11, y - 8)], 3.5)
             R.disque(surf, th.texte, (x - 11, y + 8), 3)
             R.disque(surf, th.texte, (x + 11, y - 8), 3)
@@ -823,24 +860,33 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     app.carte.survol = None
     app.souris = (0, 0)
     app.ouvrir_gare("GARE_ST_LAZARE", app.carte.pos["GARE_ST_LAZARE"])
-    for k, page in enumerate(ORDRE):
+    anim(40)
+    snap("01_gare")
+    app.aller("g_flux")
+    anim(40)
+    snap("02_g_flux")
+    app.aller("f_sim")
+    anim(40)
+    snap("03_f_avant_feu")
+    sc = app.scenario_page
+    sc.allumer("LAZ_M2", app.params_feu)
+    while not sc.sim.evacuation:
+        sc.avancer()
+    for _ in range(4):
+        sc.avancer()
+    app.pas_par_seconde = 1
+    anim(30)
+    snap("04_f_sim")
+    app.pas_par_seconde = config.PAS_PAR_SECONDE
+    for k, page in enumerate(("z_court", "z_fluide", "z_pmr")):
         app.aller(page)
-        if page == "f_sim":
-            app.scenario_page.allumer("LAZ_M2", app.params_feu)
-            sc = app.scenario_page
-            while not sc.sim.evacuation:
-                sc.avancer()
-            for _ in range(4):
-                sc.avancer()
-            app.pas_par_seconde = 1
-        anim(30)
-        snap(f"{k + 1:02d}_{page}")
-        app.pas_par_seconde = config.PAS_PAR_SECONDE
+        anim(40)
+        snap(f"{k + 5:02d}_{page}")
     app.theme_idx = 0
     app.aller("f_sim")
     anim(20)
-    snap("07_incendie_nuit")
+    snap("08_incendie_nuit")
     app.accueil()
     anim(40)
-    snap("08_accueil_nuit")
+    snap("09_accueil_nuit")
     return fichiers

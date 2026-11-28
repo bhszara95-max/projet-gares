@@ -89,6 +89,9 @@ THEMES = [NUIT, SIGNALETIQUE]
 # palette alternative pour le mode daltonien (Okabe-Ito : bleu ciel / jaune / vermillon)
 DALTONIEN = (hexa("#56B4E9"), hexa("#F0E442"), hexa("#D55E00"))
 
+# chemin / évacuation accessibles PMR (identique dans les deux thèmes)
+PMR = hexa("#C484FC")
+
 # couleurs des lignes de transport (vue carte)
 LIGNES = {"metro": hexa("#9B6BFF"), "RER": hexa("#3D8BFF"), "bus": hexa("#2EC48A"),
           "marche": hexa("#8C9BB0"), "correspondance": hexa("#8C9BB0")}
@@ -99,3 +102,4 @@ T_ENORME, T_TITRE, T_SOUS_TITRE, T_TEXTE, T_PETIT, T_MINI = 44, 26, 17, 14, 12, 
 # durées (secondes)
 D_TRANSITION = 0.9
 D_SURVOL = 0.15
+D_ITINERAIRE = 0.3   # fondu quand on change de départ (pages Chemin)

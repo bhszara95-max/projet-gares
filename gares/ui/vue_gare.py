@@ -11,10 +11,12 @@ from ..core.flux import SORTIE
 from . import rendu as R
 from .particules import Particules
 
-PERSONNES_PAR_POINT = 3
+PERSONNES_PAR_POINT = 6  # 1 particule ≈ 6 personnes (deux fois moins de particules qu'avant)
 
 
 class VueGare:
+    """Une page = une idée : selon la page, le plan montre l'occupation (Flux) ou reste neutre
+    (vue de la gare, Incendie : seuls le feu, la fumée, les blocages et l'évacuation ressortent)."""
     def __init__(self, app) -> None:
         self.app = app
         self.particules = Particules()
@@ -26,6 +28,18 @@ class VueGare:
     @property
     def sc(self):
         return self.app.scenario_page
+
+    @property
+    def neutre(self) -> bool:
+        """Pas de couleurs d'occupation : vue de la gare et page Incendie."""
+        return self.app.page != "g_flux"
+
+    def couleur(self, taux: float):
+        """Couleur d'occupation (page Flux) ou gris neutre (autres pages)."""
+        th = self.app.theme
+        if self.neutre:
+            return R.melange(th.fond, th.texte, .42 if th.sombre else .5)
+        return self.app.couleur_taux(taux)
 
     def preparer(self, rect: pygame.Rect, gare_id: str) -> None:
         self.rect, self.gare_id = rect, gare_id
@@ -75,27 +89,18 @@ class VueGare:
         surf.fill(th.fond, self.rect)
         if th.sombre:
             R.lueur(surf, th.fond_2, self.rect.center, max(self.rect.size) * .7, 1.0)
-            self._grille(surf)
-        else:
-            self._grille(surf)
         # couloirs
         for i, a in enumerate(g.aretes):
             self._arete(surf, i, a)
-        self.particules.dessiner(surf, self.geometrie, lambda i: app.couleur_taux(g.aretes[i].taux), 2.4, th.lueur, th)
+        if app.page != "f_sim":  # Incendie : on ne montre que feu, fumée, blocages et évacuation
+            self.particules.dessiner(surf, self.geometrie, lambda i: self.couleur(g.aretes[i].taux), 2.4,
+                                     th.lueur and not self.neutre, th)
         self._fumee(surf)
         self._evacuation(surf)
         for v, n in g.noeuds.items():
             self._noeud(surf, v, n)
         self._feu(surf)
         surf.set_clip(clip)
-
-    def _grille(self, surf) -> None:
-        th = self.app.theme
-        c = R.melange(th.fond, th.texte, .05 if th.sombre else .07)
-        for x in range(self.rect.x, self.rect.right, 40):
-            pygame.draw.line(surf, c, (x, self.rect.y), (x, self.rect.bottom))
-        for y in range(self.rect.y, self.rect.bottom, 40):
-            pygame.draw.line(surf, c, (self.rect.x, y), (self.rect.right, y))
 
     def _arete(self, surf, i, a) -> None:
         th, app = self.app.theme, self.app
@@ -117,10 +122,11 @@ class VueGare:
             for k in range(int(L / 26)):
                 s = (k * 26 + self.t * 20) % L
                 R.chevron(surf, bord, (p[0] + ux * s, p[1] + uy * s), math.atan2(uy, ux), 4, 1.6)
-        c = app.couleur_taux(a.taux)
         if a.statut == "bloqué":
-            c = th.haut
-        R.ligne(surf, R.melange(base, c, .85), p, q, 2.2)
+            R.ligne(surf, th.haut, p, q, 2.6)
+        elif not self.neutre:
+            R.ligne(surf, R.melange(base, app.couleur_taux(a.taux), .85), p, q, 2.2)
+        c = th.haut if a.statut == "bloqué" else self.couleur(a.taux)
         if a.sens == "unique":
             for s in (.35, .65):
                 R.chevron(surf, th.texte, (p[0] + ux * L * s, p[1] + uy * L * s), math.atan2(uy, ux), 6, 2.4)
@@ -155,7 +161,7 @@ class VueGare:
         th, app = self.app.theme, self.app
         p = self.pos[v]
         forme, w, h = self._taille(n)
-        c = app.couleur_taux(n.taux)
+        c = self.couleur(n.taux)
         bloque = n.statut == "bloqué"
         enfume = n.statut == "enfumé"
         encre = th.texte if th.sombre else th.arrondissement_bord
@@ -168,20 +174,14 @@ class VueGare:
             R.rect_arrondi(surf, coul, r, 6)
             R.texte(surf, "SORTIE", (r.centerx, r.centery + 1), 10, th.texte_inverse if th.sombre or self.sc.sim.evacuation else (255, 255, 255),
                     style.CHIFFRES_GRAS, "center")
-            src = n.extra.get("connecte_a", "")
-            mg = self.app.macro.g
-            if src in mg.noeuds and mg.noeuds[src].type == "source":
-                R.picto(surf, mg.noeuds[src].extra["type_source"], (r.right + 14, r.centery), 20, th)
-            elif src in mg.noeuds:
-                R.disque(surf, th.accent, (r.right + 14, r.centery), 9)
             if bloque:
                 R.hachures(surf, th.haut, r, 6, 2)
             self._label(surf, n.nom, (p[0], r.bottom + 6), sortie=True)
             if self.survol == v:
                 R.rect_arrondi(surf, None, r.inflate(8, 8), 9, 2, th.accent_2)
             return
-        # lueur d'occupation
-        if th.lueur and not bloque:
+        # lueur d'occupation (page Flux seulement)
+        if th.lueur and not bloque and not self.neutre:
             R.lueur(surf, c, p, (w if forme != "pilule" else 70) * 1.9, .35 + .4 * n.taux)
         if forme == "pilule":
             r = pygame.Rect(0, 0, w, h)
@@ -193,10 +193,8 @@ class VueGare:
                 R.rect_arrondi(surf, None, r, h // 2, 2, c)
             else:
                 R.rect_arrondi(surf, c, r, h // 2, 3, encre)
-            R.texte(surf, n.nom.upper()[:24], (r.centerx, r.centery - 6), 11, th.texte if th.sombre else (255, 255, 255),
+            R.texte(surf, n.nom.upper()[:24], r.center, 11, th.texte if th.sombre else (255, 255, 255),
                     style.TITRE, "center")
-            R.texte(surf, f"{n.occupation:.0f} / {n.capacite_max}", (r.centerx, r.centery + 9), 10,
-                    th.texte_doux if th.sombre else (255, 255, 255), style.CHIFFRES, "center")
             zone = r
         elif forme == "carre":
             r = pygame.Rect(0, 0, w, w)
@@ -205,7 +203,6 @@ class VueGare:
             if th.sombre:
                 R.rect_arrondi(surf, c, r.inflate(-14, -14), 3)
             zone = r
-            self._label(surf, n.nom, (p[0], r.bottom + 5))
         else:
             if th.sombre:
                 R.disque(surf, th.panneau, p, w)
@@ -218,12 +215,7 @@ class VueGare:
             if n.type == "sanitaire":
                 R.texte(surf, "WC", p, 9, th.texte_inverse if not th.sombre else th.texte, style.CHIFFRES_GRAS, "center")
             zone = pygame.Rect(p[0] - w, p[1] - w, 2 * w, 2 * w)
-            self._label(surf, n.nom, (p[0], p[1] + w + 5))
-        if not n.capteur_fumee:  # capteur absent
-            q = (zone.right - 2, zone.top + 2)
-            R.disque(surf, th.panneau, q, 7)
-            R.cercle(surf, th.texte_doux, q, 7, 1)
-            R.ligne(surf, th.texte_doux, (q[0] - 4, q[1] - 4), (q[0] + 4, q[1] + 4), 1.6)
+        # noms (hors quais et sorties) et capteurs : seulement au survol, dans l'infobulle
         if enfume:
             if forme == "pilule":
                 R.rect_arrondi(surf, None, zone.inflate(14, 14), 26, 2, th.fumee)
@@ -231,14 +223,12 @@ class VueGare:
                 R.cercle(surf, th.fumee, p, max(w, h) * .75 + 8, 2)
         if bloque:
             R.hachures(surf, th.haut, zone.inflate(6, 6), 6, 2)
-            R.texte(surf, "BLOQUÉ", (p[0], zone.top - 10), 10, th.haut, style.CHIFFRES_GRAS, "center")
         piege = self.sc.sim.bloques.get(v, 0)
         if piege > 0.5 and self.sc.sim.evacuation:
             if forme == "pilule":
                 R.rect_arrondi(surf, None, zone.inflate(18, 18), 28, 2, th.haut)
             else:
                 R.cercle(surf, th.haut, p, max(w, h) * .7 + 12 + 3 * math.sin(self.t * 8), 2)
-            R.texte(surf, f"⚠ {piege:.0f}", (zone.right + 6, zone.top - 6), 12, th.haut, style.CHIFFRES_GRAS, "midleft")
         if self.survol == v or self.app.selection == v:
             if forme == "pilule":
                 R.rect_arrondi(surf, None, zone.inflate(10, 10), 24, 2, th.accent_2)
@@ -300,7 +290,7 @@ class VueGare:
         if not sim.evacuation or not sim.tables:
             return
         th = self.app.theme
-        for pmr, coul in ((False, th.evacuation), (True, (196, 132, 252))):
+        for pmr, coul in ((False, th.evacuation), (True, style.PMR)):
             table = sim.tables.get((SORTIE, pmr))
             if not table:
                 continue
@@ -321,19 +311,6 @@ class VueGare:
                     if th.lueur:
                         R.lueur(surf, coul, c, 10, .5)
                     R.chevron(surf, coul, c, ang, 6, 2.6)
-
-    def _entete(self, surf) -> None:
-        th = self.app.theme
-        g = self.sc.g
-        nom = self.app.macro.g.noeuds[self.gare_id].nom
-        x, y = self.rect.x + 28, self.rect.y + 22
-        R.texte(surf, "← CARTE   ÉCHAP", (x, y), 11, th.texte_doux, style.CHIFFRES_GRAS)
-        R.texte(surf, nom.upper(), (x, y + 18), style.T_ENORME, th.texte, style.TITRE)
-        R.texte(surf, f"graphe interne · {len(g.noeuds)} nœuds · {len(g.aretes)} arêtes", (x + 2, y + 72), 13,
-                th.texte_doux, style.TEXTE)
-        if self.app.mode_feu and not self.sc.sim.incendie:
-            R.texte(surf, "MODE INCENDIE — cliquez sur un nœud pour déclencher un feu", (self.rect.centerx, self.rect.bottom - 28),
-                    13, th.feu, style.CHIFFRES_GRAS, "center")
 
     # -- interactions ----------------------------------------------------------------------------
     def element_sous(self, pos):
@@ -369,13 +346,20 @@ class VueGare:
         g, el = self.sc.g, self.survol
         if el is None:
             return None
-        if isinstance(el, int):
+        page = self.app.page
+        if isinstance(el, int):  # couloir : seulement ce qui concerne la page
             a = g.aretes[el]
-            return [f"{a.type_passage.replace('_', ' ')} · {g.noeuds[a.source].nom} ↔ {g.noeuds[a.cible].nom}"[:60],
-                    f"capacité  {a.capacite_max:.0f} pers/min", f"flux      {a.flux / self.sc.sim.dt:.0f} pers/min",
-                    f"τ         {a.taux * 100:.0f} %", f"longueur  {a.longueur:.0f} m · largeur {a.largeur} m",
-                    f"PMR {'oui' if a.pmr else 'non'} · {a.sens} · {a.statut}"]
+            titre = f"{a.type_passage.replace('_', ' ')} · {g.noeuds[a.source].nom} ↔ {g.noeuds[a.cible].nom}"[:60]
+            if page == "g_flux":
+                return [titre, f"flux      {a.flux / self.sc.sim.dt:.0f} / {a.capacite_max:.0f} pers/min",
+                        f"τ         {a.taux * 100:.0f} %"]
+            if page == "f_sim":
+                return [titre, f"statut    {a.statut}", f"PMR       {'oui' if a.pmr else 'non'}"]
+            return [titre, f"longueur  {a.longueur:.0f} m · PMR {'oui' if a.pmr else 'non'}"]
         n = g.noeuds[el]
-        return [n.nom, f"type       {n.type}", f"occupation {n.occupation:.0f} / {n.capacite_max}",
-                f"τ          {n.taux * 100:.0f} %", f"fumée      {n.niveau_fumee:.0f} / 100 · {n.statut}",
-                f"capteur    {'oui' if n.capteur_fumee else 'non (retard δ)'}"]
+        if page == "g_flux":
+            return [n.nom, f"occupation {n.occupation:.0f} / {n.capacite_max}", f"τ          {n.taux * 100:.0f} %"]
+        if page == "f_sim":
+            return [n.nom, f"fumée      {n.niveau_fumee:.0f} / 100 · {n.statut}",
+                    f"capteur    {'oui' if n.capteur_fumee else 'non (retard δ)'}"]
+        return [n.nom, f"{n.type}"]

@@ -97,6 +97,11 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 - Accueil = carte de Paris. Clic sur une gare → plan de la gare (animé, raccourcis) → 5 pages : Flux, Incendie, Chemin le plus court / moins encombré / PMR (`PAGES` dans `app.py`).
 - Le site ne contient QUE l'interactif. Explications, JSON, section 4 = rapport papier (`docs/RAPPORT_NOTES.md`), pas de page pour ça.
 - Chaque page ne montre QUE les contrôles utiles à sa consigne. Pas de détails non pertinents.
+- **Une page = une seule idée.** Ce dont la page ne parle pas est caché ou très pâle ; les détails n'apparaissent qu'au survol (infobulle adaptée à la page) ; les réglages secondaires vont dans « Réglages avancés » (widget `Repli`, replié par défaut).
+  - Plans de gare : pas de quadrillage ni de chiffres permanents ; seuls les quais et les sorties ont un nom visible. Couleurs d'occupation **uniquement** sur Flux (`VueGare.neutre`). Sur la vue de la gare et sur Incendie, le plan reste gris.
+  - Colonne de droite : au plus 2 boutons et le chiffre clé de la page (Flux : Lecture/Pause, Affluence, « Personnes dans la gare » ; Incendie : Recommencer, « Évacués », « Bloqués », et la durée à la fin).
+  - Timeline : une barre fine (la position et les repères FEU / ALARME). Légende : une seule ligne, en haut à gauche du plan.
+  - Pages Chemin : seuls le chemin de la page, ses particules et ses pastilles ressortent. Seules les gares de départ et d'arrivée ont une étiquette (le nom seul), et seul le picto du départ est en grand. Fondu de `style.D_ITINERAIRE` (0,3 s) au changement de départ.
 - Ajouter une page : une entrée dans `PAGES`, une branche dans `construire()` et `vue_active()`.
 - Résolution logique 1440 × 900, mise à l'échelle automatique de la fenêtre : dessine toujours en coordonnées logiques.
 - Sous Windows, l'environnement Python est dans `C:\venvs\gares` (hors OneDrive) : `C:\venvs\gares\Scripts\python -m gares`.

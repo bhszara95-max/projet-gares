@@ -24,7 +24,7 @@ NUMEROS = {"Louvre": 1, "Bourse": 2, "Temple": 3, "Hôtel-de-Ville": 4, "Panthé
            "Palais-Bourbon": 7, "Élysée": 8, "Opéra": 9, "Enclos-St-Laurent": 10, "Popincourt": 11, "Reuilly": 12,
            "Gobelins": 13, "Observatoire": 14, "Vaugirard": 15, "Passy": 16, "Batignolles-Monceau": 17,
            "Butte-Montmartre": 18, "Buttes-Chaumont": 19, "Ménilmontant": 20}
-COULEURS_CRITERES = {"court": "accent_2", "fluide": "accent", "pmr": (196, 132, 252)}
+COULEURS_CRITERES = {"court": "accent_2", "fluide": "accent", "pmr": style.PMR}
 RAYON_COURONNE = 50
 DECALAGE_BADGE_MARCHE = 96  # px : la pastille « à pied » est posée à côté du trait, pas dessus
 MENTION_OSM = "© contributeurs OpenStreetMap"
@@ -64,6 +64,8 @@ class VueCarte:
         self.arrivee: str | None = None
         self.itineraires: dict[str, tuple[list[str], float]] = {}
         self.anim_iti = 0.0
+        self.anciens: dict[str, list[tuple[float, float]]] = {}   # tracé précédent, en fondu (changement de départ)
+        self.traces: dict[str, list[tuple[float, float]]] = {}    # tracé affiché
         self.mode = "accueil"  # accueil | itineraire | zone
         self.criteres_affiches: list[str] | None = None
 
@@ -106,6 +108,7 @@ class VueCarte:
                 pts = [p0, p2]
             self.geo.append(pts)
         self.cle_fond = None
+        self.traces, self.anciens = {}, {}
 
     def proj(self, lon: float, lat: float) -> tuple[float, float]:
         return (self.cx + (lon - self.lon0) * self.k * self.echelle, self.cy - (lat - self.lat0) * self.echelle)
@@ -149,12 +152,6 @@ class VueCarte:
             R.polygone(s, th.arrondissement, pts, th.epaisseur_bord if not th.sombre else 1, th.arrondissement_bord)
         for nom, pts in polys:
             R.polygone(s, None, pts, th.epaisseur_bord, th.arrondissement_bord)
-        for nom, pts in polys:  # numéros d'arrondissement
-            cx = sum(p[0] for p in pts) / len(pts)
-            cy = sum(p[1] for p in pts) / len(pts)
-            num = NUMEROS.get(nom, 0)
-            R.texte(s, f"{num}{'er' if num == 1 else 'e'}", (cx, cy), 13, R.melange(th.arrondissement, th.texte, .28),
-                    style.CHIFFRES, "center")
         if th.sombre:  # vignette
             v = pygame.Surface(self.rect.size, pygame.SRCALPHA)
             for k in range(14):
@@ -166,7 +163,7 @@ class VueCarte:
     # -- mise à jour ----------------------------------------------------------------------
     def maj(self, dt: float) -> None:
         self.t += dt
-        self.anim_iti = min(1.0, self.anim_iti + dt * 1.2)
+        self.anim_iti = min(1.0, self.anim_iti + dt / style.D_ITINERAIRE)
         sim = self.app.macro.sim
         debits = {}
         pps = self.app.pas_par_seconde if self.app.lecture else 0
@@ -176,7 +173,29 @@ class VueCarte:
         self.particules.maj(dt, debits, 1.0 if self.app.lecture else 0.0)
 
     # -- dessin ------------------------------------------------------------------------------
+    def aretes_chemin(self) -> set[int]:
+        """Indices des connexions du (des) chemin(s) affiché(s)."""
+        g = self.app.macro.g
+        res = set()
+        for crit, (chemin, _) in self.itineraires.items():
+            if self.criteres_affiches is None or crit in self.criteres_affiches:
+                for u, v in zip(chemin, chemin[1:]):
+                    res |= {j for j, a in enumerate(g.aretes) if {a.source, a.cible} == {u, v}}
+        return res
+
+    def gares_etiquetees(self) -> set[str]:
+        """Itinéraire : seules les gares de départ et d'arrivée gardent leur étiquette."""
+        g = self.app.macro.g
+        res = {self.arrivee} if self.arrivee else set()
+        if self.depart:
+            n = g.noeuds[self.depart]
+            res.add(self.depart if n.type == "gare" else n.extra["gare"])
+        return res
+
     def dessiner(self, surf: pygame.Surface) -> None:
+        if self.mode == "itineraire":
+            self._dessiner_itineraire(surf)
+            return
         th, app = self.app.theme, self.app
         g = app.macro.g
         clip = surf.get_clip()
@@ -240,6 +259,69 @@ class VueCarte:
                         th.fond, style.TEXTE, "bottomright", alpha=235)
         surf.set_clip(clip)
 
+    def _dessiner_itineraire(self, surf: pygame.Surface) -> None:
+        """Pages Chemin : seul le chemin de la page ressort ; tout le reste est pâle, fin et sans détail."""
+        th, app = self.app.theme, self.app
+        g = app.macro.g
+        clip = surf.get_clip()
+        surf.set_clip(self.rect)
+        surf.blit(self._fond(th), self.rect.topleft)
+        pale = R.melange(th.arrondissement, th.texte, .2 if th.sombre else .3)
+        chemin = self.aretes_chemin()
+        for i, pts in enumerate(self.geo):  # toutes les connexions : trait très pâle et fin
+            if i not in chemin:
+                R.polyligne(surf, pale, pts, 1.5)
+        # particules seulement sur le chemin
+        sauv = self.particules.liste
+        self.particules.liste = {k: v for k, v in sauv.items() if k[0] in chemin}
+        self.particules.dessiner(surf, self.geometrie, lambda i: app.couleur_taux(g.aretes[i].taux), 2.0, th.lueur, th)
+        self.particules.liste = sauv
+        self._itineraires(surf)
+        for i in sorted(chemin):  # pastilles des lignes empruntées
+            a = g.aretes[i]
+            if a.extra.get("ligne"):
+                p, _ = R.point_sur(self.geo[i], .5)
+                if a.type_passage == "marche":
+                    q = _cote(self.geo[i], p, DECALAGE_BADGE_MARCHE)
+                    R.pointilles(surf, th.texte_doux, p, q, 1.5, 3, 3)
+                    p = q
+                self._badge(surf, a, p)
+        # sources : le départ en grand, les autres en petits points (picto au survol)
+        for v, n in g.noeuds.items():
+            if n.type != "source":
+                continue
+            p = self.pos[v]
+            if v == self.depart:
+                R.cercle(surf, th.accent_2, p, 22, 3)
+                R.picto(surf, n.extra["type_source"], p, 30, th)
+            elif self.survol == v:
+                R.picto(surf, n.extra["type_source"], p, 22, th)
+            else:
+                R.disque(surf, pale, p, 4)
+        # gares : départ et arrivée avec étiquette, les autres en petits points pâles
+        etiquetees = self.gares_etiquetees()
+        sur_chemin = {x for i in chemin for x in (g.aretes[i].source, g.aretes[i].cible)}
+        coul_chemin = COULEURS_CRITERES[(self.criteres_affiches or ["court"])[0]]
+        coul_chemin = getattr(th, coul_chemin) if isinstance(coul_chemin, str) else coul_chemin
+        for v, n in g.noeuds.items():
+            if n.type != "gare":
+                continue
+            if v in etiquetees:
+                self._gare(surf, v, n)
+            else:  # gare traversée : point à la couleur du chemin ; autre gare : petit point pâle
+                p = self.pos[v]
+                if v in sur_chemin:
+                    R.disque(surf, th.fond if th.sombre else (255, 255, 255), p, 8)
+                    R.cercle(surf, coul_chemin, p, 8, 3)
+                else:
+                    R.disque(surf, pale, p, 7 if self.survol != v else 9)
+                if self.survol == v:
+                    R.cercle(surf, th.accent_2, p, 13, 2)
+        if self.mention_osm:
+            R.etiquette(surf, MENTION_OSM, (self.rect.right - 12, self.rect.bottom - 8), 11, th.texte_doux,
+                        th.fond, style.TEXTE, "bottomright", alpha=235)
+        surf.set_clip(clip)
+
     def _gare_survolee(self) -> str | None:
         g = self.app.macro.g
         if isinstance(self.survol, str):
@@ -278,18 +360,22 @@ class VueCarte:
             R.cercle(surf, th.arrondissement_bord, p, 24, 3)
         if self.survol == v or v in (self.depart, self.arrivee) or (self.mode == "zone" and v == app.gare_active):
             R.cercle(surf, th.accent_2, p, 29, 3)
-        # étiquette
+        # étiquette (pages Chemin : seulement le nom, l'occupation n'est pas le sujet)
         sx, sy = ETIQUETTE[v]
         nom = n.nom.replace("Paris ", "").upper()
+        avec_occupation = self.mode != "itineraire"
         w1, h1 = R.taille_texte(nom, 15, style.TITRE)
         info = f"{tau * 100:4.0f} %  ·  {n.occupation:,.0f}".replace(",", " ")
-        w2, _ = R.taille_texte(info, 11, style.CHIFFRES)
-        w = max(w1, w2) + 22
-        r = pygame.Rect(0, 0, w, 46)
+        w2 = R.taille_texte(info, 11, style.CHIFFRES)[0] if avec_occupation else 0
+        w = max(w1, w2) + (22 if avec_occupation else 24)
+        r = pygame.Rect(0, 0, w, 46 if avec_occupation else 30)
         ox = 36 + w / 2 if sx > 0 else -(36 + w / 2)
         r.center = (round(p[0] + ox), round(p[1] + sy * 40))
         fond = th.panneau if th.sombre else (255, 255, 255)
         R.rect_arrondi(surf, fond, r, 10, 2 if not th.sombre else 1, th.panneau_bord if th.sombre else th.texte)
+        if not avec_occupation:
+            R.texte(surf, nom, r.center, 15, th.texte, style.TITRE, "center")
+            return
         bande = pygame.Rect(r.x, r.y, 5, r.h)
         R.rect_arrondi(surf, c, bande.inflate(0, -14).move(6, 0), 2)
         R.texte(surf, nom, (r.x + 16, r.y + 6), 15, th.texte, style.TITRE)
@@ -301,6 +387,13 @@ class VueCarte:
         th = self.app.theme
         g = self.app.macro.g
         affiches = [(c, v) for c, v in self.itineraires.items() if self.criteres_affiches is None or c in self.criteres_affiches]
+        e = R.ease_out(self.anim_iti)
+        if e < 1:  # changement de départ : l'ancien tracé s'efface pendant que le nouveau se dessine
+            for crit, pts in self.anciens.items():
+                if (self.criteres_affiches is None or crit in self.criteres_affiches) and len(pts) > 1:
+                    coul = COULEURS_CRITERES[crit]
+                    coul = getattr(th, coul) if isinstance(coul, str) else coul
+                    R.polyligne(surf, R.melange(coul, th.arrondissement, e), pts, 4)
         for k, (crit, (chemin, cout)) in enumerate(affiches):
             if not chemin:
                 continue
@@ -312,7 +405,8 @@ class VueCarte:
                 i = next(j for j, a in enumerate(g.aretes) if {a.source, a.cible} == {u, v})
                 pts = self.geo[i] if g.aretes[i].source == u else self.geo[i][::-1]
                 pts_tot += _decaler(pts, decal)
-            n = max(2, int(len(pts_tot) * R.ease_out(self.anim_iti)))
+            self.traces[crit] = pts_tot
+            n = max(2, int(len(pts_tot) * e))
             R.polyligne(surf, th.fond if th.sombre else (255, 255, 255), pts_tot[:n], 7)
             R.polyligne(surf, coul, pts_tot[:n], 4)
             for s in [(self.t * .25 + j / 6) % 1 for j in range(6)]:
@@ -341,6 +435,8 @@ class VueCarte:
                 continue
             if math.dist(p, pos) < (26 if n.type == "gare" else 13):
                 return v
+        if self.mode == "itineraire":  # les connexions pâles ne réagissent pas au survol
+            return None
         for i, pts in enumerate(self.geo):
             for a, b in zip(pts, pts[1:]):
                 if _dist_segment(pos, a, b) < 6:
@@ -369,6 +465,7 @@ class VueCarte:
         if not self.depart or not self.arrivee:
             self.itineraires = {}
             return
+        self.anciens = dict(self.traces)
         self.itineraires = {c: chemins.itineraire(g, self.depart, self.arrivee, c) for c in chemins.CRITERES}
         self.anim_iti = 0.0
 
@@ -376,6 +473,12 @@ class VueCarte:
         g, el = self.app.macro.g, self.survol
         if el is None:
             return None
+        if self.mode == "itineraire":  # seulement le nom : le reste de la page parle du chemin
+            if isinstance(el, int):
+                return None
+            n = g.noeuds[el]
+            nom = n.nom if n.type == "gare" else f"{n.nom.split(' — ')[0]} · {g.noeuds[n.extra['gare']].nom}"
+            return [nom.replace("Paris ", "")]
         if isinstance(el, int):
             a = g.aretes[el]
             nom = a.extra.get("ligne") or f"{g.noeuds[a.source].nom.split(' — ')[0]} → {g.noeuds[a.cible].nom}"
