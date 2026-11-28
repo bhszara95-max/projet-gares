@@ -19,7 +19,8 @@ DELTA = 6                  # retard de détection sans capteur (pas)
 SOURCE_FEU = 12.0          # terme source par pas
 
 # --- interface -----------------------------------------------------------------------
-LARGEUR, HAUTEUR = 1440, 900  # résolution logique (la fenêtre s'adapte à l'écran)
+LARGEUR, HAUTEUR = 1440, 900  # résolution logique par défaut ; la hauteur est fixe, la largeur suit le format de la fenêtre
+LARGEUR_MIN = 1280            # largeur logique minimale (fenêtres étroites : marges couleur du fond)
 BARRE = 58                 # hauteur de la barre du haut
 MENU = 250                 # largeur du menu latéral d'une gare
 FPS = 60

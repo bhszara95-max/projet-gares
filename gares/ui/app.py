@@ -4,7 +4,8 @@ Navigation :
   barre du haut   : fil d'Ariane  Paris › Gare › Page   + thème / daltonien
   accueil         : carte de Paris, clic sur une gare
   page d'une gare : menu latéral (une entrée par consigne), contenu, contrôles seulement si utiles
-La fenêtre s'adapte à l'écran : tout est dessiné sur une surface logique de 1440 × 900, mise à l'échelle.
+La fenêtre s'adapte à l'écran : tout est dessiné sur une surface logique de hauteur 900, dont la largeur
+suit le format de la fenêtre (au moins 1280), puis mise à l'échelle. Plein écran : bouton ou touche F.
 """
 from __future__ import annotations
 
@@ -26,6 +27,14 @@ from .vue_gare import VueGare
 from .widgets import Bouton, Curseur, Repli, Segments
 
 W, H, BARRE, MENU = config.LARGEUR, config.HAUTEUR, config.BARRE, config.MENU
+WEB = sys.platform == "emscripten"  # version navigateur (pygbag)
+
+
+def largeur_logique(fw: int, fh: int) -> int:
+    """Largeur logique pour une fenêtre fw × fh : même format, hauteur 900, au moins LARGEUR_MIN."""
+    if fw <= 0 or fh <= 0:
+        return W
+    return max(config.LARGEUR_MIN, round(H * fw / fh))
 H_TIMELINE = 34  # barre fine : position + repères FEU / ALARME
 COLONNE = 320
 
@@ -63,7 +72,10 @@ class App:
         pygame.init()
         pygame.display.set_caption("Gares de Paris — flux, évacuation, graphes")
         self.fenetre = fenetre or pygame.display.set_mode((W, H))
-        self.ecran = pygame.Surface((W, H))
+        self.W = largeur_logique(*self.fenetre.get_size())
+        self.ecran = pygame.Surface((self.W, H))
+        self.plein_ecran, self.taille_fenetree = False, self.fenetre.get_size()
+        self.echelle, self.decalage = 1.0, (0, 0)  # logique → fenêtre (mis à jour à chaque image)
         self.horloge = pygame.time.Clock()
         self.theme_idx, self.daltonien = 1, False
         self.critere, self.connaissance, self.affluence = config.CRITERE_DEFAUT, "globale", config.AFFLUENCE
@@ -85,7 +97,7 @@ class App:
         self.souris = (0, 0)
         self.notif: tuple[str, float] | None = None
         self.t_recalcul = 0.0
-        self.contenu = pygame.Rect(0, BARRE, W, H - BARRE)
+        self.contenu = pygame.Rect(0, BARRE, self.W, H - BARRE)
         self.carte.preparer(self.contenu)
         for _ in range(40):
             self.macro.avancer()
@@ -155,21 +167,23 @@ class App:
     # -- mise en page -----------------------------------------------------------------------------
     def construire(self) -> None:
         """Calcule les zones de la page courante et crée ses contrôles."""
-        bx = W - 230
+        bx = self.W - 230
         self.widgets = [
+            Bouton(pygame.Rect(bx - 140, 12, 130, 34), "Plein écran", self.basculer_plein_ecran,
+                   actif=lambda: self.plein_ecran),
             Bouton(pygame.Rect(bx, 12, 100, 34), "Jour" if self.theme.sombre else "Nuit", self._basculer_theme),
             Bouton(pygame.Rect(bx + 110, 12, 104, 34), "Daltonien", lambda: setattr(self, "daltonien", not self.daltonien),
                    actif=lambda: self.daltonien),
         ]
         self.timeline = None
         if self.page == "accueil":
-            self.contenu = pygame.Rect(0, BARRE, W, H - BARRE)
+            self.contenu = pygame.Rect(0, BARRE, self.W, H - BARRE)
             self.carte.preparer(self.contenu)
-            self.liste_gares = pygame.Rect(W - 330, BARRE + 24, 306, 0)
+            self.liste_gares = pygame.Rect(self.W - 330, BARRE + 24, 306, 0)
             return
         self.menu = pygame.Rect(0, BARRE, MENU, H - BARRE)
-        self.contenu = pygame.Rect(MENU, BARRE, W - MENU, H - BARRE)
-        self.corps = pygame.Rect(MENU + 28, BARRE + 96, W - MENU - 56, H - BARRE - 110)
+        self.contenu = pygame.Rect(MENU, BARRE, self.W - MENU, H - BARRE)
+        self.corps = pygame.Rect(MENU + 28, BARRE + 96, self.W - MENU - 56, H - BARRE - 110)
         # précédent / suivant
         k = ORDRE.index(self.page)
         if self.page == "gare":
@@ -325,9 +339,9 @@ class App:
     # -- dessin : cadre -------------------------------------------------------------------------------
     def dessiner_barre(self, surf) -> None:
         th = self.theme
-        r = pygame.Rect(0, 0, W, BARRE)
+        r = pygame.Rect(0, 0, self.W, BARRE)
         surf.fill(th.panneau, r)
-        pygame.draw.line(surf, th.panneau_bord, (0, BARRE - 1), (W, BARRE - 1), 1 if th.sombre else 3)
+        pygame.draw.line(surf, th.panneau_bord, (0, BARRE - 1), (self.W, BARRE - 1), 1 if th.sombre else 3)
         R.disque(surf, th.accent, (30, BARRE // 2), 9)
         if not th.sombre:
             R.cercle(surf, th.texte, (30, BARRE // 2), 9, 2)
@@ -563,9 +577,14 @@ class App:
         # raccourcis
         self.liens_cartes = []
         x, y = self.corps.x, self.corps.y - 8
-        for cle in [p[0] for p in PAGES if p[2] in ("1", "2")]:
+        cles = [p[0] for p in PAGES if p[2] in ("1", "2")]
+        # se resserre sur une fenêtre étroite (largeur logique 1280) pour tenir sur une ligne
+        for marge, ecart in ((58, 10), (48, 6), (44, 4)):
+            if sum(R.taille_texte(TITRES[c], 13)[0] + marge for c in cles) + ecart * (len(cles) - 1) <= self.corps.w:
+                break
+        for cle in cles:
             lab = TITRES[cle]
-            w = R.taille_texte(lab, 13)[0] + 58
+            w = R.taille_texte(lab, 13)[0] + marge
             r = pygame.Rect(x, y, w, 34)
             survol = r.collidepoint(self.souris)
             fond = th.panneau if th.sombre else (255, 255, 255)
@@ -575,7 +594,7 @@ class App:
             self._icone(surf, icone, (r.x + 22, r.centery), petit=True)
             R.texte(surf, lab, (r.x + 42, r.centery), 13, th.texte, ancre="midleft")
             self.liens_cartes.append((r, cle))
-            x += w + 10
+            x += w + ecart
 
     def _icone(self, surf, kind: str, c, petit: bool = False) -> None:
         th = self.theme
@@ -661,7 +680,7 @@ class App:
             s, t = self.notif
             wt, _ = R.taille_texte(s, 13)
             r = pygame.Rect(0, 0, wt + 40, 40)
-            r.midbottom = (W // 2, H - 24)
+            r.midbottom = (self.W // 2, H - 24)
             R.rect_arrondi(surf, self.theme.texte, r, 20)
             R.texte(surf, s, r.center, 13, self.theme.fond, ancre="center", alpha=int(255 * min(1, t * 2)))
 
@@ -669,7 +688,7 @@ class App:
         th = self.theme
         w = max([R.taille_texte(l, 12, style.CHIFFRES)[0] for l in lignes[1:]] + [R.taille_texte(lignes[0], 13, style.TITRE)[0]]) + 28
         h = 34 + 18 * (len(lignes) - 1)
-        x = min(self.souris[0] + 18, W - w - 8)
+        x = min(self.souris[0] + 18, self.W - w - 8)
         y = min(self.souris[1] + 18, H - h - 8)
         r = pygame.Rect(x, y, w, h)
         ombre = pygame.Surface((w + 16, h + 16), pygame.SRCALPHA)
@@ -697,6 +716,8 @@ class App:
                 self._basculer_theme()
             elif k == pygame.K_d:
                 self.daltonien = not self.daltonien
+            elif k == pygame.K_f:
+                self.basculer_plein_ecran()
             elif self.page != "accueil" and k in (pygame.K_DOWN, pygame.K_PAGEDOWN):
                 self.aller(ORDRE[min(len(ORDRE) - 1, ORDRE.index(self.page) + 1)])
             elif self.page != "accueil" and k in (pygame.K_UP, pygame.K_PAGEUP):
@@ -779,51 +800,101 @@ class App:
             if self.notif[1] <= 0:
                 self.notif = None
 
+    # -- taille de la fenêtre, plein écran -----------------------------------------------------------
+    def adapter(self) -> None:
+        """Recalcule la largeur logique d'après la fenêtre ; refait la mise en page si elle change."""
+        self.fenetre = pygame.display.get_surface() or self.fenetre
+        w = largeur_logique(*self.fenetre.get_size())
+        if w == self.W:
+            return
+        self.W = w
+        self.ecran = pygame.Surface((w, H))
+        self.transition = None  # l'image de l'ancienne page n'a plus la bonne taille
+        self.carte.preparer(pygame.Rect(0, BARRE, w, H - BARRE))  # sert aussi aux zooms gare ↔ Paris
+        self.construire()
+
+    def basculer_plein_ecran(self) -> None:
+        """PC : plein écran de la fenêtre. Navigateur : plein écran du navigateur (Fullscreen API)."""
+        if WEB:
+            doc = __import__("platform").document
+            if doc.fullscreenElement:
+                doc.exitFullscreen()
+            else:
+                doc.documentElement.requestFullscreen()
+            return  # la nouvelle taille est lue par suivre_navigateur()
+        self.plein_ecran = not self.plein_ecran
+        if self.plein_ecran:
+            self.taille_fenetree = self.fenetre.get_size()
+            pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+        else:
+            pygame.display.set_mode(self.taille_fenetree, pygame.RESIZABLE)
+        self.adapter()
+
+    def suivre_navigateur(self) -> None:
+        """Navigateur : le canevas prend le format de la page (redimensionnement, plein écran)."""
+        win = __import__("platform").window
+        self.plein_ecran = bool(win.document.fullscreenElement)
+        taille = (largeur_logique(int(win.innerWidth), int(win.innerHeight)), H)
+        if self.fenetre.get_size() != taille:
+            self.fenetre = pygame.display.set_mode(taille)
+            self.adapter()
+            win.window_resize()  # pygbag recalcule la taille d'affichage du canevas avec le nouveau format
+
     def _vers_logique(self, e):
         """Convertit la position de la souris (fenêtre mise à l'échelle) en coordonnées logiques."""
-        fw, fh = self.fenetre.get_size()
-        if (fw, fh) == (W, H) or not hasattr(e, "pos"):
+        if not hasattr(e, "pos") or (self.echelle == 1 and self.decalage == (0, 0)):
             return e
+        s, (ox, oy) = self.echelle, self.decalage
         d = dict(e.dict)
-        d["pos"] = (int(e.pos[0] * W / fw), int(e.pos[1] * H / fh))
+        d["pos"] = (int((e.pos[0] - ox) / s), int((e.pos[1] - oy) / s))
         if "rel" in d:
-            d["rel"] = (int(e.rel[0] * W / fw), int(e.rel[1] * H / fh))
+            d["rel"] = (int(e.rel[0] / s), int(e.rel[1] / s))
         return pygame.event.Event(e.type, d)
 
     def frame(self) -> None:
         dt = min(self.horloge.tick(config.FPS) / 1000, 1 / 20)
+        if WEB:
+            self.t_navigateur = getattr(self, "t_navigateur", 0) + dt
+            if self.t_navigateur > .25:
+                self.t_navigateur = 0
+                self.suivre_navigateur()
         for e in pygame.event.get():
-            if e.type == pygame.VIDEORESIZE:
-                self.fenetre = pygame.display.get_surface()
+            if e.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+                self.adapter()
                 continue
             self.evenement(self._vers_logique(e))
         self.maj(dt)
         self.dessiner()
-        if self.fenetre.get_size() == (W, H):
+        fw, fh = self.fenetre.get_size()
+        if (fw, fh) == (self.W, H):
+            self.echelle, self.decalage = 1.0, (0, 0)
             self.fenetre.blit(self.ecran, (0, 0))
-        else:
-            pygame.transform.smoothscale(self.ecran, self.fenetre.get_size(), self.fenetre)
+        else:  # même proportions : pas de déformation ; marges éventuelles couleur du fond
+            s = min(fw / self.W, fh / H)
+            w, h = round(self.W * s), round(H * s)
+            self.echelle, self.decalage = s, ((fw - w) // 2, (fh - h) // 2)
+            if (w, h) != (fw, fh):
+                self.fenetre.fill(self.theme.fond)
+            pygame.transform.smoothscale(self.ecran, (w, h), self.fenetre.subsurface(pygame.Rect(self.decalage, (w, h))))
         pygame.display.flip()
 
 
 def taille_fenetre() -> tuple[int, int]:
-    """La plus grande fenêtre au format 1440 × 900 qui tient dans l'écran (avec une marge).
-
-    Dans le navigateur (pygbag), taille logique fixe : la page met le canevas à l'échelle."""
-    if sys.platform == "emscripten":
-        return W, H
+    """Fenêtre de départ : au format de l'écran, la plus grande qui tient (avec une marge)."""
     try:
         dw, dh = pygame.display.get_desktop_sizes()[0]
     except Exception:
         return W, H
-    s = min(1.0, dw * .94 / W, dh * .86 / H)
-    return int(W * s), int(H * s)
+    return int(dw * .92), int(dh * .86)
 
 
 async def principal() -> None:
     pygame.init()
-    web = sys.platform == "emscripten"  # navigateur : taille fixe, la page met à l'échelle
-    fenetre = pygame.display.set_mode(taille_fenetre(), 0 if web else pygame.RESIZABLE)
+    if WEB:  # navigateur : le canevas prend le format de la page (suivre_navigateur)
+        win = __import__("platform").window
+        fenetre = pygame.display.set_mode((largeur_logique(int(win.innerWidth), int(win.innerHeight)), H))
+    else:
+        fenetre = pygame.display.set_mode(taille_fenetre(), pygame.RESIZABLE)
     app = App(fenetre)
     while app.en_cours:
         app.frame()
@@ -839,7 +910,7 @@ def lancer() -> None:
 def capturer(dossier: str = "docs/captures") -> list[Path]:
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     pygame.init()
-    app = App(pygame.display.set_mode((W, H)))
+    app = App(pygame.display.set_mode((1600, H)))  # captures au format 16:9
     out = Path(dossier)
     out.mkdir(parents=True, exist_ok=True)
     for f in out.glob("*.png"):

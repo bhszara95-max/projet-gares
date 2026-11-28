@@ -108,7 +108,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
   - Timeline : une barre fine (la position et les repères FEU / ALARME). Légende : une seule ligne, en haut à gauche du plan.
   - Pages Chemin : seuls le chemin de la page, ses particules et ses pastilles ressortent. Seules les gares de départ et d'arrivée ont une étiquette (le nom seul), et seul le picto du départ est en grand. Fondu de `style.D_ITINERAIRE` (0,3 s) au changement de départ.
 - Ajouter une page : une entrée dans `PAGES`, une branche dans `construire()` et `vue_active()`.
-- Résolution logique 1440 × 900, mise à l'échelle automatique de la fenêtre : dessine toujours en coordonnées logiques.
+- Résolution logique : hauteur 900 fixe, largeur = format de la fenêtre (`app.W`, au moins `config.LARGEUR_MIN` = 1280 ; 1600 en 16:9). Dessine toujours en coordonnées logiques et place ce qui est à droite à partir de `self.W`, jamais d'une largeur en dur. Le menu (`MENU`) et la colonne de droite (`COLONNE_REPONSE`) gardent leur largeur ; la carte et les plans prennent le reste. Plein écran : bouton de la barre ou touche F (navigateur : Fullscreen API via `platform`).
 - Sous Windows, l'environnement Python est dans `C:\venvs\gares` (hors OneDrive) : `C:\venvs\gares\Scripts\python -m gares`.
 
 ## Recettes : où changer quoi
