@@ -43,7 +43,7 @@ Il faut **Python 3.11 ou plus récent**. L'application est 100 % Python : **pyga
 
 Le site ne montre que ce qu'on manipule. Les justifications (fonctions de coût, complexités, seuils, JSON, section 4) sont dans le **rapport papier** : voir `docs/RAPPORT_NOTES.md`.
 
-**Raccourcis** : `↑` `↓` page précédente / suivante · `Échap` retour à Paris · `Espace` lecture · `←` `→` pas · `T` thème · `D` daltonien · `F` plein écran.
+**Raccourcis** : `↑` `↓` page précédente / suivante · `Échap` retour à Paris · `Espace` lecture · `←` `→` pas · `T` thème · `F` plein écran.
 
 | | |
 |---|---|

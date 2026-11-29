@@ -85,7 +85,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 ### Design
 - Toutes les couleurs, typos, durées et easings passent par les **tokens** de `gares/style.py`. Pas de couleur en dur dans les composants.
 - Seuils d'occupation par défaut : vert si τ < 0,4, orange si 0,4 ≤ τ < 0,8, rouge si τ ≥ 0,8. Ils sont définis une seule fois, dans un fichier de config.
-- Le mode daltonien doit continuer à marcher après chaque changement de palette.
+- Mode daltonien : **retiré de l'interface pour l'instant** (décision du groupe). La palette `style.DALTONIEN` et `app.daltonien` restent dans le code ; si on le remet, il devra marcher sur chaque page.
 - Interdits : look « fenêtre pygame par défaut » (fond noir, police système, rectangles bruts), widgets gris génériques, emojis en guise d'icônes. Polices `.ttf` choisies dans `assets/`, anticrénelage partout (`pygame.gfxdraw`), surfaces semi-transparentes et effets de lueur (glow).
 - Les animations doivent rester fluides (60 fps) : boucle à `dt` fixe pour la simulation, rendu découplé, surfaces mises en cache, particules dans des tableaux numpy.
 - Après un changement visuel, lance l'appli, vérifie le rendu (capture avec `pygame.image.save`) (capture d'écran si possible) et décris ce qui a changé.

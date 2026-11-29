@@ -43,6 +43,7 @@ class VueGare:
 
     def preparer(self, rect: pygame.Rect, gare_id: str) -> None:
         self.rect, self.gare_id = rect, gare_id
+        self.survol = None  # le survol d'une autre gare n'a plus de sens (évite un KeyError)
         g = self.sc.g
         xs = [n.x for n in g.noeuds.values()]
         ys = [n.y for n in g.noeuds.values()]

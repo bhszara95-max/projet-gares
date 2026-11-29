@@ -1,7 +1,7 @@
 """Application pygame : accueil (Paris) → une gare → une page par consigne du sujet.
 
 Navigation :
-  barre du haut   : fil d'Ariane  Paris › Gare › Page   + thème / daltonien
+  barre du haut   : fil d'Ariane  Paris › Gare › Page   + plein écran / thème (mode daltonien retiré pour l'instant)
   accueil         : carte de Paris, clic sur une gare
   page d'une gare : menu latéral (une entrée par consigne), contenu, contrôles seulement si utiles
 La fenêtre s'adapte à l'écran : tout est dessiné sur une surface logique de hauteur 900, dont la largeur
@@ -167,13 +167,12 @@ class App:
     # -- mise en page -----------------------------------------------------------------------------
     def construire(self) -> None:
         """Calcule les zones de la page courante et crée ses contrôles."""
-        bx = self.W - 230
+        bx = self.W - 116
+        # mode daltonien retiré de l'interface pour l'instant (palette gardée dans style.DALTONIEN)
         self.widgets = [
             Bouton(pygame.Rect(bx - 140, 12, 130, 34), "Plein écran", self.basculer_plein_ecran,
                    actif=lambda: self.plein_ecran),
             Bouton(pygame.Rect(bx, 12, 100, 34), "Jour" if self.theme.sombre else "Nuit", self._basculer_theme),
-            Bouton(pygame.Rect(bx + 110, 12, 104, 34), "Daltonien", lambda: setattr(self, "daltonien", not self.daltonien),
-                   actif=lambda: self.daltonien),
         ]
         self.timeline = None
         if self.page == "accueil":
@@ -714,8 +713,6 @@ class App:
                 self.accueil()
             elif k == pygame.K_t:
                 self._basculer_theme()
-            elif k == pygame.K_d:
-                self.daltonien = not self.daltonien
             elif k == pygame.K_f:
                 self.basculer_plein_ecran()
             elif self.page != "accueil" and k in (pygame.K_DOWN, pygame.K_PAGEDOWN):
@@ -746,7 +743,7 @@ class App:
                     if r.collidepoint(e.pos):
                         self.aller(cle)
                         return
-            else:
+            elif self.page == "accueil":  # la liste « Les gares » n'existe que sur l'accueil
                 for r, gid in getattr(self, "liens_gares", []):
                     if r.collidepoint(e.pos):
                         self.ouvrir_gare(gid, self.carte.pos[gid])
