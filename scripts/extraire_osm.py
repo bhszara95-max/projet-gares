@@ -281,6 +281,99 @@ def _niveau(row) -> float:
     return 0.0
 
 
+TAGS_ACCES = {"highway": ["steps", "footway", "corridor", "elevator", "pedestrian"], "railway": ["buffer_stop"],
+              "elevator": True, "conveying": True}
+RAYON_TETE = 35        # m : un butoir (railway=buffer_stop) à moins de 35 m d'un quai = tête de ce quai
+FUSION_ACCES = 25      # m : deux accès du même type à moins de 25 m l'un de l'autre = un seul accès
+
+
+def _niveaux(row) -> set[float]:
+    """Niveaux OSM d'un objet (« 0;1 » -> {0, 1}) ; layer à défaut ; {0} si rien."""
+    for c in ("level", "layer"):
+        v = _tag(row, c)
+        if v:
+            res = set()
+            for x in re.split(r"[;,]", v):
+                try:
+                    res.add(float(x))
+                except ValueError:
+                    pass
+            if res:
+                return res
+    return {0.0}
+
+
+def _osm_id(row) -> str:
+    return f"{row.name[0]}/{row.name[1]}" if isinstance(row.name, tuple) else str(row.name)
+
+
+def acces_quai(quai, niveau: float, objets: gpd.GeoDataFrame) -> list[dict]:
+    """Accès RÉELS d'un quai d'après OSM (Lambert-93). Rien n'est inventé : chaque accès cite ses objets OSM.
+
+    - tête de quai : butoir (railway=buffer_stop) à moins de RAYON_TETE du quai ;
+    - escalier (highway=steps), escalator (steps + conveying), ascenseur (highway=elevator / elevator=yes) ;
+    - souterrain : couloir (footway / corridor) qui touche le quai et descend (niveau plus bas, ou tunnel=yes) ;
+    - passerelle : couloir qui monte (niveau plus haut, ou bridge=yes) ;
+    - passage : couloir au même niveau qui quitte le quai (gardé dans les données, « à vérifier »).
+    Les couloirs presque entièrement sur le quai (> 60 % de leur longueur) sont le quai lui-même : ignorés.
+    Position : distance (m) le long du quai depuis la tête (0 = tête ; sans tête : depuis une extrémité)."""
+    zone = quai.buffer(2)
+    axe = quai.minimum_rotated_rectangle
+    xs, ys = axe.exterior.coords.xy
+    cotes = [((xs[0] + xs[1]) / 2, (ys[0] + ys[1]) / 2), ((xs[1] + xs[2]) / 2, (ys[1] + ys[2]) / 2),
+             ((xs[2] + xs[3]) / 2, (ys[2] + ys[3]) / 2), ((xs[3] + xs[0]) / 2, (ys[3] + ys[0]) / 2)]
+    # extrémités du quai = milieux des petits côtés
+    l01 = np.hypot(xs[1] - xs[0], ys[1] - ys[0])
+    l12 = np.hypot(xs[2] - xs[1], ys[2] - ys[1])
+    bouts = [Point(cotes[1]), Point(cotes[3])] if l01 >= l12 else [Point(cotes[0]), Point(cotes[2])]
+    trouves: list[dict] = []
+    tetes = []
+    for (_, row), g in zip(objets.iterrows(), objets.geometry):
+        rail, hw = _tag(row, "railway"), _tag(row, "highway")
+        if rail == "buffer_stop":
+            if g.distance(quai) <= RAYON_TETE:
+                tetes.append(g)
+                trouves.append({"type": "tete", "point": g, "vers_niveau": niveau, "osm": [_osm_id(row)]})
+            continue
+        ascenseur = hw == "elevator" or _tag(row, "elevator") == "yes"
+        if g.geom_type == "Point":
+            if ascenseur and g.distance(quai) <= 4:
+                trouves.append({"type": "ascenseur", "point": g, "vers_niveau": None, "osm": [_osm_id(row)]})
+            continue
+        if g.geom_type not in ("LineString", "MultiLineString") or not g.intersects(zone):
+            continue
+        if g.length > 0 and g.intersection(zone).length / g.length > .6:
+            continue  # chemin tracé sur le quai lui-même
+        nv = _niveaux(row) - {niveau}
+        if ascenseur:
+            typ = "ascenseur"
+        elif hw == "steps":
+            typ = "escalator" if _tag(row, "conveying") else "escalier"
+        elif _tag(row, "tunnel") == "yes" or (nv and min(nv) < niveau):
+            typ = "souterrain"
+        elif _tag(row, "bridge") == "yes" or (nv and max(nv) > niveau):
+            typ = "passerelle"
+        else:
+            typ = "passage"
+        vers = (min(nv, key=lambda x: abs(x - niveau)) if nv else niveau)
+        pt = g.intersection(zone).representative_point() if not g.intersection(zone).is_empty else g.interpolate(0)
+        trouves.append({"type": typ, "point": pt, "vers_niveau": vers, "osm": [_osm_id(row)]})
+    # tête = l'extrémité du quai la plus proche des butoirs
+    tete = min(bouts, key=lambda b: min((b.distance(t) for t in tetes), default=0)) if tetes else bouts[0]
+    longueur = bouts[0].distance(bouts[1]) or 1
+    fusion: list[dict] = []
+    for a in sorted(trouves, key=lambda a: (a["type"], a["point"].distance(tete))):
+        pos = a["point"].distance(tete)
+        proche = next((f for f in fusion if f["type"] == a["type"] and abs(f["position_m"] - pos) <= FUSION_ACCES
+                       and f["vers_niveau"] == a["vers_niveau"]), None)
+        if proche:
+            proche["sources"] += [f"OSM {o}" for o in a["osm"] if f"OSM {o}" not in proche["sources"]]
+            continue
+        fusion.append({"type": a["type"], "position_m": round(pos), "part": round(min(1, pos / longueur), 2),
+                       "vers_niveau": a["vers_niveau"], "sources": [f"OSM {o}" for o in a["osm"]]})
+    return sorted(fusion, key=lambda f: f["position_m"])
+
+
 def quais_gare(gid: str, lat: float, lon: float) -> dict:
     """Quais ferroviaires d'une gare (railway=platform / public_transport=platform), en Lambert-93.
 
@@ -317,6 +410,7 @@ def quais_gare(gid: str, lat: float, lon: float) -> dict:
             groupes[cle] = (groupes[cle][0], groupes[cle][1].union(forme))
         else:
             groupes[cle] = (row, forme)
+    objets = _features((lat, lon), TAGS_ACCES, 600).to_crs(LAMBERT)
     quais = []
     for (voies, _), (row, rect) in groupes.items():
         if not isinstance(voies, frozenset) and rect.area < 300:
@@ -329,11 +423,12 @@ def quais_gare(gid: str, lat: float, lon: float) -> dict:
         angle = float(np.degrees(np.arctan2(long_c[1], long_c[0]))) % 180
         c = rect.centroid
         ref = ";".join(sorted(voies, key=lambda v: (len(v), v))) if isinstance(voies, frozenset) else ""
+        niveau = _niveau(row)
         quais.append({"ref": ref, "longueur_m": round(max(l0, l1)),
                       "largeur_m": round(min(l0, l1), 1), "angle": round(angle, 1),
                       "x_m": round(c.x - centre.x), "y_m": round(c.y - centre.y),
-                      "souterrain": _niveau(row) < 0, "osm_id": f"{row.name[0]}/{row.name[1]}"
-                      if isinstance(row.name, tuple) else str(row.name)})
+                      "niveau": niveau, "souterrain": niveau < 0, "osm_id": _osm_id(row),
+                      "acces": acces_quai(rect, niveau, objets)})
     surface = [q for q in quais if not q["souterrain"]]
     # ordre de lecture : perpendiculairement à l'orientation dominante des quais
     if surface:

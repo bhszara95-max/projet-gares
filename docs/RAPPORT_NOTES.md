@@ -48,6 +48,12 @@ Exemple, du quartier Saint-Lazare à Montparnasse :
 
 Pour l'évacuation, on fait **un seul Dijkstra sur le graphe transposé**, en partant de toutes les sorties à la fois. On obtient ainsi, pour chaque nœud, le prochain pas vers la sortie la plus proche, en O((n + m) log n). C'est la fonction `prochains_pas_vers`.
 
+### Quais et accès réels (phase 2)
+
+Le graphe interne de chaque gare garde les zones de notre modèle (halls, commerces, sanitaires, sorties), mais ses **quais sont les quais réels d'OpenStreetMap** : 13 à 19 par gare, avec leurs numéros de voies. Les arêtes qui touchent un quai sont ses **accès réels** : têtes de quai (butoirs), escaliers, escalators, ascenseurs, souterrains et passerelles d'OSM, complétés par les équipements SNCF qui nomment un quai. Chaque accès cite sa source, et aucun n'est inventé. Une règle par gare, documentée dans `docs/CORRECTIONS.md`, rattache chaque accès à la zone du modèle de même niveau. Un accès vers un niveau absent du modèle n'est pas relié.
+
+Conséquence mesurée : un feu sur un quai bloquait 20 à 30 % des voyageurs quand les quais formaient un seul bloc avec un seul couloir. Il n'en bloque plus que 0 à 1 %, puisque la fumée ne coupe plus qu'un quai parmi 13 à 19.
+
 ## 2. Simulation de flux — `gares/core/flux.py`
 
 **Modèle minimal imposé**, à chaque pas Δt = 10 s :
@@ -128,6 +134,8 @@ Les données sont fictives (`gares/data/proprietaires.json`). Tous les algorithm
    - Sa source est le bloc {Nord, Saint-Lazare, Lyon}. Son puits est {Est}, contrôlé sans rien contrôler. Montparnasse est isolée : Capital Maine la contrôle, mais ne détient rien d'autre.
 
 ## Limites
+
+- **Accès réels → zones du modèle** : les accès viennent d'OSM et de la SNCF, mais la zone où ils mènent est une règle par gare (niveau, côté). Le partage des têtes de quai entre hall départs et hall arrivées à la gare de l'Est est une hypothèse (moitié ouest / moitié est). Les accès vers des niveaux absents du modèle ne sont pas reliés : terminal Transmanche à Nord, jardin Atlantique à Montparnasse.
 
 - **Données ouvertes** : la fréquentation SNCF compte les voyageurs annuels de toute la gare (RER compris), alors que notre graphe interne n'en représente qu'une partie : on l'utilise pour les proportions entre gares, pas en valeur absolue. Les profils IDFM portent sur les validations (entrées), pas sur les sorties ni les correspondances internes.
 

@@ -1,0 +1,773 @@
+{
+ "GARE_NORD": [
+  {
+   "quai": "51;53",
+   "raison": "niveau -7 : gare RER E distincte"
+  },
+  {
+   "quai": "",
+   "raison": "souterrain de 79 m : quai de métro"
+  },
+  {
+   "quai": "1",
+   "raison": "souterrain de 77 m : quai de métro"
+  },
+  {
+   "quai": "2",
+   "raison": "souterrain de 77 m : quai de métro"
+  },
+  {
+   "quai": "36",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1308836747"
+   ]
+  },
+  {
+   "quai": "36",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1308836740"
+   ]
+  },
+  {
+   "quai": "34;35",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1308836737"
+   ]
+  },
+  {
+   "quai": "34;35",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1308836740"
+   ]
+  },
+  {
+   "quai": "20;21",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1077878659"
+   ]
+  },
+  {
+   "quai": "18;19",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1077878664"
+   ]
+  },
+  {
+   "quai": "16;17",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1077878662"
+   ]
+  },
+  {
+   "quai": "15",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1077878663"
+   ]
+  },
+  {
+   "quai": "13;14",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1077878664"
+   ]
+  },
+  {
+   "quai": "5;6",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159672843"
+   ]
+  },
+  {
+   "quai": "5;6",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159672833",
+    "OSM way/1159672834"
+   ]
+  },
+  {
+   "quai": "3;4",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159672843"
+   ]
+  },
+  {
+   "quai": "3;4",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159672832",
+    "OSM way/1159672834"
+   ]
+  },
+  {
+   "quai": "2",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159672850"
+   ]
+  },
+  {
+   "quai": "",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1343702909",
+    "OSM way/1332764060",
+    "OSM way/1159672834",
+    "OSM way/1343702916"
+   ]
+  },
+  {
+   "quai": "",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159672850"
+   ]
+  },
+  {
+   "quai": "",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159672843"
+   ]
+  },
+  {
+   "quai": "41;43",
+   "acces": "tete",
+   "vers_niveau": -3.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM node/2504487303",
+    "OSM node/2504487302",
+    "OSM node/2504487304",
+    "OSM node/2504487301",
+    "OSM node/2504487300",
+    "OSM node/1262313166",
+    "OSM node/2504487299",
+    "OSM node/1262313070",
+    "OSM node/1262312714"
+   ]
+  },
+  {
+   "quai": "42;44",
+   "acces": "tete",
+   "vers_niveau": -3.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM node/2504487299",
+    "OSM node/2504487300",
+    "OSM node/2504487301",
+    "OSM node/2504487302",
+    "OSM node/2504487303",
+    "OSM node/2504487304"
+   ]
+  },
+  {
+   "quai": "1",
+   "raison": "aucun accès relié (données OSM insuffisantes) : quai écarté"
+  }
+ ],
+ "GARE_EST": [
+  {
+   "quai": "52;54",
+   "raison": "niveau -7 : gare RER E distincte"
+  },
+  {
+   "quai": "27;28",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1192404845",
+    "OSM way/1192404846"
+   ]
+  },
+  {
+   "quai": "27;28",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/698102152"
+   ]
+  },
+  {
+   "quai": "25;26",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/703972551"
+   ]
+  },
+  {
+   "quai": "25;26",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1192404845",
+    "OSM way/1192404846"
+   ]
+  },
+  {
+   "quai": "25;26",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/698102152"
+   ]
+  },
+  {
+   "quai": "11;12",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159993051"
+   ]
+  },
+  {
+   "quai": "7;8",
+   "acces": "passage",
+   "vers_niveau": 0.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1232864582"
+   ]
+  },
+  {
+   "quai": "7;8",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1192404845",
+    "OSM way/1192404846"
+   ]
+  },
+  {
+   "quai": "5;6",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1192404845"
+   ]
+  },
+  {
+   "quai": "5;6",
+   "acces": "passerelle",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1192404846"
+   ]
+  }
+ ],
+ "GARE_ST_LAZARE": [
+  {
+   "quai": "24",
+   "raison": "53 m : morceau de quai"
+  },
+  {
+   "quai": "32;34",
+   "raison": "niveau -7 : gare RER E distincte"
+  },
+  {
+   "quai": "31;33",
+   "raison": "niveau -7 : gare RER E distincte"
+  },
+  {
+   "quai": "1",
+   "acces": "passage",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1158731447",
+    "OSM way/1230565870",
+    "OSM way/67825353"
+   ]
+  }
+ ],
+ "GARE_LYON": [
+  {
+   "quai": "B",
+   "acces": "passage",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1157935331",
+    "OSM way/1159924240"
+   ]
+  },
+  {
+   "quai": "E;G",
+   "acces": "passage",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1157935332"
+   ]
+  },
+  {
+   "quai": "G;H",
+   "acces": "passage",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1157935332"
+   ]
+  },
+  {
+   "quai": "M;N",
+   "acces": "passage",
+   "vers_niveau": 1.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1157935323"
+   ]
+  },
+  {
+   "quai": "M;N",
+   "acces": "passerelle",
+   "vers_niveau": 2.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/340439192"
+   ]
+  },
+  {
+   "quai": "",
+   "acces": "passerelle",
+   "vers_niveau": 2.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/340439192"
+   ]
+  },
+  {
+   "quai": "1;3",
+   "acces": "tete",
+   "vers_niveau": -3.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM node/264502279",
+    "OSM node/1257910851",
+    "OSM node/261662756",
+    "OSM node/261662700",
+    "OSM node/1257910876"
+   ]
+  },
+  {
+   "quai": "2;4",
+   "acces": "tete",
+   "vers_niveau": -3.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM node/261662756"
+   ]
+  }
+ ],
+ "GARE_MONTPARNASSE": [
+  {
+   "quai": "1",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591410"
+   ]
+  },
+  {
+   "quai": "1",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1064897551"
+   ]
+  },
+  {
+   "quai": "2;3",
+   "acces": "passage",
+   "vers_niveau": 2.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159681296",
+    "OSM way/1158761789"
+   ]
+  },
+  {
+   "quai": "2;3",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591410"
+   ]
+  },
+  {
+   "quai": "2;3",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/235885768"
+   ]
+  },
+  {
+   "quai": "4;5",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591410",
+    "OSM way/235885768"
+   ]
+  },
+  {
+   "quai": "4;5",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410679",
+    "OSM way/1541410680"
+   ]
+  },
+  {
+   "quai": "4;5",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410676"
+   ]
+  },
+  {
+   "quai": "6;7",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591410",
+    "OSM way/235885768"
+   ]
+  },
+  {
+   "quai": "6;7",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410679",
+    "OSM way/1541410680"
+   ]
+  },
+  {
+   "quai": "6;7",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/238567240"
+   ]
+  },
+  {
+   "quai": "6;7",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410676"
+   ]
+  },
+  {
+   "quai": "8;9",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591410",
+    "OSM way/235885768"
+   ]
+  },
+  {
+   "quai": "8;9",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410679",
+    "OSM way/1541410680"
+   ]
+  },
+  {
+   "quai": "8;9",
+   "acces": "escalier",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410681"
+   ]
+  },
+  {
+   "quai": "8;9",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/238567240"
+   ]
+  },
+  {
+   "quai": "8;9",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410676",
+    "OSM way/1541410677"
+   ]
+  },
+  {
+   "quai": "10;11",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591410"
+   ]
+  },
+  {
+   "quai": "10;11",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410680",
+    "OSM way/238567240"
+   ]
+  },
+  {
+   "quai": "10;11",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410677"
+   ]
+  },
+  {
+   "quai": "12;13",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/356087280",
+    "OSM way/18591410"
+   ]
+  },
+  {
+   "quai": "12;13",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410680",
+    "OSM way/238567240"
+   ]
+  },
+  {
+   "quai": "12;13",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/238567238"
+   ]
+  },
+  {
+   "quai": "12;13",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1541410677",
+    "OSM way/18591422"
+   ]
+  },
+  {
+   "quai": "12;13",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18871917"
+   ]
+  },
+  {
+   "quai": "14;15",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/238567238"
+   ]
+  },
+  {
+   "quai": "14;15",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591422",
+    "OSM way/342739961",
+    "OSM way/1244140084",
+    "OSM way/1244140083"
+   ]
+  },
+  {
+   "quai": "16;17",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591422",
+    "OSM way/342739962"
+   ]
+  },
+  {
+   "quai": "16;17",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/238567238"
+   ]
+  },
+  {
+   "quai": "16;17",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/342739961"
+   ]
+  },
+  {
+   "quai": "18;19",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591422",
+    "OSM way/342739962"
+   ]
+  },
+  {
+   "quai": "20;21",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/18591422",
+    "OSM way/342739962"
+   ]
+  },
+  {
+   "quai": "22;23",
+   "acces": "passerelle",
+   "vers_niveau": 5.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/342739962"
+   ]
+  },
+  {
+   "quai": "24",
+   "acces": "passage",
+   "vers_niveau": 2.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1158761779",
+    "OSM way/1158761780",
+    "OSM way/1158761783"
+   ]
+  },
+  {
+   "quai": "24",
+   "acces": "passerelle",
+   "vers_niveau": 4.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1065542772"
+   ]
+  },
+  {
+   "quai": "24",
+   "acces": "passerelle",
+   "vers_niveau": 4.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159690417",
+    "OSM way/1159690414",
+    "OSM way/1159690413"
+   ]
+  },
+  {
+   "quai": "24",
+   "acces": "passage",
+   "vers_niveau": 2.0,
+   "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+   "sources": [
+    "OSM way/1159443189"
+   ]
+  }
+ ]
+}

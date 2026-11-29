@@ -12,11 +12,11 @@
       "type": "carrefour",
       "nom": "Hall Maine (rez-de-chaussée)",
       "capacite_max": 600,
-      "occupation": 420,
+      "occupation": 150,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 0,
+      "x": -1.1,
       "y": 0
     },
     {
@@ -24,11 +24,11 @@
       "type": "carrefour",
       "nom": "Batterie d'ascenseurs",
       "capacite_max": 40,
-      "occupation": 20,
+      "occupation": 34,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 35,
+      "x": 61.9,
       "y": 30
     },
     {
@@ -36,36 +36,24 @@
       "type": "carrefour",
       "nom": "Mezzanine (niveau +1)",
       "capacite_max": 500,
-      "occupation": 125,
+      "occupation": 425,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 0,
+      "x": -1.1,
       "y": 60
-    },
-    {
-      "id": "MONT_Q1",
-      "type": "quai",
-      "nom": "Quais grandes lignes",
-      "capacite_max": 1300,
-      "occupation": 195,
-      "capteur_fumee": true,
-      "niveau_fumee": 0,
-      "statut": "libre",
-      "x": 0,
-      "y": 120
     },
     {
       "id": "MONT_H2",
       "type": "carrefour",
       "nom": "Hall Pasteur",
       "capacite_max": 400,
-      "occupation": 200,
+      "occupation": 360,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 0,
-      "y": 180
+      "x": -1.1,
+      "y": 209
     },
     {
       "id": "MONT_C2",
@@ -76,7 +64,7 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 0,
+      "x": -1.1,
       "y": -70
     },
     {
@@ -84,11 +72,11 @@
       "type": "magasin",
       "nom": "Boutiques",
       "capacite_max": 80,
-      "occupation": 20,
+      "occupation": 12,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": -55,
+      "x": -100.1,
       "y": 25
     },
     {
@@ -96,11 +84,11 @@
       "type": "magasin",
       "nom": "Restauration",
       "capacite_max": 120,
-      "occupation": 60,
+      "occupation": 30,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 60,
+      "x": 106.9,
       "y": -5
     },
     {
@@ -108,11 +96,11 @@
       "type": "magasin",
       "nom": "Presse",
       "capacite_max": 30,
-      "occupation": 8,
+      "occupation": 18,
       "capteur_fumee": false,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 50,
+      "x": 88.9,
       "y": 85
     },
     {
@@ -120,11 +108,11 @@
       "type": "sanitaire",
       "nom": "Sanitaires",
       "capacite_max": 30,
-      "occupation": 26,
+      "occupation": 21,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": -50,
+      "x": -91.1,
       "y": 80
     },
     {
@@ -136,7 +124,7 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "sortie",
-      "x": -75,
+      "x": -136.1,
       "y": -10,
       "connecte_a": "QUARTIER_MONTPARNASSE"
     },
@@ -149,7 +137,7 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "sortie",
-      "x": 55,
+      "x": 97.9,
       "y": -45,
       "connecte_a": "ROUTIERE_MONTPARNASSE"
     },
@@ -162,8 +150,8 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "sortie",
-      "x": 60,
-      "y": 195,
+      "x": 106.9,
+      "y": 224,
       "connecte_a": "PARKING_MONTPARNASSE"
     },
     {
@@ -175,7 +163,7 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "sortie",
-      "x": 0,
+      "x": -1.1,
       "y": -115,
       "connecte_a": "RER_MONTPARNASSE"
     },
@@ -188,9 +176,367 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "sortie",
-      "x": -60,
-      "y": 195,
+      "x": -109.1,
+      "y": 224,
       "connecte_a": "QUARTIER_MONTPARNASSE"
+    },
+    {
+      "id": "MONT_Q1",
+      "type": "quai",
+      "nom": "Quai voie 1",
+      "capacite_max": 153,
+      "occupation": 38,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 83.4,
+      "y": 141.2,
+      "voies": [
+        "1"
+      ],
+      "longueur_m": 475,
+      "largeur_m": 26.4,
+      "niveau": 2.0,
+      "source": "OSM way/391040951",
+      "plan": {
+        "longueur": 64.4,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q2",
+      "type": "quai",
+      "nom": "Quai voies 2 et 3",
+      "capacite_max": 150,
+      "occupation": 90,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 41.4,
+      "y": 144.0,
+      "voies": [
+        "2",
+        "3"
+      ],
+      "longueur_m": 516,
+      "largeur_m": 23.9,
+      "niveau": 2.0,
+      "source": "OSM way/391040952",
+      "plan": {
+        "longueur": 70.0,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q3",
+      "type": "quai",
+      "nom": "Quai voies 4 et 5",
+      "capacite_max": 110,
+      "occupation": 94,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 27.4,
+      "y": 141.5,
+      "voies": [
+        "4",
+        "5"
+      ],
+      "longueur_m": 479,
+      "largeur_m": 18.8,
+      "niveau": 2.0,
+      "source": "OSM way/391040953",
+      "plan": {
+        "longueur": 65.0,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q4",
+      "type": "quai",
+      "nom": "Quai voies 6 et 7",
+      "capacite_max": 84,
+      "occupation": 29,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 13.4,
+      "y": 141.4,
+      "voies": [
+        "6",
+        "7"
+      ],
+      "longueur_m": 478,
+      "largeur_m": 14.5,
+      "niveau": 2.0,
+      "source": "OSM way/391040954",
+      "plan": {
+        "longueur": 64.8,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q5",
+      "type": "quai",
+      "nom": "Quai voies 8 et 9",
+      "capacite_max": 74,
+      "occupation": 67,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -28.6,
+      "y": 141.3,
+      "voies": [
+        "8",
+        "9"
+      ],
+      "longueur_m": 476,
+      "largeur_m": 12.7,
+      "niveau": 2.0,
+      "source": "OSM way/391040955",
+      "plan": {
+        "longueur": 64.6,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q6",
+      "type": "quai",
+      "nom": "Quai voies 10 et 11",
+      "capacite_max": 28,
+      "occupation": 4,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 55.4,
+      "y": 128.4,
+      "voies": [
+        "10",
+        "11"
+      ],
+      "longueur_m": 286,
+      "largeur_m": 7.9,
+      "niveau": 2.0,
+      "source": "OSM way/313374958",
+      "plan": {
+        "longueur": 38.8,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q7",
+      "type": "quai",
+      "nom": "Quai voies 12 et 13",
+      "capacite_max": 19,
+      "occupation": 11,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 69.4,
+      "y": 126.0,
+      "voies": [
+        "12",
+        "13"
+      ],
+      "longueur_m": 250,
+      "largeur_m": 6.2,
+      "niveau": 2.0,
+      "source": "OSM way/313374957",
+      "plan": {
+        "longueur": 33.9,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q8",
+      "type": "quai",
+      "nom": "Quai voies 14 et 15",
+      "capacite_max": 22,
+      "occupation": 8,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -14.6,
+      "y": 128.5,
+      "voies": [
+        "14",
+        "15"
+      ],
+      "longueur_m": 287,
+      "largeur_m": 6.3,
+      "niveau": 2.0,
+      "source": "OSM way/313374956",
+      "plan": {
+        "longueur": 38.9,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q9",
+      "type": "quai",
+      "nom": "Quai voies 16 et 17",
+      "capacite_max": 20,
+      "occupation": 5,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -0.6,
+      "y": 126.4,
+      "voies": [
+        "16",
+        "17"
+      ],
+      "longueur_m": 256,
+      "largeur_m": 6.3,
+      "niveau": 2.0,
+      "source": "OSM way/313374955",
+      "plan": {
+        "longueur": 34.7,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q10",
+      "type": "quai",
+      "nom": "Quai voies 18 et 19",
+      "capacite_max": 99,
+      "occupation": 59,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -42.6,
+      "y": 141.3,
+      "voies": [
+        "18",
+        "19"
+      ],
+      "longueur_m": 476,
+      "largeur_m": 17.1,
+      "niveau": 2.0,
+      "source": "OSM way/313374954",
+      "plan": {
+        "longueur": 64.6,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q11",
+      "type": "quai",
+      "nom": "Quai voies 20 et 21",
+      "capacite_max": 115,
+      "occupation": 58,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -56.6,
+      "y": 141.4,
+      "voies": [
+        "20",
+        "21"
+      ],
+      "longueur_m": 477,
+      "largeur_m": 19.7,
+      "niveau": 2.0,
+      "source": "OSM way/313374953",
+      "plan": {
+        "longueur": 64.7,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q12",
+      "type": "quai",
+      "nom": "Quai voies 22 et 23",
+      "capacite_max": 130,
+      "occupation": 46,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -70.6,
+      "y": 141.5,
+      "voies": [
+        "22",
+        "23"
+      ],
+      "longueur_m": 479,
+      "largeur_m": 22.3,
+      "niveau": 2.0,
+      "source": "OSM way/313374952",
+      "plan": {
+        "longueur": 65.0,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q13",
+      "type": "quai",
+      "nom": "Quai voies 25 et 26",
+      "capacite_max": 69,
+      "occupation": 48,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -98.6,
+      "y": 152.0,
+      "voies": [
+        "25",
+        "26"
+      ],
+      "longueur_m": 398,
+      "largeur_m": 14.3,
+      "niveau": 3.0,
+      "source": "OSM way/331307737",
+      "plan": {
+        "longueur": 54.0,
+        "sens": 1
+      }
+    },
+    {
+      "id": "MONT_Q14",
+      "type": "quai",
+      "nom": "Quai voie 24",
+      "capacite_max": 158,
+      "occupation": 55,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -84.6,
+      "y": 141.5,
+      "voies": [
+        "24"
+      ],
+      "longueur_m": 479,
+      "largeur_m": 27.1,
+      "niveau": 2.0,
+      "source": "OSM way/313374959",
+      "plan": {
+        "longueur": 65.0,
+        "sens": -1
+      }
+    },
+    {
+      "id": "MONT_Q15",
+      "type": "quai",
+      "nom": "Quai voies 27 et 28",
+      "capacite_max": 69,
+      "occupation": 10,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -112.6,
+      "y": 152.1,
+      "voies": [
+        "27",
+        "28"
+      ],
+      "longueur_m": 397,
+      "largeur_m": 14.3,
+      "niveau": 3.0,
+      "source": "OSM way/331307736",
+      "plan": {
+        "longueur": 53.9,
+        "sens": 1
+      }
     }
   ],
   "aretes": [
@@ -198,25 +544,25 @@
       "source": "MONT_H1",
       "cible": "MONT_E1",
       "capacite_max": 936,
-      "longueur": 75.7,
+      "longueur": 135.4,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 12,
       "type_passage": "couloir",
-      "temps_traversee": 63.1
+      "temps_traversee": 112.8
     },
     {
       "source": "MONT_H1",
       "cible": "MONT_E2",
       "capacite_max": 624,
-      "longueur": 71.1,
+      "longueur": 108.7,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 8,
       "type_passage": "couloir",
-      "temps_traversee": 59.2
+      "temps_traversee": 90.6
     },
     {
       "source": "MONT_H1",
@@ -234,19 +580,19 @@
       "source": "MONT_H1",
       "cible": "MONT_A1",
       "capacite_max": 234,
-      "longueur": 46.1,
+      "longueur": 69.8,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 3,
       "type_passage": "couloir",
-      "temps_traversee": 38.4
+      "temps_traversee": 58.2
     },
     {
       "source": "MONT_A1",
       "cible": "MONT_C1",
       "capacite_max": 12,
-      "longueur": 46.1,
+      "longueur": 69.8,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
@@ -255,100 +601,76 @@
       "temps_traversee": 40.0
     },
     {
-      "source": "MONT_C1",
-      "cible": "MONT_Q1",
-      "capacite_max": 1248,
-      "longueur": 60.0,
-      "statut": "libre",
-      "sens": "bidirectionnel",
-      "pmr": true,
-      "largeur": 16,
-      "type_passage": "couloir",
-      "temps_traversee": 50.0
-    },
-    {
-      "source": "MONT_Q1",
-      "cible": "MONT_H2",
-      "capacite_max": 780,
-      "longueur": 60.0,
-      "statut": "libre",
-      "sens": "bidirectionnel",
-      "pmr": true,
-      "largeur": 10,
-      "type_passage": "couloir",
-      "temps_traversee": 50.0
-    },
-    {
       "source": "MONT_H2",
       "cible": "MONT_E3",
       "capacite_max": 390,
-      "longueur": 61.8,
+      "longueur": 109.0,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 5,
       "type_passage": "couloir",
-      "temps_traversee": 51.5
+      "temps_traversee": 90.8
     },
     {
       "source": "MONT_H2",
       "cible": "MONT_E5",
       "capacite_max": 468,
-      "longueur": 61.8,
+      "longueur": 109.0,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 6,
       "type_passage": "couloir",
-      "temps_traversee": 51.5
+      "temps_traversee": 90.8
     },
     {
       "source": "MONT_H1",
       "cible": "MONT_M1",
       "capacite_max": 312,
-      "longueur": 60.4,
+      "longueur": 102.1,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 4,
       "type_passage": "couloir",
-      "temps_traversee": 50.3
+      "temps_traversee": 85.1
     },
     {
       "source": "MONT_H1",
       "cible": "MONT_M2",
       "capacite_max": 312,
-      "longueur": 60.2,
+      "longueur": 108.1,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 4,
       "type_passage": "couloir",
-      "temps_traversee": 50.2
+      "temps_traversee": 90.1
     },
     {
       "source": "MONT_C1",
       "cible": "MONT_M3",
       "capacite_max": 234,
-      "longueur": 55.9,
+      "longueur": 93.4,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 3,
       "type_passage": "couloir",
-      "temps_traversee": 46.6
+      "temps_traversee": 77.8
     },
     {
       "source": "MONT_C1",
       "cible": "MONT_W1",
       "capacite_max": 156,
-      "longueur": 53.9,
+      "longueur": 92.2,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2,
       "type_passage": "couloir",
-      "temps_traversee": 44.9
+      "temps_traversee": 76.8
     },
     {
       "source": "MONT_H1",
@@ -373,6 +695,1743 @@
       "largeur": 6,
       "type_passage": "escalier",
       "temps_traversee": 75.0
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.03,
+          "position_m": 15,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/3389528226",
+            "OSM node/3389528225",
+            "OSM node/3389528219",
+            "OSM node/942695979"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - A 13 -  Du hall 2 quai 1"
+          ]
+        }
+      ],
+      "source": "MONT_Q1",
+      "cible": "MONT_C1",
+      "capacite_max": 702,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 9.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.39,
+          "position_m": 187,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/355797561"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.63,
+          "position_m": 301,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/612590686",
+            "OSM way/612590680"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.69,
+          "position_m": 327,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/612590689"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.86,
+          "position_m": 409,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/556129730"
+          ]
+        }
+      ],
+      "source": "MONT_Q1",
+      "cible": "MONT_H1",
+      "capacite_max": 550,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 10.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "escalier",
+          "part": 0.02,
+          "position_m": 11,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/409279730"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.36,
+          "position_m": 171,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159443170"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.4,
+          "position_m": 188,
+          "vers_niveau": 3.5,
+          "sources": [
+            "OSM way/706346772"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.4,
+          "position_m": 190,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/6857865963"
+          ]
+        }
+      ],
+      "source": "MONT_Q1",
+      "cible": "MONT_H2",
+      "capacite_max": 624,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 8.0,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.03,
+          "position_m": 14,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/3389528219",
+            "OSM node/942695979",
+            "OSM node/942695866",
+            "OSM node/3389528226",
+            "OSM node/3389528225",
+            "OSM node/942696141"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.08,
+          "position_m": 43,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942695951",
+            "OSM node/942695878"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.61,
+          "position_m": 317,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/1194035059"
+          ]
+        }
+      ],
+      "source": "MONT_Q2",
+      "cible": "MONT_C1",
+      "capacite_max": 1443,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 18.5,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.62,
+          "position_m": 318,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/612590686"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.67,
+          "position_m": 347,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/612590689"
+          ]
+        }
+      ],
+      "source": "MONT_Q2",
+      "cible": "MONT_H1",
+      "capacite_max": 275,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 5.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "ascenseur",
+          "part": 0.36,
+          "position_m": 185,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/6858101752"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.36,
+          "position_m": 188,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661945",
+            "OSM way/1159443170",
+            "OSM way/1159661912",
+            "OSM way/1159661917",
+            "OSM way/1159661923"
+          ]
+        }
+      ],
+      "source": "MONT_Q2",
+      "cible": "MONT_H2",
+      "capacite_max": 273,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 3.5,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.0,
+          "position_m": 0,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942695979",
+            "OSM node/3389528219",
+            "OSM node/942695866",
+            "OSM node/942696141"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.05,
+          "position_m": 26,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942695951",
+            "OSM node/942695878",
+            "OSM node/3389528225",
+            "OSM node/3389528226",
+            "OSM node/942696038"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.65,
+          "position_m": 312,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/1194035059"
+          ]
+        }
+      ],
+      "source": "MONT_Q3",
+      "cible": "MONT_C1",
+      "capacite_max": 1443,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 18.5,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.72,
+          "position_m": 343,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/612590689"
+          ]
+        }
+      ],
+      "source": "MONT_Q3",
+      "cible": "MONT_H1",
+      "capacite_max": 138,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "ascenseur",
+          "part": 0.39,
+          "position_m": 185,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/6858101750"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.39,
+          "position_m": 188,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661945",
+            "OSM way/1159443170",
+            "OSM way/1159661912",
+            "OSM way/1159661917",
+            "OSM way/1159661923"
+          ]
+        }
+      ],
+      "source": "MONT_Q3",
+      "cible": "MONT_H2",
+      "capacite_max": 273,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 3.5,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 2,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696141",
+            "OSM node/942695866",
+            "OSM node/942695951",
+            "OSM node/942695878",
+            "OSM node/942695979",
+            "OSM node/3389528219",
+            "OSM node/942696038"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.06,
+          "position_m": 28,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696115",
+            "OSM node/942695991",
+            "OSM node/942696126",
+            "OSM node/3389528225",
+            "OSM node/3389528226"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.64,
+          "position_m": 304,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/1194035059"
+          ]
+        }
+      ],
+      "source": "MONT_Q4",
+      "cible": "MONT_C1",
+      "capacite_max": 1443,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 18.5,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.7,
+          "position_m": 335,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/612590689"
+          ]
+        }
+      ],
+      "source": "MONT_Q4",
+      "cible": "MONT_H1",
+      "capacite_max": 138,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "ascenseur",
+          "part": 0.39,
+          "position_m": 185,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/6858101749"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.39,
+          "position_m": 188,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661946",
+            "OSM way/1159443170",
+            "OSM way/1159661906",
+            "OSM way/1159661911",
+            "OSM way/1159661923"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.45,
+          "position_m": 216,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661922"
+          ]
+        }
+      ],
+      "source": "MONT_Q4",
+      "cible": "MONT_H2",
+      "capacite_max": 468,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 6.0,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 3,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942695878",
+            "OSM node/942695951",
+            "OSM node/942696038",
+            "OSM node/942696115",
+            "OSM node/942696141",
+            "OSM node/942695866",
+            "OSM node/942695991"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.06,
+          "position_m": 28,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696126",
+            "OSM node/942695979",
+            "OSM node/3389528219",
+            "OSM node/3193285105",
+            "OSM node/942695906"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.63,
+          "position_m": 300,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/1194035059"
+          ]
+        }
+      ],
+      "source": "MONT_Q5",
+      "cible": "MONT_C1",
+      "capacite_max": 1443,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 18.5,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.7,
+          "position_m": 333,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/612590689"
+          ]
+        }
+      ],
+      "source": "MONT_Q5",
+      "cible": "MONT_H1",
+      "capacite_max": 138,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "ascenseur",
+          "part": 0.37,
+          "position_m": 175,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/4061771506",
+            "OSM node/6858101748"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.39,
+          "position_m": 188,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661946",
+            "OSM way/1159443170",
+            "OSM way/1159661906",
+            "OSM way/1159661911",
+            "OSM way/1159661923"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.45,
+          "position_m": 216,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661922"
+          ]
+        }
+      ],
+      "source": "MONT_Q5",
+      "cible": "MONT_H2",
+      "capacite_max": 468,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 6.0,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.02,
+          "position_m": 6,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942695991",
+            "OSM node/942696126",
+            "OSM node/942696115",
+            "OSM node/942696038",
+            "OSM node/3193285105",
+            "OSM node/942695906",
+            "OSM node/942695878",
+            "OSM node/942695951"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.11,
+          "position_m": 31,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942695830",
+            "OSM node/3193285106",
+            "OSM node/942696141"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 1.0,
+          "position_m": 285,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/1194035059"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - AC 10 - hall 4 du niveau 0 à la plateforme IDF voies 10 à 13"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - F 14 - Du hall 2 au quai 10/11"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - AC 09 - hall 4 Plateforme IDF voies 10 à 13"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - AC 08 - hall 4 de la plateforme IDF voies 10 à 13 au niveau niveau 0"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - AC 12 - hall 4 du niveau 0 au niveau + 2  14 à 17"
+          ]
+        }
+      ],
+      "source": "MONT_Q6",
+      "cible": "MONT_C1",
+      "capacite_max": 1817,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 23.3,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "ascenseur",
+          "part": 0.56,
+          "position_m": 161,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/4061771506"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.63,
+          "position_m": 179,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159443170",
+            "OSM way/1159661920",
+            "OSM way/1159661923"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.73,
+          "position_m": 207,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661922"
+          ]
+        }
+      ],
+      "source": "MONT_Q6",
+      "cible": "MONT_H2",
+      "capacite_max": 468,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 6.0,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.02,
+          "position_m": 5,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696126",
+            "OSM node/3193285105",
+            "OSM node/942695991",
+            "OSM node/942695906",
+            "OSM node/942695830",
+            "OSM node/3193285106",
+            "OSM node/942696115",
+            "OSM node/942696038"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.13,
+          "position_m": 33,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942695959",
+            "OSM node/942695878",
+            "OSM node/942695857"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - G 14 - Du hall 2 au quai 12/13"
+          ]
+        }
+      ],
+      "source": "MONT_Q7",
+      "cible": "MONT_C1",
+      "capacite_max": 1045,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 13.4,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "passerelle",
+          "part": 0.72,
+          "position_m": 179,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159443170",
+            "OSM way/1159661920",
+            "OSM way/1159661923"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.83,
+          "position_m": 207,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661922"
+          ]
+        }
+      ],
+      "source": "MONT_Q7",
+      "cible": "MONT_H2",
+      "capacite_max": 275,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 5.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.02,
+          "position_m": 5,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942695830",
+            "OSM node/942695906",
+            "OSM node/3193285105",
+            "OSM node/3193285106",
+            "OSM node/942696126",
+            "OSM node/942695991",
+            "OSM node/942695959",
+            "OSM node/942695857"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.11,
+          "position_m": 33,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696115",
+            "OSM node/942696125",
+            "OSM node/942696038",
+            "OSM node/942696016"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.97,
+          "position_m": 278,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/1194035059"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - H 14 - Du hall 2 au quai 14/15"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - AC 11 - hall 4 du niveau + 2 au niveau 0  voies 14 à 17"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - AC 13 - hall 4 du niveau 0 au niveau + 2 voies 14 à 17"
+          ]
+        }
+      ],
+      "source": "MONT_Q8",
+      "cible": "MONT_C1",
+      "capacite_max": 1412,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 18.1,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "passerelle",
+          "part": 0.62,
+          "position_m": 179,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159443170",
+            "OSM way/1159661920",
+            "OSM way/1159661923"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.72,
+          "position_m": 208,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661922"
+          ]
+        }
+      ],
+      "source": "MONT_Q8",
+      "cible": "MONT_H2",
+      "capacite_max": 275,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 5.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.02,
+          "position_m": 5,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/3193285106",
+            "OSM node/942695830",
+            "OSM node/942695959",
+            "OSM node/942695857",
+            "OSM node/942695906",
+            "OSM node/3193285105",
+            "OSM node/942696125",
+            "OSM node/942696016"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.12,
+          "position_m": 30,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696126",
+            "OSM node/942695991",
+            "OSM node/942696029"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - J 14 - Du hall 2 au quai 16/17"
+          ]
+        }
+      ],
+      "source": "MONT_Q9",
+      "cible": "MONT_C1",
+      "capacite_max": 1061,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 13.6,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "ascenseur",
+          "part": 0.63,
+          "position_m": 162,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/4026155610"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.66,
+          "position_m": 169,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661943",
+            "OSM way/1159443170",
+            "OSM way/1159661938"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.77,
+          "position_m": 197,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661897",
+            "OSM way/1159661920",
+            "OSM way/1159661922"
+          ]
+        },
+        {
+          "type": "escalier",
+          "part": 0.78,
+          "position_m": 200,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/403876707"
+          ]
+        }
+      ],
+      "source": "MONT_Q9",
+      "cible": "MONT_H2",
+      "capacite_max": 624,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 8.0,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.0,
+          "position_m": 1,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696125",
+            "OSM node/942696016",
+            "OSM node/942695857",
+            "OSM node/942695959",
+            "OSM node/942696029",
+            "OSM node/942696051"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.06,
+          "position_m": 27,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/3193285106",
+            "OSM node/942695808",
+            "OSM node/942695830",
+            "OSM node/8988182790",
+            "OSM node/942695906",
+            "OSM node/3193285105"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.6,
+          "position_m": 285,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/612590703"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.66,
+          "position_m": 313,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/612590699"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - K 14 - Du hall 2 au quai 18/19"
+          ]
+        }
+      ],
+      "source": "MONT_Q10",
+      "cible": "MONT_C1",
+      "capacite_max": 1716,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 22.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.67,
+          "position_m": 317,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/612590689"
+          ]
+        }
+      ],
+      "source": "MONT_Q10",
+      "cible": "MONT_H1",
+      "capacite_max": 138,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "passerelle",
+          "part": 0.38,
+          "position_m": 182,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661943",
+            "OSM way/1159443170"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.39,
+          "position_m": 185,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/6858101751"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.44,
+          "position_m": 210,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661897",
+            "OSM way/1159661922"
+          ]
+        }
+      ],
+      "source": "MONT_Q10",
+      "cible": "MONT_H2",
+      "capacite_max": 468,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 6.0,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.0,
+          "position_m": 1,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696029",
+            "OSM node/942696051",
+            "OSM node/942696016",
+            "OSM node/942695808",
+            "OSM node/942696125",
+            "OSM node/8988182790",
+            "OSM node/942695857"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.06,
+          "position_m": 29,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942695959",
+            "OSM node/3193285106",
+            "OSM node/942695830"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.59,
+          "position_m": 280,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/612590703"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.65,
+          "position_m": 308,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/612590699"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - L 14 - Du hall 2 au quai 20/21"
+          ]
+        }
+      ],
+      "source": "MONT_Q11",
+      "cible": "MONT_C1",
+      "capacite_max": 1716,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 22.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "passerelle",
+          "part": 0.38,
+          "position_m": 183,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661942",
+            "OSM way/1159661943",
+            "OSM way/1159443170"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.44,
+          "position_m": 210,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159661897",
+            "OSM way/1159661922"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.8,
+          "position_m": 382,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696093"
+          ]
+        }
+      ],
+      "source": "MONT_Q11",
+      "cible": "MONT_H2",
+      "capacite_max": 1014,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 13.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.0,
+          "position_m": 1,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/8988182790",
+            "OSM node/942695808",
+            "OSM node/942696051",
+            "OSM node/942696029"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.06,
+          "position_m": 27,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696016",
+            "OSM node/942696125",
+            "OSM node/942695857",
+            "OSM node/942695959"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.59,
+          "position_m": 281,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/612590703"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.64,
+          "position_m": 308,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/612590699"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - M 14 - Du hall 2 au quai 22/23"
+          ]
+        }
+      ],
+      "source": "MONT_Q12",
+      "cible": "MONT_C1",
+      "capacite_max": 1716,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 22.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.44,
+          "position_m": 212,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/732357434"
+          ]
+        }
+      ],
+      "source": "MONT_Q12",
+      "cible": "MONT_H1",
+      "capacite_max": 138,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "passerelle",
+          "part": 0.4,
+          "position_m": 192,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159443170",
+            "OSM way/1159661897"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.8,
+          "position_m": 382,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696093",
+            "OSM node/2633567375",
+            "OSM node/942696100"
+          ]
+        }
+      ],
+      "source": "MONT_Q12",
+      "cible": "MONT_H2",
+      "capacite_max": 819,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 10.5,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 4,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/942696093",
+            "OSM node/2633567375",
+            "OSM node/942696100",
+            "OSM node/942695916"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.33,
+          "position_m": 133,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/2633567361",
+            "OSM node/8660687301",
+            "OSM node/2633567371"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.41,
+          "position_m": 164,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/942696028"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.63,
+          "position_m": 250,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/942696034"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.73,
+          "position_m": 291,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/942696039"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": null,
+          "sources": [
+            "SNCF élévatique : Ascenseur - Hall 3 Ascenseur public gauche"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": null,
+          "sources": [
+            "SNCF élévatique : Ascenseur - Hall 3 Ascenseur public Droit"
+          ]
+        }
+      ],
+      "source": "MONT_Q13",
+      "cible": "MONT_H2",
+      "capacite_max": 3276,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 42.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.03,
+          "position_m": 15,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/8988182790",
+            "OSM node/942695808",
+            "OSM node/942696051",
+            "OSM node/942696029"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.09,
+          "position_m": 43,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696016",
+            "OSM node/942696125"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.57,
+          "position_m": 271,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/1192610303",
+            "OSM way/1192610301"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.63,
+          "position_m": 304,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/612590658"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.69,
+          "position_m": 331,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/612590644",
+            "OSM way/706402016"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - V2 - Hall 3 - De la voie 24 au hall"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 1.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - V1 - Hall 3 - Du hall vers la voie 24"
+          ]
+        }
+      ],
+      "source": "MONT_Q14",
+      "cible": "MONT_C1",
+      "capacite_max": 1989,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 25.5,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.45,
+          "position_m": 214,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/732357434"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.63,
+          "position_m": 302,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1192610294"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.7,
+          "position_m": 337,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/612590647"
+          ]
+        }
+      ],
+      "source": "MONT_Q14",
+      "cible": "MONT_H1",
+      "capacite_max": 412,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 7.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "passerelle",
+          "part": 0.4,
+          "position_m": 192,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159443170"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.73,
+          "position_m": 350,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/4027947055",
+            "OSM node/4027947054"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.73,
+          "position_m": 350,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159443183"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.79,
+          "position_m": 377,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM way/1159443172"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.8,
+          "position_m": 383,
+          "vers_niveau": 2.0,
+          "sources": [
+            "OSM node/942696093",
+            "OSM node/2633567375",
+            "OSM node/942696100",
+            "OSM node/942695916"
+          ]
+        }
+      ],
+      "source": "MONT_Q14",
+      "cible": "MONT_H2",
+      "capacite_max": 1287,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 16.5,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 3,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/942696100",
+            "OSM node/942695916",
+            "OSM node/2633567375",
+            "OSM node/942696093"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.33,
+          "position_m": 130,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/8660687301",
+            "OSM node/2633567361",
+            "OSM node/2633567371"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.41,
+          "position_m": 164,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/942696028"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.62,
+          "position_m": 246,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/942696034"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.73,
+          "position_m": 289,
+          "vers_niveau": 3.0,
+          "sources": [
+            "OSM node/942696039"
+          ]
+        }
+      ],
+      "source": "MONT_Q15",
+      "cible": "MONT_H2",
+      "capacite_max": 3120,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 40.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
     }
   ]
 }

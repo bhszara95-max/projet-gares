@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import random
 import sys
 from pathlib import Path
@@ -23,6 +24,7 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent.parent / "gares" / "data"
 OSM = DATA / "osm" / "distances.json"
 OPENDATA = DATA / "opendata"   # produit par scripts/extraire_opendata.py (facultatif)
+QUAIS_OSM = DATA / "osm" / "quais.json"   # quais réels et leurs accès (scripts/extraire_osm.py --quais)
 # liaisons GTFS : capacité (pers/min) par mode ; lignes de métro accessibles en fauteuil (les RER le sont)
 CAPACITE_MODE = {"RER": 800, "Métro": 500}
 METRO_PMR = {"Métro 14"}
@@ -80,7 +82,7 @@ GARES_INTERNES = {
             ("M4", "magasin", "Espace restauration", 30, 30, 120, True, None),
             ("W1", "sanitaire", "Sanitaires hall", -20, 40, 30, False, None),
             ("W2", "sanitaire", "Sanitaires RER", 45, -55, 20, True, None),
-            ("E1", "sortie", "Sortie parvis (rue de Dunkerque)", 0, -30, 1000, True, "QUARTIER_NORD"),
+            ("E1", "sortie", "Sortie parvis (rue de Dunkerque)", -30, -30, 1000, True, "QUARTIER_NORD"),
             ("E2", "sortie", "Sortie parking", -50, 60, 400, True, "PARKING_NORD"),
             ("E3", "sortie", "Sortie bus / taxis", 90, 50, 400, True, "ROUTIERE_NORD"),
             ("E4", "sortie", "Accès métro / RER", 30, -110, 800, True, "RER_NORD"),
@@ -125,19 +127,19 @@ GARES_INTERNES = {
     "GARE_ST_LAZARE": {
         "prefixe": "LAZ",
         "noeuds": [
-            ("H1", "carrefour", "Cour du Havre", 0, 0, 600, True, None),
-            ("H2", "carrefour", "Cour de Rome", 80, 0, 500, True, None),
+            ("H1", "carrefour", "Cour du Havre", 80, 0, 600, True, None),     # à l'est (rue du Havre)
+            ("H2", "carrefour", "Cour de Rome", 0, 0, 500, True, None),       # à l'ouest (rue de Rome)
             ("G1", "carrefour", "Galerie commerciale (niveau -1)", 40, -30, 700, True, None),
             ("G2", "carrefour", "Salle des pas perdus", 40, 40, 800, True, None),
             ("Q1", "quai", "Quais (27 voies)", 40, 100, 1500, True, None),
-            ("M1", "magasin", "Boutiques mode", -15, -45, 80, True, None),
-            ("M2", "magasin", "Restauration", 95, -45, 120, True, None),
+            ("M1", "magasin", "Boutiques mode", 95, -45, 80, True, None),
+            ("M2", "magasin", "Restauration", -15, -45, 120, True, None),
             ("M3", "magasin", "Supermarché", 75, -80, 150, False, None),
             ("W1", "sanitaire", "Sanitaires", 60, 55, 30, True, None),
             ("C1", "carrefour", "Couloir métro / RER E (niveau -2)", 40, -90, 300, True, None),
-            ("E1", "sortie", "Sortie cour du Havre", -70, 0, 800, True, "QUARTIER_ST_LAZ"),
-            ("E2", "sortie", "Sortie cour de Rome (bus / taxis)", 150, 0, 500, True, "ROUTIERE_ST_LAZ"),
-            ("E3", "sortie", "Sortie parking", 120, 65, 300, True, "PARKING_ST_LAZ"),
+            ("E1", "sortie", "Sortie cour du Havre", 150, 0, 800, True, "QUARTIER_ST_LAZ"),
+            ("E2", "sortie", "Sortie cour de Rome (bus / taxis)", -70, 0, 500, True, "ROUTIERE_ST_LAZ"),
+            ("E3", "sortie", "Sortie parking", -40, 65, 300, True, "PARKING_ST_LAZ"),
             ("E4", "sortie", "Accès métro / RER", 40, -120, 900, True, "RER_ST_LAZ"),
         ],
         "aretes": [
@@ -208,11 +210,236 @@ GARES_INTERNES = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Quais réels (OSM) et leurs accès réels (OSM + SNCF) — phase 2
+# ---------------------------------------------------------------------------
+QUAI_MIN_SURFACE = 80       # m : plus court, c'est un morceau de quai (fragment OSM)
+QUAI_MIN_SOUTERRAIN = 120   # m : plus court en souterrain, c'est un quai de métro (pas de la gare)
+NIVEAU_PROFOND = -5         # en dessous : RER E (Magenta, Haussmann-Saint-Lazare), gares distinctes
+# type d'accès réel -> (type de couloir, largeur m, longueur m)
+PASSAGE_ACCES = {"tete": ("couloir", None, 20), "escalier": ("escalier", 2.0, 15),
+                 "escalator": ("escalator", 1.0, 15), "ascenseur": ("ascenseur", 1.0, 10),
+                 "souterrain": ("escalier", 2.5, 25), "passerelle": ("escalier", 2.5, 25)}
+# zones du modèle qui n'étaient reliées qu'aux quais du modèle : rattachées à un hall (lien du modèle)
+RECONNEXIONS = {"GARE_NORD": [("H1", "E2", "couloir", 6)],
+                "GARE_EST": [("H1", "M3", "couloir", 4), ("H2", "E5", "couloir", 5)]}
+
+
+def charger_quais(chemin: Path = QUAIS_OSM) -> dict | None:
+    """Quais réels d'OSM (quais.json) ou None (repli : quais du modèle)."""
+    try:
+        d = json.loads(chemin.read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+    return d if any(q.get("acces") for g in d.get("gares", {}).values() for q in g.get("quais", [])) else None
+
+
+def voies(ref: str) -> list[str]:
+    return [v for v in ref.split(";") if v]
+
+
+def nom_quai(ref: str) -> str:
+    v = voies(ref)
+    if not v:
+        return "Quai sans numéro"
+    return f"Quai voie {v[0]}" if len(v) == 1 else f"Quai voies {', '.join(v[:-1])} et {v[-1]}"
+
+
+def zone_cible(gid: str, q: dict, a: dict, cote: str) -> str | None:
+    """Zone du MODÈLE à laquelle mène un accès RÉEL (suffixe du nœud), ou None si le modèle n'a pas de
+    zone à ce niveau (l'accès reste listé dans les données, non relié). Règles et raisons :
+    docs/CORRECTIONS.md (phase 2). cote : « ouest » / « est » (position du quai dans la gare)."""
+    typ, vers, part, niv = a["type"], a.get("vers_niveau"), a.get("part", .5), q["niveau"]
+    descend = vers is None or vers < niv
+    if typ == "passage":
+        return None
+    if gid == "GARE_NORD":
+        if niv < 0:   # RER B / D (voies 41 à 44) : mezzanine (niveau -2) ou hall banlieue (niveau 0, SNCF « Hall 3B »)
+            return "H2" if (vers is not None and vers >= 0) else ("C1" if typ != "tete" else None)
+        if typ == "tete":   # SNCF : « Hall 3B - Niv0 - Voies 30 à 36 » = hall banlieue
+            return "H2" if voies(q["ref"]) and int(voies(q["ref"])[0]) >= 30 else "H1"
+        return "C1" if descend else None   # vers le haut : terminal Transmanche (+1), absent du modèle
+    if gid == "GARE_EST":
+        if typ == "tete":
+            return "H1" if cote == "ouest" else "H2"   # hall départs à l'ouest (rue d'Alsace), arrivées à l'est
+        return "C1" if descend else None
+    if gid == "GARE_ST_LAZARE":
+        if typ == "tete" or (vers is not None and vers >= niv):
+            return "G2"                                 # salle des pas perdus, au niveau des quais
+        return "H2" if cote == "ouest" else "H1"        # niveau rue : cour de Rome (ouest), cour du Havre (est)
+    if gid == "GARE_LYON":
+        if niv < 0:
+            return "C1" if typ != "tete" else None       # RER A / D -> salle d'échanges
+        if typ == "tete":
+            return "H2" if voies(q["ref"]) and voies(q["ref"])[0].isalpha() else "H1"  # voies à lettres = hall 2
+        return "C1" if descend else None
+    if gid == "GARE_MONTPARNASSE":
+        # quais à 2 ; hall Pasteur au niveau 3, en travers des voies (35 à 45 % de la longueur des quais) ;
+        # niveaux 4 et 5 : jardin Atlantique sur la dalle, absent du modèle
+        if typ == "tete":
+            return "H2" if niv >= 3 or part > .5 else "C1"   # quais 25 à 28 (niveau 3) : hall Pasteur / Vaugirard
+        if vers is None:
+            return "C1" if part < .25 else "H2"              # ascenseurs : au bout des quais, ou vers Pasteur
+        if vers > niv:
+            return "H2" if vers <= 3.5 else None
+        return "C1" if vers >= 1 else "H1"                   # descente : mezzanine (+1) ou hall Maine (0)
+    return None
+
+
+REGEX_VOIES = re.compile(r"(?:voies?|quai(?:\s+voies?)?)\s+([0-9]{1,2}|[A-Z])\b(?:\s*(?:/|et|-)\s*([0-9]{1,2}|[A-Z])\b)?",
+                         re.I)
+
+
+def acces_sncf(gid: str, quais: list[dict], dossier: Path = OPENDATA) -> dict[int, list[dict]]:
+    """Ascenseurs et escalators SNCF qui nomment un quai (« Quai voies 32/33 », « Voie 27 », « Quai N »),
+    ajoutés au quai s'il en a plus que ce qu'OSM connaît. Source : libellé SNCF. {index du quai: [accès]}."""
+    try:
+        eq = json.loads((dossier / "accessibilite.json").read_text("utf-8"))["gares"][gid]["equipements"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    par_quai: dict = {}
+    for e in eq:
+        typ = {"ascenseur": "ascenseur", "escalier_mecanique": "escalator"}.get(e["type"])
+        m = REGEX_VOIES.search(e["libelle"]) or REGEX_VOIES.search(e.get("localisation", ""))
+        if not typ or not m:
+            continue
+        jetons = {t.upper() for t in m.groups() if t}
+        cand = [k for k, q in enumerate(quais) if jetons <= set(voies(q["ref"]))]
+        if len(cand) == 1:
+            par_quai.setdefault(cand[0], []).append((typ, e["libelle"]))
+    res: dict = {}
+    for k, lst in par_quai.items():
+        q = quais[k]
+        for typ in ("ascenseur", "escalator"):
+            sncf = [lib for t, lib in lst if t == typ]
+            osm = sum(1 for a in q["acces"] if a["type"] == typ)
+            for lib in sncf[osm:]:
+                res.setdefault(k, []).append({"type": typ, "part": .5, "position_m": None,
+                                              "vers_niveau": None if typ == "ascenseur" else q["niveau"] - 1,
+                                              "sources": [f"SNCF élévatique : {lib}"]})
+    return res
+
+
+def quais_reels(gid: str, spec: dict, osm: dict) -> tuple[dict, list[dict]]:
+    """Remplace les quais du modèle par les quais réels d'OSM et leurs accès réels.
+
+    - capacité totale des quais du modèle répartie entre les quais réels au prorata de leur surface ;
+    - chaque accès réel relie son quai à une zone du modèle (zone_cible) ; les accès d'un même quai vers
+      une même zone forment un seul couloir (capacités additionnées, liste des accès et sources gardée) ;
+    - aucun accès n'est ajouté s'il n'existe pas dans OSM ou dans les données SNCF.
+    Renvoie (spec modifiée, journal des quais / accès écartés ou non reliés)."""
+    p = spec["prefixe"]
+    journal: list[dict] = []
+    quais = []
+    for q in osm["quais"]:
+        if q["niveau"] <= NIVEAU_PROFOND:
+            journal.append({"quai": q["ref"], "raison": f"niveau {q['niveau']:g} : gare RER E distincte"})
+        elif q["souterrain"] and q["longueur_m"] < QUAI_MIN_SOUTERRAIN:
+            journal.append({"quai": q["ref"], "raison": f"souterrain de {q['longueur_m']} m : quai de métro"})
+        elif not q["souterrain"] and q["longueur_m"] < QUAI_MIN_SURFACE:
+            journal.append({"quai": q["ref"], "raison": f"{q['longueur_m']} m : morceau de quai"})
+        else:
+            quais.append(dict(q, acces=list(q["acces"])))
+    for k, extra in acces_sncf(gid, quais).items():
+        quais[k]["acces"] += extra
+    modele_quais = [n for n in spec["noeuds"] if n[1] == "quai"]
+    autres = [n for n in spec["noeuds"] if n[1] != "quai"]
+    coords = {n[0]: (n[3], n[4]) for n in autres}
+    surface = [q for q in quais if not q["souterrain"]]
+    mediane = sorted(q["x_m"] for q in surface)[len(surface) // 2] if surface else 0
+    # 1. accès -> couloirs (regroupés par zone cible)
+    couloirs: dict = {}
+    for k, q in enumerate(quais):
+        cote = "ouest" if q["x_m"] < mediane else "est"
+        for a in q["acces"]:
+            z = zone_cible(gid, q, a, cote)
+            if z is None:
+                journal.append({"quai": q["ref"], "acces": a["type"], "vers_niveau": a.get("vers_niveau"),
+                                "raison": "pas de zone du modèle à ce niveau (accès réel non relié)",
+                                "sources": a["sources"]})
+                continue
+            couloirs.setdefault((k, z), []).append(a)
+    relies = {k for k, _ in couloirs}
+    for k, q in enumerate(quais):
+        if k not in relies:
+            journal.append({"quai": q["ref"], "raison": "aucun accès relié (données OSM insuffisantes) : quai écarté"})
+    quais = [q for k, q in enumerate(quais) if k in relies]
+    index = {old: new for new, old in enumerate(sorted(relies))}
+    # 2. capacités : total du modèle, au prorata de la surface
+    cap_tot = sum(n[5] for n in modele_quais)
+    aire = [q["longueur_m"] * q["largeur_m"] for q in quais]
+    # 3. disposition sur le plan : quais de surface en bandes parallèles d'ouest en est, têtes alignées
+    #    juste au-dessus des zones du modèle ; les zones situées au-delà des quais (ex. hall Pasteur)
+    #    sont repoussées au-dessus des bandes ; quais souterrains sous toutes les zones.
+    L_MAX = 70
+    ETIREMENT = 1.8   # les zones du modèle s'écartent en largeur : place pour leurs noms et formes
+    lmax = max(q["longueur_m"] for q in quais)
+    cx_ = sum(c[0] for c in coords.values()) / len(coords)
+    autres = [n[:3] + (round(cx_ + (n[3] - cx_) * ETIREMENT, 1),) + n[4:] for n in autres]
+    coords = {n[0]: (n[3], n[4]) for n in autres}
+    y_modele = sum(n[4] for n in modele_quais if n[4] >= 0) / max(1, sum(1 for n in modele_quais if n[4] >= 0))
+    dessous = [c[1] for c in coords.values() if c[1] <= y_modele]
+    y_t = max(dessous) + 24
+    dessus = {suf for suf, c in coords.items() if c[1] > y_modele}
+    if dessus:
+        decal = y_t + L_MAX + 30 - min(coords[s_][1] for s_ in dessus)
+        autres = [tuple(n[:4]) + (n[4] + decal,) + tuple(n[5:]) if n[0] in dessus else n for n in autres]
+        coords = {n[0]: (n[3], n[4]) for n in autres}
+    xs = [c[0] for c in coords.values()]
+    y_sous = min(c[1] for c in coords.values()) - 40
+    noeuds = list(autres)
+    plan = {}
+    for groupe, souterrain in ((sorted([q for q in quais if not q["souterrain"]], key=lambda q: q["x_m"]), False),
+                               (sorted([q for q in quais if q["souterrain"]], key=lambda q: q["x_m"]), True)):
+        if not groupe:
+            continue
+        pas = min(14.0, (max(xs) - min(xs)) / max(1, len(groupe) - 1))
+        x0 = (max(xs) + min(xs)) / 2 - pas * (len(groupe) - 1) / 2
+        for i, q in enumerate(groupe):
+            k = quais.index(q)
+            L = max(25.0, L_MAX * q["longueur_m"] / lmax)
+            if souterrain:   # sous le plan : extrémité « de référence » en haut, vers les zones
+                sens, y_ref = 1, y_sous
+            else:            # tête du côté de la zone où elle mène (vers le bas en général)
+                zt = [z for (kk, z), acc in couloirs.items() if index[kk] == k and any(a["type"] == "tete" for a in acc)]
+                sens = 1 if zt and coords[zt[0]][1] > y_t + L_MAX / 2 else -1
+                y_ref = y_t if sens < 0 else y_t + L_MAX
+            plan[k] = {"x": round(x0 + i * pas, 1), "y": round(y_ref - sens * L / 2, 1), "longueur": round(L, 1),
+                       "sens": sens}
+    for k, q in enumerate(quais):
+        cap = round(cap_tot * aire[k] / sum(aire))
+        noeuds.append((f"Q{k + 1}", "quai", nom_quai(q["ref"]), plan[k]["x"], plan[k]["y"], cap, True, None,
+                       {"voies": voies(q["ref"]), "longueur_m": q["longueur_m"], "largeur_m": q["largeur_m"],
+                        "niveau": q["niveau"], "source": f"OSM {q['osm_id']}",
+                        "plan": {"longueur": plan[k]["longueur"], "sens": plan[k]["sens"]}}))
+    aretes = [a for a in spec["aretes"] if not ({a[0], a[1]} & {n[0] for n in modele_quais})]
+    aretes += RECONNEXIONS.get(gid, [])
+    for (k_old, z), acc in sorted(couloirs.items()):
+        k = index[k_old]
+        q = quais[k]
+        types = [a["type"] for a in acc]
+        pmr_possible = any(t in ("tete", "ascenseur") for t in types)
+        principal = "tete" if "tete" in types else ("ascenseur" if set(types) == {"ascenseur"} else
+                                                     max(set(types) - {"ascenseur"}, key=types.count))
+        typ, larg, lg = PASSAGE_ACCES[principal]
+        largeur = 0.0
+        for a in acc:
+            t, l, _ = PASSAGE_ACCES[a["type"]]
+            largeur += min(q["largeur_m"], 8.0) if a["type"] == "tete" else l
+        if pmr_possible and typ not in ("couloir", "ascenseur"):
+            typ = "rampe"   # un couloir qui contient un accès de plain-pied ou un ascenseur reste accessible
+        detail = [{"type": a["type"], "part": a.get("part", .5), "position_m": a.get("position_m"),
+                   "vers_niveau": a.get("vers_niveau"), "sources": a["sources"]} for a in acc]
+        aretes.append((f"Q{k + 1}", z, typ, round(largeur, 1), "bidirectionnel", float(lg),
+                       {"acces": detail, "source": "; ".join(s for a in acc for s in a["sources"])}))
+    return dict(spec, noeuds=noeuds, aretes=aretes), journal
+
+
 def construire_graphe_interne(gare_id: str, spec: dict, rng: random.Random) -> dict:
     p = spec["prefixe"]
     coords = {}
     noeuds = []
-    for suf, typ, nom, x, y, cap, capteur, connecte in spec["noeuds"]:
+    for suf, typ, nom, x, y, cap, capteur, connecte, *extra in spec["noeuds"]:
         nid = f"{p}_{suf}"
         coords[nid] = (x, y)
         if typ == "sortie":
@@ -224,6 +451,8 @@ def construire_graphe_interne(gare_id: str, spec: dict, rng: random.Random) -> d
              "capteur_fumee": capteur, "niveau_fumee": 0, "statut": statut, "x": x, "y": y}
         if connecte:
             n["connecte_a"] = connecte
+        if extra:
+            n.update(extra[0])
         noeuds.append(n)
 
     aretes = []
@@ -233,7 +462,8 @@ def construire_graphe_interne(gare_id: str, spec: dict, rng: random.Random) -> d
         s_id, d_id = f"{p}_{src}", f"{p}_{dst}"
         (x1, y1), (x2, y2) = coords[s_id], coords[d_id]
         lg = a[5] if len(a) > 5 else max(5.0, round(math.dist((x1, y1), (x2, y2)), 1))
-        aretes.append({
+        extra = a[6] if len(a) > 6 else {"source": "modèle"}
+        aretes.append({**extra,
             "source": s_id, "cible": d_id,
             "capacite_max": capacite_arete(typ, larg), "longueur": lg,
             "statut": "libre", "sens": sens, "pmr": PASSAGES_PMR[typ],
@@ -368,20 +598,29 @@ def facteur_pointe(gid: str, dossier: Path = OPENDATA) -> float:
     return max(opendata.facteur_horaire(gid, h, dossier=dossier) for h in opendata.HEURES_SERVICE)
 
 
-def borner_pointe(capacites: dict, osm: dict | None, opendata: dict, essais: int = 12) -> tuple[dict, dict]:
+def borner_pointe(capacites: dict, osm: dict | None, opendata: dict, essais: int = 14) -> tuple[dict, dict]:
     """Macro-graphe calibré sur la fréquentation, puis mis à l'échelle par UN SEUL facteur k commun
     aux 5 gares (l'ordre et les proportions de la fréquentation réelle sont donc conservés).
     k est calé sur la gare la plus contrainte : à son heure de pointe, aucune gare (Nord compris) ne
     dépasse OCCUPATION_MAX_POINTE. Renvoie (macro, {"k", "reference", "gares": {gare: occupation}})."""
-    k = 1.0
-    for _ in range(essais):
+    def mesurer(k: float) -> tuple[dict, dict]:
         macro = construire_macro(capacites, osm, opendata, {g: k for g, *_ in GARES})
-        occ = {g: occupation_max(macro, g, facteur_pointe(g)) for g, *_ in GARES}
-        pire = max(occ.values())   # la gare la plus contrainte fixe k : aucune ne dépasse la cible
-        if abs(pire - OCCUPATION_MAX_POINTE) < .01:
+        return macro, {g: occupation_max(macro, g, facteur_pointe(g)) for g, *_ in GARES}
+
+    # dichotomie sur k : l'occupation maximale croît avec k (mais pas linéairement)
+    bas, haut = 0.0, 1.0
+    while max(mesurer(haut)[1].values()) < OCCUPATION_MAX_POINTE and haut < 16:
+        bas, haut = haut, haut * 2
+    for _ in range(essais):
+        milieu = (bas + haut) / 2
+        if max(mesurer(milieu)[1].values()) > OCCUPATION_MAX_POINTE:
+            haut = milieu
+        else:
+            bas = milieu
+        if haut - bas < .005:
             break
-        k *= OCCUPATION_MAX_POINTE / pire   # l'occupation croît avec k : on corrige proportionnellement
-    return macro, {"k": round(k, 4), "reference": max(occ, key=occ.get),
+    macro, occ = mesurer(bas)   # le plus grand k qui respecte la cible : on mesure CE k
+    return macro, {"k": round(bas, 4), "reference": max(occ, key=occ.get),
                    "gares": {g: round(o, 3) for g, o in occ.items()}}
 
 
@@ -481,7 +720,12 @@ def main() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
     rng = random.Random(42)
     capacites = {}
+    quais_osm = charger_quais()
+    print("Quais réels (OSM) :", "utilisés" if quais_osm else "absents -> quais du modèle")
+    journaux = {}
     for gid, spec in GARES_INTERNES.items():
+        if quais_osm and gid in quais_osm["gares"]:
+            spec, journaux[gid] = quais_reels(gid, spec, quais_osm["gares"][gid])
         g = construire_graphe_interne(gid, spec, rng)
         capacites[gid] = sum(n["capacite_max"] for n in g["noeuds"] if n["type"] != "sortie")
         (DATA / f"{gid.lower()}_interne.json").write_text(json.dumps(g, ensure_ascii=False, indent=2), "utf-8")
@@ -502,6 +746,8 @@ def main() -> None:
     if osm:
         macro["licence_geo"] = "Positions et distances à pied : © contributeurs OpenStreetMap, ODbL"
     (DATA / "gares_paris.json").write_text(json.dumps(macro, ensure_ascii=False, indent=2), "utf-8")
+    if journaux:   # quais / accès réels écartés ou non reliés : trace pour CORRECTIONS.md et le rapport
+        (DATA / "osm" / "journal_quais.json").write_text(json.dumps(journaux, ensure_ascii=False, indent=1), "utf-8")
     (DATA / "proprietaires.json").write_text(json.dumps(construire_proprietaires(), ensure_ascii=False, indent=2), "utf-8")
     print("Fichiers générés dans", DATA)
 

@@ -1,4 +1,4 @@
-"""Vue « Gare » : le graphe interne d'une gare, ses flux, la fumée et l'évacuation."""
+"""Vue « Gare » : plan signalétique d'une gare (quais réels en bandes, halls, couloirs), flux, fumée, évacuation."""
 from __future__ import annotations
 
 import math
@@ -61,19 +61,107 @@ class VueGare:
         self.survol = None  # le survol d'une autre gare n'a plus de sens (évite un KeyError)
         g = self.sc.g
         xs = [n.x for n in g.noeuds.values()]
-        ys = [n.y for n in g.noeuds.values()]
+        # le cadrage tient compte de la longueur des bandes de quais, pas seulement de leur centre
+        ys = [n.y + d * n.extra["plan"]["longueur"] / 2 for n in g.noeuds.values() if "plan" in n.extra for d in (-1, 1)]
+        ys += [n.y for n in g.noeuds.values()]
         zone = rect.inflate(-190, -130).move(0, 6)
         ech = min(zone.w / ((max(xs) - min(xs)) or 1), zone.h / ((max(ys) - min(ys)) or 1))
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
         self.pos = {v: (zone.centerx + (n.x - cx) * ech, zone.centery - (n.y - cy) * ech) for v, n in g.noeuds.items()}
+        self.ech = ech
+        # largeur des bandes de quais : selon l'écart entre quais voisins
+        xq = sorted(self.pos[v][0] for v, n in g.noeuds.items() if n.type == "quai")
+        pas = min((b - a for a, b in zip(xq, xq[1:]) if b - a > 1), default=40)
+        self.larg_quai = max(6, min(16, pas * .62))
+        self.formes = {v: self._forme(v, n) for v, n in g.noeuds.items()}
+        # point d'accroche de chaque couloir sur chacune de ses deux zones
+        self.ancres: dict[tuple[int, str], tuple[float, float]] = {}
+        self.ancre_paire: dict[tuple[str, str], tuple[tuple[float, float], tuple[float, float]]] = {}
+        for i, a in enumerate(g.aretes):
+            for v in (a.source, a.cible):
+                self.ancres[(i, v)] = self._ancre(v, g.noeuds[v], a)
+        # couloirs des quais : du point d'accès, le long de la bande, jusqu'à un collecteur horizontal
+        # au pied (ou au sommet) des bandes, puis vers la zone : lisible, sans éventail
+        bandes = {v: self._bande(v, n) for v, n in g.noeuds.items() if n.type == "quai" and "plan" in n.extra}
+        surf_ = [r for v, (r, _, _) in bandes.items() if g.noeuds[v].extra.get("niveau", 0) >= 0]
+        sous_ = [r for v, (r, _, _) in bandes.items() if g.noeuds[v].extra.get("niveau", 0) < 0]
+        y_bas = max((r.bottom for r in surf_), default=0) + 32   # sous les numéros de voies
+        y_haut = min((r.top for r in surf_), default=0) - 32
+        y_sous = min((r.top for r in sous_), default=0) - 10
+        self.trace: dict[int, list[tuple[float, float]]] = {}
+        for i, a in enumerate(g.aretes):
+            pa, pb = self.ancres[(i, a.source)], self.ancres[(i, a.cible)]
+            q, z = (a.source, a.cible) if a.source in bandes else (a.cible, a.source)
+            if q in bandes:
+                r = bandes[q][0]
+                p_q, p_z = self.ancres[(i, q)], self.ancres[(i, z)]
+                if g.noeuds[q].extra.get("niveau", 0) < 0:
+                    bus = y_sous
+                else:
+                    bus = y_bas if p_z[1] > r.centery else y_haut
+                chemin = [p_q, (p_q[0], bus), (p_z[0], bus), p_z]
+                self.trace[i] = chemin if q == a.source else chemin[::-1]
+            else:
+                self.trace[i] = [pa, pb]
+            self.ancre_paire[(a.source, a.cible)] = (self.trace[i][0], self.trace[i][-1])
+            self.ancre_paire[(a.cible, a.source)] = (self.trace[i][-1], self.trace[i][0])
+        self.index_paire = {}
+        for i, a in enumerate(g.aretes):
+            self.index_paire[(a.source, a.cible)] = (i, 0)
+            self.index_paire[(a.cible, a.source)] = (i, 1)
         self.particules.vider()
         self.braises.clear()
         self.pos_cle = (rect.topleft, rect.size)
 
     def geometrie(self, i: int, sens: int):
-        a = self.sc.g.aretes[i]
-        p, q = self.pos[a.source], self.pos[a.cible]
-        return [p, q] if sens == 0 else [q, p]
+        t = self.trace[i]
+        return t if sens == 0 else t[::-1]
+
+    # -- formes du plan ----------------------------------------------------------------------
+    def _bande(self, v, n) -> tuple[pygame.Rect, float, int]:
+        """Quai : bande verticale (rect), position écran de sa tête, sens (+1 : la tête est en haut)."""
+        plan = n.extra.get("plan", {"longueur": 40, "sens": -1})
+        L = plan["longueur"] * self.ech
+        x, y = self.pos[v]
+        r = pygame.Rect(0, 0, round(self.larg_quai), round(L))
+        r.center = (round(x), round(y))
+        sens = plan["sens"]
+        return r, (r.top if sens > 0 else r.bottom), sens
+
+    def _forme(self, v, n) -> tuple[str, pygame.Rect]:
+        x, y = self.pos[v]
+        if n.type == "quai":
+            if "plan" in n.extra:
+                return "quai", self._bande(v, n)[0]
+            r = pygame.Rect(0, 0, max(150, R.taille_texte(n.nom.upper(), 11, style.TITRE)[0] + 32), 40)
+            r.center = (round(x), round(y))
+            return "pilule", r
+        if n.type == "carrefour":   # hall, mezzanine, galerie : une grande zone nommée
+            lignes = couper(n.nom, 20)
+            w = max(max(R.taille_texte(l, 12, style.TITRE)[0] for l in lignes) + 26,
+                    min(170, 70 + n.capacite_max / 9))
+            r = pygame.Rect(0, 0, round(w), 22 + 15 * len(lignes))
+        elif n.type == "magasin":
+            r = pygame.Rect(0, 0, 24, 18)
+        elif n.type == "sanitaire":
+            r = pygame.Rect(0, 0, 22, 22)
+        else:
+            r = pygame.Rect(0, 0, 54 if self._est_metro(n) else 48, 26)
+        r.center = (round(x), round(y))
+        return {"carrefour": "hall", "magasin": "commerce", "sanitaire": "wc"}.get(n.type, "sortie"), r
+
+    @staticmethod
+    def _est_metro(n) -> bool:
+        return str(n.extra.get("connecte_a", "")).startswith("RER_")
+
+    def _ancre(self, v, n, a) -> tuple[float, float]:
+        """Où le couloir a touche la zone v : sur un quai, à la position réelle de ses accès (0 = tête)."""
+        if n.type == "quai" and "plan" in n.extra:
+            r, y_tete, sens = self._bande(v, n)
+            acces = a.extra.get("acces") or []
+            part = sum(x.get("part", .5) for x in acces) / len(acces) if acces else .5
+            return (r.centerx, y_tete + sens * part * r.h)
+        return self.pos[v]
 
     # -- mise à jour -----------------------------------------------------------------------
     def maj(self, dt: float) -> None:
@@ -120,8 +208,25 @@ class VueGare:
 
     def _arete(self, surf, i, a) -> None:
         th, app = self.app.theme, self.app
-        p, q = self.pos[a.source], self.pos[a.cible]
-        ep = 6 + min(22, (a.largeur or 2) * 1.35)
+        t = self.trace[i]
+        if len(t) > 2:   # couloir d'un quai, par le collecteur
+            base = th.couloir if th.sombre else R.melange(th.couloir, th.fond, .1)
+            tete = any(x["type"] == "tete" for x in a.extra.get("acces", []))
+            ep = 5 if tete else 2.4
+            if tete:
+                R.polyligne(surf, base, t, ep)
+            else:   # souterrain, escalier, ascenseur : trait fin pointillé (le passage n'est pas de plain-pied)
+                for u, w in zip(t, t[1:]):
+                    R.pointilles(surf, R.melange(base, th.fond, .25), u, w, 2.2, 6, 5)
+            if a.statut == "bloqué":
+                R.polyligne(surf, th.haut, t, 2.6)
+            elif not self.neutre:
+                R.polyligne(surf, R.melange(base, app.couleur_taux(a.taux), .85), t, 2)
+            if self.survol == i or self.app.selection == i:
+                R.polyligne(surf, th.texte, t, 3.5)
+            return
+        p, q = t[0], t[-1]
+        ep = 4 + min(14, (a.largeur or 2) * .9)
         base = th.couloir if th.sombre else R.melange(th.couloir, th.fond, .1)
         if a.type_passage == "ascenseur":
             R.pointilles(surf, base, p, q, 6, 6, 5)
@@ -162,94 +267,79 @@ class VueGare:
             R.ligne(surf, th.texte, p, q, 3.5)
 
     def _taille(self, n) -> tuple[str, float, float]:
-        if n.type == "quai":  # la pastille prend la largeur de son nom : jamais de nom coupé
-            return "pilule", max(150, R.taille_texte(n.nom.upper(), 11, style.TITRE)[0] + 32), 40
-        if n.type == "carrefour":
-            r = 13 + 15 * math.sqrt(n.capacite_max / 900)
-            return "rond", r, r
-        if n.type == "magasin":
-            return "carre", 30, 30
-        if n.type == "sanitaire":
-            return "rond", 12, 12
-        return "sortie", 46, 28
+        """Compatibilité (repli sans quais réels) : forme et dimensions d'une zone."""
+        return "rect", 30, 30
 
     def _noeud(self, surf, v, n) -> None:
-        th, app = self.app.theme, self.app
-        p = self.pos[v]
-        forme, w, h = self._taille(n)
+        th = self.app.theme
+        forme, r = self.formes[v]
         c = self.couleur(n.taux)
-        bloque = n.statut == "bloqué"
-        enfume = n.statut == "enfumé"
+        bloque, enfume = n.statut == "bloqué", n.statut == "enfumé"
         encre = th.texte if th.sombre else th.arrondissement_bord
+        fond = th.panneau if th.sombre else (255, 255, 255)
         if forme == "sortie":
-            r = pygame.Rect(0, 0, w, h)
-            r.center = (round(p[0]), round(p[1]))
-            coul = th.evacuation if (self.sc.sim.evacuation and not bloque) else (th.texte if th.sombre else th.couloir)
-            if self.sc.sim.evacuation and not bloque and th.lueur:
-                R.lueur(surf, th.evacuation, p, 40 + 6 * math.sin(self.t * 6), .5)
+            evac = self.sc.sim.evacuation and not bloque
+            coul = th.evacuation if evac else (th.texte if th.sombre else th.couloir)
+            if evac and th.lueur:
+                R.lueur(surf, th.evacuation, r.center, 40 + 6 * math.sin(self.t * 6), .5)
             R.rect_arrondi(surf, coul, r, 6)
-            R.texte(surf, "SORTIE", (r.centerx, r.centery + 1), 10, th.texte_inverse if th.sombre or self.sc.sim.evacuation else (255, 255, 255),
-                    style.CHIFFRES_GRAS, "center")
+            sur = th.texte_inverse if th.sombre or evac else (255, 255, 255)
+            if self._est_metro(n):   # logo générique : M (métro) + RER
+                R.cercle(surf, sur, (r.x + 13, r.centery), 8, 1.6)
+                R.texte(surf, "M", (r.x + 13, r.centery + 1), 10, sur, style.TITRE, "center")
+                R.texte(surf, "RER", (r.x + 36, r.centery + 1), 9, sur, style.CHIFFRES_GRAS, "center")
+            else:
+                R.texte(surf, "SORTIE", (r.centerx, r.centery + 1), 10, sur, style.CHIFFRES_GRAS, "center")
             if bloque:
                 R.hachures(surf, th.haut, r, 6, 2)
-            self._label(surf, n.nom, (p[0], r.bottom + 6), sortie=True)
+            self._label(surf, n.nom, (r.centerx, r.bottom + 6), sortie=True)
             if self.survol == v:
                 R.rect_arrondi(surf, None, r.inflate(8, 8), 9, 2, th.texte)
             return
-        # lueur d'occupation (page Flux seulement)
         if th.lueur and not bloque and not self.neutre:
-            R.lueur(surf, c, p, (w if forme != "pilule" else 70) * 1.9, .35 + .4 * n.taux)
-        if forme == "pilule":
-            r = pygame.Rect(0, 0, w, h)
-            r.center = (round(p[0]), round(p[1]))
-            if th.sombre:
-                R.rect_arrondi(surf, th.panneau, r, h // 2)
-                plein = pygame.Rect(r.x, r.y, max(h, int(r.w * min(1, n.taux))), r.h)
-                R.rect_arrondi(surf, R.melange(th.panneau, c, .55), plein, h // 2)
-                R.rect_arrondi(surf, None, r, h // 2, 2, c)
-            else:
-                R.rect_arrondi(surf, c, r, h // 2, 3, encre)
-            R.texte(surf, n.nom.upper(), r.center, 11, th.texte if th.sombre else (255, 255, 255),
-                    style.TITRE, "center")
-            zone = r
-        elif forme == "carre":
-            r = pygame.Rect(0, 0, w, w)
-            r.center = (round(p[0]), round(p[1]))
-            R.rect_arrondi(surf, th.panneau if th.sombre else c, r, 7, 3 if not th.sombre else 2, c if th.sombre else encre)
-            if th.sombre:
-                R.rect_arrondi(surf, c, r.inflate(-14, -14), 3)
-            zone = r
-        else:
-            if th.sombre:
-                R.disque(surf, th.panneau, p, w)
-                R.arc(surf, R.melange(th.panneau, th.texte, .15), p, w - 2, 0, 2 * math.pi, 4)
-                R.arc(surf, c, p, w - 2, -math.pi / 2, -math.pi / 2 + 2 * math.pi * max(.03, min(1, n.taux)), 4)
-                R.disque(surf, c, p, w * .38)
-            else:
-                R.disque(surf, encre, p, w + 2)
-                R.disque(surf, c, p, w - 1)
-            if n.type == "sanitaire":
-                R.texte(surf, "WC", p, 9, th.texte_inverse if not th.sombre else th.texte, style.CHIFFRES_GRAS, "center")
-            zone = pygame.Rect(p[0] - w, p[1] - w, 2 * w, 2 * w)
-        # noms (hors quais et sorties) et capteurs : seulement au survol, dans l'infobulle
+            R.lueur(surf, c, r.center, max(r.w, r.h) * .9, .3 + .4 * n.taux)
+        if forme == "quai":   # bande du quai, numéro de voies à la tête, repères des accès réels
+            R.rect_arrondi(surf, c, r, 3, 0 if th.sombre else 2, encre)
+            if n.extra.get("niveau", 0) < 0:   # quai souterrain : contour pointillé
+                R.rect_arrondi(surf, None, r.inflate(6, 6), 4, 1, th.texte_doux)
+            _, y_tete, sens = self._bande(v, n)
+            lab = "–".join(n.extra.get("voies", [])) or "?"
+            rang = sorted((w for w, m in self.sc.g.noeuds.items() if m.type == "quai"),
+                          key=lambda w: self.pos[w][0]).index(v)
+            decal = 9 + (12 if rang % 2 else 0)   # quinconce : deux hauteurs de libellés
+            R.texte(surf, lab, (r.centerx, y_tete - sens * decal), 9, th.texte, style.CHIFFRES_GRAS, "center")
+            R.ligne(surf, encre, (r.x - 2, y_tete), (r.right + 2, y_tete), 3)   # la tête (butoirs)
+            for i, a in enumerate(self.sc.g.aretes):
+                if v not in (a.source, a.cible):
+                    continue
+                for acc in a.extra.get("acces", []):
+                    if acc["type"] == "tete":
+                        continue
+                    yy = y_tete + sens * acc.get("part", .5) * r.h
+                    R.disque(surf, encre, (r.centerx, yy), 2.6 if acc["type"] != "ascenseur" else 3.4)
+        elif forme == "pilule":
+            R.rect_arrondi(surf, c, r, r.h // 2, 3, encre)
+            R.texte(surf, n.nom.upper(), r.center, 11, th.texte if th.sombre else (255, 255, 255), style.TITRE, "center")
+        elif forme == "hall":
+            R.rect_arrondi(surf, R.melange(fond, c, .55 if not self.neutre else .35), r, 10, 1 if th.sombre else 2, encre)
+            for k, l in enumerate(couper(n.nom, 20)):
+                R.texte(surf, l, (r.centerx, r.y + 11 + 15 * k), 12, th.texte, style.TITRE, "midtop")
+        elif forme == "commerce":
+            R.rect_arrondi(surf, c, r, 4, 1 if th.sombre else 2, encre)
+            R.texte(surf, n.nom, (r.right + 5, r.centery), 10, th.texte_doux, style.TEXTE, "midleft")
+        else:   # sanitaires
+            R.disque(surf, encre, r.center, r.w / 2 + 1)
+            R.disque(surf, c, r.center, r.w / 2 - 1)
+            R.texte(surf, "WC", r.center, 9, th.texte_inverse if not th.sombre else th.texte, style.CHIFFRES_GRAS, "center")
         if enfume:
-            if forme == "pilule":
-                R.rect_arrondi(surf, None, zone.inflate(14, 14), 26, 2, th.fumee)
-            else:
-                R.cercle(surf, th.fumee, p, max(w, h) * .75 + 8, 2)
+            R.rect_arrondi(surf, None, r.inflate(12, 12), 8, 2, th.fumee)
         if bloque:
-            R.hachures(surf, th.haut, zone.inflate(6, 6), 6, 2)
+            R.hachures(surf, th.haut, r.inflate(6, 6), 6, 2)
         piege = self.sc.sim.bloques.get(v, 0)
         if piege > 0.5 and self.sc.sim.evacuation:
-            if forme == "pilule":
-                R.rect_arrondi(surf, None, zone.inflate(18, 18), 28, 2, th.texte)  # voyageurs bloqués : encre
-            else:
-                R.cercle(surf, th.texte, p, max(w, h) * .7 + 12 + 3 * math.sin(self.t * 8), 2)
+            R.rect_arrondi(surf, None, r.inflate(16 + 3 * math.sin(self.t * 8), 16), 8, 2, th.texte)  # voyageurs bloqués
         if self.survol == v or self.app.selection == v:
-            if forme == "pilule":
-                R.rect_arrondi(surf, None, zone.inflate(10, 10), 24, 2, th.texte)
-            else:
-                R.cercle(surf, th.texte, p, max(w, h) * .62 + 10, 2.5)
+            R.rect_arrondi(surf, None, r.inflate(10, 10), 8, 2, th.texte)
 
     def _label(self, surf, s, pos, sortie: bool = False) -> None:
         """Nom sous une sortie : en entier, sur deux lignes s'il est long (jamais coupé par « … »)."""
@@ -273,11 +363,11 @@ class VueGare:
                 rr = 14 + f * .42
                 c = (x - ox + math.cos(ang) * rr * .45, y - oy + math.sin(ang * 1.3) * rr * .3)
                 R.lueur(couche, th.fumee, c, rr * (1.1 + .15 * k), min(.7, f / 100 * .7), additif=False)
-        for a in g.aretes:
+        for i, a in enumerate(g.aretes):
             f = (g.noeuds[a.source].niveau_fumee + g.noeuds[a.cible].niveau_fumee) / 2
             if f < 5:
                 continue
-            p, q = self.pos[a.source], self.pos[a.cible]
+            p, q = self.trace[i][0], self.trace[i][-1]
             for s in (.33, .66):
                 c = (p[0] + (q[0] - p[0]) * s - ox, p[1] + (q[1] - p[1]) * s - oy)
                 R.lueur(couche, th.fumee, c, 12 + f * .25, min(.55, f / 100 * .55), additif=False)
@@ -318,32 +408,30 @@ class VueGare:
                 v = table.get(u)
                 if v is None:
                     continue
-                p, q = self.pos[u], self.pos[v]
-                L = math.dist(p, q) or 1
-                ang = math.atan2(q[1] - p[1], q[0] - p[0])
-                off = 7 if pmr else -7
-                ox, oy = -math.sin(ang) * off * .0, math.cos(ang) * off * .0
-                for k in range(int(L / 22)):
-                    s = ((k * 22 + self.t * 46) % L) / L
-                    c = (p[0] + (q[0] - p[0]) * s + ox, p[1] + (q[1] - p[1]) * s + oy)
-                    if th.lueur:
-                        R.lueur(surf, coul, c, 10, .5)
-                    R.chevron(surf, coul, c, ang, 6, 2.6)
+                i, sens = self.index_paire.get((u, v), (None, 0))
+                pts = self.geometrie(i, sens) if i is not None else [self.pos[u], self.pos[v]]
+                for p, q in zip(pts, pts[1:]):
+                    L = math.dist(p, q)
+                    if L < 4:
+                        continue
+                    ang = math.atan2(q[1] - p[1], q[0] - p[0])
+                    for k in range(int(L / 22)):
+                        s_ = ((k * 22 + self.t * 46) % L) / L
+                        c = (p[0] + (q[0] - p[0]) * s_, p[1] + (q[1] - p[1]) * s_)
+                        if th.lueur:
+                            R.lueur(surf, coul, c, 10, .5)
+                        R.chevron(surf, coul, c, ang, 6, 2.6)
 
     # -- interactions ----------------------------------------------------------------------------
     def element_sous(self, pos):
         g = self.sc.g
-        for v, n in g.noeuds.items():
-            forme, w, h = self._taille(n)
-            p = self.pos[v]
-            if forme in ("pilule", "sortie"):
-                if abs(pos[0] - p[0]) < w / 2 + 4 and abs(pos[1] - p[1]) < h / 2 + 4:
-                    return v
-            elif math.dist(pos, p) < max(w, h) * (.6 if forme == "carre" else 1.0) + 4:
+        for v, (forme, r) in self.formes.items():
+            if r.inflate(8, 8).collidepoint(pos):
                 return v
+        from .vue_carte import _dist_segment
         for i, a in enumerate(g.aretes):
-            from .vue_carte import _dist_segment
-            if _dist_segment(pos, self.pos[a.source], self.pos[a.cible]) < 7:
+            t = self.trace[i]
+            if any(_dist_segment(pos, u, w) < 5 for u, w in zip(t, t[1:])):
                 return i
         return None
 

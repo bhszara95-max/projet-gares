@@ -11,8 +11,71 @@
      "angle": 80.4,
      "x_m": 229,
      "y_m": 213,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272921"
+     "osm_id": "relation/18272921",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 17,
+       "part": 0.05,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/2504487299",
+        "OSM node/2504487300",
+        "OSM node/2504487301",
+        "OSM node/2504487302"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 28,
+       "part": 0.07,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1308836747"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 47,
+       "part": 0.13,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1213640937",
+        "OSM way/1159700893",
+        "OSM way/1213640934",
+        "OSM way/1159700889"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 145,
+       "part": 0.39,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1308836740"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 155,
+       "part": 0.42,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700866"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 265,
+       "part": 0.71,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700899"
+       ]
+      }
+     ]
     },
     {
      "ref": "34;35",
@@ -21,8 +84,117 @@
      "angle": 78.5,
      "x_m": 213,
      "y_m": 207,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272922"
+     "osm_id": "relation/18272922",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/2504487299",
+        "OSM node/2504487300",
+        "OSM node/2504487301",
+        "OSM node/2504487302"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.11,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/2504487303",
+        "OSM node/2504487304"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 48,
+       "part": 0.15,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700893",
+        "OSM way/1159700889"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 80,
+       "part": 0.26,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700884"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 85,
+       "part": 0.28,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1308836737"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 136,
+       "part": 0.44,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700877",
+        "OSM way/1159700866"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 146,
+       "part": 0.47,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1308836740"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 159,
+       "part": 0.52,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4089550886"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 192,
+       "part": 0.62,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700898",
+        "OSM way/1159700855"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 226,
+       "part": 0.73,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159872005"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 260,
+       "part": 0.84,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700899"
+       ]
+      }
+     ]
     },
     {
      "ref": "33",
@@ -31,8 +203,162 @@
      "angle": 76.4,
      "x_m": 189,
      "y_m": 161,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/111413901"
+     "osm_id": "way/111413901",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 1,
+       "part": 0.0,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/2504487302",
+        "OSM node/2504487301",
+        "OSM node/2504487303",
+        "OSM node/2504487300",
+        "OSM node/2504487304",
+        "OSM node/2504487299"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 11,
+       "part": 0.04,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159872026",
+        "OSM way/1159872022"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 14,
+       "part": 0.06,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700901",
+        "OSM way/1159700903"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.14,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313166",
+        "OSM node/1262313070"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 44,
+       "part": 0.18,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159872017",
+        "OSM way/1159872015"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 48,
+       "part": 0.2,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700893",
+        "OSM way/1159700889"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 80,
+       "part": 0.33,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700884",
+        "OSM way/1159700881"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 100,
+       "part": 0.42,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159872013",
+        "OSM way/1159872020"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 117,
+       "part": 0.49,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700879",
+        "OSM way/1159700877"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 136,
+       "part": 0.57,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159872011",
+        "OSM way/1159872009"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 153,
+       "part": 0.64,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700866",
+        "OSM way/1159700861"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 157,
+       "part": 0.65,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4089550887"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 173,
+       "part": 0.72,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159872006"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 189,
+       "part": 0.79,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700882"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 206,
+       "part": 0.86,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159872018",
+        "OSM way/1159872019"
+       ]
+      }
+     ]
     },
     {
      "ref": "32",
@@ -41,8 +367,92 @@
      "angle": 75.6,
      "x_m": 183,
      "y_m": 162,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272923"
+     "osm_id": "relation/18272923",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 6,
+       "part": 0.03,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/2504487302",
+        "OSM node/2504487303",
+        "OSM node/2504487301",
+        "OSM node/2504487304",
+        "OSM node/2504487300",
+        "OSM node/1262313166",
+        "OSM node/2504487299"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 32,
+       "part": 0.14,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313070"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 48,
+       "part": 0.2,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700893",
+        "OSM way/1159700889"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 80,
+       "part": 0.34,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700884",
+        "OSM way/1159700899"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 116,
+       "part": 0.49,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700879",
+        "OSM way/1159700877"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 153,
+       "part": 0.64,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700866"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 157,
+       "part": 0.66,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4089550887"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 189,
+       "part": 0.79,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700882"
+       ]
+      }
+     ]
     },
     {
      "ref": "30;31",
@@ -51,8 +461,46 @@
      "angle": 74.9,
      "x_m": 169,
      "y_m": 171,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272924"
+     "osm_id": "relation/18272924",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/2504487304",
+        "OSM node/2504487303",
+        "OSM node/1262313166",
+        "OSM node/1262313070",
+        "OSM node/2504487302",
+        "OSM node/2504487301",
+        "OSM node/1262312714"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 64,
+       "part": 0.24,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700889",
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 115,
+       "part": 0.43,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700879",
+        "OSM way/1159700877"
+       ]
+      }
+     ]
     },
     {
      "ref": "20;21",
@@ -61,8 +509,42 @@
      "angle": 76.2,
      "x_m": 154,
      "y_m": 192,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/94252956"
+     "osm_id": "way/94252956",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 3,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313070",
+        "OSM node/1262313166",
+        "OSM node/1262312714",
+        "OSM node/2504487304",
+        "OSM node/2504487303"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 77,
+       "part": 0.22,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 310,
+       "part": 0.91,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077878659"
+       ]
+      }
+     ]
     },
     {
      "ref": "18;19",
@@ -71,8 +553,71 @@
      "angle": 74.2,
      "x_m": 129,
      "y_m": 159,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272925"
+     "osm_id": "relation/18272925",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/2504487298",
+        "OSM node/871917495",
+        "OSM node/1262312446",
+        "OSM node/871917223",
+        "OSM node/871917532"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 38,
+       "part": 0.09,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/871917742"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 84,
+       "part": 0.21,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262312714",
+        "OSM node/1262313070",
+        "OSM node/1262313166"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 160,
+       "part": 0.39,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 249,
+       "part": 0.61,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/12343385757"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 327,
+       "part": 0.8,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077878664"
+       ]
+      }
+     ]
     },
     {
      "ref": "16;17",
@@ -81,8 +626,63 @@
      "angle": 72.3,
      "x_m": 106,
      "y_m": 128,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18290216"
+     "osm_id": "relation/18290216",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 6,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262312446",
+        "OSM node/871917223",
+        "OSM node/871917495",
+        "OSM node/871917532",
+        "OSM node/871917742",
+        "OSM node/2504487298"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262312833",
+        "OSM node/1262312837"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 88,
+       "part": 0.27,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262312714",
+        "OSM node/1262313070"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 160,
+       "part": 0.49,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 324,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077878662"
+       ]
+      }
+     ]
     },
     {
      "ref": "15",
@@ -91,8 +691,72 @@
      "angle": 72.3,
      "x_m": 95,
      "y_m": 140,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18290215"
+     "osm_id": "relation/18290215",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 6,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/871917742",
+        "OSM node/871917532",
+        "OSM node/871917223",
+        "OSM node/1262312833",
+        "OSM node/1262312446",
+        "OSM node/1262312837",
+        "OSM node/871917495"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 34,
+       "part": 0.11,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/2504487298",
+        "OSM node/1262313167"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 92,
+       "part": 0.29,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262312714"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 160,
+       "part": 0.49,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 249,
+       "part": 0.77,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/12343385758"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 325,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077878663"
+       ]
+      }
+     ]
     },
     {
      "ref": "13;14",
@@ -101,8 +765,63 @@
      "angle": 71.1,
      "x_m": 97,
      "y_m": 179,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272926"
+     "osm_id": "relation/18272926",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 6,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262312833",
+        "OSM node/1262312837",
+        "OSM node/871917742",
+        "OSM node/871917532",
+        "OSM node/1262313167",
+        "OSM node/871917223",
+        "OSM node/1262313305"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 34,
+       "part": 0.08,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262312446",
+        "OSM node/871917495"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 160,
+       "part": 0.39,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 249,
+       "part": 0.61,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/12343385759"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 327,
+       "part": 0.8,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077878664"
+       ]
+      }
+     ]
     },
     {
      "ref": "11;12",
@@ -111,8 +830,54 @@
      "angle": 70.4,
      "x_m": 78,
      "y_m": 173,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272927"
+     "osm_id": "relation/18272927",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313167",
+        "OSM node/1262313305",
+        "OSM node/1262312837",
+        "OSM node/1262312833",
+        "OSM node/871917807",
+        "OSM node/871917480",
+        "OSM node/871917742"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 38,
+       "part": 0.09,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/871917532",
+        "OSM node/871917223"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 160,
+       "part": 0.39,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 249,
+       "part": 0.61,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/12343385760"
+       ]
+      }
+     ]
     },
     {
      "ref": "9;10",
@@ -121,8 +886,53 @@
      "angle": 69.5,
      "x_m": 59,
      "y_m": 168,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18290217"
+     "osm_id": "relation/18290217",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/871917807",
+        "OSM node/871917480",
+        "OSM node/1262313305",
+        "OSM node/1262313167",
+        "OSM node/871917439",
+        "OSM node/871917033",
+        "OSM node/1262312837"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 32,
+       "part": 0.08,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262312833"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 160,
+       "part": 0.39,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 249,
+       "part": 0.61,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/12343385761"
+       ]
+      }
+     ]
     },
     {
      "ref": "7;8",
@@ -131,8 +941,54 @@
      "angle": 68.5,
      "x_m": 45,
      "y_m": 174,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272929"
+     "osm_id": "relation/18272929",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/871917439",
+        "OSM node/871917033",
+        "OSM node/871917480",
+        "OSM node/871917807",
+        "OSM node/1262313226",
+        "OSM node/2625006893"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 30,
+       "part": 0.07,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313305",
+        "OSM node/1262313054",
+        "OSM node/1262313167"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 159,
+       "part": 0.39,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 249,
+       "part": 0.61,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/12343385779"
+       ]
+      }
+     ]
     },
     {
      "ref": "5;6",
@@ -141,8 +997,89 @@
      "angle": 67.6,
      "x_m": 31,
      "y_m": 182,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272930"
+     "osm_id": "relation/18272930",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 3,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313226",
+        "OSM node/2625006893",
+        "OSM node/871917033",
+        "OSM node/1262313054",
+        "OSM node/871917439"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 31,
+       "part": 0.08,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/871917480",
+        "OSM node/871917807"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 38,
+       "part": 0.09,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1159672843"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 102,
+       "part": 0.25,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4037948794"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 105,
+       "part": 0.26,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1159672833",
+        "OSM way/1159672834"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 159,
+       "part": 0.39,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 160,
+       "part": 0.39,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313325"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 253,
+       "part": 0.62,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/12343385798"
+       ]
+      }
+     ]
     },
     {
      "ref": "3;4",
@@ -151,8 +1088,87 @@
      "angle": 66.6,
      "x_m": 26,
      "y_m": 207,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/112596536"
+     "osm_id": "way/112596536",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313054",
+        "OSM node/2625006893",
+        "OSM node/1262313226"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 31,
+       "part": 0.08,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/871917033",
+        "OSM node/871917439"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 38,
+       "part": 0.09,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1159672843"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 102,
+       "part": 0.25,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4037948795"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 105,
+       "part": 0.26,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1159672832",
+        "OSM way/1159672834"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 159,
+       "part": 0.39,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 159,
+       "part": 0.39,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313325"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 249,
+       "part": 0.61,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/12343400720"
+       ]
+      }
+     ]
     },
     {
      "ref": "1",
@@ -161,8 +1177,10 @@
      "angle": 56.2,
      "x_m": 71,
      "y_m": 349,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/401195482"
+     "osm_id": "way/401195482",
+     "acces": []
     },
     {
      "ref": "2",
@@ -171,8 +1189,49 @@
      "angle": 61.7,
      "x_m": 39,
      "y_m": 279,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/111413903"
+     "osm_id": "way/111413903",
+     "acces": [
+      {
+       "type": "escalator",
+       "position_m": 1,
+       "part": 0.01,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/401220453",
+        "OSM way/1332693000"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 7,
+       "part": 0.03,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/732064995",
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 9,
+       "part": 0.05,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313325"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 36,
+       "part": 0.17,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1159672850"
+       ]
+      }
+     ]
     },
     {
      "ref": "",
@@ -181,8 +1240,100 @@
      "angle": 72.3,
      "x_m": -28,
      "y_m": 108,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "relation/18272928"
+     "osm_id": "relation/18272928",
+     "acces": [
+      {
+       "type": "escalator",
+       "position_m": 1,
+       "part": 0.01,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/401220453",
+        "OSM way/1332693000"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.03,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313325"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 6,
+       "part": 0.04,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 7,
+       "part": 0.04,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1332693001"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 34,
+       "part": 0.22,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1343702909",
+        "OSM way/1332764060",
+        "OSM way/1159672834",
+        "OSM way/1343702916"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 108,
+       "part": 0.68,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1159672850"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 121,
+       "part": 0.76,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1159672843"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 155,
+       "part": 0.98,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/1262313054",
+        "OSM node/2625006893",
+        "OSM node/1262313226",
+        "OSM node/871917033",
+        "OSM node/871917439"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 161,
+       "part": 1,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4037905240"
+       ]
+      }
+     ]
     },
     {
      "ref": "51;53",
@@ -191,8 +1342,158 @@
      "angle": 64.5,
      "x_m": 262,
      "y_m": 47,
+     "niveau": -7.0,
      "souterrain": true,
-     "osm_id": "relation/13847453"
+     "osm_id": "relation/13847453",
+     "acces": [
+      {
+       "type": "ascenseur",
+       "position_m": 2,
+       "part": 0.01,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4089519093"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 7,
+       "part": 0.03,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1159672777"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 9,
+       "part": 0.04,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700914"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 12,
+       "part": 0.05,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1213638787",
+        "OSM way/1213638790",
+        "OSM way/1213638789",
+        "OSM way/1213638792"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 22,
+       "part": 0.1,
+       "vers_niveau": -4.0,
+       "sources": [
+        "OSM way/1213637996"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 29,
+       "part": 0.13,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/404969252"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 34,
+       "part": 0.15,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1213640925"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 39,
+       "part": 0.17,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/406940331",
+        "OSM way/406940334",
+        "OSM way/406940332",
+        "OSM way/406911212"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 111,
+       "part": 0.49,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/406970920",
+        "OSM way/406970925",
+        "OSM way/406953918",
+        "OSM way/406953919"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 141,
+       "part": 0.63,
+       "vers_niveau": -4.0,
+       "sources": [
+        "OSM way/1213637983"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 141,
+       "part": 0.63,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213637299",
+        "OSM way/1213637298"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 142,
+       "part": 0.63,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1192622194",
+        "OSM way/1192622216"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 146,
+       "part": 0.65,
+       "vers_niveau": -4.0,
+       "sources": [
+        "OSM way/1213637994"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 162,
+       "part": 0.72,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/406953915",
+        "OSM way/406953916"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 167,
+       "part": 0.74,
+       "vers_niveau": -4.0,
+       "sources": [
+        "OSM way/1213637987"
+       ]
+      }
+     ]
     },
     {
      "ref": "41;43",
@@ -201,8 +1502,127 @@
      "angle": 75.2,
      "x_m": 180,
      "y_m": 156,
+     "niveau": -3.0,
      "souterrain": true,
-     "osm_id": "way/317018076"
+     "osm_id": "way/317018076",
+     "acces": [
+      {
+       "type": "passerelle",
+       "position_m": 6,
+       "part": 0.02,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700908",
+        "OSM way/1159700916",
+        "OSM way/1159700911",
+        "OSM way/1159700905"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 6,
+       "part": 0.02,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1159672779",
+        "OSM way/1159672784"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 10,
+       "part": 0.04,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/3232278480"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 25,
+       "part": 0.09,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1159678406"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 25,
+       "part": 0.09,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1308836747"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 35,
+       "part": 0.12,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM node/2504487303",
+        "OSM node/2504487302",
+        "OSM node/2504487304",
+        "OSM node/2504487301",
+        "OSM node/2504487300",
+        "OSM node/1262313166",
+        "OSM node/2504487299",
+        "OSM node/1262313070",
+        "OSM node/1262312714"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 78,
+       "part": 0.27,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700891",
+        "OSM way/1159700893",
+        "OSM way/1159700889"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 110,
+       "part": 0.39,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/137197498",
+        "OSM way/1159700884"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 169,
+       "part": 0.59,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700877",
+        "OSM way/1159700863",
+        "OSM way/1159700866"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 190,
+       "part": 0.67,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4089550887"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 200,
+       "part": 0.7,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700862"
+       ]
+      }
+     ]
     },
     {
      "ref": "42;44",
@@ -211,8 +1631,166 @@
      "angle": 76.7,
      "x_m": 207,
      "y_m": 163,
+     "niveau": -3.0,
      "souterrain": true,
-     "osm_id": "way/317018080"
+     "osm_id": "way/317018080",
+     "acces": [
+      {
+       "type": "ascenseur",
+       "position_m": 1,
+       "part": 0.0,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/3232278491"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 2,
+       "part": 0.01,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700908",
+        "OSM way/1159700910",
+        "OSM way/1229638283",
+        "OSM way/1159700911"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 2,
+       "part": 0.01,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1159672772"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/401239742"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 11,
+       "part": 0.04,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1227810760",
+        "OSM way/1159678406"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 18,
+       "part": 0.06,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1308836747"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 23,
+       "part": 0.08,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM node/2504487299",
+        "OSM node/2504487300",
+        "OSM node/2504487301",
+        "OSM node/2504487302",
+        "OSM node/2504487303",
+        "OSM node/2504487304"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 41,
+       "part": 0.14,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700838"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 70,
+       "part": 0.24,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700893",
+        "OSM way/1159700889"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 103,
+       "part": 0.36,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700884"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 107,
+       "part": 0.38,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1308836737"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 131,
+       "part": 0.46,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700867"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 159,
+       "part": 0.56,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700877",
+        "OSM way/1159700866"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 181,
+       "part": 0.63,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4089550886"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 216,
+       "part": 0.76,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700855"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 283,
+       "part": 0.99,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700899"
+       ]
+      }
+     ]
     },
     {
      "ref": "",
@@ -221,8 +1799,10 @@
      "angle": 70.5,
      "x_m": -44,
      "y_m": -132,
+     "niveau": -2.0,
      "souterrain": true,
-     "osm_id": "way/585984962"
+     "osm_id": "way/585984962",
+     "acces": []
     },
     {
      "ref": "1",
@@ -231,8 +1811,70 @@
      "angle": 71.0,
      "x_m": 183,
      "y_m": -23,
+     "niveau": -3.0,
      "souterrain": true,
-     "osm_id": "way/588798748"
+     "osm_id": "way/588798748",
+     "acces": [
+      {
+       "type": "passerelle",
+       "position_m": 8,
+       "part": 0.1,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1308836738"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 34,
+       "part": 0.45,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/588798779",
+        "OSM way/1159700912",
+        "OSM way/1159700914"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 37,
+       "part": 0.48,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/401252464",
+        "OSM way/401252474"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 40,
+       "part": 0.52,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/401252477",
+        "OSM way/406807070",
+        "OSM way/401252470"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 49,
+       "part": 0.63,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1159672777"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 79,
+       "part": 1,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1474366392"
+       ]
+      }
+     ]
     },
     {
      "ref": "2",
@@ -241,8 +1883,60 @@
      "angle": 71.4,
      "x_m": 194,
      "y_m": -28,
+     "niveau": -3.0,
      "souterrain": true,
-     "osm_id": "way/588798749"
+     "osm_id": "way/588798749",
+     "acces": [
+      {
+       "type": "escalier",
+       "position_m": 1,
+       "part": 0.02,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1474366393"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 28,
+       "part": 0.36,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700914",
+        "OSM way/1159700912",
+        "OSM way/588798779"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 29,
+       "part": 0.37,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1159672777"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 33,
+       "part": 0.42,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/404401318",
+        "OSM way/404401316",
+        "OSM way/404401319"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 64,
+       "part": 0.82,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/588798781"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -257,8 +1951,43 @@
      "angle": 72.6,
      "x_m": 144,
      "y_m": 129,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86199266"
+     "osm_id": "way/86199266",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572770",
+        "OSM node/618777747",
+        "OSM node/618777746"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.12,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572743",
+        "OSM node/618777745",
+        "OSM node/132572724"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 255,
+       "part": 0.9,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310647",
+        "OSM way/1380310665"
+       ]
+      }
+     ]
     },
     {
      "ref": "27;28",
@@ -267,8 +1996,74 @@
      "angle": 79.7,
      "x_m": 137,
      "y_m": 176,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86199268"
+     "osm_id": "way/86199268",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.0,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572770",
+        "OSM node/618777747",
+        "OSM node/618777746"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 34,
+       "part": 0.08,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572743",
+        "OSM node/618777745",
+        "OSM node/132572724",
+        "OSM node/132572707",
+        "OSM node/618772973",
+        "OSM node/132572697"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 260,
+       "part": 0.62,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310647",
+        "OSM way/1380310665"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 354,
+       "part": 0.85,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/4507116429"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 368,
+       "part": 0.88,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1192404845",
+        "OSM way/1192404846"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 420,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/698102152"
+       ]
+      }
+     ]
     },
     {
      "ref": "25;26",
@@ -277,8 +2072,85 @@
      "angle": 78.5,
      "x_m": 121,
      "y_m": 169,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86216980"
+     "osm_id": "way/86216980",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 12,
+       "part": 0.03,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572743",
+        "OSM node/618777745",
+        "OSM node/618777746",
+        "OSM node/618777747",
+        "OSM node/132572770",
+        "OSM node/132572724",
+        "OSM node/132572707"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 20,
+       "part": 0.05,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/703972551"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 46,
+       "part": 0.1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618772973",
+        "OSM node/132572697",
+        "OSM node/618766549",
+        "OSM node/618766207"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 278,
+       "part": 0.64,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310647",
+        "OSM way/1380310665"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 374,
+       "part": 0.86,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/4507116429"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 385,
+       "part": 0.89,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1192404845",
+        "OSM way/1192404846"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 436,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/698102152"
+       ]
+      }
+     ]
     },
     {
      "ref": "23;24",
@@ -287,8 +2159,51 @@
      "angle": 71.1,
      "x_m": 103,
      "y_m": 134,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86199269"
+     "osm_id": "way/86199269",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572707",
+        "OSM node/132572724",
+        "OSM node/618777745",
+        "OSM node/132572743",
+        "OSM node/618772973"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 30,
+       "part": 0.1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572697",
+        "OSM node/618766549",
+        "OSM node/618777746",
+        "OSM node/618766207",
+        "OSM node/618777747",
+        "OSM node/618766203",
+        "OSM node/132572686"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 277,
+       "part": 0.89,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310647",
+        "OSM way/1380310678",
+        "OSM way/1380310673",
+        "OSM way/1380310665"
+       ]
+      }
+     ]
     },
     {
      "ref": "21;22",
@@ -297,8 +2212,48 @@
      "angle": 71.1,
      "x_m": 95,
      "y_m": 152,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86199265"
+     "osm_id": "way/86199265",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 1,
+       "part": 0.0,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572697",
+        "OSM node/618772973",
+        "OSM node/618766549",
+        "OSM node/618766207",
+        "OSM node/618766203",
+        "OSM node/132572707"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 27,
+       "part": 0.09,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572686",
+        "OSM node/132572724",
+        "OSM node/132572670",
+        "OSM node/618764354"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 249,
+       "part": 0.86,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310654",
+        "OSM way/1380310678",
+        "OSM way/1380310673"
+       ]
+      }
+     ]
     },
     {
      "ref": "19;20",
@@ -307,8 +2262,48 @@
      "angle": 70.1,
      "x_m": 83,
      "y_m": 156,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86199264"
+     "osm_id": "way/86199264",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618766207",
+        "OSM node/618766549",
+        "OSM node/618766203",
+        "OSM node/132572686",
+        "OSM node/132572697",
+        "OSM node/618772973",
+        "OSM node/132572670",
+        "OSM node/618764354"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 35,
+       "part": 0.12,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/19405764",
+        "OSM node/618761354"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 247,
+       "part": 0.87,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310648",
+        "OSM way/1380310654",
+        "OSM way/1380310673"
+       ]
+      }
+     ]
     },
     {
      "ref": "17;18",
@@ -317,8 +2312,50 @@
      "angle": 70.0,
      "x_m": 73,
      "y_m": 165,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86198736"
+     "osm_id": "way/86198736",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572686",
+        "OSM node/618766203",
+        "OSM node/132572670",
+        "OSM node/618764354",
+        "OSM node/618766207",
+        "OSM node/618766549",
+        "OSM node/19405764",
+        "OSM node/618761354"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 28,
+       "part": 0.09,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572697",
+        "OSM node/618772973",
+        "OSM node/132572658",
+        "OSM node/132572661"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 247,
+       "part": 0.82,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310648",
+        "OSM way/1380310664",
+        "OSM way/1380310673"
+       ]
+      }
+     ]
     },
     {
      "ref": "15;16",
@@ -327,8 +2364,48 @@
      "angle": 68.7,
      "x_m": 58,
      "y_m": 163,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86198737"
+     "osm_id": "way/86198737",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618764354",
+        "OSM node/19405764",
+        "OSM node/132572670",
+        "OSM node/618761354",
+        "OSM node/132572686",
+        "OSM node/132572658",
+        "OSM node/618766203",
+        "OSM node/132572661"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 30,
+       "part": 0.11,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618766207",
+        "OSM node/618766549"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 246,
+       "part": 0.89,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310664",
+        "OSM way/1380310679",
+        "OSM way/1380310673"
+       ]
+      }
+     ]
     },
     {
      "ref": "13;14",
@@ -337,8 +2414,48 @@
      "angle": 68.1,
      "x_m": 48,
      "y_m": 172,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86198685"
+     "osm_id": "way/86198685",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618761354",
+        "OSM node/132572658",
+        "OSM node/19405764",
+        "OSM node/132572661",
+        "OSM node/618764354",
+        "OSM node/132572670"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 31,
+       "part": 0.11,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618761350",
+        "OSM node/132572686",
+        "OSM node/618757901",
+        "OSM node/618766203"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 245,
+       "part": 0.84,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310672",
+        "OSM way/1380310679",
+        "OSM way/1380310673"
+       ]
+      }
+     ]
     },
     {
      "ref": "11;12",
@@ -347,8 +2464,69 @@
      "angle": 68.1,
      "x_m": 33,
      "y_m": 170,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86198684"
+     "osm_id": "way/86198684",
+     "acces": [
+      {
+       "type": "passage",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1159993051"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618761350",
+        "OSM node/618757901",
+        "OSM node/618757899",
+        "OSM node/132572629",
+        "OSM node/132572661",
+        "OSM node/132572658"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 6,
+       "part": 0.02,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/2847425365"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 31,
+       "part": 0.1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572611",
+        "OSM node/618761354",
+        "OSM node/19405764",
+        "OSM node/132572597",
+        "OSM node/618764354",
+        "OSM node/132572670"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 270,
+       "part": 0.84,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310672",
+        "OSM way/1380310680",
+        "OSM way/1380310659",
+        "OSM way/1380310673"
+       ]
+      }
+     ]
     },
     {
      "ref": "9;10",
@@ -357,8 +2535,50 @@
      "angle": 67.8,
      "x_m": 21,
      "y_m": 174,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86197269"
+     "osm_id": "way/86197269",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618757899",
+        "OSM node/618757901",
+        "OSM node/132572629",
+        "OSM node/618761350",
+        "OSM node/132572611",
+        "OSM node/132572597"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 32,
+       "part": 0.1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572579",
+        "OSM node/132572661",
+        "OSM node/132572658",
+        "OSM node/618757904",
+        "OSM node/618761354",
+        "OSM node/19405764"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 271,
+       "part": 0.82,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310680",
+        "OSM way/1380310676",
+        "OSM way/1380310659"
+       ]
+      }
+     ]
     },
     {
      "ref": "7;8",
@@ -367,8 +2587,67 @@
      "angle": 67.4,
      "x_m": 12,
      "y_m": 187,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/86199267"
+     "osm_id": "way/86199267",
+     "acces": [
+      {
+       "type": "passage",
+       "position_m": 3,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1232864582"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572611",
+        "OSM node/132572629",
+        "OSM node/132572597",
+        "OSM node/618757899",
+        "OSM node/132572579",
+        "OSM node/618757901",
+        "OSM node/618757904",
+        "OSM node/618761350"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 30,
+       "part": 0.09,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618757906",
+        "OSM node/618757910",
+        "OSM node/132572661",
+        "OSM node/132572658"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 272,
+       "part": 0.78,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1380310676"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 330,
+       "part": 0.94,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1192404845",
+        "OSM way/1192404846"
+       ]
+      }
+     ]
     },
     {
      "ref": "5;6",
@@ -377,8 +2656,55 @@
      "angle": 66.9,
      "x_m": -2,
      "y_m": 188,
+     "niveau": 0.0,
      "souterrain": false,
-     "osm_id": "way/112882926"
+     "osm_id": "way/112882926",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 3,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/132572579",
+        "OSM node/618757904",
+        "OSM node/132572597",
+        "OSM node/132572611",
+        "OSM node/618757906",
+        "OSM node/618757910",
+        "OSM node/132572629",
+        "OSM node/618757899"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 34,
+       "part": 0.1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM node/618757901",
+        "OSM node/618761350"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 313,
+       "part": 0.91,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1192404845"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 340,
+       "part": 0.99,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1192404846"
+       ]
+      }
+     ]
     },
     {
      "ref": "52;54",
@@ -387,8 +2713,187 @@
      "angle": 64.6,
      "x_m": -45,
      "y_m": 405,
+     "niveau": -7.0,
      "souterrain": true,
-     "osm_id": "relation/13847454"
+     "osm_id": "relation/13847454",
+     "acces": [
+      {
+       "type": "escalier",
+       "position_m": 43,
+       "part": 0.19,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/406970927"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 63,
+       "part": 0.28,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/406953914",
+        "OSM way/406953913"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 72,
+       "part": 0.32,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1192622216",
+        "OSM way/1192622194"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 73,
+       "part": 0.33,
+       "vers_niveau": -4.0,
+       "sources": [
+        "OSM way/1213637989"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 75,
+       "part": 0.33,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213637304"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 78,
+       "part": 0.35,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4089841806"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 78,
+       "part": 0.35,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213637298",
+        "OSM way/1213637306"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 79,
+       "part": 0.35,
+       "vers_niveau": -4.0,
+       "sources": [
+        "OSM way/1213637994"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 94,
+       "part": 0.42,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/406953912",
+        "OSM way/406953910",
+        "OSM way/406970922",
+        "OSM way/406970921"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 165,
+       "part": 0.74,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/406911210",
+        "OSM way/317018004",
+        "OSM way/406940333",
+        "OSM way/406940330"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 192,
+       "part": 0.85,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1213640925"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 194,
+       "part": 0.86,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/404969251"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 202,
+       "part": 0.9,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1213638792",
+        "OSM way/1213638791",
+        "OSM way/1213638787"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 205,
+       "part": 0.91,
+       "vers_niveau": -4.0,
+       "sources": [
+        "OSM way/1213637996"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 213,
+       "part": 0.95,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/3232276493",
+        "OSM node/4089519092"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 217,
+       "part": 0.96,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1159672777",
+        "OSM way/1213646823"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 219,
+       "part": 0.97,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1192868105",
+        "OSM way/732080489"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 219,
+       "part": 0.97,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159700914"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -403,8 +2908,79 @@
      "angle": 124.7,
      "x_m": 11,
      "y_m": 157,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/119527446"
+     "osm_id": "way/119527446",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 10,
+       "part": 0.03,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739049",
+        "OSM node/721738944",
+        "OSM node/721738890",
+        "OSM node/721738941"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 35,
+       "part": 0.1,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738849",
+        "OSM node/721738927"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 124,
+       "part": 0.34,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1141348962"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 223,
+       "part": 0.61,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1329065889"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 250,
+       "part": 0.68,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1187628943"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 296,
+       "part": 0.8,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1187628941"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 332,
+       "part": 0.9,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1187633597",
+        "OSM way/1192613345"
+       ]
+      }
+     ]
     },
     {
      "ref": "25;26",
@@ -413,8 +2989,76 @@
      "angle": 124.7,
      "x_m": -17,
      "y_m": 175,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/119527434"
+     "osm_id": "way/119527434",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738944",
+        "OSM node/721739049",
+        "OSM node/721738890",
+        "OSM node/721738941",
+        "OSM node/721738849"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 28,
+       "part": 0.08,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738927",
+        "OSM node/721739063"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 119,
+       "part": 0.33,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1158731416",
+        "OSM way/1141348969",
+        "OSM way/1141348968",
+        "OSM way/1141348967",
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 242,
+       "part": 0.67,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1329065889",
+        "OSM way/1187628943"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 294,
+       "part": 0.81,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1187628941"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 323,
+       "part": 0.89,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1187633597",
+        "OSM way/1192613345"
+       ]
+      }
+     ]
     },
     {
      "ref": "23;24",
@@ -423,8 +3067,55 @@
      "angle": 123.9,
      "x_m": 2,
      "y_m": 126,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/119527443"
+     "osm_id": "way/119527443",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.02,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738941",
+        "OSM node/721738890",
+        "OSM node/721738849",
+        "OSM node/721738927",
+        "OSM node/721738944",
+        "OSM node/721739049",
+        "OSM node/721739063",
+        "OSM node/721738980"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 32,
+       "part": 0.13,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738990"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 120,
+       "part": 0.47,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1158731416",
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 256,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1329065889"
+       ]
+      }
+     ]
     },
     {
      "ref": "24",
@@ -433,8 +3124,40 @@
      "angle": 124.6,
      "x_m": -88,
      "y_m": 256,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/433838691"
+     "osm_id": "way/433838691",
+     "acces": [
+      {
+       "type": "passage",
+       "position_m": 0,
+       "part": 0.0,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1158731408"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 13,
+       "part": 0.24,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1329065889",
+        "OSM way/1187628943"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 49,
+       "part": 0.93,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1187628941",
+        "OSM way/1187628952"
+       ]
+      }
+     ]
     },
     {
      "ref": "22",
@@ -443,8 +3166,79 @@
      "angle": 124.1,
      "x_m": -35,
      "y_m": 165,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/119527433"
+     "osm_id": "way/119527433",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 1,
+       "part": 0.0,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738849",
+        "OSM node/721738927",
+        "OSM node/721739063",
+        "OSM node/721738941",
+        "OSM node/721738890",
+        "OSM node/721738980",
+        "OSM node/721738944",
+        "OSM node/721738990"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 27,
+       "part": 0.08,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739049",
+        "OSM node/721738875",
+        "OSM node/721739001"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 120,
+       "part": 0.36,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1158731416",
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 209,
+       "part": 0.63,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053798"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 273,
+       "part": 0.82,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1329065889",
+        "OSM way/1187628943",
+        "OSM way/1192124524",
+        "OSM way/1187628941"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 329,
+       "part": 0.98,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1192613343",
+        "OSM way/1192613345"
+       ]
+      }
+     ]
     },
     {
      "ref": "20;21",
@@ -453,8 +3247,56 @@
      "angle": 122.6,
      "x_m": -3,
      "y_m": 100,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/119527431"
+     "osm_id": "way/119527431",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 3,
+       "part": 0.02,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739063",
+        "OSM node/721738980",
+        "OSM node/721738927",
+        "OSM node/721738990",
+        "OSM node/721738849",
+        "OSM node/721738875",
+        "OSM node/721738941",
+        "OSM node/721739001",
+        "OSM node/721738890"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 36,
+       "part": 0.17,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738944",
+        "OSM node/721738817"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 122,
+       "part": 0.59,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 209,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053798"
+       ]
+      }
+     ]
     },
     {
      "ref": "18;19",
@@ -463,8 +3305,47 @@
      "angle": 122.0,
      "x_m": -35,
      "y_m": 125,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/119527440"
+     "osm_id": "way/119527440",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.02,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738990",
+        "OSM node/721738875",
+        "OSM node/721738980",
+        "OSM node/721739001",
+        "OSM node/721739063",
+        "OSM node/721738927",
+        "OSM node/721738817",
+        "OSM node/721738849",
+        "OSM node/721738866"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 122,
+       "part": 0.43,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 208,
+       "part": 0.73,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053798",
+        "OSM way/1077053799"
+       ]
+      }
+     ]
     },
     {
      "ref": "16;17",
@@ -473,8 +3354,57 @@
      "angle": 121.2,
      "x_m": -33,
      "y_m": 95,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/119527436"
+     "osm_id": "way/119527436",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 6,
+       "part": 0.03,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739001",
+        "OSM node/721738817",
+        "OSM node/721738875",
+        "OSM node/721738866",
+        "OSM node/721738990",
+        "OSM node/721738980",
+        "OSM node/721738876",
+        "OSM node/721738898"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 35,
+       "part": 0.15,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739063",
+        "OSM node/721738927",
+        "OSM node/721738953"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 119,
+       "part": 0.51,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 206,
+       "part": 0.89,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053799",
+        "OSM way/1077053808"
+       ]
+      }
+     ]
     },
     {
      "ref": "14;15",
@@ -483,8 +3413,56 @@
      "angle": 119.8,
      "x_m": -48,
      "y_m": 87,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/119527437"
+     "osm_id": "way/119527437",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 8,
+       "part": 0.04,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738876",
+        "OSM node/721738866",
+        "OSM node/721738898",
+        "OSM node/721738817",
+        "OSM node/721738953",
+        "OSM node/721739001",
+        "OSM node/721738807",
+        "OSM node/721738875"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 36,
+       "part": 0.18,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739086",
+        "OSM node/721739012",
+        "OSM node/721738990"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 113,
+       "part": 0.57,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 201,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053808"
+       ]
+      }
+     ]
     },
     {
      "ref": "12;13",
@@ -493,8 +3471,55 @@
      "angle": 117.8,
      "x_m": -58,
      "y_m": 78,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/64046211"
+     "osm_id": "way/64046211",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 6,
+       "part": 0.03,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738953",
+        "OSM node/721738898",
+        "OSM node/721738807",
+        "OSM node/721738876",
+        "OSM node/721739086",
+        "OSM node/721739012",
+        "OSM node/721738866",
+        "OSM node/721738817"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 34,
+       "part": 0.17,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739009",
+        "OSM node/721738861"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 109,
+       "part": 0.56,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 195,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053808"
+       ]
+      }
+     ]
     },
     {
      "ref": "10;11",
@@ -503,8 +3528,56 @@
      "angle": 116.1,
      "x_m": -69,
      "y_m": 71,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/64046216"
+     "osm_id": "way/64046216",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.03,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739086",
+        "OSM node/721739012",
+        "OSM node/721738807",
+        "OSM node/721738953",
+        "OSM node/721739009",
+        "OSM node/721738898",
+        "OSM node/721738861",
+        "OSM node/721738876"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.17,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739014",
+        "OSM node/721739046",
+        "OSM node/721738866"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 107,
+       "part": 0.55,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 196,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053808"
+       ]
+      }
+     ]
     },
     {
      "ref": "8;9",
@@ -513,8 +3586,57 @@
      "angle": 114.3,
      "x_m": -86,
      "y_m": 79,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/64046223"
+     "osm_id": "way/64046223",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 7,
+       "part": 0.04,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739009",
+        "OSM node/721739012",
+        "OSM node/721738861",
+        "OSM node/721739086",
+        "OSM node/721739014",
+        "OSM node/721739046",
+        "OSM node/721738807",
+        "OSM node/721738953",
+        "OSM node/721738959"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 35,
+       "part": 0.18,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739079",
+        "OSM node/721738898",
+        "OSM node/721738876"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 105,
+       "part": 0.54,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 195,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053808"
+       ]
+      }
+     ]
     },
     {
      "ref": "6;7",
@@ -523,8 +3645,57 @@
      "angle": 112.5,
      "x_m": -97,
      "y_m": 75,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/64046220"
+     "osm_id": "way/64046220",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.02,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739014",
+        "OSM node/721739046",
+        "OSM node/721738861",
+        "OSM node/721739009",
+        "OSM node/721738959",
+        "OSM node/721739079",
+        "OSM node/721739012",
+        "OSM node/721739086"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 30,
+       "part": 0.16,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738829",
+        "OSM node/721738860",
+        "OSM node/721738807",
+        "OSM node/721738953"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 101,
+       "part": 0.53,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 192,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053808"
+       ]
+      }
+     ]
     },
     {
      "ref": "4;5",
@@ -533,8 +3704,55 @@
      "angle": 111.1,
      "x_m": -109,
      "y_m": 72,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/64046212"
+     "osm_id": "way/64046212",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.02,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738959",
+        "OSM node/721739079",
+        "OSM node/721739046",
+        "OSM node/721739014",
+        "OSM node/721738829",
+        "OSM node/721738860",
+        "OSM node/721738861",
+        "OSM node/721739009"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 38,
+       "part": 0.2,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739012",
+        "OSM node/721739086"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 101,
+       "part": 0.54,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 188,
+       "part": 1.0,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053807"
+       ]
+      }
+     ]
     },
     {
      "ref": "2;3",
@@ -543,8 +3761,44 @@
      "angle": 109.3,
      "x_m": -120,
      "y_m": 71,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/64046218"
+     "osm_id": "way/64046218",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.02,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738829",
+        "OSM node/721738860",
+        "OSM node/721739079",
+        "OSM node/721738959",
+        "OSM node/721739046",
+        "OSM node/721739014"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 36,
+       "part": 0.19,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738861",
+        "OSM node/721739009"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 102,
+       "part": 0.54,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/37274191"
+       ]
+      }
+     ]
     },
     {
      "ref": "1",
@@ -553,8 +3807,63 @@
      "angle": 107.1,
      "x_m": -136,
      "y_m": 82,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/64046214"
+     "osm_id": "way/64046214",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 10,
+       "part": 0.05,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721738860",
+        "OSM node/721738829",
+        "OSM node/721739079",
+        "OSM node/721738959"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 38,
+       "part": 0.19,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/721739046",
+        "OSM node/721739014"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 92,
+       "part": 0.46,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/318987128",
+        "OSM way/37274191"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 101,
+       "part": 0.51,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1158731447",
+        "OSM way/1230565870",
+        "OSM way/67825353"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 200,
+       "part": 1.0,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1077053808"
+       ]
+      }
+     ]
     },
     {
      "ref": "32;34",
@@ -563,8 +3872,148 @@
      "angle": 177.1,
      "x_m": 251,
      "y_m": -186,
+     "niveau": -7.0,
      "souterrain": true,
-     "osm_id": "relation/13908323"
+     "osm_id": "relation/13908323",
+     "acces": [
+      {
+       "type": "ascenseur",
+       "position_m": 44,
+       "part": 0.19,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4070354308"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 47,
+       "part": 0.21,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213313202"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 53,
+       "part": 0.23,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/404775215"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 73,
+       "part": 0.33,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213313220"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 94,
+       "part": 0.42,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/285284455",
+        "OSM way/285284480",
+        "OSM way/407987762",
+        "OSM way/407987760"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 96,
+       "part": 0.42,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213313221",
+        "OSM way/1213520796"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 108,
+       "part": 0.48,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4099981915"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 114,
+       "part": 0.51,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1213313174",
+        "OSM way/729856164",
+        "OSM way/32788750"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 166,
+       "part": 0.73,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/285284468"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 180,
+       "part": 0.8,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213520794",
+        "OSM way/1213520793"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 186,
+       "part": 0.83,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/285284466",
+        "OSM way/404775223",
+        "OSM way/285284463",
+        "OSM way/285284460"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 196,
+       "part": 0.87,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213520792"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 216,
+       "part": 0.96,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/285284464",
+        "OSM way/285284458"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 219,
+       "part": 0.97,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213520791"
+       ]
+      }
+     ]
     },
     {
      "ref": "31;33",
@@ -573,8 +4022,135 @@
      "angle": 177.1,
      "x_m": 253,
      "y_m": -159,
+     "niveau": -7.0,
      "souterrain": true,
-     "osm_id": "relation/13908324"
+     "osm_id": "relation/13908324",
+     "acces": [
+      {
+       "type": "passerelle",
+       "position_m": 6,
+       "part": 0.03,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1502525134",
+        "OSM way/69236727",
+        "OSM way/107368387"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 7,
+       "part": 0.03,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213317733"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 7,
+       "part": 0.03,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213317735"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 9,
+       "part": 0.04,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/285284476",
+        "OSM way/285284467",
+        "OSM way/285284479",
+        "OSM way/285284484"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 11,
+       "part": 0.05,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/347756490"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 39,
+       "part": 0.17,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/285284477"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 96,
+       "part": 0.43,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/32788750"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 111,
+       "part": 0.49,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/285284473",
+        "OSM way/285284472",
+        "OSM way/285284459"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 111,
+       "part": 0.49,
+       "vers_niveau": -6.0,
+       "sources": [
+        "OSM way/285284456"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 152,
+       "part": 0.67,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213313221"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 174,
+       "part": 0.77,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4070354327"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 178,
+       "part": 0.79,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1213313187"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 178,
+       "part": 0.79,
+       "vers_niveau": -5.0,
+       "sources": [
+        "OSM way/1213313202"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -589,8 +4165,65 @@
      "angle": 137.6,
      "x_m": 350,
      "y_m": -156,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/361731434"
+     "osm_id": "way/361731434",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 6,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1309530866"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 233,
+       "part": 0.51,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1196803196",
+        "OSM way/1197077342",
+        "OSM way/1197077339"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 407,
+       "part": 0.9,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948682"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 435,
+       "part": 0.96,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948685",
+        "OSM way/1157948695",
+        "OSM way/1157948684"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 451,
+       "part": 0.99,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1308269781",
+        "OSM node/261662484",
+        "OSM node/1308269845",
+        "OSM node/1308269795",
+        "OSM node/1260719146",
+        "OSM node/264502302"
+       ]
+      }
+     ]
     },
     {
      "ref": "19;21",
@@ -599,8 +4232,63 @@
      "angle": 138.8,
      "x_m": 336,
      "y_m": -161,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/361731429"
+     "osm_id": "way/361731429",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1260719146",
+        "OSM node/1308269781",
+        "OSM node/1308269845",
+        "OSM node/261662484",
+        "OSM node/1308269795",
+        "OSM node/264502302"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 9,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.07,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1308269920",
+        "OSM node/261662514"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 206,
+       "part": 0.46,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 459,
+       "part": 1,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1309530866"
+       ]
+      }
+     ]
     },
     {
      "ref": "15;17",
@@ -609,8 +4297,66 @@
      "angle": 139.0,
      "x_m": 342,
      "y_m": -184,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "relation/5444292"
+     "osm_id": "relation/5444292",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662484",
+        "OSM node/1308269795",
+        "OSM node/1308269781",
+        "OSM node/264502302",
+        "OSM node/1260719146",
+        "OSM node/1308269920",
+        "OSM node/1308269845",
+        "OSM node/261662514"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948692",
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.07,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1307915172",
+        "OSM node/261662525"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 201,
+       "part": 0.45,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 459,
+       "part": 1,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1309530866"
+       ]
+      }
+     ]
     },
     {
      "ref": "11;13",
@@ -619,8 +4365,56 @@
      "angle": 139.3,
      "x_m": 312,
      "y_m": -175,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/361731435"
+     "osm_id": "way/361731435",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/264502302",
+        "OSM node/1308269920",
+        "OSM node/1308269795",
+        "OSM node/261662514",
+        "OSM node/261662484",
+        "OSM node/1307915172",
+        "OSM node/1308269781",
+        "OSM node/261662525"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 7,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 31,
+       "part": 0.08,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1260719146",
+        "OSM node/1308269845"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 197,
+       "part": 0.48,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      }
+     ]
     },
     {
      "ref": "7;9",
@@ -629,8 +4423,55 @@
      "angle": 139.7,
      "x_m": 290,
      "y_m": -173,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/361731430"
+     "osm_id": "way/361731430",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1307915172",
+        "OSM node/261662514",
+        "OSM node/261662525",
+        "OSM node/1308269920",
+        "OSM node/264502302",
+        "OSM node/1308269795"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 6,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1096358939",
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 31,
+       "part": 0.09,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662484",
+        "OSM node/1308269781"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 196,
+       "part": 0.56,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      }
+     ]
     },
     {
      "ref": "5",
@@ -639,8 +4480,53 @@
      "angle": 139.7,
      "x_m": 262,
      "y_m": -168,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/436239151"
+     "osm_id": "way/436239151",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 7,
+       "part": 0.02,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662525",
+        "OSM node/1307915172",
+        "OSM node/261662514",
+        "OSM node/1308269920"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 8,
+       "part": 0.03,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948679",
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.11,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/264502302",
+        "OSM node/1308269795"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 189,
+       "part": 0.64,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      }
+     ]
     },
     {
      "ref": "B",
@@ -649,8 +4535,69 @@
      "angle": 139.8,
      "x_m": 91,
      "y_m": -26,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/436236023"
+     "osm_id": "way/436236023",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.03,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662649",
+        "OSM node/1257910859",
+        "OSM node/264502293"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 30,
+       "part": 0.19,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1307888950",
+        "OSM node/1257910887"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 129,
+       "part": 0.82,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/353752219",
+        "OSM way/1096358941",
+        "OSM way/354387757",
+        "OSM way/1096358942",
+        "OSM way/366280192",
+        "OSM way/362932645"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 144,
+       "part": 0.92,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1157935331",
+        "OSM way/1159924240"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 158,
+       "part": 1,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662525",
+        "OSM node/1307915172",
+        "OSM node/261662514",
+        "OSM node/1308269920",
+        "OSM node/264502302"
+       ]
+      }
+     ]
     },
     {
      "ref": "A;C",
@@ -659,8 +4606,64 @@
      "angle": 139.8,
      "x_m": 178,
      "y_m": -111,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "relation/5444294"
+     "osm_id": "relation/5444294",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1257910859",
+        "OSM node/261662649",
+        "OSM node/264502293",
+        "OSM node/1307888950",
+        "OSM node/1257910887"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 37,
+       "part": 0.09,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1257910881"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 159,
+       "part": 0.38,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662525",
+        "OSM node/1307915172",
+        "OSM node/261662514",
+        "OSM node/1308269920"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 162,
+       "part": 0.39,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 346,
+       "part": 0.84,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      }
+     ]
     },
     {
      "ref": "C;D",
@@ -669,8 +4672,66 @@
      "angle": 140.3,
      "x_m": 180,
      "y_m": -123,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/129299895"
+     "osm_id": "way/129299895",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.0,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/264502293",
+        "OSM node/1257910859",
+        "OSM node/1307888950",
+        "OSM node/261662649",
+        "OSM node/1257910887"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 27,
+       "part": 0.07,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1257910881",
+        "OSM node/261662762"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 138,
+       "part": 0.34,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1096358941",
+        "OSM way/366280192",
+        "OSM way/1157948699",
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 161,
+       "part": 0.39,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662525",
+        "OSM node/1307915172"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 344,
+       "part": 0.84,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      }
+     ]
     },
     {
      "ref": "D;E",
@@ -679,8 +4740,76 @@
      "angle": 140.3,
      "x_m": 161,
      "y_m": -119,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "relation/5444295"
+     "osm_id": "relation/5444295",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 3,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1307888950",
+        "OSM node/264502293",
+        "OSM node/1257910887",
+        "OSM node/1257910859",
+        "OSM node/1257910881",
+        "OSM node/261662649",
+        "OSM node/261662762"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 32,
+       "part": 0.08,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1257910876",
+        "OSM node/261662700"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 130,
+       "part": 0.32,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/362968771",
+        "OSM way/319735586",
+        "OSM way/1157948699"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 162,
+       "part": 0.4,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 162,
+       "part": 0.4,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662525",
+        "OSM node/1307915172"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 341,
+       "part": 0.84,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      }
+     ]
     },
     {
      "ref": "E;G",
@@ -689,8 +4818,75 @@
      "angle": 140.9,
      "x_m": 166,
      "y_m": -133,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/129299897"
+     "osm_id": "way/129299897",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.0,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1257910887",
+        "OSM node/1307888950",
+        "OSM node/1257910881",
+        "OSM node/261662762",
+        "OSM node/264502293",
+        "OSM node/1257910876",
+        "OSM node/1257910859",
+        "OSM node/261662700"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1157935332"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 32,
+       "part": 0.08,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662649"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 130,
+       "part": 0.32,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/362968771",
+        "OSM way/1157948699",
+        "OSM way/1157948694"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 162,
+       "part": 0.4,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 339,
+       "part": 0.83,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      }
+     ]
     },
     {
      "ref": "G;H",
@@ -699,8 +4895,76 @@
      "angle": 141.7,
      "x_m": 161,
      "y_m": -138,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "relation/5398289"
+     "osm_id": "relation/5398289",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.0,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1257910881",
+        "OSM node/261662762",
+        "OSM node/1257910887",
+        "OSM node/1257910876",
+        "OSM node/261662700",
+        "OSM node/1307888950",
+        "OSM node/1257910851",
+        "OSM node/264502293"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1157935332"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 28,
+       "part": 0.06,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/264502279",
+        "OSM node/1257910859",
+        "OSM node/261662649"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 130,
+       "part": 0.29,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/362968771",
+        "OSM way/1157948699"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 162,
+       "part": 0.36,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948695"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 335,
+       "part": 0.75,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      }
+     ]
     },
     {
      "ref": "I;J",
@@ -709,8 +4973,58 @@
      "angle": 142.1,
      "x_m": 160,
      "y_m": -153,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "relation/5444318"
+     "osm_id": "relation/5444318",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.0,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662700",
+        "OSM node/1257910876",
+        "OSM node/1257910851",
+        "OSM node/261662762",
+        "OSM node/264502279",
+        "OSM node/1257910881",
+        "OSM node/1257910887"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 31,
+       "part": 0.07,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662756",
+        "OSM node/1307888950",
+        "OSM node/264502293"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 130,
+       "part": 0.29,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/362932644",
+        "OSM way/362968771",
+        "OSM way/1157948699"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 331,
+       "part": 0.74,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      }
+     ]
     },
     {
      "ref": "K;L",
@@ -719,8 +5033,97 @@
      "angle": 142.6,
      "x_m": 154,
      "y_m": -164,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "relation/5444319"
+     "osm_id": "relation/5444319",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.0,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/264502279",
+        "OSM node/1257910851",
+        "OSM node/261662700",
+        "OSM node/1257910876",
+        "OSM node/261662756",
+        "OSM node/261662762"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 28,
+       "part": 0.06,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1257910881",
+        "OSM node/1257910887",
+        "OSM node/1307888950"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 128,
+       "part": 0.28,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/366800628",
+        "OSM way/366800632"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 130,
+       "part": 0.29,
+       "vers_niveau": -1.5,
+       "sources": [
+        "OSM way/366800641",
+        "OSM way/366800640"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 130,
+       "part": 0.29,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/362932644",
+        "OSM way/1157948699"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 134,
+       "part": 0.3,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/365604409",
+        "OSM way/355356585",
+        "OSM way/355356586",
+        "OSM way/150234262"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 329,
+       "part": 0.73,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 472,
+       "part": 1,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1771315808"
+       ]
+      }
+     ]
     },
     {
      "ref": "M;N",
@@ -729,8 +5132,160 @@
      "angle": 143.3,
      "x_m": 143,
      "y_m": -176,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "relation/5444317"
+     "osm_id": "relation/5444317",
+     "acces": [
+      {
+       "type": "escalator",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/354894063"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1157935323"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 8,
+       "part": 0.02,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662756",
+        "OSM node/264502279",
+        "OSM node/1257910851",
+        "OSM node/261662700"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 11,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/430750603"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 16,
+       "part": 0.03,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956400"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 34,
+       "part": 0.07,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1257910876",
+        "OSM node/261662762",
+        "OSM node/1257910881"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 126,
+       "part": 0.27,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1231425726",
+        "OSM way/362932644",
+        "OSM way/1157948699"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 130,
+       "part": 0.28,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/366800628",
+        "OSM way/366800632"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 132,
+       "part": 0.28,
+       "vers_niveau": -1.5,
+       "sources": [
+        "OSM way/366800641",
+        "OSM way/366800640"
+       ]
+      },
+      {
+       "type": "escalator",
+       "position_m": 134,
+       "part": 0.29,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/365604409",
+        "OSM way/355356585",
+        "OSM way/355356586",
+        "OSM way/150234262"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 137,
+       "part": 0.3,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/150234229"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 149,
+       "part": 0.32,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956412"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 171,
+       "part": 0.37,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM way/340439192"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 323,
+       "part": 0.7,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 474,
+       "part": 1,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1771315808",
+        "OSM node/1771315807"
+       ]
+      }
+     ]
     },
     {
      "ref": "",
@@ -739,8 +5294,220 @@
      "angle": 139.8,
      "x_m": 99,
      "y_m": -157,
+     "niveau": 1.0,
      "souterrain": false,
-     "osm_id": "way/436245078"
+     "osm_id": "way/436245078",
+     "acces": [
+      {
+       "type": "escalator",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/354894063"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 5,
+       "part": 0.02,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/3164464928"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/430750603"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 5,
+       "part": 0.01,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159978454",
+        "OSM way/1159978463"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 5,
+       "part": 0.02,
+       "vers_niveau": -4.0,
+       "sources": [
+        "OSM way/1160234945"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 9,
+       "part": 0.03,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/261662756",
+        "OSM node/264502279",
+        "OSM node/1257910851",
+        "OSM node/261662700"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 14,
+       "part": 0.04,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956400",
+        "OSM way/1159978482"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 35,
+       "part": 0.1,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM node/1257910876"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 43,
+       "part": 0.13,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159978455",
+        "OSM way/1159978462"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 56,
+       "part": 0.16,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956401"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 76,
+       "part": 0.22,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4086646968"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 88,
+       "part": 0.26,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159978461"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 93,
+       "part": 0.27,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956403"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 123,
+       "part": 0.36,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956398",
+        "OSM way/1157956416"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 126,
+       "part": 0.37,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1231425726",
+        "OSM way/1157948707"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 148,
+       "part": 0.43,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159978456",
+        "OSM way/1159978457"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 149,
+       "part": 0.44,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956412"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 172,
+       "part": 0.5,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM way/340439192"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 187,
+       "part": 0.55,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159978460",
+        "OSM way/1159978459"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 222,
+       "part": 0.65,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM way/1159978458"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 319,
+       "part": 0.94,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/1197077339",
+        "OSM way/1196803196"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 342,
+       "part": 1,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/549180208"
+       ]
+      }
+     ]
     },
     {
      "ref": "1;3",
@@ -749,8 +5516,191 @@
      "angle": 139.6,
      "x_m": 27,
      "y_m": -103,
+     "niveau": -3.0,
      "souterrain": true,
-     "osm_id": "way/406470899"
+     "osm_id": "way/406470899",
+     "acces": [
+      {
+       "type": "passerelle",
+       "position_m": 10,
+       "part": 0.03,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1232198286"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 11,
+       "part": 0.04,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956399"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 36,
+       "part": 0.12,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159978491",
+        "OSM way/1159978489",
+        "OSM way/1159978490",
+        "OSM way/1157956414"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 56,
+       "part": 0.18,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1231425714",
+        "OSM way/364964645",
+        "OSM way/1231425716"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 56,
+       "part": 0.18,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1098572113",
+        "OSM way/1231107991",
+        "OSM way/1098572115"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 64,
+       "part": 0.21,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4087213146",
+        "OSM node/3164464928"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 80,
+       "part": 0.26,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956404",
+        "OSM way/1157956400"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 83,
+       "part": 0.27,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/430750603"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 84,
+       "part": 0.27,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM node/264502279",
+        "OSM node/1257910851",
+        "OSM node/261662756",
+        "OSM node/261662700",
+        "OSM node/1257910876"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 111,
+       "part": 0.36,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159978497",
+        "OSM way/1157956401"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 153,
+       "part": 0.49,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4086646968"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 172,
+       "part": 0.55,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956403",
+        "OSM way/1159978481"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 201,
+       "part": 0.65,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956398",
+        "OSM way/1159978477",
+        "OSM way/1157956416"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 203,
+       "part": 0.65,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/363806575"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 227,
+       "part": 0.73,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956412"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 229,
+       "part": 0.73,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1157948707"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 259,
+       "part": 0.83,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159978467",
+        "OSM way/1157956402"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 309,
+       "part": 0.99,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159978472"
+       ]
+      }
+     ]
     },
     {
      "ref": "2;4",
@@ -759,8 +5709,164 @@
      "angle": 139.6,
      "x_m": 16,
      "y_m": -119,
+     "niveau": -3.0,
      "souterrain": true,
-     "osm_id": "way/406470900"
+     "osm_id": "way/406470900",
+     "acces": [
+      {
+       "type": "passerelle",
+       "position_m": 6,
+       "part": 0.02,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1196798011",
+        "OSM way/709381717",
+        "OSM way/1250834153"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 35,
+       "part": 0.11,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159978491",
+        "OSM way/1157956414"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 54,
+       "part": 0.17,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/328327624"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 55,
+       "part": 0.18,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/364949435"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 80,
+       "part": 0.26,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956404",
+        "OSM way/1157956400"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 86,
+       "part": 0.28,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4085428517"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 91,
+       "part": 0.29,
+       "vers_niveau": -3.0,
+       "sources": [
+        "OSM node/261662756"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 92,
+       "part": 0.3,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/328327625"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 111,
+       "part": 0.36,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159978497",
+        "OSM way/1157956401"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 130,
+       "part": 0.42,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/319735590"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 172,
+       "part": 0.55,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1157956403",
+        "OSM way/1159978481"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 212,
+       "part": 0.68,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159978477",
+        "OSM way/1157956412"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 219,
+       "part": 0.7,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/366829394"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 260,
+       "part": 0.83,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159978467",
+        "OSM way/1157956402",
+        "OSM way/1157956409"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 261,
+       "part": 0.84,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1447168246"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 309,
+       "part": 0.99,
+       "vers_niveau": -2.0,
+       "sources": [
+        "OSM way/1159978472"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -775,8 +5881,114 @@
      "angle": 47.7,
      "x_m": -17,
      "y_m": -154,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/391040951"
+     "osm_id": "way/391040951",
+     "acces": [
+      {
+       "type": "escalier",
+       "position_m": 11,
+       "part": 0.02,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/409279730"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 15,
+       "part": 0.03,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/3389528226",
+        "OSM node/3389528225",
+        "OSM node/3389528219",
+        "OSM node/942695979"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 16,
+       "part": 0.03,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591410"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 171,
+       "part": 0.36,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159443170"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 187,
+       "part": 0.39,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1064897551"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 187,
+       "part": 0.39,
+       "vers_niveau": -1.0,
+       "sources": [
+        "OSM way/355797561"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 188,
+       "part": 0.4,
+       "vers_niveau": 3.5,
+       "sources": [
+        "OSM way/706346772"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 190,
+       "part": 0.4,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/6857865963"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 301,
+       "part": 0.63,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/612590686",
+        "OSM way/612590680"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 327,
+       "part": 0.69,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/612590689"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 409,
+       "part": 0.86,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/556129730"
+       ]
+      }
+     ]
     },
     {
      "ref": "2;3",
@@ -785,8 +5997,112 @@
      "angle": 47.9,
      "x_m": -37,
      "y_m": -154,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/391040952"
+     "osm_id": "way/391040952",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 14,
+       "part": 0.03,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/3389528219",
+        "OSM node/942695979",
+        "OSM node/942695866",
+        "OSM node/3389528226",
+        "OSM node/3389528225",
+        "OSM node/942696141"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 20,
+       "part": 0.04,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM way/1159681296",
+        "OSM way/1158761789"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 29,
+       "part": 0.06,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591410"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 43,
+       "part": 0.08,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942695951",
+        "OSM node/942695878"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 66,
+       "part": 0.13,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/235885768"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 185,
+       "part": 0.36,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/6858101752"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 188,
+       "part": 0.36,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661945",
+        "OSM way/1159443170",
+        "OSM way/1159661912",
+        "OSM way/1159661917",
+        "OSM way/1159661923"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 317,
+       "part": 0.61,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1194035059"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 318,
+       "part": 0.62,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/612590686"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 347,
+       "part": 0.67,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/612590689"
+       ]
+      }
+     ]
     },
     {
      "ref": "4;5",
@@ -795,8 +6111,105 @@
      "angle": 48.9,
      "x_m": -42,
      "y_m": -139,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/391040953"
+     "osm_id": "way/391040953",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 0,
+       "part": 0.0,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942695979",
+        "OSM node/3389528219",
+        "OSM node/942695866",
+        "OSM node/942696141"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 22,
+       "part": 0.05,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591410",
+        "OSM way/235885768"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 26,
+       "part": 0.05,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942695951",
+        "OSM node/942695878",
+        "OSM node/3389528225",
+        "OSM node/3389528226",
+        "OSM node/942696038"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 48,
+       "part": 0.1,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410679",
+        "OSM way/1541410680"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 180,
+       "part": 0.38,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410676"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 185,
+       "part": 0.39,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/6858101750"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 188,
+       "part": 0.39,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661945",
+        "OSM way/1159443170",
+        "OSM way/1159661912",
+        "OSM way/1159661917",
+        "OSM way/1159661923"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 312,
+       "part": 0.65,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1194035059"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 343,
+       "part": 0.72,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/612590689"
+       ]
+      }
+     ]
     },
     {
      "ref": "6;7",
@@ -805,8 +6218,126 @@
      "angle": 49.6,
      "x_m": -48,
      "y_m": -124,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/391040954"
+     "osm_id": "way/391040954",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 2,
+       "part": 0.01,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696141",
+        "OSM node/942695866",
+        "OSM node/942695951",
+        "OSM node/942695878",
+        "OSM node/942695979",
+        "OSM node/3389528219",
+        "OSM node/942696038"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 19,
+       "part": 0.04,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591410",
+        "OSM way/235885768"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 28,
+       "part": 0.06,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696115",
+        "OSM node/942695991",
+        "OSM node/942696126",
+        "OSM node/3389528225",
+        "OSM node/3389528226"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 49,
+       "part": 0.1,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410679",
+        "OSM way/1541410680"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 112,
+       "part": 0.23,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/238567240"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 184,
+       "part": 0.38,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410676"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 185,
+       "part": 0.39,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/6858101749"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 188,
+       "part": 0.39,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661946",
+        "OSM way/1159443170",
+        "OSM way/1159661906",
+        "OSM way/1159661911",
+        "OSM way/1159661923"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 216,
+       "part": 0.45,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661922"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 304,
+       "part": 0.64,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1194035059"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 335,
+       "part": 0.7,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/612590689"
+       ]
+      }
+     ]
     },
     {
      "ref": "8;9",
@@ -815,8 +6346,137 @@
      "angle": 50.1,
      "x_m": -59,
      "y_m": -116,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/391040955"
+     "osm_id": "way/391040955",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 3,
+       "part": 0.01,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942695878",
+        "OSM node/942695951",
+        "OSM node/942696038",
+        "OSM node/942696115",
+        "OSM node/942696141",
+        "OSM node/942695866",
+        "OSM node/942695991"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 20,
+       "part": 0.04,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591410",
+        "OSM way/235885768"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 28,
+       "part": 0.06,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696126",
+        "OSM node/942695979",
+        "OSM node/3389528219",
+        "OSM node/3193285105",
+        "OSM node/942695906"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 48,
+       "part": 0.1,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410679",
+        "OSM way/1541410680"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 78,
+       "part": 0.16,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410681"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 153,
+       "part": 0.32,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/238567240"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 175,
+       "part": 0.37,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4061771506",
+        "OSM node/6858101748"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 184,
+       "part": 0.39,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410676",
+        "OSM way/1541410677"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 188,
+       "part": 0.39,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661946",
+        "OSM way/1159443170",
+        "OSM way/1159661906",
+        "OSM way/1159661911",
+        "OSM way/1159661923"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 216,
+       "part": 0.45,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661922"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 300,
+       "part": 0.63,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1194035059"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 333,
+       "part": 0.7,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/612590689"
+       ]
+      }
+     ]
     },
     {
      "ref": "10;11",
@@ -825,8 +6485,104 @@
      "angle": 50.6,
      "x_m": -35,
      "y_m": -67,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/313374958"
+     "osm_id": "way/313374958",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 6,
+       "part": 0.02,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942695991",
+        "OSM node/942696126",
+        "OSM node/942696115",
+        "OSM node/942696038",
+        "OSM node/3193285105",
+        "OSM node/942695906",
+        "OSM node/942695878",
+        "OSM node/942695951"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 8,
+       "part": 0.03,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591410"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 31,
+       "part": 0.11,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942695830",
+        "OSM node/3193285106",
+        "OSM node/942696141"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 45,
+       "part": 0.16,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410680",
+        "OSM way/238567240"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 161,
+       "part": 0.56,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4061771506"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 179,
+       "part": 0.63,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159443170",
+        "OSM way/1159661920",
+        "OSM way/1159661923"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 180,
+       "part": 0.63,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410677"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 207,
+       "part": 0.73,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661922"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 285,
+       "part": 1.0,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1194035059"
+       ]
+      }
+     ]
     },
     {
      "ref": "12;13",
@@ -835,8 +6591,106 @@
      "angle": 51.4,
      "x_m": -31,
      "y_m": -42,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/313374957"
+     "osm_id": "way/313374957",
+     "acces": [
+      {
+       "type": "passerelle",
+       "position_m": 2,
+       "part": 0.01,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/356087280",
+        "OSM way/18591410"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.02,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696126",
+        "OSM node/3193285105",
+        "OSM node/942695991",
+        "OSM node/942695906",
+        "OSM node/942695830",
+        "OSM node/3193285106",
+        "OSM node/942696115",
+        "OSM node/942696038"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.13,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942695959",
+        "OSM node/942695878",
+        "OSM node/942695857"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 45,
+       "part": 0.18,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410680",
+        "OSM way/238567240"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 140,
+       "part": 0.56,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/238567238"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 179,
+       "part": 0.72,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159443170",
+        "OSM way/1159661920",
+        "OSM way/1159661923"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 191,
+       "part": 0.76,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/1541410677",
+        "OSM way/18591422"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 207,
+       "part": 0.83,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661922"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 252,
+       "part": 1,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18871917"
+       ]
+      }
+     ]
     },
     {
      "ref": "14;15",
@@ -845,8 +6699,89 @@
      "angle": 51.6,
      "x_m": -53,
      "y_m": -49,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/313374956"
+     "osm_id": "way/313374956",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.02,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942695830",
+        "OSM node/942695906",
+        "OSM node/3193285105",
+        "OSM node/3193285106",
+        "OSM node/942696126",
+        "OSM node/942695991",
+        "OSM node/942695959",
+        "OSM node/942695857"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 33,
+       "part": 0.11,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696115",
+        "OSM node/942696125",
+        "OSM node/942696038",
+        "OSM node/942696016"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 55,
+       "part": 0.19,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/238567238"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 179,
+       "part": 0.62,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159443170",
+        "OSM way/1159661920",
+        "OSM way/1159661923"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 194,
+       "part": 0.67,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591422",
+        "OSM way/342739961",
+        "OSM way/1244140084",
+        "OSM way/1244140083"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 208,
+       "part": 0.72,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661922"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 278,
+       "part": 0.97,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1194035059"
+       ]
+      }
+     ]
     },
     {
      "ref": "16;17",
@@ -855,8 +6790,106 @@
      "angle": 51.6,
      "x_m": -50,
      "y_m": -25,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/313374955"
+     "osm_id": "way/313374955",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 5,
+       "part": 0.02,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/3193285106",
+        "OSM node/942695830",
+        "OSM node/942695959",
+        "OSM node/942695857",
+        "OSM node/942695906",
+        "OSM node/3193285105",
+        "OSM node/942696125",
+        "OSM node/942696016"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 8,
+       "part": 0.03,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591422",
+        "OSM way/342739962"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 30,
+       "part": 0.12,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696126",
+        "OSM node/942695991",
+        "OSM node/942696029"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 55,
+       "part": 0.21,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/238567238"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 162,
+       "part": 0.63,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4026155610"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 167,
+       "part": 0.65,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/342739961"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 169,
+       "part": 0.66,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661943",
+        "OSM way/1159443170",
+        "OSM way/1159661938"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 197,
+       "part": 0.77,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661897",
+        "OSM way/1159661920",
+        "OSM way/1159661922"
+       ]
+      },
+      {
+       "type": "escalier",
+       "position_m": 200,
+       "part": 0.78,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/403876707"
+       ]
+      }
+     ]
     },
     {
      "ref": "18;19",
@@ -865,8 +6898,105 @@
      "angle": 54.2,
      "x_m": -104,
      "y_m": -79,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/313374954"
+     "osm_id": "way/313374954",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 1,
+       "part": 0.0,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696125",
+        "OSM node/942696016",
+        "OSM node/942695857",
+        "OSM node/942695959",
+        "OSM node/942696029",
+        "OSM node/942696051"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 20,
+       "part": 0.04,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591422",
+        "OSM way/342739962"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 27,
+       "part": 0.06,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/3193285106",
+        "OSM node/942695808",
+        "OSM node/942695830",
+        "OSM node/8988182790",
+        "OSM node/942695906",
+        "OSM node/3193285105"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 182,
+       "part": 0.38,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661943",
+        "OSM way/1159443170"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 185,
+       "part": 0.39,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/6858101751"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 210,
+       "part": 0.44,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661897",
+        "OSM way/1159661922"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 285,
+       "part": 0.6,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/612590703"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 313,
+       "part": 0.66,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/612590699"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 317,
+       "part": 0.67,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/612590689"
+       ]
+      }
+     ]
     },
     {
      "ref": "20;21",
@@ -875,8 +7005,95 @@
      "angle": 54.8,
      "x_m": -114,
      "y_m": -69,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/313374953"
+     "osm_id": "way/313374953",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 1,
+       "part": 0.0,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696029",
+        "OSM node/942696051",
+        "OSM node/942696016",
+        "OSM node/942695808",
+        "OSM node/942696125",
+        "OSM node/8988182790",
+        "OSM node/942695857"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 23,
+       "part": 0.05,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/18591422",
+        "OSM way/342739962"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 29,
+       "part": 0.06,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942695959",
+        "OSM node/3193285106",
+        "OSM node/942695830"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 183,
+       "part": 0.38,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661942",
+        "OSM way/1159661943",
+        "OSM way/1159443170"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 210,
+       "part": 0.44,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159661897",
+        "OSM way/1159661922"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 280,
+       "part": 0.59,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/612590703"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 308,
+       "part": 0.65,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/612590699"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 382,
+       "part": 0.8,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696093"
+       ]
+      }
+     ]
     },
     {
      "ref": "22;23",
@@ -885,8 +7102,92 @@
      "angle": 55.5,
      "x_m": -130,
      "y_m": -69,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/313374952"
+     "osm_id": "way/313374952",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 1,
+       "part": 0.0,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/8988182790",
+        "OSM node/942695808",
+        "OSM node/942696051",
+        "OSM node/942696029"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 27,
+       "part": 0.06,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696016",
+        "OSM node/942696125",
+        "OSM node/942695857",
+        "OSM node/942695959"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 33,
+       "part": 0.07,
+       "vers_niveau": 5.0,
+       "sources": [
+        "OSM way/342739962"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 192,
+       "part": 0.4,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159443170",
+        "OSM way/1159661897"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 212,
+       "part": 0.44,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/732357434"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 281,
+       "part": 0.59,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/612590703"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 308,
+       "part": 0.64,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/612590699"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 382,
+       "part": 0.8,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696093",
+        "OSM node/2633567375",
+        "OSM node/942696100"
+       ]
+      }
+     ]
     },
     {
      "ref": "25;26",
@@ -895,8 +7196,61 @@
      "angle": 53.7,
      "x_m": -356,
      "y_m": -354,
+     "niveau": 3.0,
      "souterrain": false,
-     "osm_id": "way/331307737"
+     "osm_id": "way/331307737",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 4,
+       "part": 0.01,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/942696093",
+        "OSM node/2633567375",
+        "OSM node/942696100",
+        "OSM node/942695916"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 133,
+       "part": 0.33,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/2633567361",
+        "OSM node/8660687301",
+        "OSM node/2633567371"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 164,
+       "part": 0.41,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/942696028"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 250,
+       "part": 0.63,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/942696034"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 291,
+       "part": 0.73,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/942696039"
+       ]
+      }
+     ]
     },
     {
      "ref": "24",
@@ -905,8 +7259,178 @@
      "angle": 56.0,
      "x_m": -155,
      "y_m": -81,
+     "niveau": 2.0,
      "souterrain": false,
-     "osm_id": "way/313374959"
+     "osm_id": "way/313374959",
+     "acces": [
+      {
+       "type": "passage",
+       "position_m": 10,
+       "part": 0.02,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM way/1158761779",
+        "OSM way/1158761780",
+        "OSM way/1158761783"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 12,
+       "part": 0.03,
+       "vers_niveau": 4.0,
+       "sources": [
+        "OSM way/1065542772"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 15,
+       "part": 0.03,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/8988182790",
+        "OSM node/942695808",
+        "OSM node/942696051",
+        "OSM node/942696029"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 43,
+       "part": 0.09,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696016",
+        "OSM node/942696125"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 192,
+       "part": 0.4,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159443170"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 214,
+       "part": 0.45,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/732357434"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 271,
+       "part": 0.57,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/1192610303",
+        "OSM way/1192610301"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 302,
+       "part": 0.63,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/1192610294"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 304,
+       "part": 0.63,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/612590658"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 331,
+       "part": 0.69,
+       "vers_niveau": 1.0,
+       "sources": [
+        "OSM way/612590644",
+        "OSM way/706402016"
+       ]
+      },
+      {
+       "type": "souterrain",
+       "position_m": 337,
+       "part": 0.7,
+       "vers_niveau": 0.0,
+       "sources": [
+        "OSM way/612590647"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 339,
+       "part": 0.71,
+       "vers_niveau": 4.0,
+       "sources": [
+        "OSM way/1159690417",
+        "OSM way/1159690414",
+        "OSM way/1159690413"
+       ]
+      },
+      {
+       "type": "ascenseur",
+       "position_m": 350,
+       "part": 0.73,
+       "vers_niveau": null,
+       "sources": [
+        "OSM node/4027947055",
+        "OSM node/4027947054"
+       ]
+      },
+      {
+       "type": "passage",
+       "position_m": 350,
+       "part": 0.73,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM way/1159443189"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 350,
+       "part": 0.73,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159443183"
+       ]
+      },
+      {
+       "type": "passerelle",
+       "position_m": 377,
+       "part": 0.79,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM way/1159443172"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 383,
+       "part": 0.8,
+       "vers_niveau": 2.0,
+       "sources": [
+        "OSM node/942696093",
+        "OSM node/2633567375",
+        "OSM node/942696100",
+        "OSM node/942695916"
+       ]
+      }
+     ]
     },
     {
      "ref": "27;28",
@@ -915,8 +7439,61 @@
      "angle": 53.6,
      "x_m": -368,
      "y_m": -348,
+     "niveau": 3.0,
      "souterrain": false,
-     "osm_id": "way/331307736"
+     "osm_id": "way/331307736",
+     "acces": [
+      {
+       "type": "tete",
+       "position_m": 3,
+       "part": 0.01,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/942696100",
+        "OSM node/942695916",
+        "OSM node/2633567375",
+        "OSM node/942696093"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 130,
+       "part": 0.33,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/8660687301",
+        "OSM node/2633567361",
+        "OSM node/2633567371"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 164,
+       "part": 0.41,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/942696028"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 246,
+       "part": 0.62,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/942696034"
+       ]
+      },
+      {
+       "type": "tete",
+       "position_m": 289,
+       "part": 0.73,
+       "vers_niveau": 3.0,
+       "sources": [
+        "OSM node/942696039"
+       ]
+      }
+     ]
     }
    ]
   }

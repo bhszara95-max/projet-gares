@@ -150,3 +150,85 @@ Les quais à un seul accès expliquent la plupart des personnes bloquées en cas
 | Lyon – Montparnasse | aucune ligne métro / RER ; Bus 91 du modèle gardé |
 
 Effet sur la page Itinéraires : 8 itinéraires sur 240 changent (20 sources × 4 gares d'arrivée × 3 critères), tous en « plus court » entre Nord et Montparnasse : le métro 4 direct remplace « marche rue d'Alsace + métro 4 depuis l'Est » (7 à 8 min de moins). Les critères « moins encombré » et PMR ne changent pas (le métro 4 n'est pas accessible).
+
+## Phase 2 : quais réels et accès réels (29/11/2026)
+
+Les quais du modèle (1 à 3 « blocs » par gare) sont remplacés par les **quais réels d'OpenStreetMap**, avec leurs **accès réels**. Le reste du modèle ne change pas : halls, commerces, sanitaires, sorties et leurs couloirs.
+
+### D'où viennent les accès
+
+- `scripts/extraire_osm.py --quais` relève, pour chaque quai, les objets OSM qui le touchent :
+  - **tête de quai** : un butoir (`railway=buffer_stop`) à moins de 35 m ;
+  - **escalier** : `highway=steps` ;
+  - **escalator** : `highway=steps` avec `conveying` ;
+  - **ascenseur** : `highway=elevator` ou `elevator=yes` ;
+  - **souterrain** : un couloir qui descend, ou `tunnel=yes` ;
+  - **passerelle** : un couloir qui monte, ou `bridge=yes`.
+- Les objets du même type à moins de 25 m l'un de l'autre forment un seul accès. Chaque accès garde ses identifiants OSM (`sources`) et sa position le long du quai (0 = tête).
+- **SNCF élévatique** : un ascenseur ou un escalator dont le libellé nomme un quai (« Quai voies 32/33 », « Voie 27 », « Quai N ») est ajouté seulement si OSM en connaît moins pour ce quai. Sa source est le libellé SNCF.
+- **Aucun accès n'est ajouté sans source.** C'est vérifié par `tests/test_plan.py`.
+
+### Quais écartés (`gares/data/osm/journal_quais.json`)
+
+| Gare | Quai OSM | Raison |
+|---|---|---|
+| Nord | 51-53 (niveau -7) | Magenta, RER E : gare distincte (la correspondance se fait au niveau Paris, voir la phase 1) |
+| Nord | 1, 2, sans numéro (77-79 m, souterrains) | quais de métro |
+| Nord | 1 (surface, 105 m) | aucun accès dans OSM |
+| Est | 52-54 (niveau -7) | Magenta, RER E |
+| Saint-Lazare | 31-33, 32-34 (niveau -7) | Haussmann-Saint-Lazare, RER E : gare distincte |
+| Saint-Lazare | 24 (53 m) | morceau du quai 23-24 |
+
+### Où mène chaque accès : règles de raccordement (`zone_cible` dans `generer_donnees.py`)
+
+Un accès réel relie son quai à la zone de notre modèle du même niveau et du même côté. Quand le modèle n'a pas de zone à ce niveau, l'accès n'est **pas relié**. Il reste listé dans le journal : il n'est jamais rattaché « au plus près ».
+
+| Gare | Tête de quai | Accès qui descend | Accès qui monte | Source de la règle |
+|---|---|---|---|---|
+| Nord | voies 30 à 36 → hall Transilien ; autres → hall grandes lignes | mezzanine RER | terminal Transmanche (+1) : non relié | SNCF « Hall 3B - Niv0 - Voies 30 à 36 » |
+| Nord, RER B/D (41 à 44) | — | mezzanine | niveau 0 → hall Transilien | SNCF « Hall 3B / Hall 4 - Niv-3 - Voies 42 et 44 » |
+| Est | moitié ouest → hall départs ; moitié est → hall arrivées | couloir métro (-1) | non relié | **hypothèse à vérifier** : hall départs côté rue d'Alsace |
+| Saint-Lazare | salle des pas perdus (niveau des quais) | niveau rue : cour de Rome (ouest), cour du Havre (est) | — | SNCF « Hall niveau Quais », « côté Havre / côté Rome » |
+| Lyon | voies à lettres → hall 2 ; voies à chiffres → hall 1 | salle d'échanges RER / métro | non relié | numérotation OSM |
+| Lyon, RER A/D (1 à 4) | — | salle d'échanges | salle d'échanges | OSM |
+| Montparnasse | quais 2 à 23 → mezzanine ; quais 25 à 28 (niveau 3) → hall Pasteur | mezzanine (+1) ou hall Maine (0) | niveau 3 → hall Pasteur ; niveaux 4 et 5 (jardin Atlantique) : non reliés | niveaux OSM |
+
+Plusieurs accès d'un même quai vers une même zone forment **un seul couloir**, car le moteur de simulation travaille par paire de zones. Les capacités s'additionnent : tête = largeur du quai (8 m au plus), escalier 2 m, escalator 1 m, ascenseur 12 voyageurs/min, souterrain ou passerelle 2,5 m d'escalier. Le couloir est accessible en fauteuil s'il contient une tête de quai ou un ascenseur.
+
+### Bilan par gare
+
+| Gare | Quais | Accès reliés (OSM / SNCF) | Par type | Accès réels non reliés |
+|---|---|---|---|---|
+| Nord | 19 (dont 2 RER) | 144 (117 / 27) | 35 têtes, 42 souterrains, 30 escalators, 18 ascenseurs, 18 passerelles, 1 escalier | 10 passerelles (Transmanche), 7 passages, 2 têtes RER |
+| Est | 13 | 41 (41 / 0) | 28 têtes, 12 souterrains, 1 ascenseur | 5 passerelles, 5 passages |
+| Saint-Lazare | 15 | 70 (65 / 5) | 29 têtes, 35 souterrains, 4 escalators, 1 ascenseur, 1 escalier | 1 passage |
+| Lyon | 18 (dont 2 RER) | 163 (135 / 28) | 40 têtes, 53 souterrains, 30 escalators, 28 passerelles, 7 ascenseurs, 5 escaliers | 4 passages, 2 passerelles, 2 têtes RER |
+| Montparnasse | 15 | 120 (102 / 18) | 38 têtes, 29 souterrains, 24 passerelles, 16 escalators, 11 ascenseurs, 2 escaliers | 33 passerelles (jardin Atlantique), 3 passages, 1 escalier |
+
+### Autres changements
+
+- **Capacité des quais** : la capacité totale des quais du modèle de chaque gare est répartie entre les quais réels, au prorata de leur surface (longueur × largeur OSM). Le facteur d'échelle commun est recalculé : k = 0,52, toujours calé sur Montparnasse.
+- **Zones qui n'étaient reliées qu'aux quais du modèle** : elles sont rattachées à un hall par un couloir du modèle, marqué `source: modèle`. C'est le cas, à Nord, de la sortie parking (hall grandes lignes) et, à l'Est, de la boutique des quais (hall départs) et de la sortie parking (hall arrivées).
+- **Plan (disposition seulement)** :
+  - les cours de Saint-Lazare sont remises dans le sens géographique (cour de Rome à l'ouest, cour du Havre à l'est) ;
+  - la sortie du parvis de Nord est décalée ;
+  - les zones du modèle sont écartées en largeur (× 1,8) pour laisser la place à leurs noms.
+
+### Tableau incendie après la phase 2 (5 gares × 2 scénarios)
+
+Hypothèses : midi, jour ouvré, affluence × 1, réglages par défaut. Feu dans le premier commerce de la gare, ou sur le quai le plus chargé au moment du feu.
+
+| Gare | Scénario | Zone du feu | Présents à l'alarme | Bloqués | Durée | Où sont les bloqués |
+|---|---|---|---|---|---|---|
+| Nord | commerce | Presse | 1 868 | 1 (1 %) | 3 min 10 | Presse |
+| Nord | quai | Quai voie 36 | 1 868 | 0 | 2 min 40 | — |
+| Est | commerce | Presse | 270 | 0 | 2 min 10 | — |
+| Est | quai | Quai voies 27 et 28 | 270 | 0 | 2 min 10 | — |
+| Saint-Lazare | commerce | Boutiques mode | 879 | 3 (1 %) | 4 min 50 | Boutiques mode |
+| Saint-Lazare | quai | Quai voie 27 | 879 | 0 | 4 min 50 | — |
+| Lyon | commerce | Restaurant (étage) | 990 | 25 (3 %) | 5 min | Restaurant (étage) |
+| Lyon | quai | Quai voies M et N | 990 | 9 (1 %) | 7 min 30 | salle d'échanges RER / métro |
+| Montparnasse | commerce | Boutiques | 673 | 4 (1 %) | 5 min 30 | Boutiques |
+| Montparnasse | quai | Quai voie 24 | 673 | 0 | 4 min 50 | — |
+
+Pendant l'audit, avec un seul bloc de quais et un seul couloir, un feu sur les quais bloquait 20 à 30 % des voyageurs à Saint-Lazare, Lyon et Montparnasse. Avec les quais réels, un feu ne touche plus qu'**un** quai, et les autres gardent leurs accès réels. Les voyageurs bloqués restent surtout dans le commerce en feu, qui n'a qu'un couloir (le restaurant à l'étage de Lyon : 3 %).

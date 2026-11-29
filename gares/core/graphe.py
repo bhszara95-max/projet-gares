@@ -11,6 +11,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
+# clés d'une arête interne lues dans des attributs ; les autres vont dans Arete.extra
+CLES_ARETE = {"source", "cible", "capacite_max", "longueur", "statut", "sens", "pmr", "largeur", "type_passage",
+              "temps_traversee"}
 INFINI = math.inf
 
 
@@ -108,7 +111,9 @@ class Graphe:
         aretes = [Arete(source=a["source"], cible=a["cible"], capacite_max=a["capacite_max"], longueur=a["longueur"],
                         statut=a["statut"], sens=a["sens"], pmr=a["pmr"], largeur=a.get("largeur"),
                         type_passage=a.get("type_passage", "couloir"),
-                        temps_traversee=a.get("temps_traversee", 0.0) / 60)  # JSON en s -> min
+                        temps_traversee=a.get("temps_traversee", 0.0) / 60,  # JSON en s -> min
+                        # champs en plus (accès réels d'un quai, sources) : gardés pour l'affichage
+                        extra={k: v for k, v in a.items() if k not in CLES_ARETE})
                   for a in d["aretes"]]
         return cls(noeuds, aretes, nom=d.get("gare", ""))
 

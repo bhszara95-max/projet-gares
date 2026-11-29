@@ -14,7 +14,7 @@ uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
 python -m gares               # l'application
-pytest                        # 114 tests unitaires
+pytest                        # 132 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
 ```
 

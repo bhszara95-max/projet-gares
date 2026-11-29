@@ -12,11 +12,11 @@
       "type": "carrefour",
       "nom": "Hall 1",
       "capacite_max": 700,
-      "occupation": 175,
+      "occupation": 595,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 0,
+      "x": -19.7,
       "y": 0
     },
     {
@@ -24,11 +24,11 @@
       "type": "carrefour",
       "nom": "Hall 2",
       "capacite_max": 500,
-      "occupation": 350,
+      "occupation": 300,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 80,
+      "x": 124.3,
       "y": 20
     },
     {
@@ -36,47 +36,23 @@
       "type": "carrefour",
       "nom": "Salle d'échanges RER / métro (niveau -1)",
       "capacite_max": 900,
-      "occupation": 630,
+      "occupation": 225,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 40,
+      "x": 52.3,
       "y": -50
-    },
-    {
-      "id": "LYON_Q1",
-      "type": "quai",
-      "nom": "Quais hall 1",
-      "capacite_max": 1200,
-      "occupation": 720,
-      "capteur_fumee": true,
-      "niveau_fumee": 0,
-      "statut": "libre",
-      "x": 0,
-      "y": 90
-    },
-    {
-      "id": "LYON_Q2",
-      "type": "quai",
-      "nom": "Quais hall 2",
-      "capacite_max": 800,
-      "occupation": 120,
-      "capteur_fumee": true,
-      "niveau_fumee": 0,
-      "statut": "libre",
-      "x": 80,
-      "y": 90
     },
     {
       "id": "LYON_M1",
       "type": "magasin",
       "nom": "Restaurant (étage)",
       "capacite_max": 100,
-      "occupation": 90,
+      "occupation": 50,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": -45,
+      "x": -100.7,
       "y": 60
     },
     {
@@ -84,11 +60,11 @@
       "type": "magasin",
       "nom": "Boutiques",
       "capacite_max": 80,
-      "occupation": 20,
+      "occupation": 56,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 40,
+      "x": 52.3,
       "y": 10
     },
     {
@@ -96,11 +72,11 @@
       "type": "magasin",
       "nom": "Presse",
       "capacite_max": 30,
-      "occupation": 26,
+      "occupation": 15,
       "capteur_fumee": false,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 110,
+      "x": 178.3,
       "y": 20
     },
     {
@@ -108,11 +84,11 @@
       "type": "sanitaire",
       "nom": "Sanitaires hall 1",
       "capacite_max": 30,
-      "occupation": 8,
+      "occupation": 27,
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": -40,
+      "x": -91.7,
       "y": 20
     },
     {
@@ -120,11 +96,11 @@
       "type": "sanitaire",
       "nom": "Sanitaires RER",
       "capacite_max": 20,
-      "occupation": 12,
+      "occupation": 17,
       "capteur_fumee": false,
       "niveau_fumee": 0,
       "statut": "libre",
-      "x": 60,
+      "x": 88.3,
       "y": -60
     },
     {
@@ -136,7 +112,7 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "sortie",
-      "x": -75,
+      "x": -154.7,
       "y": -10,
       "connecte_a": "QUARTIER_LYON"
     },
@@ -149,7 +125,7 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "sortie",
-      "x": 120,
+      "x": 196.3,
       "y": 0,
       "connecte_a": "ROUTIERE_LYON"
     },
@@ -162,7 +138,7 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "sortie",
-      "x": -35,
+      "x": -82.7,
       "y": -55,
       "connecte_a": "PARKING_LYON"
     },
@@ -175,9 +151,435 @@
       "capteur_fumee": true,
       "niveau_fumee": 0,
       "statut": "sortie",
-      "x": 40,
+      "x": 52.3,
       "y": -90,
       "connecte_a": "RER_LYON"
+    },
+    {
+      "id": "LYON_Q1",
+      "type": "quai",
+      "nom": "Quai voie 23",
+      "capacite_max": 161,
+      "occupation": 145,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 125.8,
+      "y": 118.2,
+      "voies": [
+        "23"
+      ],
+      "longueur_m": 454,
+      "largeur_m": 16.1,
+      "niveau": 1.0,
+      "source": "OSM way/361731434",
+      "plan": {
+        "longueur": 68.5,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q2",
+      "type": "quai",
+      "nom": "Quai voies 19 et 21",
+      "capacite_max": 105,
+      "occupation": 37,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 97.8,
+      "y": 117.6,
+      "voies": [
+        "19",
+        "21"
+      ],
+      "longueur_m": 445,
+      "largeur_m": 10.7,
+      "niveau": 1.0,
+      "source": "OSM way/361731429",
+      "plan": {
+        "longueur": 67.1,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q3",
+      "type": "quai",
+      "nom": "Quai voies 15 et 17",
+      "capacite_max": 86,
+      "occupation": 52,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 111.8,
+      "y": 117.6,
+      "voies": [
+        "15",
+        "17"
+      ],
+      "longueur_m": 445,
+      "largeur_m": 8.7,
+      "niveau": 1.0,
+      "source": "OSM relation/5444292",
+      "plan": {
+        "longueur": 67.1,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q4",
+      "type": "quai",
+      "nom": "Quai voies 11 et 13",
+      "capacite_max": 69,
+      "occupation": 24,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 83.8,
+      "y": 115.0,
+      "voies": [
+        "11",
+        "13"
+      ],
+      "longueur_m": 411,
+      "largeur_m": 7.6,
+      "niveau": 1.0,
+      "source": "OSM way/361731435",
+      "plan": {
+        "longueur": 62.0,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q5",
+      "type": "quai",
+      "nom": "Quai voies 7 et 9",
+      "capacite_max": 51,
+      "occupation": 26,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 69.8,
+      "y": 110.5,
+      "voies": [
+        "7",
+        "9"
+      ],
+      "longueur_m": 351,
+      "largeur_m": 6.6,
+      "niveau": 1.0,
+      "source": "OSM way/361731430",
+      "plan": {
+        "longueur": 53.0,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q6",
+      "type": "quai",
+      "nom": "Quai voie 5",
+      "capacite_max": 63,
+      "occupation": 38,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 55.8,
+      "y": 106.3,
+      "voies": [
+        "5"
+      ],
+      "longueur_m": 295,
+      "largeur_m": 9.7,
+      "niveau": 1.0,
+      "source": "OSM way/436239151",
+      "plan": {
+        "longueur": 44.5,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q7",
+      "type": "quai",
+      "nom": "Quai voie B",
+      "capacite_max": 23,
+      "occupation": 20,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -84.2,
+      "y": 96.5,
+      "voies": [
+        "B"
+      ],
+      "longueur_m": 157,
+      "largeur_m": 6.5,
+      "niveau": 1.0,
+      "source": "OSM way/436236023",
+      "plan": {
+        "longueur": 25.0,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q8",
+      "type": "quai",
+      "nom": "Quai voies A et C",
+      "capacite_max": 60,
+      "occupation": 51,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 27.8,
+      "y": 115.2,
+      "voies": [
+        "A",
+        "C"
+      ],
+      "longueur_m": 414,
+      "largeur_m": 6.6,
+      "niveau": 1.0,
+      "source": "OSM relation/5444294",
+      "plan": {
+        "longueur": 62.5,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q9",
+      "type": "quai",
+      "nom": "Quai voies C et D",
+      "capacite_max": 66,
+      "occupation": 46,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 41.8,
+      "y": 114.9,
+      "voies": [
+        "C",
+        "D"
+      ],
+      "longueur_m": 409,
+      "largeur_m": 7.3,
+      "niveau": 1.0,
+      "source": "OSM way/129299895",
+      "plan": {
+        "longueur": 61.7,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q10",
+      "type": "quai",
+      "nom": "Quai voies D et E",
+      "capacite_max": 85,
+      "occupation": 42,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -14.2,
+      "y": 114.8,
+      "voies": [
+        "D",
+        "E"
+      ],
+      "longueur_m": 408,
+      "largeur_m": 9.4,
+      "niveau": 1.0,
+      "source": "OSM relation/5444295",
+      "plan": {
+        "longueur": 61.6,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q11",
+      "type": "quai",
+      "nom": "Quai voies E et G",
+      "capacite_max": 99,
+      "occupation": 35,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 13.8,
+      "y": 114.9,
+      "voies": [
+        "E",
+        "G"
+      ],
+      "longueur_m": 409,
+      "largeur_m": 11.0,
+      "niveau": 1.0,
+      "source": "OSM way/129299897",
+      "plan": {
+        "longueur": 61.7,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q12",
+      "type": "quai",
+      "nom": "Quai voies G et H",
+      "capacite_max": 166,
+      "occupation": 149,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -0.2,
+      "y": 117.6,
+      "voies": [
+        "G",
+        "H"
+      ],
+      "longueur_m": 445,
+      "largeur_m": 16.9,
+      "niveau": 1.0,
+      "source": "OSM relation/5398289",
+      "plan": {
+        "longueur": 67.1,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q13",
+      "type": "quai",
+      "nom": "Quai voies I et J",
+      "capacite_max": 188,
+      "occupation": 47,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -28.2,
+      "y": 117.6,
+      "voies": [
+        "I",
+        "J"
+      ],
+      "longueur_m": 445,
+      "largeur_m": 19.1,
+      "niveau": 1.0,
+      "source": "OSM relation/5444318",
+      "plan": {
+        "longueur": 67.1,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q14",
+      "type": "quai",
+      "nom": "Quai voies K et L",
+      "capacite_max": 213,
+      "occupation": 32,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -42.2,
+      "y": 117.9,
+      "voies": [
+        "K",
+        "L"
+      ],
+      "longueur_m": 450,
+      "largeur_m": 21.4,
+      "niveau": 1.0,
+      "source": "OSM relation/5444319",
+      "plan": {
+        "longueur": 67.9,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q15",
+      "type": "quai",
+      "nom": "Quai voies M et N",
+      "capacite_max": 338,
+      "occupation": 84,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -56.2,
+      "y": 119.0,
+      "voies": [
+        "M",
+        "N"
+      ],
+      "longueur_m": 464,
+      "largeur_m": 33.0,
+      "niveau": 1.0,
+      "source": "OSM relation/5444317",
+      "plan": {
+        "longueur": 70.0,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q16",
+      "type": "quai",
+      "nom": "Quai sans numéro",
+      "capacite_max": 57,
+      "occupation": 20,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": -70.2,
+      "y": 109.7,
+      "voies": [],
+      "longueur_m": 341,
+      "largeur_m": 7.5,
+      "niveau": 1.0,
+      "source": "OSM way/436245078",
+      "plan": {
+        "longueur": 51.4,
+        "sens": -1
+      }
+    },
+    {
+      "id": "LYON_Q17",
+      "type": "quai",
+      "nom": "Quai voies 1 et 3",
+      "capacite_max": 83,
+      "occupation": 29,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 27.8,
+      "y": -153.5,
+      "voies": [
+        "1",
+        "3"
+      ],
+      "longueur_m": 311,
+      "largeur_m": 12.1,
+      "niveau": -3.0,
+      "source": "OSM way/406470899",
+      "plan": {
+        "longueur": 46.9,
+        "sens": 1
+      }
+    },
+    {
+      "id": "LYON_Q18",
+      "type": "quai",
+      "nom": "Quai voies 2 et 4",
+      "capacite_max": 87,
+      "occupation": 74,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "libre",
+      "x": 13.8,
+      "y": -153.5,
+      "voies": [
+        "2",
+        "4"
+      ],
+      "longueur_m": 312,
+      "largeur_m": 12.6,
+      "niveau": -3.0,
+      "source": "OSM way/406470900",
+      "plan": {
+        "longueur": 47.1,
+        "sens": 1
+      }
     }
   ],
   "aretes": [
@@ -185,115 +587,91 @@
       "source": "LYON_H1",
       "cible": "LYON_E1",
       "capacite_max": 1092,
-      "longueur": 75.7,
+      "longueur": 135.4,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 14,
       "type_passage": "couloir",
-      "temps_traversee": 63.1
+      "temps_traversee": 112.8
     },
     {
       "source": "LYON_H1",
       "cible": "LYON_H2",
       "capacite_max": 780,
-      "longueur": 82.5,
+      "longueur": 145.4,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 10,
       "type_passage": "couloir",
-      "temps_traversee": 68.8
-    },
-    {
-      "source": "LYON_H1",
-      "cible": "LYON_Q1",
-      "capacite_max": 1404,
-      "longueur": 90.0,
-      "statut": "libre",
-      "sens": "bidirectionnel",
-      "pmr": true,
-      "largeur": 18,
-      "type_passage": "couloir",
-      "temps_traversee": 75.0
-    },
-    {
-      "source": "LYON_H2",
-      "cible": "LYON_Q2",
-      "capacite_max": 936,
-      "longueur": 70.0,
-      "statut": "libre",
-      "sens": "bidirectionnel",
-      "pmr": true,
-      "largeur": 12,
-      "type_passage": "couloir",
-      "temps_traversee": 58.3
+      "temps_traversee": 121.2
     },
     {
       "source": "LYON_H1",
       "cible": "LYON_M1",
       "capacite_max": 165,
-      "longueur": 75.0,
+      "longueur": 100.8,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 3,
       "type_passage": "escalier",
-      "temps_traversee": 125.0
+      "temps_traversee": 168.0
     },
     {
       "source": "LYON_H1",
       "cible": "LYON_M2",
       "capacite_max": 390,
-      "longueur": 41.2,
+      "longueur": 72.7,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 5,
       "type_passage": "couloir",
-      "temps_traversee": 34.3
+      "temps_traversee": 60.6
     },
     {
       "source": "LYON_H2",
       "cible": "LYON_M3",
       "capacite_max": 234,
-      "longueur": 30.0,
+      "longueur": 54.0,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 3,
       "type_passage": "couloir",
-      "temps_traversee": 25.0
+      "temps_traversee": 45.0
     },
     {
       "source": "LYON_H1",
       "cible": "LYON_W1",
       "capacite_max": 156,
-      "longueur": 44.7,
+      "longueur": 74.7,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2,
       "type_passage": "couloir",
-      "temps_traversee": 37.3
+      "temps_traversee": 62.3
     },
     {
       "source": "LYON_H2",
       "cible": "LYON_E2",
       "capacite_max": 468,
-      "longueur": 44.7,
+      "longueur": 74.7,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 6,
       "type_passage": "couloir",
-      "temps_traversee": 37.3
+      "temps_traversee": 62.3
     },
     {
       "source": "LYON_H1",
       "cible": "LYON_E3",
       "capacite_max": 12,
-      "longueur": 65.2,
+      "longueur": 83.6,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
@@ -305,25 +683,25 @@
       "source": "LYON_H1",
       "cible": "LYON_C1",
       "capacite_max": 330,
-      "longueur": 64.0,
+      "longueur": 87.7,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 6,
       "type_passage": "escalator",
-      "temps_traversee": 106.7
+      "temps_traversee": 146.2
     },
     {
       "source": "LYON_H2",
       "cible": "LYON_C1",
       "capacite_max": 390,
-      "longueur": 80.6,
+      "longueur": 100.4,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 5,
       "type_passage": "rampe",
-      "temps_traversee": 67.2
+      "temps_traversee": 83.7
     },
     {
       "source": "LYON_C1",
@@ -341,13 +719,2140 @@
       "source": "LYON_C1",
       "cible": "LYON_W2",
       "capacite_max": 156,
-      "longueur": 22.4,
+      "longueur": 37.4,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2,
       "type_passage": "couloir",
-      "temps_traversee": 18.7
+      "temps_traversee": 31.2
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.51,
+          "position_m": 233,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1196803196",
+            "OSM way/1197077342",
+            "OSM way/1197077339"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.9,
+          "position_m": 407,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948682"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.96,
+          "position_m": 435,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948685",
+            "OSM way/1157948695",
+            "OSM way/1157948684"
+          ]
+        }
+      ],
+      "source": "LYON_Q1",
+      "cible": "LYON_C1",
+      "capacite_max": 412,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 7.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 6,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1309530866"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.99,
+          "position_m": 451,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1308269781",
+            "OSM node/261662484",
+            "OSM node/1308269845",
+            "OSM node/1308269795",
+            "OSM node/1260719146",
+            "OSM node/264502302"
+          ]
+        }
+      ],
+      "source": "LYON_Q1",
+      "cible": "LYON_H1",
+      "capacite_max": 1248,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 16.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.02,
+          "position_m": 9,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.46,
+          "position_m": 206,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        }
+      ],
+      "source": "LYON_Q2",
+      "cible": "LYON_C1",
+      "capacite_max": 275,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 5.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 4,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1260719146",
+            "OSM node/1308269781",
+            "OSM node/1308269845",
+            "OSM node/261662484",
+            "OSM node/1308269795",
+            "OSM node/264502302"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.07,
+          "position_m": 33,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1308269920",
+            "OSM node/261662514"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 1,
+          "position_m": 459,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1309530866"
+          ]
+        }
+      ],
+      "source": "LYON_Q2",
+      "cible": "LYON_H1",
+      "capacite_max": 1872,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 24.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.01,
+          "position_m": 5,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948692",
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.45,
+          "position_m": 201,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        }
+      ],
+      "source": "LYON_Q3",
+      "cible": "LYON_C1",
+      "capacite_max": 275,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 5.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 4,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662484",
+            "OSM node/1308269795",
+            "OSM node/1308269781",
+            "OSM node/264502302",
+            "OSM node/1260719146",
+            "OSM node/1308269920",
+            "OSM node/1308269845",
+            "OSM node/261662514"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.07,
+          "position_m": 33,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1307915172",
+            "OSM node/261662525"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 1,
+          "position_m": 459,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1309530866"
+          ]
+        }
+      ],
+      "source": "LYON_Q3",
+      "cible": "LYON_H1",
+      "capacite_max": 1872,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 24.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.02,
+          "position_m": 7,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.48,
+          "position_m": 197,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - EM 4 - HALL 2 - HALL 3"
+          ]
+        }
+      ],
+      "source": "LYON_Q4",
+      "cible": "LYON_C1",
+      "capacite_max": 330,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 6.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 5,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/264502302",
+            "OSM node/1308269920",
+            "OSM node/1308269795",
+            "OSM node/261662514",
+            "OSM node/261662484",
+            "OSM node/1307915172",
+            "OSM node/1308269781",
+            "OSM node/261662525"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.08,
+          "position_m": 31,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1260719146",
+            "OSM node/1308269845"
+          ]
+        }
+      ],
+      "source": "LYON_Q4",
+      "cible": "LYON_H1",
+      "capacite_max": 1186,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 15.2,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.02,
+          "position_m": 6,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1096358939",
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.56,
+          "position_m": 196,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - EM 5 / HALL 2 / HALL 3"
+          ]
+        }
+      ],
+      "source": "LYON_Q5",
+      "cible": "LYON_C1",
+      "capacite_max": 330,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 6.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 5,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1307915172",
+            "OSM node/261662514",
+            "OSM node/261662525",
+            "OSM node/1308269920",
+            "OSM node/264502302",
+            "OSM node/1308269795"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.09,
+          "position_m": 31,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662484",
+            "OSM node/1308269781"
+          ]
+        }
+      ],
+      "source": "LYON_Q5",
+      "cible": "LYON_H1",
+      "capacite_max": 1030,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 13.2,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.03,
+          "position_m": 8,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948679",
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.64,
+          "position_m": 189,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        }
+      ],
+      "source": "LYON_Q6",
+      "cible": "LYON_C1",
+      "capacite_max": 275,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 5.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.02,
+          "position_m": 7,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662525",
+            "OSM node/1307915172",
+            "OSM node/261662514",
+            "OSM node/1308269920"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.11,
+          "position_m": 33,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/264502302",
+            "OSM node/1308269795"
+          ]
+        }
+      ],
+      "source": "LYON_Q6",
+      "cible": "LYON_H1",
+      "capacite_max": 1248,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 16.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.82,
+          "position_m": 129,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/353752219",
+            "OSM way/1096358941",
+            "OSM way/354387757",
+            "OSM way/1096358942",
+            "OSM way/366280192",
+            "OSM way/362932645"
+          ]
+        }
+      ],
+      "source": "LYON_Q7",
+      "cible": "LYON_C1",
+      "capacite_max": 138,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.03,
+          "position_m": 5,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662649",
+            "OSM node/1257910859",
+            "OSM node/264502293"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.19,
+          "position_m": 30,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1307888950",
+            "OSM node/1257910887"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 1,
+          "position_m": 158,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662525",
+            "OSM node/1307915172",
+            "OSM node/261662514",
+            "OSM node/1308269920",
+            "OSM node/264502302"
+          ]
+        }
+      ],
+      "source": "LYON_Q7",
+      "cible": "LYON_H2",
+      "capacite_max": 1521,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 19.5,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.39,
+          "position_m": 162,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.84,
+          "position_m": 346,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 812 - HALL 3 - accès voies A-C"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 811 - HALL 3- accès voies A-C"
+          ]
+        }
+      ],
+      "source": "LYON_Q8",
+      "cible": "LYON_C1",
+      "capacite_max": 385,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 7.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 5,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1257910859",
+            "OSM node/261662649",
+            "OSM node/264502293",
+            "OSM node/1307888950",
+            "OSM node/1257910887"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.09,
+          "position_m": 37,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1257910881"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.38,
+          "position_m": 159,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662525",
+            "OSM node/1307915172",
+            "OSM node/261662514",
+            "OSM node/1308269920"
+          ]
+        }
+      ],
+      "source": "LYON_Q8",
+      "cible": "LYON_H2",
+      "capacite_max": 1544,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 19.8,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.34,
+          "position_m": 138,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1096358941",
+            "OSM way/366280192",
+            "OSM way/1157948699",
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.84,
+          "position_m": 344,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        }
+      ],
+      "source": "LYON_Q9",
+      "cible": "LYON_C1",
+      "capacite_max": 275,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 5.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.0,
+          "position_m": 2,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/264502293",
+            "OSM node/1257910859",
+            "OSM node/1307888950",
+            "OSM node/261662649",
+            "OSM node/1257910887"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.07,
+          "position_m": 27,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1257910881",
+            "OSM node/261662762"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.39,
+          "position_m": 161,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662525",
+            "OSM node/1307915172"
+          ]
+        }
+      ],
+      "source": "LYON_Q9",
+      "cible": "LYON_H2",
+      "capacite_max": 1708,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 21.9,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.32,
+          "position_m": 130,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/362968771",
+            "OSM way/319735586",
+            "OSM way/1157948699"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.4,
+          "position_m": 162,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.84,
+          "position_m": 341,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 813 - HALL 3 - accès voies D-E"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 814 - HALL 3 - accès voies D-E"
+          ]
+        }
+      ],
+      "source": "LYON_Q10",
+      "cible": "LYON_C1",
+      "capacite_max": 522,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 9.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.01,
+          "position_m": 3,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1307888950",
+            "OSM node/264502293",
+            "OSM node/1257910887",
+            "OSM node/1257910859",
+            "OSM node/1257910881",
+            "OSM node/261662649",
+            "OSM node/261662762"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.08,
+          "position_m": 32,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1257910876",
+            "OSM node/261662700"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.4,
+          "position_m": 162,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662525",
+            "OSM node/1307915172"
+          ]
+        }
+      ],
+      "source": "LYON_Q10",
+      "cible": "LYON_H2",
+      "capacite_max": 1872,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 24.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.32,
+          "position_m": 130,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/362968771",
+            "OSM way/1157948699",
+            "OSM way/1157948694"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.4,
+          "position_m": 162,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.83,
+          "position_m": 339,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        }
+      ],
+      "source": "LYON_Q11",
+      "cible": "LYON_C1",
+      "capacite_max": 412,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 7.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.0,
+          "position_m": 2,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1257910887",
+            "OSM node/1307888950",
+            "OSM node/1257910881",
+            "OSM node/261662762",
+            "OSM node/264502293",
+            "OSM node/1257910876",
+            "OSM node/1257910859",
+            "OSM node/261662700"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.08,
+          "position_m": 32,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662649"
+          ]
+        }
+      ],
+      "source": "LYON_Q11",
+      "cible": "LYON_H2",
+      "capacite_max": 1248,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 16.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.29,
+          "position_m": 130,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/362968771",
+            "OSM way/1157948699"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.36,
+          "position_m": 162,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948695"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.75,
+          "position_m": 335,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 815 - HALL 3 - accès voies G-H"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 816 - HALL 3 - accès voies G-H"
+          ]
+        }
+      ],
+      "source": "LYON_Q12",
+      "cible": "LYON_C1",
+      "capacite_max": 522,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 9.5,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.0,
+          "position_m": 2,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1257910881",
+            "OSM node/261662762",
+            "OSM node/1257910887",
+            "OSM node/1257910876",
+            "OSM node/261662700",
+            "OSM node/1307888950",
+            "OSM node/1257910851",
+            "OSM node/264502293"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.06,
+          "position_m": 28,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/264502279",
+            "OSM node/1257910859",
+            "OSM node/261662649"
+          ]
+        }
+      ],
+      "source": "LYON_Q12",
+      "cible": "LYON_H2",
+      "capacite_max": 1248,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 16.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "souterrain",
+          "part": 0.29,
+          "position_m": 130,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/362932644",
+            "OSM way/362968771",
+            "OSM way/1157948699"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.74,
+          "position_m": 331,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        }
+      ],
+      "source": "LYON_Q13",
+      "cible": "LYON_C1",
+      "capacite_max": 275,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 5.0,
+      "type_passage": "escalier",
+      "temps_traversee": 41.7
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.0,
+          "position_m": 2,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662700",
+            "OSM node/1257910876",
+            "OSM node/1257910851",
+            "OSM node/261662762",
+            "OSM node/264502279",
+            "OSM node/1257910881",
+            "OSM node/1257910887"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.07,
+          "position_m": 31,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662756",
+            "OSM node/1307888950",
+            "OSM node/264502293"
+          ]
+        }
+      ],
+      "source": "LYON_Q13",
+      "cible": "LYON_H2",
+      "capacite_max": 1248,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 16.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "escalier",
+          "part": 0.28,
+          "position_m": 128,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/366800628",
+            "OSM way/366800632"
+          ]
+        },
+        {
+          "type": "escalier",
+          "part": 0.29,
+          "position_m": 130,
+          "vers_niveau": -1.5,
+          "sources": [
+            "OSM way/366800641",
+            "OSM way/366800640"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.29,
+          "position_m": 130,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/362932644",
+            "OSM way/1157948699"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.3,
+          "position_m": 134,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/365604409",
+            "OSM way/355356585",
+            "OSM way/355356586",
+            "OSM way/150234262"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.73,
+          "position_m": 329,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 804 - HALL 3 - accès salle d'échanges RATP"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 802 - HALL 3 - accès salle d'échanges RATP"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 803 - HALL 3 - accès salle d'échanges RATP"
+          ]
+        }
+      ],
+      "source": "LYON_Q14",
+      "cible": "LYON_C1",
+      "capacite_max": 715,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 13.0,
+      "type_passage": "escalator",
+      "temps_traversee": 25.0
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.0,
+          "position_m": 2,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/264502279",
+            "OSM node/1257910851",
+            "OSM node/261662700",
+            "OSM node/1257910876",
+            "OSM node/261662756",
+            "OSM node/261662762"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.06,
+          "position_m": 28,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1257910881",
+            "OSM node/1257910887",
+            "OSM node/1307888950"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 1,
+          "position_m": 472,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1771315808"
+          ]
+        }
+      ],
+      "source": "LYON_Q14",
+      "cible": "LYON_H2",
+      "capacite_max": 1872,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 24.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "escalator",
+          "part": 0.01,
+          "position_m": 4,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/354894063"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.02,
+          "position_m": 11,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/430750603"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.03,
+          "position_m": 16,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956400"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.27,
+          "position_m": 126,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1231425726",
+            "OSM way/362932644",
+            "OSM way/1157948699"
+          ]
+        },
+        {
+          "type": "escalier",
+          "part": 0.28,
+          "position_m": 130,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/366800628",
+            "OSM way/366800632"
+          ]
+        },
+        {
+          "type": "escalier",
+          "part": 0.28,
+          "position_m": 132,
+          "vers_niveau": -1.5,
+          "sources": [
+            "OSM way/366800641",
+            "OSM way/366800640"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.29,
+          "position_m": 134,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/365604409",
+            "OSM way/355356585",
+            "OSM way/355356586",
+            "OSM way/150234262"
+          ]
+        },
+        {
+          "type": "escalier",
+          "part": 0.3,
+          "position_m": 137,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/150234229"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.32,
+          "position_m": 149,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956412"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.7,
+          "position_m": 323,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": null,
+          "sources": [
+            "SNCF élévatique : Ascenseur - 612 / Quai N / Salle d'échange / (5013)"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": null,
+          "sources": [
+            "SNCF élévatique : Ascenseur - 611 / Quai N / Salle d'échange / (5012)"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": 0.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - E 80 / Plate-forme voies M - N"
+          ]
+        }
+      ],
+      "source": "LYON_Q15",
+      "cible": "LYON_C1",
+      "capacite_max": 1833,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 23.5,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.02,
+          "position_m": 8,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662756",
+            "OSM node/264502279",
+            "OSM node/1257910851",
+            "OSM node/261662700"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.07,
+          "position_m": 34,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1257910876",
+            "OSM node/261662762",
+            "OSM node/1257910881"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 1,
+          "position_m": 474,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1771315808",
+            "OSM node/1771315807"
+          ]
+        }
+      ],
+      "source": "LYON_Q15",
+      "cible": "LYON_H2",
+      "capacite_max": 1872,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 24.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "escalator",
+          "part": 0.01,
+          "position_m": 4,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/354894063"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.02,
+          "position_m": 5,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/3164464928"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.01,
+          "position_m": 5,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/430750603"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.01,
+          "position_m": 5,
+          "vers_niveau": -3.0,
+          "sources": [
+            "OSM way/1159978454",
+            "OSM way/1159978463"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.02,
+          "position_m": 5,
+          "vers_niveau": -4.0,
+          "sources": [
+            "OSM way/1160234945"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.04,
+          "position_m": 14,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956400",
+            "OSM way/1159978482"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.13,
+          "position_m": 43,
+          "vers_niveau": -3.0,
+          "sources": [
+            "OSM way/1159978455",
+            "OSM way/1159978462"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.16,
+          "position_m": 56,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956401"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.22,
+          "position_m": 76,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/4086646968"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.26,
+          "position_m": 88,
+          "vers_niveau": -3.0,
+          "sources": [
+            "OSM way/1159978461"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.27,
+          "position_m": 93,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956403"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.36,
+          "position_m": 123,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956398",
+            "OSM way/1157956416"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.37,
+          "position_m": 126,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1231425726",
+            "OSM way/1157948707"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.43,
+          "position_m": 148,
+          "vers_niveau": -3.0,
+          "sources": [
+            "OSM way/1159978456",
+            "OSM way/1159978457"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.44,
+          "position_m": 149,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956412"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.55,
+          "position_m": 187,
+          "vers_niveau": -3.0,
+          "sources": [
+            "OSM way/1159978460",
+            "OSM way/1159978459"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.65,
+          "position_m": 222,
+          "vers_niveau": -3.0,
+          "sources": [
+            "OSM way/1159978458"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.94,
+          "position_m": 319,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/1197077339",
+            "OSM way/1196803196"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 1,
+          "position_m": 342,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/549180208"
+          ]
+        }
+      ],
+      "source": "LYON_Q16",
+      "cible": "LYON_C1",
+      "capacite_max": 3354,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 43.0,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "tete",
+          "part": 0.03,
+          "position_m": 9,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/261662756",
+            "OSM node/264502279",
+            "OSM node/1257910851",
+            "OSM node/261662700"
+          ]
+        },
+        {
+          "type": "tete",
+          "part": 0.1,
+          "position_m": 35,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM node/1257910876"
+          ]
+        }
+      ],
+      "source": "LYON_Q16",
+      "cible": "LYON_H1",
+      "capacite_max": 1170,
+      "longueur": 20.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 15.0,
+      "type_passage": "couloir",
+      "temps_traversee": 16.7
+    },
+    {
+      "acces": [
+        {
+          "type": "passerelle",
+          "part": 0.03,
+          "position_m": 10,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/1232198286"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.04,
+          "position_m": 11,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956399"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.12,
+          "position_m": 36,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1159978491",
+            "OSM way/1159978489",
+            "OSM way/1159978490",
+            "OSM way/1157956414"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.18,
+          "position_m": 56,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1231425714",
+            "OSM way/364964645",
+            "OSM way/1231425716"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.18,
+          "position_m": 56,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/1098572113",
+            "OSM way/1231107991",
+            "OSM way/1098572115"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.21,
+          "position_m": 64,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/4087213146",
+            "OSM node/3164464928"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.26,
+          "position_m": 80,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956404",
+            "OSM way/1157956400"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.27,
+          "position_m": 83,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/430750603"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.36,
+          "position_m": 111,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1159978497",
+            "OSM way/1157956401"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.49,
+          "position_m": 153,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/4086646968"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.55,
+          "position_m": 172,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956403",
+            "OSM way/1159978481"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.65,
+          "position_m": 201,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956398",
+            "OSM way/1159978477",
+            "OSM way/1157956416"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.65,
+          "position_m": 203,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/363806575"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.73,
+          "position_m": 227,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956412"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.73,
+          "position_m": 229,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1157948707"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.83,
+          "position_m": 259,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1159978467",
+            "OSM way/1157956402"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.99,
+          "position_m": 309,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1159978472"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 959 - Accès RER D - Quai 1/3"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - 957 - Accès RER D - Quai 1/3"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - 963 / Accès RER D / Quai 1-3"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - 955 - Accès RER D - Quai 1/3"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 953 - Accès RER D - Quai 1/3"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 961 - Accès RER D - Quai 1/3"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 951 - Accès RER D - Quai 1/3"
+          ]
+        }
+      ],
+      "source": "LYON_Q17",
+      "cible": "LYON_C1",
+      "capacite_max": 3627,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 46.5,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
+    },
+    {
+      "acces": [
+        {
+          "type": "passerelle",
+          "part": 0.02,
+          "position_m": 6,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1196798011",
+            "OSM way/709381717",
+            "OSM way/1250834153"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.11,
+          "position_m": 35,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1159978491",
+            "OSM way/1157956414"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.17,
+          "position_m": 54,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/328327624"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.18,
+          "position_m": 55,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/364949435"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.26,
+          "position_m": 80,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956404",
+            "OSM way/1157956400"
+          ]
+        },
+        {
+          "type": "ascenseur",
+          "part": 0.28,
+          "position_m": 86,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/4085428517"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.3,
+          "position_m": 92,
+          "vers_niveau": 1.0,
+          "sources": [
+            "OSM way/328327625"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.36,
+          "position_m": 111,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1159978497",
+            "OSM way/1157956401"
+          ]
+        },
+        {
+          "type": "souterrain",
+          "part": 0.42,
+          "position_m": 130,
+          "vers_niveau": -1.0,
+          "sources": [
+            "OSM way/319735590"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.55,
+          "position_m": 172,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1157956403",
+            "OSM way/1159978481"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.68,
+          "position_m": 212,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1159978477",
+            "OSM way/1157956412"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.7,
+          "position_m": 219,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/366829394"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.83,
+          "position_m": 260,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1159978467",
+            "OSM way/1157956402",
+            "OSM way/1157956409"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.84,
+          "position_m": 261,
+          "vers_niveau": 0.0,
+          "sources": [
+            "OSM way/1447168246"
+          ]
+        },
+        {
+          "type": "passerelle",
+          "part": 0.99,
+          "position_m": 309,
+          "vers_niveau": -2.0,
+          "sources": [
+            "OSM way/1159978472"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - 950 - Accès RER D - Quai 2/4"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - 962 - Accès RER D - Quai 2/4"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : esc mec - 960 - Accès RER D - Quai 2/4"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - 956 - Accès RER D - Quai 2/4"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - 952 - Accès RER D - Quai 2/4"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - 958 - Accès RER D - Quai 2/4"
+          ]
+        },
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": -4.0,
+          "sources": [
+            "SNCF élévatique : Esc mec - 954 - Accès RER D - Quai 2/4"
+          ]
+        }
+      ],
+      "source": "LYON_Q18",
+      "cible": "LYON_C1",
+      "capacite_max": 3354,
+      "longueur": 25.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 43.0,
+      "type_passage": "rampe",
+      "temps_traversee": 20.8
     }
   ]
 }
