@@ -80,6 +80,7 @@ On peut les désactiver avec `echanges=False, deux_passes=False`.
 
 - **Profil horaire** : le débit d'entrée d'une gare à l'heure h vaut `flux_generation × affluence × profil[h] / moyenne(profil[6 h…23 h])`, où `profil` est la part des validations IDFM de l'heure (jour ouvré hors vacances, `JOHV`), ramenée à 1 pour l'heure la plus chargée. La moyenne sur la journée de service reste donc égale aux débits du modèle : l'heure de pointe les dépasse, le creux les réduit. Sans données, le facteur vaut 1. Côté macro-graphe, `ReglesMacro(facteurs_gare=…)` applique le facteur de chaque gare à ses propres sources (O(S·G) par pas).
 - **Fréquentation** : les débits des 4 sources d'une gare sont multipliés par un même facteur k_g = (D · F_g / ΣF) / D_g, où D est le débit total des 5 gares, F_g la fréquentation SNCF annuelle et D_g le débit actuel de la gare. La répartition entre sources et le débit total sont conservés : seul le **poids relatif** des gares change. On n'utilise pas les valeurs absolues, car nos graphes internes (quelques milliers de places) ne représentent pas toute la gare réelle.
+- **Bridage à l'heure de pointe** : après le calibrage, chaque gare est simulée 1 h (360 pas) à son heure la plus chargée (facteur horaire maximal entre 6 h et 23 h). Si son occupation dépasse 80 % de sa capacité, ses 4 sources sont multipliées par 0,8 / occupation × 0,97 et on recommence (6 essais au plus). Raison : nos graphes internes ne représentent qu'une partie de la gare réelle ; sans bridage, Nord (43 % de la fréquentation) saturerait. L'ordre Nord > Lyon > Saint-Lazare est conservé ; l'Est, petit et jamais bridé, passe devant Montparnasse.
 - **Liaisons entre gares** : temps = médiane, sur toutes les courses du GTFS (30 jours), de (arrivée en B − départ de A) entre deux gares consécutives de la course. Tracé = plus court chemin (Dijkstra codé à la main) sur les polylignes de la ligne, simplifié par Douglas-Peucker (tolérance 15 m).
 
 ## 3. Incendie — `gares/core/fumee.py`
@@ -95,6 +96,12 @@ On distingue **l'état physique et l'état connu** :
 On peut donc montrer l'intérêt des capteurs : des voyageurs peuvent être envoyés vers un nœud qui n'est pas encore détecté.
 
 **Mise à jour du graphe** : les éléments bloqués sont retirés (coût +∞), les éléments enfumés pénalisés (coût ×3). Les chemins d'évacuation sont **recalculés à chaque pas**.
+
+**Fin du scénario et bilan** :
+- À l'alarme, plus personne n'entre (ni par les sorties, ni par les trains) et on mémorise `presents_alarme`, le nombre de personnes dans la gare.
+- Conservation, testée à chaque pas dans les 5 gares (`tests/test_evacuation.py`) : évacués + bloqués + encore dedans = présents à l'alarme.
+- Quand toutes les personnes qui peuvent sortir sont sorties (`t_fin_evacuation`), **la fumée cesse d'évoluer** : le scénario est terminé, l'état final est figé pour le bilan. Avant, la fumée continuait jusqu'à bloquer toute la gare, sorties comprises, alors que plus personne n'y était.
+- Bilan affiché : pourcentage évacué, durée (alarme → fin), nombre de personnes bloquées et la zone où elles sont le plus nombreuses.
 
 ### Questions de modélisation
 

@@ -1,0 +1,1524 @@
+{
+ "gares": {
+  "GARE_NORD": {
+   "statut": "donnees",
+   "ascenseurs": 16,
+   "escaliers_mecaniques": 41,
+   "trottoirs_roulants": 5,
+   "equipements": [
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - AS 15 Transmanche voies 5/6",
+     "localisation": "Hall 2 - Niv+1 - Terminal Transmanche / Hall 2 - Niv0 - Voie 5",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 8 - mezzanine coté 42/44",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 1 - Niv-1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 25 / Mezzanine - Quai voies 32/33",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 3B - Niv0 - Voies 32 et 33",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 12A / Mezzanine - Quai RER voies 41/43",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 4 - Niv-3 - Voies 42 et 44",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 35A / Mezzanine / Quai RER voies 41/43",
+     "localisation": "Hall 4 - Niv-3 - Voies 41 et 43 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 10B / Mezzanine - Quai RER voies 42/44",
+     "localisation": "Hall 4 - Niv-3 - Voies 42 et 44 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - Taxi gauche - QT",
+     "localisation": "Hall 1 - Niv0 - Quai Grandes Lignes / Hall 1 - Niv-1 - Consignes Conciergerie",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM20 / Mezzanine banlieue - Voies 34/35",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 3B - Niv0 - Voies 34 et 35",
+     "etat": "OK"
+    },
+    {
+     "type": "trottoir_roulant",
+     "libelle": "Trottoir roul - Parking EFFIA",
+     "localisation": "",
+     "etat": "OK"
+    },
+    {
+     "type": "trottoir_roulant",
+     "libelle": "Trottoir roul - Transmanche / Voies 5-6 sud",
+     "localisation": "Hall 2 - Niv+1 - Transmanche / Hall 2 - Niv0 - Voies TGV 5 et 6",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Triplex EOLE / AS1B / Mezzanine / Dalle routière",
+     "localisation": "Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - AS8 - Mezzanine Nord – voies 42/44",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 4 - Niv-3 -Voies 42 et 44",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - AS7 - Mezzanine Nord – voies 41/43",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 4 - Niv-3 - Voies 41 et 43",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "ascenseur - ascenseur CAF (Centre d'affaires)",
+     "localisation": "Hall 1- Niv+3 / Hall 1 - Niv0 - Voies Grandes Lignes",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Asc 25 - Asc de secours Eurostar Channel",
+     "localisation": "Hall 1 / Hall 2 (terminal Trans Manche)",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 5A / Niveau 0 - niveau 1 (gauche)",
+     "localisation": "Hall 1 - Niv0 - Voies Grandes Lignes / Hall 1 - Niv-1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 51 / Mezzanine - Quai voies 32/33",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 3B - Niv0 - Voies 32 et 33",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 12B / Mezzanine - Quai RER voies 41/43",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 4 - Niv-3 - Voies 42 et 44",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 39 / Mezzanine - Quai 30/31",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 3B - Niv0 - Voies 30 et 31",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - Maubeuge Gauche",
+     "localisation": "Niv0 - Sortie 9 - Rue de Maubeuge / Hall 5 - Niv-1 - Souterrain Maubeuge",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM6 Niveau 0 >>dalle routière",
+     "localisation": "Hall 1 / Dalle routière",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM34/ Mezzanine Banlieue vers Niv 0 Voies 34/35",
+     "localisation": "Hall 3B / Niveau 0 Voies 34/35 / Hall 4 / Mezzanine banlieue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 4B mezzanine Banlieue - Plateforme voies 30/036",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 3B - Niv0 - Voies 30 à 36",
+     "etat": "OK"
+    },
+    {
+     "type": "trottoir_roulant",
+     "libelle": "Trottoir roul - Hall1 Transmanche / Voies 3 et 4 Sud",
+     "localisation": "Voies 3 et 4 Sud / Hall 1 Transmanche",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "trottoir_roulant",
+     "libelle": "Trottoir roul - Transmanche / voies 5-6 nord",
+     "localisation": "Hall 2 - Niv+1 - Transmanche / Hall 2 - Niv0 - Voies TGV 5 et 6",
+     "etat": "KO"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - AS6 - Niveau 0 - Mezzanine - Voies 42/44",
+     "localisation": "Hall 3B - Niv0 - Voies 30 à  36 / Hall 4 - Niv-3 -Voies 42 et 44",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - Taxi droit - QT",
+     "localisation": "Hall 1 - Niv-1 - Consignes Conciergerie / Hall 1 - Niv0 - Voies Grandes Lignes",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - voie 7 - QT",
+     "localisation": "Hall 1 - Niv0 - Voies Grandes Lignes / Hall 1 - Niv-1",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - voie 18 gauche - QT",
+     "localisation": "Hall 1 - Niv-1 /  Hall 1 - Niv0 - Voies Grandes Lignes",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 16 / Mezzanine - Quai voies 34/35",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 3B - Niv0 - Quai 34-35",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 11 A / Mezzanine - Quai RER voies 41/43",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 4 - Niv-3 - Voies 41 et 43",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - voie 18 droit",
+     "localisation": "Hall 1 - Niv0 - Voies Grandes Lignes / Hall 1 - Niv-1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - Voie 8 droit - QT",
+     "localisation": "Hall 1 - Niv0 - Voies Grandes Lignes / Hall 1 - Niv-1",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "ascenseur - Lounge 2",
+     "localisation": "Lounge 2",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Triplex EOLE - AS1A (2106) Dalle routière/mezzanine accès",
+     "localisation": "Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - AS14 Transmanche voies 3/4",
+     "localisation": "Hall d'embarquement / Voies Transmanche",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - AS 13 VGL1 Transmanche - Cour Napoléon",
+     "localisation": "Hall 2 - Niv+1 - Terminal Transmanche / Hall 1 - Niv0 - Voies Grandes Lignes",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 37 / Mezzanine - Quai voies 32/33",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 3B - Niv0 - Voies 32 et 33",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 53B / Mezzanine - Quai RER voies 41/43",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 4 - Niv-3 - Voies 41 et 43",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 36B / Mezzanine / Quai RER voies 42/44",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 4 - Niv-3 - Voies 42 et 44",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 9B / Mezzanine - Quai voies 41/43",
+     "localisation": "Hall 4 - Niv-3 - Voies 41 et 43 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - Maubeuge Droit",
+     "localisation": "Hall 5 - Niv-1 - Souterrain Maubeuge / Niv0 - Sortie 9 - Rue de Maubeuge",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 35B / Mezzanine / Quai RER voies 41/43",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue / Hall 4 - Niv-3 - Voies 41 et 43",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 53A / Mezzanine - Quai RER voies 41/43",
+     "localisation": "Hall 4 - Niv-3 - Voies 41 et 43 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - voie 8 gauche - QT",
+     "localisation": "Hall 1 - Niv-1  /  Hall 1 - Niv0 - Voies Grandes Lignes",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Triplex EOLE / AS1C / Mezzanine / Dalle routière",
+     "localisation": "Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - AS5 - Gare principale / Dalle routière / Hall",
+     "localisation": "Gare principale / Dalle routià¨re / Hall",
+     "etat": "OK"
+    },
+    {
+     "type": "trottoir_roulant",
+     "libelle": "Trottoir roul - Transmanche voies 3-4 nord",
+     "localisation": "Hall 2 - Niv+1 - Transmanche / Hall 2 - Niv0 - Transmanche - Quai 3/4",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - AS12 VGL2 Transmanche - Cour Napoléon",
+     "localisation": "Hall 2 - Niv+1 - Terminal Transmanche / Hall 1- Niv-1",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - AS4 Niveaux 0 -1 / Mezzanine / Quai 41-43",
+     "localisation": "Hall 3B - Niv0 - Voies 30 à  36 / Hall 4 - Niv-3 - Voies 42 et 43",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "ascenseur - Lounge 1",
+     "localisation": "Lounge 1",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 47 / Mezzanine - Quai 30/31",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 3B - Niv0 - Voies 30 et 31",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 44 / Mezzanine - Quai  34/35",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 3B - Niv0 - Voies 34 et 35",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 36A / Mezzanine / Quai RER voies 42/44",
+     "localisation": "Hall 4 - Niv-3 - Voies 42 et 44 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 11 B / Mezzanine - Quai RER voies 41/43",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 4 - Niv-3 - Voies 41 et 43",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 7 - Mezzanine coté voies 41/43",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 1 - Niv-1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 10A / Mezzanine - Quai RER voies 42/44",
+     "localisation": "Hall 4 - Niv-3 - Voies 42 et 44 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 5B / Niveau 0 - Niveau 1 (coté droit)",
+     "localisation": "Hall 1 - Niv-1  /  Hall 1 - Niv0 - Voies Grandes Lignes",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 9A / Mezzanine - Quai voies 41/43",
+     "localisation": "Hall 4 - Niv-3 - Voies 41 et 43 / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - Alizé",
+     "localisation": "Hall 1 - Niv0 - Voies Grandes Lignes / Hall 2 - Niv+1 - Termainal Transmanche",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM27 Mezzanine banlieue - Voies 30/31",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 3B - Niv0 - Voies 30 et 31",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec  - EM 4A / Mezzanine Banlieue / Plateforme voies 30/36",
+     "localisation": "Hall 4 - Niv-2 - Mezzanine banlieue  / Hall 4 - Niv-2 - Mezzanine banlieue",
+     "etat": "OK"
+    }
+   ],
+   "niveau_idfm": "train accessible sur réservation préalable auprès du service AssistenGare",
+   "commentaire_idfm": "Ligne H accessible en toute autonomie. Lignes B, D et K accessibles sur réservation préalable auprès du service Accès Plus Transilien."
+  },
+  "GARE_EST": {
+   "statut": "donnees",
+   "ascenseurs": 5,
+   "escaliers_mecaniques": 11,
+   "trottoirs_roulants": 0,
+   "equipements": [
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Direction Régionale (n° A3) /  ERP pour niveau supérieur accès perchoir",
+     "localisation": "Sortie Perchoir",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "ascenseur - Cœur de gare clients (n° A1)",
+     "localisation": "",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - cœur de gare 8",
+     "localisation": "Niveau -1 / Gare",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - cœur de gare 4",
+     "localisation": "Gare / Métros Lignes 4, 5, 7",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - cœur de gare 3",
+     "localisation": "Gare / Métros Lignes 4, 5, 7",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - cœur de gare 2",
+     "localisation": "Gare / RATP Lignes 4, 5, 7",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - Cours des messageries 10",
+     "localisation": "Rue Alsace / Accès aux trains",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur -  A13 / Cours Messagerie",
+     "localisation": "Rue Alsace / Acces aux trains",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - cœur de gare 7",
+     "localisation": "RATP Lignes 4, 5, 7 / Gare",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - cœur de gare 1",
+     "localisation": "Gare / RATP Lignes 4, 5, 7",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - CDGX / Asc 20 Fond cours des Messageries",
+     "localisation": "Sortie / Accès métro / RER E",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - Château Landon",
+     "localisation": "Métro Château Landon / Sortie rue Château Landon",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - cœur de gare 5",
+     "localisation": "Sortie métro Ligne 4 / Accès aux trains",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - CDGX / Asc 10 (Voie 2)",
+     "localisation": "Voie 2 / Accès métro / RER E",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - cœur de gare 6",
+     "localisation": "Sortie métro Ligne 4 / Niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - Cours des messageries 11",
+     "localisation": "Accès aux trains / Rue Alsace",
+     "etat": "OK"
+    }
+   ],
+   "niveau_idfm": "train accessible sur réservation préalable auprès du service AssistenGare"
+  },
+  "GARE_ST_LAZARE": {
+   "statut": "donnees",
+   "ascenseurs": 7,
+   "escaliers_mecaniques": 29,
+   "trottoirs_roulants": 0,
+   "equipements": [
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - 11 Sortie Londres",
+     "localisation": "Voie 27 / Sortie rue de Londres",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - ASC 2 (3581) / Panoramique clients coté Havre",
+     "localisation": "Hall niveau Quais / Sortie Parvis Cour du Havre / Niveau metro -1 / Niveau Parking -2 / Niveau Parking -3",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 21 - Rue vers métro  côté Havre",
+     "localisation": "Niveau Rue / Niveau Métro",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 22 - Rue vers métro  côté Havre",
+     "localisation": "Niveau Métro / Niveau Rue",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 19 - Rue vers métro milieu côté Havre",
+     "localisation": "Niveau Rue / Niveau Métro",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 7 - QT vers Rue SPP milieu côté Rome",
+     "localisation": "Hall Niveau Quais / Niveau Rue",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 25 - Quai sortie Londres",
+     "localisation": "Souterrain / Voie 27",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 26 - sortie rue de Rome",
+     "localisation": "Souterrain / Sortie 34 Rue de Rome",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 13 - QT vers Rue SPP côté Havre",
+     "localisation": "Niveau Rue parvis Cour du Havre / Hall Niveau Quais",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - 12 Escalier C (Gulli)",
+     "localisation": "",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 14 - Rue vers métro côté Rome",
+     "localisation": "Niveau Rue / Niveau Métro",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 3 - QT vers escalier d'honneur",
+     "localisation": "Sortie Parvis Cour de Rome / Hall niveau Quais",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 23 / Rue vers métro  côté Havre",
+     "localisation": "Niveau Métro / Niveau Rue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 6 - QT vers Rue SPP côté Rome",
+     "localisation": "Hall Niveau Quais / Niveau Rue Parvis Cour de Rome",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 11 - QT vers Rue SPP côté Havre",
+     "localisation": "Hall Niveau Quais / Niveau Rue",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 5 - QT vers Rue SPP côté Rome",
+     "localisation": "Niveau Rue Parvis Cour de Rome / Hall Niveau Quais",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 16 - Rue vers métro côté Rome",
+     "localisation": "Niveau Métro / Niveau Rue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 2 - QT vers escalier d'honneur",
+     "localisation": "Hall Niveau Quais / Sortie Parvis Cour de Rome",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 4 - QT vers Rue SPP côté Rome",
+     "localisation": "Hall Niveau Quais / Niveau Rue Parvis Cour de Rome",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 18 - Rue vers métro milieu côté Rome",
+     "localisation": "Niveau Métro / Niveau Rue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 27 - sortie rue de Rome",
+     "localisation": "Sortie 34 Rue de Rome / Souterrain",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 8 - QT vers Rue SPP milieu côté Rome",
+     "localisation": "Niveau Rue / Hall Niveau Quais",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 1 - QT vers Rue 20 rue de Rome",
+     "localisation": "Sortie 20 Rue de Rome / Hall Niveau Quais",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 9 - QT vers Rue SPP milieu côté Havre",
+     "localisation": "Hall Niveau Quais / Niveau Rue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 10 - QT vers Rue SPP milieu côté Havre",
+     "localisation": "Niveau Rue / Hall Niveau Quais",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 12 / QT vers Rue SPP côté Havre",
+     "localisation": "Hall Niveau Quais / Niveau Rue",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - ASC 1 (3580)- Panoramique clients coté Rome",
+     "localisation": "Hall niveau Quais / Sortie Parvis Cour de Rome / Niveau metro",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - 10 Porte D",
+     "localisation": "Accueil bureaux multiburo / Accueil reunions multiburo / Accueil l'Usine / Hall Niveau Quais / Sortie Rue",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Escalier 1 rome (Asc loué à Klépière pour utilisation par clients tiers)",
+     "localisation": "005346A-A-5-17-0-19",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur  -  3 / Parking",
+     "localisation": "Niveau Rue / Niveau Parking -2 / Niveau Parking -3",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 20 - Rue vers métro milieu côté Havre",
+     "localisation": "Niveau Métro / Niveau Rue",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 17 - Rue vers métro milieu côté Rome",
+     "localisation": "Niveau Rue / Niveau Métro",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 15 - Rue vers métro côté Rome",
+     "localisation": "Niveau Rue / Niveau Métro",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 29 - sortie Londres haut",
+     "localisation": "Voie 27 / Sortie Rue de Londres",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 24 - Quai sortie Londres",
+     "localisation": "Voie 27 / Souterrain",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 28 - sortie Londres haut",
+     "localisation": "Sortie Rue de Londres / Voie 27",
+     "etat": "OK"
+    }
+   ],
+   "niveau_idfm": "train accessible sur réservation préalable auprès du service AssistenGare"
+  },
+  "GARE_LYON": {
+   "statut": "donnees",
+   "ascenseurs": 10,
+   "escaliers_mecaniques": 42,
+   "trottoirs_roulants": 1,
+   "equipements": [
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - 612 / Quai N / Salle d'échange / (5013)",
+     "localisation": "Accès RER et métro / Quai N Paris gare de Lyon",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - 611 / Quai N / Salle d'échange / (5012)",
+     "localisation": "Accès RER et métro / Quai N gare de paris lyon",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 801 - HALL 3 - accès salle d'échanges RATP",
+     "localisation": "Plateforme d'échange RATP SNCF / Hall 3 (voie K et L)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 804 - HALL 3 - accès salle d'échanges RATP",
+     "localisation": "Plateforme d'échange RATP SNCF / Hall 3 (voie K et L)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 950 - Accès RER D - Quai 2/4",
+     "localisation": "Voies 2 et 4 accès RER D - Gauche / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 812 - HALL 3 - accès voies A-C",
+     "localisation": "Voies A et C / Hall 3 (voies A et C)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 959 - Accès RER D - Quai 1/3",
+     "localisation": "Voies 1 et 3 accès RER D - Droite / salle d'échange RATP",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 3 / HALL 3 / HALL 2",
+     "localisation": "Hall 3 / Hall 2",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 815 - HALL 3 - accès voies G-H",
+     "localisation": "Voies G et H / Hall 3 (voies G et H)",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 3 - dépose minute",
+     "localisation": "Hall 3 / depose minute",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "ascenseur - Ascenseur panoramique hall 2/hall 3 - 3A (gauche)",
+     "localisation": "Hall 2 (gauche - voie 17 et 19) / Hall 3 - gauche",
+     "etat": "KO"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Ministère / Rue de Bercy / Salle d'échange / 5005",
+     "localisation": "Ministere rue de Bercy / Hall 3 (Consignes) / Plateforme d'echange RATP SNCF",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 962 - Accès RER D - Quai 2/4",
+     "localisation": "Voies 2 et 4 accès RER D / Plateforme d'échange RATP SNCF",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 702 - Extension Châlon",
+     "localisation": "Dépose Minute Chalon / Hall 3 (Place Fresnay)",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 802 - HALL 3 - accès salle d'échanges RATP",
+     "localisation": "Plateforme d'échange RATP SNCF / Hall 3 (voie K et L)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 2 - HALL 2 - Châlon INTERIEUR",
+     "localisation": "Hall 3 (Place Henri Fresnay - Parking) / Hall 2",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 4 - HALL 2 - HALL 3",
+     "localisation": "Hall 3 / Hall 2 (voie 11 et 13)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 960 - Accès RER D - Quai 2/4",
+     "localisation": "Voies 2 et 4 accès RER D - Droite / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 956 - Accès RER D - Quai 2/4",
+     "localisation": "Voies 2 et 4 accès RER D - Droite / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 957 - Accès RER D - Quai 1/3",
+     "localisation": "Voies 1 et 3 accès RER D - Droite / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - E 30 - Plate-forme voies E - H",
+     "localisation": "Galerie Diderot / Hall 1 (voies E et H)",
+     "etat": "OK"
+    },
+    {
+     "type": "trottoir_roulant",
+     "libelle": "Trottoir roul - TR 6 - Trottoir roulant HALL 3 - HALL 2",
+     "localisation": "Hall 3 / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "ascenseur - Ascenseur panoramique hall 2/hall 3  - 3B (droite)",
+     "localisation": "Hall 2 (droite - voie 17 et 19) / Hall 3 - droite",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - EM 1 - HALL 2 - Châlon EXTERIEUR",
+     "localisation": "Hall 3 (Place Henri Fresnay - Parking) / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 963 / Accès RER D / Quai 1-3",
+     "localisation": "Voies 1 et 3 accès RER D / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 07 - HALL 2 - Mezzanine commerces",
+     "localisation": "Hall 2 - droite / Mezzanine Hall 2 (espace commerces/atten",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - E 20 - Plate-forme voies A - D",
+     "localisation": "Galerie Diderot / Hall 1 (voies A et D)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 803 - HALL 3 - accès salle d'échanges RATP",
+     "localisation": "Plateforme d'échange RATP SNCF / Hall 3 (voie K et L)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 952 - Accès RER D - Quai 2/4",
+     "localisation": "Voies 2 et 4 accès RER D - Droite / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Accés rue de Bercy - Galerie Diderot / Hall 1 - Local PSH",
+     "localisation": "Hall 1 - Local PSH / Galerie Diderot",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 701 - Extension Châlon",
+     "localisation": "Dépose Minute Chalon / Hall 3 (Place Fresnay)",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - E 40 - Plate-forme voies E - H",
+     "localisation": "Galerie Diderot / Hall 1 (voies E et H)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - E 90 - Accès BERCY - Quai N",
+     "localisation": "Galerie Diderot (rue de Bercy) / Hall 1 (rue de Bercy)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - E 50 / Plate-forme voies I - L",
+     "localisation": "Voies I - L / Galerie Diderot",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - EM 5 / HALL 2 / HALL 3",
+     "localisation": "Hall 3 / Hall 2 (voie 7 et 9)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 958 - Accès RER D - Quai 2/4",
+     "localisation": "Voies 1 et 3 accès RER D - Gauche / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 955 - Accès RER D - Quai 1/3",
+     "localisation": "Voies 1 et 3 accès RER D - Gauche / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 813 - HALL 3 - accès voies D-E",
+     "localisation": "Voies D et E / Hall 3 (voies D et E)",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - E 60 / Plate-forme voies I - L",
+     "localisation": "Voies I - L / Galerie Diderot",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - E 70 / Plate-forme voies M - N",
+     "localisation": "Voies M - N / Galerie Diderot",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 953 - Accès RER D - Quai 1/3",
+     "localisation": "Voies 1 et 3 accès RER D - Droite / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 06 - HALL 2 - Mezzanine commerces",
+     "localisation": "Hall 2 - droite / Mezzanine Hall 2 (espace commerces/atten",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 816 - HALL 3 - accès voies G-H",
+     "localisation": "Voies G et H / Hall 3 (voies G et H)",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 3 - Extension Châlon - Dépose minute",
+     "localisation": "Hall 3 (Place Fresnay) / Depose minute Chalon",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "ascenseur - Ascenseur 2:  Hall 3, hall 2 et mezzanine",
+     "localisation": "Mezzanine Hall 2 (espace commerces/atten / Hall 2 / Hall 3 (Place Fresnay)",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "ascenseur - Tour de l'horloge - Multiburo - panoramique",
+     "localisation": "Place Louis Armand - Tour de l'horloge / Multiburo (espace travail)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 814 - HALL 3 - accès voies D-E",
+     "localisation": "Voies D et E / Hall 3 (voies D et E)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - 954 - Accès RER D - Quai 2/4",
+     "localisation": "Voies 2 et 4 accès RER D - Gauche / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - E 10 Plate-forme voies A - D",
+     "localisation": "Galerie Diderot / Hall 1 (voies A et D)",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - E 80 / Plate-forme voies M - N",
+     "localisation": "Voies M - N / Galerie Diderot",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 961 - Accès RER D - Quai 1/3",
+     "localisation": "Voies 1 et 3 accès RER D - Gauche / salle d'échange RATP",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 811 - HALL 3- accès voies A-C",
+     "localisation": "Voies A et C / Hall 3 (voies A et C)",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "esc mec - 951 - Accès RER D - Quai 1/3",
+     "localisation": "Voies 1 et 3 accès RER D - Gauche / Plateforme d'échange RATP SNCF",
+     "etat": "OK"
+    }
+   ],
+   "niveau_idfm": "train accessible sur réservation préalable auprès du service AssistenGare",
+   "commentaire_idfm": "Ligne A accessible sur demande auprès d'un agent en station. Lignes D et R accessibles sur réservation préalable auprès du service Accès Plus Transilien."
+  },
+  "GARE_MONTPARNASSE": {
+   "statut": "donnees",
+   "ascenseurs": 14,
+   "escaliers_mecaniques": 60,
+   "trottoirs_roulants": 3,
+   "equipements": [
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 1 - Coeur de gare",
+     "localisation": "Hall 1 niveau 2 / Mezzanine niveau 1 / Hall 4 niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 2 quai 1",
+     "localisation": "Hall 2 / Milieu voie 1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC1 - Hall 1 du niveau +1 au niveau +2",
+     "localisation": "Mezzanine niveau 1 / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 10 - hall 4 du niveau 0 à la plateforme IDF voies 10 à 13",
+     "localisation": "Hall 4 niveau 0 / Voies 10 à 17 IDF Ligne N",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC6 - niveau +2 au niveau +1",
+     "localisation": "Hall 1 niveau 2 / Mezzanine niveau 1",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AB6 - niveau rue au niveau +1",
+     "localisation": "Sortie Tour Montparnasse niveau 0 / Mezzanine niveau 1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - GC AC - hall 1 du niveau métro au niveau + 2 quai n° 24",
+     "localisation": "Métro niveau -1 / Hall 1 niveau 2 voie 24",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 06 - Hall 1 sortie vers rue du Commandant Mouchotte",
+     "localisation": "Hall 1 niveau 2 / Sortie Rue du Commandant Mouchotte",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - G 14 - Du hall 2 au quai 12/13",
+     "localisation": "Milieu des voies 12 et 13 IDF / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC7 - niveau +2 au niveau +1",
+     "localisation": "Hall 1 niveau 2 / Mezzanine niveau 1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AB8 - hall 1 du niveau 0 porte Océane 1 au  niveau + 1",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Mezzanine niveau 1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - F 14 - Du hall 2 au quai 10/11",
+     "localisation": "Milieu des voies 10 et 11 IDF / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC8 - niveau +2 au niveau +1",
+     "localisation": "Mezzanine niveau 1 / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - H 14 - Du hall 2 au quai 14/15",
+     "localisation": "Milieu des voies 14 et 15 IDF / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 09 - hall 4 Plateforme IDF voies 10 à 13",
+     "localisation": "Voies 10 à 17 IDF Ligne N / Hall 4 niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC3 - niveau +1 au niveau +2",
+     "localisation": "Hall 1 niveau 2 / Mezzanine niveau 1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - QN 1 - Hall 2 quai n° 24",
+     "localisation": "Hall 2 / Voie 24",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - A 13 -  Du hall 2 quai 1",
+     "localisation": "Milieu de la voie 1 / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AB4 - niveau +1 au niveau rue",
+     "localisation": "Mezzanine niveau 1 / Sortie Tour Monparnasse niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 06 - Hall 1 du niveau métro au niveau 0 porte Océane",
+     "localisation": "Métro niveau -1 / Sortie Tour Monparnasse niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC 02 - hall 1 du niveau + 2 au niveau + 1 côté  avenue du Maine",
+     "localisation": "Hall 1 niveau 2 / Mezzanine niveau 1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - M 14 - Du hall 2 au quai 22/23",
+     "localisation": "Milieu des voies 22 et 23 / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC15 - Hall 1 sortie Bd de Vaugirard",
+     "localisation": "Hall 1 niveau 2 / Sortie Boulevard de Vaugirard",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 09 - Hall 4 du niveau 0 au niveau métro",
+     "localisation": "Hall 4 niveau 0 / Métro niveau -1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 08 - hall 1 du niveau 0 porte Océane 2 au niveau métro",
+     "localisation": "Hall 4 niveau 0 / Métro niveau -1",
+     "etat": "OK"
+    },
+    {
+     "type": "trottoir_roulant",
+     "libelle": "Trottoir roul - Maine TR 1 / Quai n° 24 sens Vaugirard vers Maine",
+     "localisation": "Milieu de la Voie 24 / Point groupe / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 1 VASA Est Ascenseur P1 accès parking et gare",
+     "localisation": "Hall 1 niveau 2 / Parking Oceane niveau -1",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 2 quai 8-9",
+     "localisation": "Hall 2 / Milieu des voies 8 et 9",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 11 - hall 4 du niveau + 2 au niveau 0  voies 14 à 17",
+     "localisation": "Voies 10 à 17 IDF Ligne N / Hall 4 niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - E 14 - Du hall 2 au quai n° 8/9",
+     "localisation": "Milieu des voies 8 et 9 / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AB7 - hall 1 du niveau 0 porte Océane 1 au  niveau + 1",
+     "localisation": "Mezzanine niveau 1 / Sortie Tour Monparnasse niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - K 14 - Du hall 2 au quai 18/19",
+     "localisation": "Milieu des voies 18 et 19 TER / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 13 - hall 4 du niveau 0 au niveau + 2 voies 14 à 17",
+     "localisation": "Hall 4 niveau 0 / Voies 10 à 17 IDF Ligne N",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 01 - hall 1 du niveau 0 porte Océane au niveau métro",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Métro niveau -1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - L 14 - Du hall 2 au quai 20/21",
+     "localisation": "Milieu des voies 20 et 21 / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 14 - Hall 1 sortie bd de Vaugirard",
+     "localisation": "Sortie boulevard de Vaugirard / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - V2 - Hall 3 - De la voie 24 au hall",
+     "localisation": "Voie 24 / Hall 3 niveau 3 voies 25 à 28",
+     "etat": "INCONNU"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 02 - Hall 1 du niveau métro au niveau 0 porte Océane",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Métro niveau -1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 05 - Hall 1 du niveau 0 porte Océane au niveau métro",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Métro niveau -1",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 04 - Hall 1 du niveau 0 porte Océane au niveau + 2",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 03 - Hall 1 du niveau 0 porte Océane au niveau + 2",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 10 - Hall 4 du niveau 0 au niveau métro",
+     "localisation": "Hall 4 niveau 0 / Métro niveau -1",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 03 - hall 1 du niveau métro au niveau 0",
+     "localisation": "Métro niveau - 1 / Sortie Tour Monparnasse niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AB5 - niveau +1 au niveau rue",
+     "localisation": "Mezzanine niveau 1 / Sortie Tour Monparnasse niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 02 - hall 1 du niveau 0 porte Océane 6 au niveau + 2",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AB1 - Hall 1 du niveau +1 au niveau 0",
+     "localisation": "Mezzanine niveau 1 / Sortie Tour Monparnasse niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 04 - hall 1 du niveau 0 porte Océane 5 au niveau métro",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Métro niveau -1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC10 - hall 1 du niveau + 1 au niveau",
+     "localisation": "Hall 1 niveau 1 / niveau 2 côté boulevard de Vaugirard",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - J 14 - Du hall 2 au quai 16/17",
+     "localisation": "Milieu des voies 16 et 17 IDF / hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 01 - Hall 1 du niveau 0 porte Océane au niveau + 2",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - V1 - Hall 3 - Du hall vers la voie 24",
+     "localisation": "Hall 3 niveau 3 voies 25 à 28 / Voie 24",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 05 - Sortie rue du Commandant Mouchotte vers Hall 1",
+     "localisation": "Sortie Rue du Commandant Mouchotte / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - D 14 - Du hall 2 au quai n° 6/7",
+     "localisation": "Milieu des voies 6 et 7 / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 11 - Hall 4 du niveau métro au niveau 0",
+     "localisation": "Hall 4 niveau 0 / Métro niveau - 1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC9 - hall 1 du niveau + 2 au niveau",
+     "localisation": "Hall 1 niveau 2 / niveau 1 côté boulevard de Vaugirard",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 2 / Voies 18 et 19",
+     "localisation": "Hall 2 / Voies 18 et 19",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 2 quai 4-5",
+     "localisation": "Hall 2 / Milieu des voies 4 et 5",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 1 - Ascenseur panoramique 1 (A-B)",
+     "localisation": "Hall 1 niveau 2 (panoramique gauche) / Sortie Tour Montparnasse niveau 0 / Metro niveau -1",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 2 quai 2-3",
+     "localisation": "Hall 2 / Milieu des voies 2 et 3",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 3 Ascenseur public gauche",
+     "localisation": "Point Groupe niveau 4 / Hall 3 niveau 3 voies 25 à  28 / Voie 24 niveau 2",
+     "etat": "KO"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 1 VASA Est Ascenseur P2 accès parking et gare",
+     "localisation": "Hall 1 niveau 2 / Parking Oceane niveau -1",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 1 - Ascenseur panoramique 2 (A-B)",
+     "localisation": "Hall 1 niveau 2 (panoramique droite) / Sortie Tour Montparnasse niveau 0 / Metro niveau -1",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 3 Ascenseur public Droit",
+     "localisation": "Point Groupe niveau 4 / Hall 3 niveau 3 voies 25 à  28 / Voie 24 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "trottoir_roulant",
+     "libelle": "Trottoir roul - Maine: TR 2 - Quai n° 24 sens Maine vers Vaugirard",
+     "localisation": "Hall 1 niveau 2 / Milieu de la Voie 24 / Point groupe",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - Hall 1 Ascenseur salon GV",
+     "localisation": "Niveau 3 Salon Grand Voyageur, Centre de / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "ascenseur",
+     "libelle": "Ascenseur - hall 2 quai 6-7",
+     "localisation": "Hall 2 / Milieu des voies 6 et 7",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - MA 07 - hall 1 du niveau métro au niveau 0 porte Océane 1",
+     "localisation": "Métro niveau - 1 / Sortie Tour Monparnasse niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 08 - hall 4 de la plateforme IDF voies 10 à 13 au niveau niveau 0",
+     "localisation": "Voies 10 à 17 IDF Ligne N / Hall 4 niveau 0",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AB2 - Hall 1 du niveau 0 au niveau +1",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Mezzanine niveau 1",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - B 14 - Du hall 2 au quai n° 2/3",
+     "localisation": "Milieu des voies 2 et 3 / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AC 12 - hall 4 du niveau 0 au niveau + 2  14 à 17",
+     "localisation": "Hall 4 niveau 0 / Voies 10 à 17 IDF Ligne N",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC5 - niveau +1 au niveau +2",
+     "localisation": "Mezzanine niveau 1 / Hall 1 niveau 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - BC4 - niveau +2 au niveau +1",
+     "localisation": "Hall 1 niveau 2 / Mezzanine niveau 1",
+     "etat": "KO"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - QN 2 - Hall 2 quai n° 24",
+     "localisation": "Voie 24 / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - AB3 - niveau +1 au niveau rue",
+     "localisation": "Sortie Tour Monparnasse niveau 0 / Mezzanine niveau 1",
+     "etat": "OK"
+    },
+    {
+     "type": "escalier_mecanique",
+     "libelle": "Esc mec - C 14 - Du hall 2 au quai n° 4/5",
+     "localisation": "Milieu des voies 4 et 5 / Hall 2",
+     "etat": "OK"
+    },
+    {
+     "type": "trottoir_roulant",
+     "libelle": "Trottoir roul - Maine: TR 3 / Du point G vers le milieu du quai n° 24 (double sens)",
+     "localisation": "Milieu de la Voie 24 / Point groupe / Vers Hall 3",
+     "etat": "INCONNU"
+    }
+   ],
+   "niveau_idfm": "train accessible sur réservation préalable auprès du service AssistenGare"
+  }
+ },
+ "manquantes": [],
+ "source": "SNCF Gares & Connexions (élévatique, gares de voyageurs, NeTEx) ; IDFM (accessibilité en gare)",
+ "fichiers": [
+  "etat-fonctionnement-elevatique-gare.csv",
+  "gares-de-voyageurs.csv",
+  "accessibilite-en-gare.csv"
+ ],
+ "licence": "ODbL (SNCF, https://data.sncf.com/pages/licence), Licence Ouverte 2.0 (IDFM)",
+ "genere_le": "2026-11-29"
+}

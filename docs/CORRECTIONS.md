@@ -85,3 +85,50 @@ Les morceaux d'un même quai (« 27 » et « Voie 27 », un quai coupé en deux)
 | Saint-Lazare | 16 | 2 | 1 à 27 |
 | Lyon | 16 | 2 | 5 à 23 (hall 1) et A à N (hall 2) |
 | Montparnasse | 15 | 0 | 1 à 28 |
+
+### Résultat de l'extraction (29/11/2026, fichiers de data_brut/)
+
+**Fréquentation 2025 (SNCF) et débits obtenus** (bridage : aucune gare au-dessus d'environ 80 % de sa capacité à l'heure de pointe)
+
+| Gare | Voyageurs / an | Part réelle | Débit avant (groupe) | Débit après | Part après | Bridage | Occupation max 8 h | Occupation max 18 h |
+|---|---|---|---|---|---|---|---|---|
+| Nord | 263 160 032 | 43 % | 290 pers/min | 543 | 49 % | × 0,68 | 82 % | 79 % |
+| Est | 43 352 080 | 7 % | 215 | 132 | 12 % | × 1 | 60 % | 70 % |
+| Saint-Lazare | 111 236 515 | 18 % | 540 | 159 | 14 % | × 0,47 | 61 % | 67 % |
+| Lyon | 122 546 761 | 20 % | 425 | 168 | 15 % | × 0,45 | 54 % | 64 % |
+| Montparnasse | 70 170 177 | 11 % | 390 | 111 | 10 % | × 0,52 | 61 % | 81 % |
+
+**Liaisons trouvées dans le GTFS IDFM** (remplacent les liaisons métro / RER estimées ; temps médian sur toutes les courses)
+
+| Liaison | Ligne | Temps | Longueur du tracé |
+|---|---|---|---|
+| Nord – Est | Métro 4 | 1,1 min | 0,46 km |
+| Nord – Est | Métro 5 | 1,6 min | 0,58 km |
+| Nord – Lyon | RER D | 7,5 min | 5,62 km |
+| Nord – Saint-Lazare | RER E (Magenta – Haussmann Saint-Lazare) | 2,7 min | 2,45 km |
+| Est – Montparnasse | Métro 4 | 15,2 min | 5,17 km |
+| Saint-Lazare – Lyon | Métro 14 | 7,7 min | 5,39 km |
+| Saint-Lazare – Montparnasse | Métro 12 | 11,8 min | 4,24 km |
+| Saint-Lazare – Montparnasse | Métro 13 | 10,2 min | 5,20 km |
+
+Changements par rapport au modèle : « Métro 4 Nord – Montparnasse » devient Nord – Est puis Est – Montparnasse (c'est la même ligne). Nouveaux : Métro 5 Nord – Est, Métro 12 Saint-Lazare – Montparnasse. Gardés du modèle : marche Nord – Est, Bus 91 Lyon – Montparnasse. Corrections du script : arrêts rattachés par zone de correspondance (`parent_station`, sinon le Métro 4 « Montparnasse Bienvenüe », à 570 m, était manqué) ; rayon ramené à 350 m (sinon « Quai de la Rapée », Métro 5, comptait pour Lyon) ; tracé découpé entre les arrêts réellement desservis et nettoyé de ses allers-retours (forme GTFS du Métro 13).
+
+**Accessibilité (SNCF élévatique)** : Nord 16 ascenseurs / 41 escaliers mécaniques ; Est 5 / 11 ; Saint-Lazare 7 / 29 ; Lyon 10 / 42 ; Montparnasse 14 / 60. Aucune gare manquante. Niveau IDFM des 5 gares : « train accessible sur réservation préalable (AssistenGare) ».
+
+**Licences** (fiches officielles) : jeux SNCF sous ODbL (data.sncf.com/pages/licence) ; profils horaires et accessibilité IDFM sous Licence Ouverte 2.0 ; GTFS IDFM sous Licence Mobilité.
+
+### Accès aux quais dans notre modèle (avant la phase 2)
+
+| Gare | Quai (nœud du modèle) | Accès | Détail | Réalité (OSM / SNCF) |
+|---|---|---|---|---|
+| Nord | Quais grandes lignes / Eurostar | 3 | couloirs vers hall grandes lignes, restauration, sortie parking | 18 quais en surface, 6 souterrains ; 16 ascenseurs, 41 escaliers mécaniques |
+| Nord | Quais banlieue | 2 | hall Transilien ; sortie bus / taxis (sens unique) | |
+| Nord | Quais RER B / D (niveau -2) | **1** | rampe vers la mezzanine RER | |
+| Est | Quais grandes lignes | 2 | hall départs ; boutique | 13 quais ; 5 ascenseurs, 11 escaliers mécaniques |
+| Est | Quais Transilien | 2 | hall arrivées ; sortie parking | |
+| Saint-Lazare | Quais (27 voies) | **1** | salle des pas perdus | 16 quais ; 7 ascenseurs, 29 escaliers mécaniques |
+| Lyon | Quais hall 1 | **1** | hall 1 | 16 quais (hall 1 et hall 2) ; 10 ascenseurs, 42 escaliers mécaniques |
+| Lyon | Quais hall 2 | **1** | hall 2 | |
+| Montparnasse | Quais grandes lignes | 2 | mezzanine (niveau +1) ; hall Pasteur | 15 quais ; 14 ascenseurs, 60 escaliers mécaniques |
+
+Les quais à un seul accès expliquent la plupart des personnes bloquées en cas de feu près des quais (20 à 30 % à Saint-Lazare, Lyon et Montparnasse pendant l'audit) : la fumée coupe le seul couloir. La phase 2 (plan de gare) les remplacera par les quais réels.

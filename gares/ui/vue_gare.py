@@ -14,6 +14,20 @@ from .particules import Particules
 PERSONNES_PAR_POINT = 6  # 1 particule ≈ 6 personnes (deux fois moins de particules qu'avant)
 
 
+LARGEUR_NOM = 26  # caractères par ligne pour les noms de sorties (au-delà : retour à la ligne)
+
+
+def couper(s: str, n: int) -> list[str]:
+    """Découpe un texte en lignes d'au plus ~n caractères, aux espaces (aucun mot coupé, rien de perdu)."""
+    lignes: list[str] = []
+    for mot in s.split():
+        if lignes and len(lignes[-1]) + 1 + len(mot) <= n:
+            lignes[-1] += " " + mot
+        else:
+            lignes.append(mot)
+    return lignes or [""]
+
+
 class VueGare:
     """Une page = une idée : selon la page, le plan montre l'occupation (Flux) ou reste neutre
     (vue de la gare, Incendie : seuls le feu, la fumée, les blocages et l'évacuation ressortent)."""
@@ -147,8 +161,8 @@ class VueGare:
             R.ligne(surf, th.accent_2, p, q, 3.5)
 
     def _taille(self, n) -> tuple[str, float, float]:
-        if n.type == "quai":
-            return "pilule", 150, 40
+        if n.type == "quai":  # la pastille prend la largeur de son nom : jamais de nom coupé
+            return "pilule", max(150, R.taille_texte(n.nom.upper(), 11, style.TITRE)[0] + 32), 40
         if n.type == "carrefour":
             r = 13 + 15 * math.sqrt(n.capacite_max / 900)
             return "rond", r, r
@@ -194,7 +208,7 @@ class VueGare:
                 R.rect_arrondi(surf, None, r, h // 2, 2, c)
             else:
                 R.rect_arrondi(surf, c, r, h // 2, 3, encre)
-            R.texte(surf, n.nom.upper()[:24], r.center, 11, th.texte if th.sombre else (255, 255, 255),
+            R.texte(surf, n.nom.upper(), r.center, 11, th.texte if th.sombre else (255, 255, 255),
                     style.TITRE, "center")
             zone = r
         elif forme == "carre":
@@ -237,9 +251,11 @@ class VueGare:
                 R.cercle(surf, th.accent_2, p, max(w, h) * .62 + 10, 2.5)
 
     def _label(self, surf, s, pos, sortie: bool = False) -> None:
+        """Nom sous une sortie : en entier, sur deux lignes s'il est long (jamais coupé par « … »)."""
         th = self.app.theme
-        R.etiquette(surf, s if len(s) < 34 else s[:32] + "…", pos, 11, th.texte if sortie else R.melange(th.texte_doux, th.texte, .4),
-                    th.fond, style.TEXTE)
+        for k, ligne in enumerate(couper(s, LARGEUR_NOM)):
+            R.etiquette(surf, ligne, (pos[0], pos[1] + 16 * k), 11,
+                        th.texte if sortie else R.melange(th.texte_doux, th.texte, .4), th.fond, style.TEXTE)
 
     def _fumee(self, surf) -> None:
         th = self.app.theme

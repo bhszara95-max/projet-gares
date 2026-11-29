@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import math
 import random
+import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "gares" / "data"
@@ -25,6 +26,8 @@ OPENDATA = DATA / "opendata"   # produit par scripts/extraire_opendata.py (facul
 # liaisons GTFS : capacité (pers/min) par mode ; lignes de métro accessibles en fauteuil (les RER le sont)
 CAPACITE_MODE = {"RER": 800, "Métro": 500}
 METRO_PMR = {"Métro 14"}
+OCCUPATION_MAX_POINTE = 0.8   # bridage : à l'heure la plus chargée, une gare ne dépasse pas ~80 % de sa capacité
+DUREE_TEST_POINTE = 360       # pas simulés (1 h à Δt = 10 s) pour mesurer l'occupation de pointe
 
 # ---------------------------------------------------------------------------
 # Constantes de modélisation (justifiées dans docs/NOTE_RENDU_INTERMEDIAIRE.md)
@@ -338,11 +341,56 @@ def minutes_a_pied(longueur_km: float) -> float:
     return round(longueur_km * 1000 / VITESSE_MARCHE / 60, 1)
 
 
-def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | None = None) -> dict:
+def occupation_max(macro: dict, gid: str, facteur: float, pas: int = DUREE_TEST_POINTE) -> float:
+    """Occupation maximale (personnes présentes / capacité de la gare) atteinte en `pas` pas de simulation
+    de la gare `gid`, avec ce facteur d'entrée (affluence × profil horaire). Utilise les graphes internes
+    déjà écrits dans gares/data/. O(pas · (V + E))."""
+    sys.path.insert(0, str(DATA.parent.parent))
+    from gares import config
+    from gares.core.flux import ReglesGare, Simulation, flux_entrees_gare
+    from gares.core.graphe import Graphe, charger_gare
+    m = Graphe.depuis_json_macro(macro)
+    g = charger_gare(gid)
+    cap = sum(n.capacite_max for n in g.noeuds.values() if n.type != "sortie")
+    sim = Simulation(g, dt=config.DT, part_pmr=config.PART_PMR, graine=1,
+                     regles=ReglesGare(flux_entrees_gare(m, gid, g), facteur=facteur))
+    pic = 0.0
+    for _ in range(pas):
+        sim.pas()
+        pic = max(pic, sim.total() / cap)
+    return pic
+
+
+def facteur_pointe(gid: str, dossier: Path = OPENDATA) -> float:
+    """Profil horaire le plus fort de la journée (6 h – 23 h) pour cette gare, 1 sans données."""
+    sys.path.insert(0, str(DATA.parent.parent))
+    from gares import opendata
+    return max(opendata.facteur_horaire(gid, h, dossier=dossier) for h in opendata.HEURES_SERVICE)
+
+
+def borner_pointe(capacites: dict, osm: dict | None, opendata: dict, essais: int = 6) -> tuple[dict, dict]:
+    """Macro-graphe calibré sur la fréquentation, puis bridé gare par gare : si une gare dépasse
+    OCCUPATION_MAX_POINTE à son heure de pointe, ses débits sont réduits (même facteur pour ses
+    4 sources) et on recommence. Renvoie (macro, {gare: (bride, occupation de pointe)})."""
+    bride = {g: 1.0 for g, *_ in GARES}
+    for _ in range(essais):
+        macro = construire_macro(capacites, osm, opendata, bride)
+        occ = {g: occupation_max(macro, g, facteur_pointe(g)) for g in bride}
+        trop = {g: o for g, o in occ.items() if o > OCCUPATION_MAX_POINTE + .02}
+        if not trop:
+            break
+        for g, o in trop.items():
+            bride[g] *= OCCUPATION_MAX_POINTE / o * .97
+    return macro, {g: (round(bride[g], 3), round(occ[g], 3)) for g in bride}
+
+
+def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | None = None,
+                     bride: dict | None = None) -> dict:
     """Macro-graphe. Avec `osm` : positions, longueurs source -> gare et marche entre gares venant d'OSM.
     Chaque gare, source et connexion porte `origine_geo` = "OpenStreetMap" ou "estimee".
     Avec `opendata` (charger_opendata) : débits calibrés sur la fréquentation SNCF réelle, liaisons
-    métro / RER du GTFS IDFM. Sans : valeurs du groupe (repli)."""
+    métro / RER du GTFS IDFM. Sans : valeurs du groupe (repli). `bride` : multiplicateur par gare
+    (bridage de pointe, voir borner_pointe), appliqué seulement avec la fréquentation réelle."""
     osm_gares = (osm or {}).get("gares", {})
     osm_paires = (osm or {}).get("paires_marche_km", {})
     freq_reelle = (opendata or {}).get("frequentation")
@@ -366,7 +414,7 @@ def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | 
             sid = f"{PREFIXE_ID[typ]}_{suf}"
             flux, origine = FLUX[suf][typ]
             if calibrage:  # même répartition entre sources, total de la gare ∝ fréquentation réelle
-                flux, origine = round(flux * calibrage[gid], 1), "SNCF (calibré)"
+                flux, origine = round(flux * calibrage[gid] * (bride or {}).get(gid, 1.0), 1), "SNCF (calibré)"
             lg, pmr, transport = ACCES[typ]
             if typ == "gare_RER":
                 pmr = PMR_RER.get(suf, False)
@@ -440,7 +488,14 @@ def main() -> None:
     print("Données OpenStreetMap :", "utilisées (gares/data/osm/)" if osm else "absentes -> valeurs estimées")
     opendata = charger_opendata()
     print("Données ouvertes :", ", ".join(k for k, v in opendata.items() if v) or "absentes -> valeurs du groupe")
-    macro = construire_macro(capacites, osm, opendata)
+    if opendata["frequentation"]:   # calibrage sur la fréquentation réelle, bridé à l'heure de pointe
+        macro, bilan = borner_pointe(capacites, osm, opendata)
+        macro["bridage_pointe"] = {"occupation_max": OCCUPATION_MAX_POINTE,
+                                   "gares": {g: {"bride": b, "occupation_pointe": o} for g, (b, o) in bilan.items()}}
+        for g, (b, o) in bilan.items():
+            print(f"  {g:18s} bridage × {b:<6} occupation à l'heure de pointe : {o * 100:.0f} %")
+    else:
+        macro = construire_macro(capacites, osm, opendata)
     if osm:
         macro["licence_geo"] = "Positions et distances à pied : © contributeurs OpenStreetMap, ODbL"
     (DATA / "gares_paris.json").write_text(json.dumps(macro, ensure_ascii=False, indent=2), "utf-8")

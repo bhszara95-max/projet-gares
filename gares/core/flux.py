@@ -46,6 +46,7 @@ class Compteurs:
     partis_train: float = 0.0
     entres: float = 0.0
     evacues: float = 0.0      # sortis depuis le déclenchement de l'alarme
+    presents_alarme: float | None = None  # personnes dans la gare au moment de l'alarme (base du bilan)
     t_alarme: int | None = None
     t_fin_evacuation: int | None = None
 
@@ -109,6 +110,8 @@ class Simulation:
         self.evacuation = True
         if self.compteurs.t_alarme is None:
             self.compteurs.t_alarme = self.t
+            # plus personne n'entre ensuite : évacués + encore dedans (bloqués compris) = ce nombre
+            self.compteurs.presents_alarme = self.total()
         for v in self.g.noeuds:
             nouveau: dict[Cle, float] = defaultdict(float)
             for (_, pmr), q in self.pop[v].items():
@@ -148,7 +151,8 @@ class Simulation:
 
     # -- un pas de simulation --------------------------------------------------
     def pas(self) -> None:
-        if self.incendie is not None:
+        # la fumée cesse d'évoluer quand l'évacuation est terminée : le scénario est fini, son bilan est figé
+        if self.incendie is not None and self.compteurs.t_fin_evacuation is None:
             self.incendie.pas()
             if self.incendie.alarme and not self.evacuation:
                 self.declencher_evacuation()

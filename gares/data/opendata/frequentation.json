@@ -1,0 +1,35 @@
+{
+ "gares": {
+  "GARE_EST": {
+   "voyageurs_an": 43352080,
+   "annee": 2025,
+   "nom_sncf": "Paris Est"
+  },
+  "GARE_LYON": {
+   "voyageurs_an": 122546761,
+   "annee": 2025,
+   "nom_sncf": "Paris Gare de Lyon"
+  },
+  "GARE_ST_LAZARE": {
+   "voyageurs_an": 111236515,
+   "annee": 2025,
+   "nom_sncf": "Paris Saint-Lazare"
+  },
+  "GARE_MONTPARNASSE": {
+   "voyageurs_an": 70170177,
+   "annee": 2025,
+   "nom_sncf": "Paris Montparnasse"
+  },
+  "GARE_NORD": {
+   "voyageurs_an": 263160032,
+   "annee": 2025,
+   "nom_sncf": "Paris Gare du Nord"
+  }
+ },
+ "manquantes": [],
+ "colonne": "total voyageurs 2025",
+ "source": "SNCF Gares & Connexions — Fréquentation en gares",
+ "fichier": "frequentation-gares.csv",
+ "licence": "ODbL (https://data.sncf.com/pages/licence)",
+ "genere_le": "2026-11-29"
+}

@@ -23,7 +23,7 @@ from . import rendu as R
 from .reponses import carte_reponse
 from .scenario import scenario_gare, scenario_macro
 from .vue_carte import VueCarte
-from .vue_gare import VueGare
+from .vue_gare import VueGare, couper
 from .widgets import Bouton, Curseur, Repli, Segments
 
 W, H, BARRE, MENU = config.LARGEUR, config.HAUTEUR, config.BARRE, config.MENU
@@ -503,7 +503,8 @@ class App:
             piege = (sum(sim.bloques.values()) + sum(sim.pieges_couloir.values())) if sim.evacuation else 0
             lignes = [("Évacués", f"{c_.evacues:,.0f}"), ("Bloqués", f"{piege:,.0f}")]
             if c_.t_fin_evacuation is not None and c_.t_alarme is not None:
-                lignes.append(("Durée d'évacuation", f"{(c_.t_fin_evacuation - c_.t_alarme) * sim.dt:.1f} min"))
+                self._bilan(surf, x, y, w, sim)
+                lignes = []
             for k, (lab, v) in enumerate(lignes):
                 yy = y + k * 34
                 R.texte(surf, lab, (x, yy + 4), 13, th.texte_doux)
@@ -517,6 +518,27 @@ class App:
         for yy, titre in self.titres_avances:
             R.texte(surf, titre.upper(), (x, yy), 10, th.texte_doux, style.CHIFFRES_GRAS)
         self.dessiner_timeline(surf)
+
+    def _bilan(self, surf, x: int, y: int, w: int, sim) -> None:
+        """Bilan de fin d'évacuation (la fumée est alors figée) : pourcentage évacué, durée, bloqués et où."""
+        th, c_ = self.theme, sim.compteurs
+        presents = c_.presents_alarme or (c_.evacues + sim.total())
+        bloques = {v: sim.bloques.get(v, 0.0) + sim.pieges_couloir.get(v, 0.0)
+                   for v in set(sim.bloques) | set(sim.pieges_couloir)}
+        n_bloques = sum(bloques.values())
+        pct = 100 * c_.evacues / presents if presents else 100
+        R.texte(surf, f"{pct:.0f} % évacués", (x, y - 4), 26, th.texte, style.TITRE)
+        R.texte(surf, f"en {duree(sim.dt * (c_.t_fin_evacuation - c_.t_alarme))}", (x, y + 28), 15, th.texte, style.TITRE)
+        R.texte(surf, f"{c_.evacues:,.0f} sur {presents:,.0f} personnes présentes à l'alarme".replace(",", " "),
+                (x, y + 52), 12, th.texte_doux)
+        if n_bloques >= .5:
+            ou = max(bloques, key=bloques.get)
+            nom = sim.g.noeuds[ou].nom if ou in sim.g.noeuds else ou
+            texte = f"{n_bloques:,.0f} personnes bloquées, surtout : {nom}".replace(",", " ")
+            for k, ligne in enumerate(couper(texte, 40)):  # en entier, sur plusieurs lignes
+                R.texte(surf, ligne, (x, y + 72 + 17 * k), 12, th.haut, style.TEXTE)
+        else:
+            R.texte(surf, "Personne n'est resté bloqué.", (x, y + 72), 12, th.texte_doux)
 
     def _phrase_centrale(self, surf, s: str) -> None:
         """Une phrase au centre du plan. Un voile léger pâlit le plan derrière, qui reste visible et cliquable."""
@@ -577,7 +599,9 @@ class App:
             ex = zone.x + zone.w * (t - sc.historique[0]["t"]) / max(1, n - 1)
             coul = th.feu if lab == "feu" else th.haut
             pygame.draw.line(surf, coul, (ex, zone.y - 7), (ex, zone.bottom + 5), 2)
-            R.texte(surf, lab.upper(), (ex, zone.y - 9), 9, coul, style.CHIFFRES_GRAS, "midbottom")
+            # FEU à gauche de son repère, ALARME à droite : les deux libellés ne se chevauchent jamais
+            R.texte(surf, lab.upper(), (ex - 4, zone.y - 9) if lab == "feu" else (ex + 4, zone.y - 9), 9, coul,
+                    style.CHIFFRES_GRAS, "bottomright" if lab == "feu" else "bottomleft")
         px = zone.x + zone.w * sc.index / max(1, n - 1)
         R.disque(surf, th.accent, (px, zone.centery), 7)
         R.cercle(surf, th.texte if not th.sombre else th.fond, (px, zone.centery), 7, 2)
@@ -721,11 +745,16 @@ class App:
             R.texte(surf, src["contenu"], (r.x + 32, y), style.T_TEXTE, th.texte, style.TITRE)
             R.texte(surf, f"{src['producteur']} · {src['licence']}", (r.x + 32, y + 22), style.T_PETIT, th.texte_doux)
             etat = "présent" if ok else "absent : modèle actuel gardé"
+            if ok and src["manquantes"]:  # ex. une gare sans équipements connus : le modèle est gardé pour elle
+                noms = ", ".join(self.macro.g.noeuds[g].nom.replace("Paris ", "") for g in src["manquantes"]
+                                 if g in self.macro.g.noeuds)
+                etat = f"données manquantes : {noms}"
             R.texte(surf, etat, (r.right - 32, y + 10), style.T_PETIT, th.bas if ok else th.texte_doux,
                     style.CHIFFRES_GRAS if ok else style.CHIFFRES, "topright")
             y += 58
-        R.texte(surf, "Licence Ouverte : etalab.gouv.fr/licence-ouverte · ODbL : opendatacommons.org/licenses/odbl "
-                      "· Polices : SIL Open Font License", (r.x + 32, r.bottom - 34), style.T_MINI + 1, th.texte_doux)
+        R.texte(surf, "Licences : ODbL (data.sncf.com/pages/licence, opendatacommons.org) · Licence Ouverte 2.0 "
+                      "(etalab.gouv.fr) · Licence Mobilité (IDFM) · polices : SIL OFL", (r.x + 32, r.bottom - 34),
+                style.T_MINI + 1, th.texte_doux)
         R.texte(surf, "clic ou Échap pour fermer", (r.right - 32, r.y + 30), style.T_PETIT, th.texte_doux, ancre="topright")
 
     def _infobulle(self, surf, lignes) -> None:
@@ -839,6 +868,10 @@ class App:
                 self.carte_iti.anim_iti = anim
         elif self.page in ("gare", "g_flux", "f_sim"):
             self.vgare.maj(dt)
+            sc = self.scenario_page
+            if (self.page == "f_sim" and self.lecture and sc and sc.au_present
+                    and sc.sim.compteurs.t_fin_evacuation is not None):
+                self._basculer_lecture()  # évacuation terminée : la fumée est figée, on s'arrête sur le bilan
         if self.transition:
             self.transition["t"] += dt / (style.D_TRANSITION if self.transition["zoom"] else .35)
             if self.transition["t"] >= 1:
@@ -925,6 +958,14 @@ class App:
                 self.fenetre.fill(self.theme.fond)
             pygame.transform.smoothscale(self.ecran, (w, h), self.fenetre.subsurface(pygame.Rect(self.decalage, (w, h))))
         pygame.display.flip()
+
+
+def duree(minutes: float) -> str:
+    """6.33 -> « 6 min 20 » ; 0.5 -> « 30 s »."""
+    s = round(minutes * 60)
+    if s < 60:
+        return f"{s} s"
+    return f"{s // 60} min {s % 60:02d}" if s % 60 else f"{s // 60} min"
 
 
 def taille_fenetre() -> tuple[int, int]:

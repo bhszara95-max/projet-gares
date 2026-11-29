@@ -23,15 +23,23 @@ DOSSIER = DATA / "opendata"
 JOUR_DEFAUT = "JOHV"       # jour ouvré hors vacances scolaires (nomenclature IDFM)
 HEURES_SERVICE = range(6, 24)  # 6 h – 23 h : heures retenues pour la moyenne du profil
 
-# fichier, ce qu'il apporte, producteur, licence (affichés sur l'écran « Sources » et dans le README)
+# fichier, ce qu'il apporte, producteur, licence (fiche officielle de chaque jeu), lien de la licence
+# (affichés sur l'écran « Sources » et dans le README)
+LICENCE_SNCF = "https://data.sncf.com/pages/licence"
+LICENCE_OUVERTE = "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+LICENCE_MOBILITE = "https://cloud.fabmob.io/s/eYWWJBdM3fQiFNm"
+ODBL = "https://opendatacommons.org/licenses/odbl/"
 SOURCES = [
-    ("frequentation.json", "Fréquentation annuelle des gares", "SNCF Gares & Connexions", "Licence Ouverte"),
-    ("profils_horaires.json", "Profils horaires de validation par jour type", "Île-de-France Mobilités", "ODbL"),
-    ("lignes.json", "Lignes RER et métro, tracés et temps de trajet (GTFS)", "Île-de-France Mobilités", "ODbL"),
-    ("accessibilite.json", "Ascenseurs, escaliers mécaniques, accessibilité", "SNCF Gares & Connexions, IDFM",
-     "Licence Ouverte, ODbL"),
-    ("../osm/quais.json", "Nombre et disposition des quais", "contributeurs OpenStreetMap", "ODbL"),
-    ("../osm/distances.json", "Positions, distances à pied, Seine", "contributeurs OpenStreetMap", "ODbL"),
+    ("frequentation.json", "Fréquentation annuelle des gares", "SNCF Gares & Connexions", "ODbL", LICENCE_SNCF),
+    ("profils_horaires.json", "Profils horaires de validation par jour type", "Île-de-France Mobilités",
+     "Licence Ouverte 2.0", LICENCE_OUVERTE),
+    ("lignes.json", "Lignes RER et métro, tracés et temps de trajet (GTFS)", "Île-de-France Mobilités",
+     "Licence Mobilité", LICENCE_MOBILITE),
+    ("accessibilite.json", "Ascenseurs, escaliers mécaniques, accessibilité",
+     "SNCF Gares & Connexions (ODbL) · Île-de-France Mobilités (Licence Ouverte 2.0)", "ODbL, Licence Ouverte 2.0",
+     LICENCE_SNCF),
+    ("../osm/quais.json", "Nombre et disposition des quais", "contributeurs OpenStreetMap", "ODbL", ODBL),
+    ("../osm/distances.json", "Positions, distances à pied, Seine", "contributeurs OpenStreetMap", "ODbL", ODBL),
 ]
 
 
@@ -48,8 +56,12 @@ def charger(nom: str, dossier: Path | None = None) -> dict | None:
 def sources(dossier: Path | None = None) -> list[dict]:
     """Liste des sources avec, pour chacune, si le fichier est présent (écran « Sources »)."""
     base = dossier or DOSSIER
-    return [{"fichier": f, "contenu": c, "producteur": p, "licence": lic, "present": (base / f).exists()}
-            for f, c, p, lic in SOURCES]
+    res = []
+    for f, c, p, lic, url in SOURCES:
+        d = None if f.startswith("../") else charger(f, base)
+        res.append({"fichier": f, "contenu": c, "producteur": p, "licence": lic, "lien": url,
+                    "present": (base / f).exists(), "manquantes": list((d or {}).get("manquantes", []))})
+    return res
 
 
 # --- fréquentation --------------------------------------------------------------------------
