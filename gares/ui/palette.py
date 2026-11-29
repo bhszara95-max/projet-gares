@@ -21,7 +21,7 @@ ROLES = [
     (style.PMR, "Violet · accessible", "praticable en fauteuil roulant (PMR)", "itinéraire PMR, évacuation accessible, ascenseurs"),
     ("bas", "Vert · fluide, sûr", "tout va bien / on peut sortir par là", "occupation < 40 %, sortie libre, flèches d'évacuation"),
     ("moyen", "Ambre · attention", "ça se remplit", "occupation de 40 à 80 %"),
-    ("haut", "Rouge · danger", "saturé, bloqué, dangereux", "occupation ≥ 80 %, feu, zone bloquée, voyageurs bloqués, alarme"),
+    ("haut", "Rouge · danger", "saturé, bloqué, dangereux", "occupation ≥ 80 % (Flux) ; Incendie : feu et zone bloquée seulement"),
     ("fumee", "Gris · fumée", "la fumée", "fumée, zone enfumée"),
     ("couloir", "Encre · structure", "le plan, sans état", "couloirs, zones (hors Flux), pastilles de ligne, pictos"),
     ("seine", "Décor", "aucun sens", "Seine, arrondissements"),

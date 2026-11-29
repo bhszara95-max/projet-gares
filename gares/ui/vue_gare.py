@@ -242,9 +242,9 @@ class VueGare:
         piege = self.sc.sim.bloques.get(v, 0)
         if piege > 0.5 and self.sc.sim.evacuation:
             if forme == "pilule":
-                R.rect_arrondi(surf, None, zone.inflate(18, 18), 28, 2, th.haut)
+                R.rect_arrondi(surf, None, zone.inflate(18, 18), 28, 2, th.texte)  # voyageurs bloqués : encre
             else:
-                R.cercle(surf, th.haut, p, max(w, h) * .7 + 12 + 3 * math.sin(self.t * 8), 2)
+                R.cercle(surf, th.texte, p, max(w, h) * .7 + 12 + 3 * math.sin(self.t * 8), 2)
         if self.survol == v or self.app.selection == v:
             if forme == "pilule":
                 R.rect_arrondi(surf, None, zone.inflate(10, 10), 24, 2, th.texte)

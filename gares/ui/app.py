@@ -505,7 +505,7 @@ class App:
             for k, (lab, v) in enumerate(lignes):
                 yy = y + k * 34
                 R.texte(surf, lab, (x, yy + 4), 13, th.texte_doux)
-                R.texte(surf, v, (x + w, yy), 20, th.haut if lab == "Bloqués" and piege > .5 else th.texte,
+                R.texte(surf, v, (x + w, yy), 20, th.texte,  # pendant l'incendie, rouge = feu ou zone bloquée seulement
                         style.CHIFFRES_GRAS, "topright")
             if not sim.incendie:  # avant le feu : une seule phrase, au centre du plan
                 self._phrase_centrale(surf, "Cliquez un endroit pour déclencher un feu")
@@ -536,7 +536,7 @@ class App:
             nom = sim.g.noeuds[ou].nom if ou in sim.g.noeuds else ou
             texte = f"{C.nombre(n_bloques)} {C.voyageurs(n_bloques)} {'bloqué' if n_bloques == 1 else 'bloqués'}, surtout : {nom}"
             for k, ligne in enumerate(couper(texte, 40)):  # en entier, sur plusieurs lignes
-                R.texte(surf, ligne, (x, y + 72 + 17 * k), 12, th.haut, style.TEXTE)
+                R.texte(surf, ligne, (x, y + 72 + 17 * k), 12, th.texte, style.TITRE)
         else:
             R.texte(surf, "Aucun voyageur bloqué.", (x, y + 72), 12, th.texte_doux)
 
@@ -607,7 +607,7 @@ class App:
         n = len(sc.series)
         for t, lab in sc.evenements:
             ex = zone.x + zone.w * (t - sc.historique[0]["t"]) / max(1, n - 1)
-            coul = th.feu if lab == "feu" else th.haut
+            coul = th.feu if lab == "feu" else th.texte  # ALARME en encre : le rouge reste au feu
             pygame.draw.line(surf, coul, (ex, zone.y - 7), (ex, zone.bottom + 5), 2)
             # FEU à gauche de son repère, ALARME à droite : les deux libellés ne se chevauchent jamais
             R.texte(surf, lab.upper(), (ex - 4, zone.y - 9) if lab == "feu" else (ex + 4, zone.y - 9), 9, coul,

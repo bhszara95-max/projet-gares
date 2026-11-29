@@ -71,7 +71,7 @@ Un chiffre n'est jamais affiché seul. Il porte une unité (« 4 257 voyageurs �
 | **Violet** (`style.PMR`) | accessible en fauteuil roulant | itinéraire PMR, évacuation accessible, ascenseurs (phase 3) | pastilles métro |
 | **Vert** (`bas`) | fluide, sûr | occupation < 40 %, sortie libre, flèches d'évacuation | pastille Bus 91 |
 | **Ambre** (`moyen`) | attention | occupation de 40 à 80 % | le feu |
-| **Rouge** (`haut`) | danger | occupation ≥ 80 %, feu, zone bloquée, voyageurs bloqués, alarme | — |
+| **Rouge** (`haut`) | danger | occupation ≥ 80 % (page Flux) ; **sur la page Incendie, uniquement le feu et les zones bloquées** (l'occupation n'y est pas affichée ; voyageurs bloqués, chiffre « Bloqués » et repère ALARME sont en encre) | — |
 | **Gris** (`fumee`) | fumée | fumée, zone enfumée | — |
 | **Encre** (`couloir`, `texte`) | structure, sans état | plan, couloirs, pastilles de ligne (M4, RER D, Bus 91), pictos des sources, survol | — |
 | Décor (`seine`, `arrondissement`) | aucun sens | Seine, arrondissements | — |
