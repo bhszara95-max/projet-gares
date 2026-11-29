@@ -33,3 +33,6 @@ desktop.ini
 
 # Documents de référence (sujet de l'école, nos notes, notre carte) : gardés en local, non publiés
 docs/ref/
+
+# fichiers open data téléchargés à la main (lus par scripts/extraire_opendata.py)
+data_brut/

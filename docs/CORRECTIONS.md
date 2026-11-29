@@ -59,3 +59,29 @@ Source : `scripts/extraire_osm.py` → `gares/data/osm/`, puis `scripts/generer_
 - Le **contour des arrondissements** sur la carte : on garde le contour actuel (`gares/data/carte/`). Le contour OSM n'est plus téléchargé, puisque l'appli ne s'en servait pas (6,8 Mo en moins pour la version web).
 - Les **graphes internes** des gares : inchangés.
 - Sur la carte, les pictos des sources restent placés en couronne autour de leur gare, pour la lisibilité : ils ne sont pas à leur position GPS.
+
+## Données ouvertes SNCF / IDFM (phase 1, novembre 2026)
+
+Script : `scripts/extraire_opendata.py`. Il lit des fichiers téléchargés à la main dans `data_brut/` (non versionné) et écrit `gares/data/opendata/`. Chaque partie est facultative : sans son fichier, rien ne change (repli).
+
+| Donnée | Effet quand le fichier est présent | Repli |
+|---|---|---|
+| `frequentation.json` (SNCF) | `frequentation_journaliere` = voyageurs annuels / 365. Les `flux_generation` de chaque gare sont multipliés par un même facteur, pour que le débit total de la gare soit proportionnel à sa fréquentation réelle. Le débit total des 5 gares ne change pas. Champ `origine_valeur` = « SNCF (calibré) ». | Valeurs du groupe, `origine_frequentation` = « groupe » |
+| `profils_horaires.json` (IDFM) | Le débit d'entrée est multiplié par profil[h] / moyenne du profil sur 6 h – 23 h (heure simulée : `config.HEURE_DEFAUT`). | Facteur 1 : comportement d'origine |
+| `lignes.json` (GTFS IDFM) | Les liaisons métro / RER de `INTER_GARES` sont remplacées par celles du GTFS (temps médian réel, longueur du tracé). La carte suit les vrais tracés. La marche Nord–Est et le Bus 91 restent ceux du modèle. Capacités par mode : RER 800, métro 500 pers/min. PMR : RER et Métro 14 seulement. | `INTER_GARES` actuelles, courbes stylisées |
+| `accessibilite.json` (SNCF, IDFM) | Ascenseurs et escaliers mécaniques réels par gare (utilisés en phase 3). | Modèle actuel ; la gare est notée « manquant » |
+| `osm/quais.json` (OSM, `extraire_osm.py --quais`) | Nombre et disposition des quais (utilisés en phase 2). | Quais du modèle |
+
+Seuls les noms exacts de nos 5 gares sont retenus (`GARES` dans le script) : par exemple, « Haussmann Saint-Lazare » (RER E) n'est pas additionnée à Saint-Lazare. Un arrêt GTFS métro / RER à moins de 500 m d'une gare lui est rattaché (gare la plus proche) : Magenta (RER E) compte donc pour Nord ou Est.
+
+### Quais OSM (extraits le 29/11/2026)
+
+Les morceaux d'un même quai (« 27 » et « Voie 27 », un quai coupé en deux) sont regroupés. Les petits morceaux sans numéro de voie (moins de 300 m²) sont écartés.
+
+| Gare | Quais en surface | Souterrains | Voies (OSM) |
+|---|---|---|---|
+| Nord | 18 | 6 | 1 à 36 (22–29 non numérotés dans OSM) |
+| Est | 13 | 1 | 5 à 30 |
+| Saint-Lazare | 16 | 2 | 1 à 27 |
+| Lyon | 16 | 2 | 5 à 23 (hall 1) et A à N (hall 2) |
+| Montparnasse | 15 | 0 | 1 à 28 |

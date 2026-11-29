@@ -76,6 +76,12 @@ On peut les désactiver avec `echanges=False, deux_passes=False`.
 - **Macro** : 80 % des voyageurs générés par une source vont vers leur gare, 20 % vers les autres gares.
 - 2 % des voyageurs sont des personnes à mobilité réduite (PMR), routées avec le critère PMR.
 
+### Données réelles (calibrage, phase 1)
+
+- **Profil horaire** : le débit d'entrée d'une gare à l'heure h vaut `flux_generation × affluence × profil[h] / moyenne(profil[6 h…23 h])`, où `profil` est la part des validations IDFM de l'heure (jour ouvré hors vacances, `JOHV`), ramenée à 1 pour l'heure la plus chargée. La moyenne sur la journée de service reste donc égale aux débits du modèle : l'heure de pointe les dépasse, le creux les réduit. Sans données, le facteur vaut 1. Côté macro-graphe, `ReglesMacro(facteurs_gare=…)` applique le facteur de chaque gare à ses propres sources (O(S·G) par pas).
+- **Fréquentation** : les débits des 4 sources d'une gare sont multipliés par un même facteur k_g = (D · F_g / ΣF) / D_g, où D est le débit total des 5 gares, F_g la fréquentation SNCF annuelle et D_g le débit actuel de la gare. La répartition entre sources et le débit total sont conservés : seul le **poids relatif** des gares change. On n'utilise pas les valeurs absolues, car nos graphes internes (quelques milliers de places) ne représentent pas toute la gare réelle.
+- **Liaisons entre gares** : temps = médiane, sur toutes les courses du GTFS (30 jours), de (arrivée en B − départ de A) entre deux gares consécutives de la course. Tracé = plus court chemin (Dijkstra codé à la main) sur les polylignes de la ligne, simplifié par Douglas-Peucker (tolérance 15 m).
+
 ## 3. Incendie — `gares/core/fumee.py`
 
 **Diffusion** : on utilise la règle du sujet, f_v(t+1) = min(100, f_v + α Σ (f_u − f_v)⁺ + s_v), avec une mise à jour synchrone.
@@ -113,6 +119,8 @@ Les données sont fictives (`gares/data/proprietaires.json`). Tous les algorithm
    - Sa source est le bloc {Nord, Saint-Lazare, Lyon}. Son puits est {Est}, contrôlé sans rien contrôler. Montparnasse est isolée : Capital Maine la contrôle, mais ne détient rien d'autre.
 
 ## Limites
+
+- **Données ouvertes** : la fréquentation SNCF compte les voyageurs annuels de toute la gare (RER compris), alors que notre graphe interne n'en représente qu'une partie : on l'utilise pour les proportions entre gares, pas en valeur absolue. Les profils IDFM portent sur les validations (entrées), pas sur les sorties ni les correspondances internes.
 
 - Les flux de voyageurs sont des estimations du groupe, et les plans intérieurs sont simplifiés.
 - **Données OpenStreetMap** (`scripts/extraire_osm.py`, détail dans `docs/CORRECTIONS.md`). Les positions des gares et des sources, les longueurs source → gare, la marche Nord ↔ Est (0,65 km) et le tracé de la Seine viennent d'OSM. Ces données ont leurs propres limites :

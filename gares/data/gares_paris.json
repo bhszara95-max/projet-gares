@@ -260,6 +260,7 @@
       "origine_geo": "OpenStreetMap",
       "frequentation_journaliere": 500000,
       "capacite_max": 4520,
+      "origine_frequentation": "groupe",
       "fichier_graphe_interne": "gare_nord_interne.json"
     },
     {
@@ -271,6 +272,7 @@
       "origine_geo": "OpenStreetMap",
       "frequentation_journaliere": 350000,
       "capacite_max": 2765,
+      "origine_frequentation": "groupe",
       "fichier_graphe_interne": "gare_est_interne.json"
     },
     {
@@ -282,6 +284,7 @@
       "origine_geo": "OpenStreetMap",
       "frequentation_journaliere": 450000,
       "capacite_max": 4780,
+      "origine_frequentation": "groupe",
       "fichier_graphe_interne": "gare_st_lazare_interne.json"
     },
     {
@@ -293,6 +296,7 @@
       "origine_geo": "OpenStreetMap",
       "frequentation_journaliere": 400000,
       "capacite_max": 4360,
+      "origine_frequentation": "groupe",
       "fichier_graphe_interne": "gare_lyon_interne.json"
     },
     {
@@ -304,6 +308,7 @@
       "origine_geo": "OpenStreetMap",
       "frequentation_journaliere": 300000,
       "capacite_max": 3400,
+      "origine_frequentation": "groupe",
       "fichier_graphe_interne": "gare_montparnasse_interne.json"
     }
   ],

@@ -10,7 +10,8 @@ téléchargés : la carte garde le contour de gares/data/carte/.)
 
 Résultat dans gares/data/osm/ :
   gares.geojson, sources.geojson, seine.geojson, seine_carte.json, distances.json
-Option : --seine-seule  recalcule seine_carte.json depuis seine.geojson, sans internet.
+Options : --seine-seule  recalcule seine_carte.json depuis seine.geojson, sans internet ;
+          --quais        télécharge seulement les quais (railway=platform) -> quais.json.
 L'application ne fait jamais d'appel réseau : elle relit seulement ces fichiers.
 
 Dépendances (uniquement pour ce script) : pip install osmnx geopandas shapely   (osmnx >= 2.0)
@@ -19,6 +20,7 @@ Données © contributeurs OpenStreetMap, licence ODbL.
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 
@@ -259,6 +261,108 @@ def seine_pour_carte(seine: gpd.GeoDataFrame, tolerance_m: float = 12, ile_min_m
             "seine": wgs(axe), "iles": [wgs(i) for i in sorted(iles, key=lambda i: -i.area)]}
 
 
+def _tag(row, *cles) -> str:
+    """Première valeur non vide parmi ces colonnes OSM (texte), sinon ''."""
+    for c in cles:
+        v = row.get(c) if hasattr(row, "get") else None
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return ""
+
+
+def _niveau(row) -> float:
+    """Niveau OSM (layer / level) : négatif = quai souterrain (RER, métro)."""
+    for c in ("level", "layer"):
+        v = _tag(row, c).split(";")[0]
+        try:
+            return float(v)
+        except ValueError:
+            continue
+    return 0.0
+
+
+def quais_gare(gid: str, lat: float, lon: float) -> dict:
+    """Quais ferroviaires d'une gare (railway=platform / public_transport=platform), en Lambert-93.
+
+    On garde les quais de train (pas métro, tram ni bus) qui touchent l'emprise de la gare (+ 60 m),
+    ou à défaut à moins de 350 m. Un quai cartographié à la fois en surface et en trait n'est compté
+    qu'une fois (on garde la surface). Pour chacun : référence (voies), longueur, largeur, orientation
+    (degrés, 0 = est, sens trigonométrique), centre relatif à la gare (m, x vers l'est, y vers le nord)."""
+    f = _features((lat, lon), {"railway": "platform", "public_transport": "platform"}, 500)
+    if f.empty:
+        return {"nombre": 0, "souterrains": 0, "quais": [], "remarque": "aucun quai dans OSM"}
+    f = f[f.geometry.type.isin(["LineString", "Polygon", "MultiPolygon"])]
+    for col, val in (("subway", "yes"), ("tram", "yes"), ("bus", "yes"), ("highway", "bus_stop")):
+        if col in f.columns:
+            f = f[f[col].astype(str) != val]
+    if "train" in f.columns and "railway" in f.columns:  # public_transport=platform sans train=yes ni railway
+        f = f[(f["train"].astype(str) == "yes") | (f["railway"].astype(str) == "platform")]
+    f = f.to_crs(LAMBERT)
+    centre = gpd.GeoSeries([Point(lon, lat)], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
+    emprise = emprise_gare(lat, lon)
+    zone = emprise.buffer(60) if emprise is not None else centre.buffer(350)
+    f = f[f.intersects(zone)]
+    surfaces = [g for g in f.geometry if g.geom_type != "LineString"]
+    # 1. on écarte les traits qui doublent une surface ; 2. on regroupe les morceaux d'un même quai
+    #    (mêmes voies : « 27 » = « Voie 27 », « 25;26 » = « Voie 25 et 26 ») en une seule forme
+    groupes: dict = {}
+    for (_, row), geom in zip(f.iterrows(), f.geometry):
+        if geom.geom_type == "LineString" and any(geom.buffer(3).intersection(s).area > .5 * geom.buffer(3).area
+                                                  for s in surfaces):
+            continue
+        forme = geom.buffer(3) if geom.geom_type == "LineString" else geom
+        voies = frozenset(re.findall(r"(?<!\w)(\d+|[A-Z])(?!\w)", _tag(row, "ref", "local_ref", "name")))
+        cle = (voies, _niveau(row) < 0) if voies else (row.name, _niveau(row) < 0)
+        if cle in groupes:
+            groupes[cle] = (groupes[cle][0], groupes[cle][1].union(forme))
+        else:
+            groupes[cle] = (row, forme)
+    quais = []
+    for (voies, _), (row, rect) in groupes.items():
+        if not isinstance(voies, frozenset) and rect.area < 300:
+            continue  # petit morceau sans numéro de voie : fragment (escalier, bout de quai)
+        mrr = rect.minimum_rotated_rectangle
+        xs, ys = mrr.exterior.coords.xy
+        cotes = [((xs[i + 1] - xs[i]), (ys[i + 1] - ys[i])) for i in range(2)]
+        l0, l1 = (np.hypot(*c) for c in cotes)
+        long_c = cotes[0] if l0 >= l1 else cotes[1]
+        angle = float(np.degrees(np.arctan2(long_c[1], long_c[0]))) % 180
+        c = rect.centroid
+        ref = ";".join(sorted(voies, key=lambda v: (len(v), v))) if isinstance(voies, frozenset) else ""
+        quais.append({"ref": ref, "longueur_m": round(max(l0, l1)),
+                      "largeur_m": round(min(l0, l1), 1), "angle": round(angle, 1),
+                      "x_m": round(c.x - centre.x), "y_m": round(c.y - centre.y),
+                      "souterrain": _niveau(row) < 0, "osm_id": f"{row.name[0]}/{row.name[1]}"
+                      if isinstance(row.name, tuple) else str(row.name)})
+    surface = [q for q in quais if not q["souterrain"]]
+    # ordre de lecture : perpendiculairement à l'orientation dominante des quais
+    if surface:
+        ang = np.radians(np.median([q["angle"] for q in surface]))
+        surface.sort(key=lambda q: -q["x_m"] * np.sin(ang) + q["y_m"] * np.cos(ang))
+    return {"nombre": len(surface), "souterrains": len(quais) - len(surface),
+            "quais": surface + [q for q in quais if q["souterrain"]]}
+
+
+def ecrire_quais() -> None:
+    """--quais : télécharge seulement les quais (railway=platform) et écrit gares/data/osm/quais.json.
+    Positions des gares lues dans distances.json (sinon positions approximatives de GARES)."""
+    try:
+        pos = {g: (v["lat"], v["lon"]) for g, v in
+               json.loads((SORTIE / "distances.json").read_text("utf-8"))["gares"].items()}
+    except (OSError, ValueError, KeyError):
+        pos = {g: approx for g, (_, approx) in GARES.items()}
+    res = {}
+    for gid, (lat, lon) in pos.items():
+        print(f"{gid} : quais…", flush=True)
+        res[gid] = quais_gare(gid, lat, lon)
+        print(f"  {res[gid]['nombre']} quais en surface, {res[gid]['souterrains']} souterrains")
+    (SORTIE / "quais.json").write_text(json.dumps(
+        {"gares": res, "source": "OpenStreetMap (railway=platform)", "licence": "© contributeurs OpenStreetMap, ODbL",
+         "unites": "m ; x vers l'est, y vers le nord, depuis la position de la gare ; angle en degrés"},
+        ensure_ascii=False, indent=1), "utf-8")
+    print("écrit :", SORTIE / "quais.json")
+
+
 def ecrire_seine_carte() -> None:
     """(Re)génère seine_carte.json à partir de seine.geojson déjà téléchargé : aucun appel réseau."""
     carte = seine_pour_carte(gpd.read_file(SORTIE / "seine.geojson"))
@@ -340,5 +444,7 @@ if __name__ == "__main__":
     import sys
     if "--seine-seule" in sys.argv:   # sans internet : recalcule seulement le tracé pour la carte
         ecrire_seine_carte()
+    elif "--quais" in sys.argv:       # avec internet : seulement les quais (railway=platform)
+        ecrire_quais()
     else:
         main()

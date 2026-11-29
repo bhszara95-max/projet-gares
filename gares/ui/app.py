@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pygame
 
-from .. import config, style
+from .. import config, opendata, style
 from ..core.chemins import longueur_chemin
 from ..core.fumee import ParametresIncendie
 from . import rendu as R
@@ -80,9 +80,11 @@ class App:
         self.theme_idx, self.daltonien = 1, False
         self.critere, self.connaissance, self.affluence = config.CRITERE_DEFAUT, "globale", config.AFFLUENCE
         self.lecture, self.pas_par_seconde = True, config.PAS_PAR_SECONDE
+        self.heure, self.jour = config.HEURE_DEFAUT, config.JOUR_DEFAUT  # profils horaires réels (IDFM)
         self.params_feu = ParametresIncendie(config.ALPHA, config.THETA1, config.THETA2, config.DELTA, config.SOURCE_FEU)
         self.page, self.gare_active = "accueil", None
         self.macro = scenario_macro(self)
+        self.macro.sim.regles.facteurs_gare = self.facteurs_horaires()  # (self.macro n'existait pas encore)
         self.sc_flux: dict = {}
         self.sc_feu: dict = {}
         self.carte = VueCarte(self)
@@ -91,6 +93,7 @@ class App:
         self.vgare = VueGare(self)
         self.selection = None
         self.avance_ouvert = False          # section « Réglages avancés » repliée par défaut
+        self.sources_ouvert = False         # écran « Sources » (données et licences)
         self.titres_avances: list[tuple[int, str]] = []
         self.accu, self.en_cours, self.glisse_timeline = 0.0, True, False
         self.transition = None
@@ -170,6 +173,7 @@ class App:
         bx = self.W - 116
         # mode daltonien retiré de l'interface pour l'instant (palette gardée dans style.DALTONIEN)
         self.widgets = [
+            Bouton(pygame.Rect(bx - 240, 12, 90, 34), "Sources", lambda: setattr(self, "sources_ouvert", True)),
             Bouton(pygame.Rect(bx - 140, 12, 130, 34), "Plein écran", self.basculer_plein_ecran,
                    actif=lambda: self.plein_ecran),
             Bouton(pygame.Rect(bx, 12, 100, 34), "Jour" if self.theme.sombre else "Nuit", self._basculer_theme),
@@ -291,10 +295,22 @@ class App:
             sc.sim.declencher_evacuation()
             sc.evenements.append((sc.sim.t, "alarme"))
 
+    def facteur_gare(self, gid: str) -> float:
+        """Multiplicateur des entrées d'une gare : affluence × profil horaire réel à l'heure simulée (1 sans données)."""
+        return self.affluence * opendata.facteur_horaire(gid, self.heure, self.jour)
+
+    def facteurs_horaires(self) -> dict[str, float]:
+        """Profil horaire de chaque gare à l'heure simulée (macro-graphe ; l'affluence s'applique à part)."""
+        return {v: opendata.facteur_horaire(v, self.heure, self.jour)
+                for v, n in self.macro.g.noeuds.items() if n.type == "gare"} if hasattr(self, "macro") else {}
+
     def appliquer(self) -> None:
+        self.macro.sim.regles.facteur = self.affluence
+        self.macro.sim.regles.facteurs_gare = self.facteurs_horaires()
+        for gid, sc in [*self.sc_flux.items(), *self.sc_feu.items()]:
+            sc.sim.regles.facteur = self.facteur_gare(gid)
         for sc in [self.macro, *self.sc_flux.values(), *self.sc_feu.values()]:
             sc.sim.critere, sc.sim.connaissance = self.critere, self.connaissance
-            sc.sim.regles.facteur = self.affluence
             if sc.sim.incendie:
                 sc.sim.incendie.p = self.params_feu
 
@@ -682,6 +698,35 @@ class App:
             r.midbottom = (self.W // 2, H - 24)
             R.rect_arrondi(surf, self.theme.texte, r, 20)
             R.texte(surf, s, r.center, 13, self.theme.fond, ancre="center", alpha=int(255 * min(1, t * 2)))
+        if self.sources_ouvert:
+            self._dessiner_sources(surf)
+
+    def _dessiner_sources(self, surf) -> None:
+        """Écran « Sources » : d'où viennent les données, sous quelle licence, présentes ou non (repli)."""
+        th = self.theme
+        voile = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
+        voile.fill((*th.fond[:3], 215))
+        surf.blit(voile, (0, 0))
+        lignes = opendata.sources()
+        r = pygame.Rect(0, 0, 860, 150 + 58 * len(lignes))
+        r.center = (self.W // 2, H // 2)
+        fond = th.panneau if th.sombre else (255, 255, 255)
+        R.rect_arrondi(surf, fond, r, 16, 1 if th.sombre else 2, th.panneau_bord if th.sombre else th.texte)
+        R.texte(surf, "Sources des données", (r.x + 32, r.y + 26), style.T_TITRE, th.texte, style.TITRE)
+        R.texte(surf, "Tout est lu dans des fichiers du projet : l'application ne se connecte jamais à internet.",
+                (r.x + 32, r.y + 66), style.T_PETIT + 1, th.texte_doux)
+        y = r.y + 104
+        for src in lignes:
+            ok = src["present"]
+            R.texte(surf, src["contenu"], (r.x + 32, y), style.T_TEXTE, th.texte, style.TITRE)
+            R.texte(surf, f"{src['producteur']} · {src['licence']}", (r.x + 32, y + 22), style.T_PETIT, th.texte_doux)
+            etat = "présent" if ok else "absent : modèle actuel gardé"
+            R.texte(surf, etat, (r.right - 32, y + 10), style.T_PETIT, th.bas if ok else th.texte_doux,
+                    style.CHIFFRES_GRAS if ok else style.CHIFFRES, "topright")
+            y += 58
+        R.texte(surf, "Licence Ouverte : etalab.gouv.fr/licence-ouverte · ODbL : opendatacommons.org/licenses/odbl "
+                      "· Polices : SIL Open Font License", (r.x + 32, r.bottom - 34), style.T_MINI + 1, th.texte_doux)
+        R.texte(surf, "clic ou Échap pour fermer", (r.right - 32, r.y + 30), style.T_PETIT, th.texte_doux, ancre="topright")
 
     def _infobulle(self, surf, lignes) -> None:
         th = self.theme
@@ -702,6 +747,12 @@ class App:
     def evenement(self, e) -> None:
         if e.type == pygame.QUIT:
             self.en_cours = False
+            return
+        if self.sources_ouvert:  # écran « Sources » au premier plan : un clic ou Échap le ferme
+            if (e.type == pygame.MOUSEBUTTONDOWN and e.button == 1) or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
+                self.sources_ouvert = False
+            if e.type == pygame.MOUSEMOTION:
+                self.souris = e.pos
             return
         if e.type == pygame.MOUSEMOTION:
             self.souris = e.pos

@@ -6,7 +6,7 @@ import math
 
 import pygame
 
-from .. import style
+from .. import opendata, style
 from ..core import chemins
 from ..core.graphe import DATA
 from . import rendu as R
@@ -98,7 +98,13 @@ class VueCarte:
         self.geo: list[list[tuple[float, float]]] = []
         for i, a in enumerate(g.aretes):
             p0, p2 = self.pos[a.source], self.pos[a.cible]
+            reel = None
             if g.noeuds[a.source].type == "gare" and g.noeuds[a.cible].type == "gare":
+                reel = opendata.trace(a.extra.get("ligne", ""), a.source, a.cible)  # tracé GTFS IDFM, s'il existe
+            if reel:
+                pts = [self.proj(x, y) for x, y in reel]
+                pts[0], pts[-1] = p0, p2  # raccordé exactement aux pictos des gares
+            elif g.noeuds[a.source].type == "gare" and g.noeuds[a.cible].type == "gare":
                 dx, dy = p2[0] - p0[0], p2[1] - p0[1]
                 L = math.hypot(dx, dy)
                 signe = 1 if (i % 2) else -1

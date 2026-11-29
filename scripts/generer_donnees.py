@@ -21,6 +21,10 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "gares" / "data"
 OSM = DATA / "osm" / "distances.json"
+OPENDATA = DATA / "opendata"   # produit par scripts/extraire_opendata.py (facultatif)
+# liaisons GTFS : capacité (pers/min) par mode ; lignes de métro accessibles en fauteuil (les RER le sont)
+CAPACITE_MODE = {"RER": 800, "Métro": 500}
+METRO_PMR = {"Métro 14"}
 
 # ---------------------------------------------------------------------------
 # Constantes de modélisation (justifiées dans docs/NOTE_RENDU_INTERMEDIAIRE.md)
@@ -290,28 +294,79 @@ def charger_osm(chemin: Path = OSM) -> dict | None:
         return None
 
 
+def charger_opendata(dossier: Path = OPENDATA) -> dict:
+    """Données ouvertes utiles au générateur : {"frequentation": {...} | None, "lignes": [...]}.
+    Fichiers absents ou illisibles -> None / [] (repli : valeurs du groupe et INTER_GARES)."""
+    def lire(nom):
+        try:
+            return json.loads((dossier / nom).read_text("utf-8"))
+        except (OSError, ValueError):
+            return None
+    f = lire("frequentation.json")
+    l = lire("lignes.json")
+    freq = (f or {}).get("gares") or None
+    if freq and set(freq) != {g[0] for g in GARES}:
+        freq = None  # calibrage seulement si les 5 gares sont présentes (sinon poids faussés)
+    return {"frequentation": freq, "lignes": (l or {}).get("liaisons", [])}
+
+
+def calibrer_flux(flux_par_gare: dict[str, dict[str, float]], voyageurs_an: dict[str, float]) -> dict[str, float]:
+    """Facteur multiplicatif par gare pour que le débit total de chaque gare soit proportionnel à sa
+    fréquentation réelle, en gardant le débit total des 5 gares inchangé. O(G)."""
+    tot_flux = sum(sum(v.values()) for v in flux_par_gare.values())
+    tot_voy = sum(voyageurs_an.values())
+    return {g: (tot_flux * voyageurs_an[g] / tot_voy) / sum(v.values()) for g, v in flux_par_gare.items()}
+
+
+def liaisons_inter_gares(lignes: list[dict]) -> list[tuple]:
+    """INTER_GARES, où les liaisons métro / RER sont remplacées par celles du GTFS IDFM si elles existent
+    (temps médian réel, longueur du tracé). Marche et bus restent ceux du modèle."""
+    if not lignes:
+        return list(INTER_GARES)
+    res = [x for x in INTER_GARES if x[6] not in ("metro", "RER")]
+    for l in lignes:
+        a, b = l["gares"]
+        mode = l["mode"]
+        pmr = mode == "RER" or l["ligne"] in METRO_PMR
+        res.append((a, b, l["km"], l["minutes"], CAPACITE_MODE.get(mode, 500), pmr,
+                    "RER" if mode == "RER" else "metro", l["ligne"]))
+    return res
+
+
 def minutes_a_pied(longueur_km: float) -> float:
     """Temps de marche (min) à VITESSE_MARCHE m/s."""
     return round(longueur_km * 1000 / VITESSE_MARCHE / 60, 1)
 
 
-def construire_macro(capacites: dict, osm: dict | None = None) -> dict:
+def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | None = None) -> dict:
     """Macro-graphe. Avec `osm` : positions, longueurs source -> gare et marche entre gares venant d'OSM.
-    Chaque gare, source et connexion porte `origine_geo` = "OpenStreetMap" ou "estimee"."""
+    Chaque gare, source et connexion porte `origine_geo` = "OpenStreetMap" ou "estimee".
+    Avec `opendata` (charger_opendata) : débits calibrés sur la fréquentation SNCF réelle, liaisons
+    métro / RER du GTFS IDFM. Sans : valeurs du groupe (repli)."""
     osm_gares = (osm or {}).get("gares", {})
     osm_paires = (osm or {}).get("paires_marche_km", {})
+    freq_reelle = (opendata or {}).get("frequentation")
+    calibrage = {}
+    if freq_reelle:
+        calibrage = calibrer_flux({gid: {t: FLUX[suf][t][0] for t in FLUX[suf]} for gid, *_, suf in GARES},
+                                  {g: v["voyageurs_an"] for g, v in freq_reelle.items()})
     sources, connexions, gares = [], [], []
     for gid, nom, lat, lon, freq, suf in GARES:
+        if freq_reelle:
+            freq = round(freq_reelle[gid]["voyageurs_an"] / 365)
         og = osm_gares.get(gid)
         if og:
             lat, lon = round(og["lat"], 5), round(og["lon"], 5)
         gares.append({"id": gid, "nom": nom, "type": "macro_noeud", "lat": lat, "lon": lon,
                       "origine_geo": "OpenStreetMap" if og else "estimee",
                       "frequentation_journaliere": freq, "capacite_max": capacites[gid],
+                      "origine_frequentation": "SNCF (annuelle / 365)" if freq_reelle else "groupe",
                       "fichier_graphe_interne": f"{gid.lower()}_interne.json"})
         for typ in ("parking", "quartier", "gare_RER", "gare_routiere"):
             sid = f"{PREFIXE_ID[typ]}_{suf}"
             flux, origine = FLUX[suf][typ]
+            if calibrage:  # même répartition entre sources, total de la gare ∝ fréquentation réelle
+                flux, origine = round(flux * calibrage[gid], 1), "SNCF (calibré)"
             lg, pmr, transport = ACCES[typ]
             if typ == "gare_RER":
                 pmr = PMR_RER.get(suf, False)
@@ -333,8 +388,9 @@ def construire_macro(capacites: dict, osm: dict | None = None) -> dict:
                                "accessibilite_pmr": pmr, "type_transport": transport,
                                "origine_geo": "OpenStreetMap" if so else "estimee",
                                "sens": "bidirectionnel", "statut": "libre"})
-    for a, b, lg, t, cap, pmr, transport, ligne in INTER_GARES:
-        origine_geo = "estimee"
+    gtfs = bool((opendata or {}).get("lignes"))
+    for a, b, lg, t, cap, pmr, transport, ligne in liaisons_inter_gares((opendata or {}).get("lignes", [])):
+        origine_geo = "IDFM GTFS" if gtfs and transport in ("metro", "RER") else "estimee"
         if transport == "marche" and osm_paires.get(f"{a}|{b}"):   # métro / RER / bus : valeurs gardées
             lg, origine_geo = osm_paires[f"{a}|{b}"], "OpenStreetMap"
             t = minutes_a_pied(lg)
@@ -382,7 +438,9 @@ def main() -> None:
         (DATA / f"{gid.lower()}_interne.json").write_text(json.dumps(g, ensure_ascii=False, indent=2), "utf-8")
     osm = charger_osm()
     print("Données OpenStreetMap :", "utilisées (gares/data/osm/)" if osm else "absentes -> valeurs estimées")
-    macro = construire_macro(capacites, osm)
+    opendata = charger_opendata()
+    print("Données ouvertes :", ", ".join(k for k, v in opendata.items() if v) or "absentes -> valeurs du groupe")
+    macro = construire_macro(capacites, osm, opendata)
     if osm:
         macro["licence_geo"] = "Positions et distances à pied : © contributeurs OpenStreetMap, ODbL"
     (DATA / "gares_paris.json").write_text(json.dumps(macro, ensure_ascii=False, indent=2), "utf-8")

@@ -14,7 +14,7 @@ uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
 python -m gares               # l'application
-pytest                        # 69 tests unitaires
+pytest                        # 86 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
 ```
 
@@ -26,11 +26,30 @@ python scripts/valider.py                  # vérifie les JSON
 python scripts/visualiser.py               # planches PNG des gares
 python scripts/extraire_osm.py             # re-télécharge OpenStreetMap (internet, ~30 min la 1re fois)
 python scripts/extraire_osm.py --seine-seule   # recalcule le tracé de la Seine, SANS internet
+python scripts/extraire_osm.py --quais         # quais des gares (railway=platform), internet
+python scripts/extraire_opendata.py            # données SNCF / IDFM, SANS internet (lit data_brut/)
 ```
 
 `extraire_osm.py` a besoin de `osmnx geopandas shapely` (pas l'application). Il garde ses téléchargements en cache dans `~/.cache/osmnx_gares` : un deuxième lancement va beaucoup plus vite.
 
 Il faut **Python 3.11 ou plus récent**. L'application est 100 % Python : **pygame-ce** pour l'interface, et les algorithmes sont codés à la main.
+
+### Données ouvertes SNCF et IDFM (facultatif)
+
+`scripts/extraire_opendata.py` ne se connecte pas à internet : il lit des fichiers téléchargés à la main dans un dossier `data_brut/` à la racine (ignoré par git), puis écrit de petits JSON dans `gares/data/opendata/`. Ensuite, lancer `python scripts/generer_donnees.py`. Chaque fichier est facultatif : sans lui, l'appli garde ses valeurs actuelles.
+
+| # | Jeu de données | Page | Fichier à mettre dans `data_brut/` |
+|---|---|---|---|
+| a | SNCF — Fréquentation en gares | [ressources.data.sncf.com/explore/dataset/frequentation-gares](https://ressources.data.sncf.com/explore/dataset/frequentation-gares/export/) | export **CSV** : `frequentation-gares.csv` |
+| b | IDFM — Validations sur le réseau ferré : profils horaires par jour type (trimestre le plus récent) | [data.iledefrance-mobilites.fr/…/validations-reseau-ferre-profils-horaires-par-jour-type-2eme-trimestre](https://data.iledefrance-mobilites.fr/explore/dataset/validations-reseau-ferre-profils-horaires-par-jour-type-2eme-trimestre/export/) | export **CSV** : `validations-reseau-ferre-profils-horaires-par-jour-type-2eme-trimestre.csv` |
+| c | IDFM — Horaires prévus sur les lignes de transport en commun (GTFS) | [data.iledefrance-mobilites.fr/…/offre-horaires-tc-gtfs-idfm](https://data.iledefrance-mobilites.fr/explore/dataset/offre-horaires-tc-gtfs-idfm/information/) | le **zip GTFS** (nom contenant `gtfs`, par ex. `IDFM-gtfs.zip`) |
+| c′ | IDFM — Tracés des lignes de transport en commun (si le zip GTFS n'a pas de `shapes.txt`) | [data.iledefrance-mobilites.fr/…/traces-des-lignes-de-transport-en-commun-idfm](https://data.iledefrance-mobilites.fr/explore/dataset/traces-des-lignes-de-transport-en-commun-idfm/export/) | export **GeoJSON** : `traces-des-lignes-de-transport-en-commun-idfm.geojson` |
+| d | SNCF — État de fonctionnement des équipements d'élévatique en gare | [ressources.data.sncf.com/explore/dataset/etat-fonctionnement-elevatique-gare](https://ressources.data.sncf.com/explore/dataset/etat-fonctionnement-elevatique-gare/export/) | export **CSV** : `etat-fonctionnement-elevatique-gare.csv` |
+| d | SNCF — Gares de voyageurs (pour relier les équipements aux gares) | [ressources.data.sncf.com/explore/dataset/gares-de-voyageurs](https://ressources.data.sncf.com/explore/dataset/gares-de-voyageurs/export/) | export **CSV** : `gares-de-voyageurs.csv` |
+| d | IDFM — Accessibilité en gare | [data.iledefrance-mobilites.fr/…/accessibilite-en-gare](https://data.iledefrance-mobilites.fr/explore/dataset/accessibilite-en-gare/export/) | export **CSV** : `accessibilite-en-gare.csv` |
+| d′ | SNCF — Accessibilité des gares (NeTEx, 16 Mo, facultatif) | [data.gouv.fr/datasets/accessibilite-des-gares](https://www.data.gouv.fr/datasets/accessibilite-des-gares/) | `SNCF_GC_accessibilite_gares.xml` |
+
+Les quais (e) viennent d'OpenStreetMap : `python scripts/extraire_osm.py --quais`.
 
 ## Navigation
 
@@ -80,5 +99,8 @@ python -m pygbag --ume_block 0 build/site   # puis ouvrir http://localhost:8000 
 
 - **Contours des arrondissements** : Ville de Paris, via le projet *click_that_hood*.
 - **Données OpenStreetMap** : © contributeurs OpenStreetMap, sous licence [ODbL](https://opendatacommons.org/licenses/odbl/). Ces données donnent la position des gares et de leurs sources, les distances à pied (réseau piéton OSM) et le tracé de la Seine. Elles sont extraites une fois par `scripts/extraire_osm.py` dans `gares/data/osm/`, et la mention est visible sur la carte de l'application. Le détail (ce qui vient d'OSM, ce qui reste estimé) est dans [`docs/CORRECTIONS.md`](docs/CORRECTIONS.md). Sans ce dossier, l'application utilise des valeurs estimées et un tracé de la Seine fait à la main.
+- **Données SNCF** (fréquentation, équipements, gares de voyageurs, NeTEx accessibilité) : SNCF Gares & Connexions, sous [Licence Ouverte](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
+- **Données Île-de-France Mobilités** (profils horaires, GTFS, tracés, accessibilité en gare) : sous licence [ODbL](https://opendatacommons.org/licenses/odbl/).
+- Toutes les sources, avec leur licence et leur présence ou non, sont listées dans l'écran **« Sources »** de l'appli (bouton en haut à droite).
 - **Polices** : Space Grotesk et JetBrains Mono, sous licence OFL (voir `assets/polices`).
 - Les propriétaires de la section 4 sont **fictifs**.

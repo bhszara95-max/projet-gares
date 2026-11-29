@@ -408,18 +408,24 @@ class ReglesGare(Regles):
 
 class ReglesMacro(Regles):
     """Macro-graphe : chaque source génère flux_generation pers/min, 80 % vers sa gare, 20 % vers les autres.
-    Une gare absorbe ses voyageurs : chaque pas, Δt / attente_gare d'entre eux partent en train."""
+    Une gare absorbe ses voyageurs : chaque pas, Δt / attente_gare d'entre eux partent en train.
 
-    def __init__(self, facteur: float = 1.0, part_locale: float = .8, attente_gare: float = 8.0) -> None:
+    `facteurs_gare` (facultatif) : multiplicateur propre à chaque gare (profil horaire réel), appliqué
+    aux sources de cette gare en plus du facteur global. Absent → 1 pour toutes (comportement d'origine).
+    Complexité d'un pas : O(S · G) (S sources, G gares)."""
+
+    def __init__(self, facteur: float = 1.0, part_locale: float = .8, attente_gare: float = 8.0,
+                 facteurs_gare: dict[str, float] | None = None) -> None:
         self.facteur, self.part_locale, self.attente_gare = facteur, part_locale, attente_gare
+        self.facteurs_gare = facteurs_gare or {}
 
     def avant_mouvement(self, sim: Simulation) -> None:
         gares = [v for v, n in sim.g.noeuds.items() if n.type == "gare"]
         for v, n in sim.g.noeuds.items():
             if n.type != "source":
                 continue
-            q = n.extra["flux_generation"] * self.facteur * sim.dt
             locale = n.extra["gare"]
+            q = n.extra["flux_generation"] * self.facteur * self.facteurs_gare.get(locale, 1.0) * sim.dt
             sim.injecter(v, locale, q * self.part_locale)
             autres = [x for x in gares if x != locale]
             for x in autres:

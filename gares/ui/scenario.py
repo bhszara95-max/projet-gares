@@ -61,14 +61,14 @@ def scenario_macro(etat) -> Scenario:
     def fab():
         g = charger_macro()
         return g, Simulation(g, dt=config.DT, critere=etat.critere, part_pmr=config.PART_PMR,
-                             regles=ReglesMacro(facteur=etat.affluence), graine=random.randint(0, 9999))
+                             regles=ReglesMacro(facteur=etat.affluence, facteurs_gare=etat.facteurs_horaires()), graine=random.randint(0, 9999))
     return Scenario(fab)
 
 
 def scenario_gare(etat, gare_id: str, macro: Graphe) -> Scenario:
     def fab():
         g = charger_gare(gare_id)
-        regles = ReglesGare(flux_entrees_gare(macro, gare_id, g), facteur=etat.affluence)
+        regles = ReglesGare(flux_entrees_gare(macro, gare_id, g), facteur=etat.facteur_gare(gare_id))
         sim = Simulation(g, dt=config.DT, critere=etat.critere, connaissance=etat.connaissance,
                          part_pmr=config.PART_PMR, regles=regles, graine=random.randint(0, 9999))
         return g, sim

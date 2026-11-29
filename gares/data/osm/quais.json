@@ -1,0 +1,927 @@
+{
+ "gares": {
+  "GARE_NORD": {
+   "nombre": 18,
+   "souterrains": 6,
+   "quais": [
+    {
+     "ref": "36",
+     "longueur_m": 374,
+     "largeur_m": 31.6,
+     "angle": 80.4,
+     "x_m": 229,
+     "y_m": 213,
+     "souterrain": false,
+     "osm_id": "relation/18272921"
+    },
+    {
+     "ref": "34;35",
+     "longueur_m": 308,
+     "largeur_m": 24.1,
+     "angle": 78.5,
+     "x_m": 213,
+     "y_m": 207,
+     "souterrain": false,
+     "osm_id": "relation/18272922"
+    },
+    {
+     "ref": "33",
+     "longueur_m": 240,
+     "largeur_m": 14.9,
+     "angle": 76.4,
+     "x_m": 189,
+     "y_m": 161,
+     "souterrain": false,
+     "osm_id": "way/111413901"
+    },
+    {
+     "ref": "32",
+     "longueur_m": 239,
+     "largeur_m": 12.6,
+     "angle": 75.6,
+     "x_m": 183,
+     "y_m": 162,
+     "souterrain": false,
+     "osm_id": "relation/18272923"
+    },
+    {
+     "ref": "30;31",
+     "longueur_m": 266,
+     "largeur_m": 16.8,
+     "angle": 74.9,
+     "x_m": 169,
+     "y_m": 171,
+     "souterrain": false,
+     "osm_id": "relation/18272924"
+    },
+    {
+     "ref": "20;21",
+     "longueur_m": 342,
+     "largeur_m": 16.7,
+     "angle": 76.2,
+     "x_m": 154,
+     "y_m": 192,
+     "souterrain": false,
+     "osm_id": "way/94252956"
+    },
+    {
+     "ref": "18;19",
+     "longueur_m": 409,
+     "largeur_m": 14.4,
+     "angle": 74.2,
+     "x_m": 129,
+     "y_m": 159,
+     "souterrain": false,
+     "osm_id": "relation/18272925"
+    },
+    {
+     "ref": "16;17",
+     "longueur_m": 323,
+     "largeur_m": 7.5,
+     "angle": 72.3,
+     "x_m": 106,
+     "y_m": 128,
+     "souterrain": false,
+     "osm_id": "relation/18290216"
+    },
+    {
+     "ref": "15",
+     "longueur_m": 323,
+     "largeur_m": 7.6,
+     "angle": 72.3,
+     "x_m": 95,
+     "y_m": 140,
+     "souterrain": false,
+     "osm_id": "relation/18290215"
+    },
+    {
+     "ref": "13;14",
+     "longueur_m": 408,
+     "largeur_m": 13.5,
+     "angle": 71.1,
+     "x_m": 97,
+     "y_m": 179,
+     "souterrain": false,
+     "osm_id": "relation/18272926"
+    },
+    {
+     "ref": "11;12",
+     "longueur_m": 410,
+     "largeur_m": 16.5,
+     "angle": 70.4,
+     "x_m": 78,
+     "y_m": 173,
+     "souterrain": false,
+     "osm_id": "relation/18272927"
+    },
+    {
+     "ref": "9;10",
+     "longueur_m": 410,
+     "largeur_m": 18.6,
+     "angle": 69.5,
+     "x_m": 59,
+     "y_m": 168,
+     "souterrain": false,
+     "osm_id": "relation/18290217"
+    },
+    {
+     "ref": "7;8",
+     "longueur_m": 408,
+     "largeur_m": 21.4,
+     "angle": 68.5,
+     "x_m": 45,
+     "y_m": 174,
+     "souterrain": false,
+     "osm_id": "relation/18272929"
+    },
+    {
+     "ref": "5;6",
+     "longueur_m": 407,
+     "largeur_m": 23.5,
+     "angle": 67.6,
+     "x_m": 31,
+     "y_m": 182,
+     "souterrain": false,
+     "osm_id": "relation/18272930"
+    },
+    {
+     "ref": "3;4",
+     "longueur_m": 407,
+     "largeur_m": 23.7,
+     "angle": 66.6,
+     "x_m": 26,
+     "y_m": 207,
+     "souterrain": false,
+     "osm_id": "way/112596536"
+    },
+    {
+     "ref": "1",
+     "longueur_m": 105,
+     "largeur_m": 19.0,
+     "angle": 56.2,
+     "x_m": 71,
+     "y_m": 349,
+     "souterrain": false,
+     "osm_id": "way/401195482"
+    },
+    {
+     "ref": "2",
+     "longueur_m": 206,
+     "largeur_m": 16.5,
+     "angle": 61.7,
+     "x_m": 39,
+     "y_m": 279,
+     "souterrain": false,
+     "osm_id": "way/111413903"
+    },
+    {
+     "ref": "",
+     "longueur_m": 158,
+     "largeur_m": 12.7,
+     "angle": 72.3,
+     "x_m": -28,
+     "y_m": 108,
+     "souterrain": false,
+     "osm_id": "relation/18272928"
+    },
+    {
+     "ref": "51;53",
+     "longueur_m": 225,
+     "largeur_m": 17.8,
+     "angle": 64.5,
+     "x_m": 262,
+     "y_m": 47,
+     "souterrain": true,
+     "osm_id": "relation/13847453"
+    },
+    {
+     "ref": "41;43",
+     "longueur_m": 285,
+     "largeur_m": 25.2,
+     "angle": 75.2,
+     "x_m": 180,
+     "y_m": 156,
+     "souterrain": true,
+     "osm_id": "way/317018076"
+    },
+    {
+     "ref": "42;44",
+     "longueur_m": 286,
+     "largeur_m": 24.2,
+     "angle": 76.7,
+     "x_m": 207,
+     "y_m": 163,
+     "souterrain": true,
+     "osm_id": "way/317018080"
+    },
+    {
+     "ref": "",
+     "longueur_m": 79,
+     "largeur_m": 5.8,
+     "angle": 70.5,
+     "x_m": -44,
+     "y_m": -132,
+     "souterrain": true,
+     "osm_id": "way/585984962"
+    },
+    {
+     "ref": "1",
+     "longueur_m": 77,
+     "largeur_m": 4.0,
+     "angle": 71.0,
+     "x_m": 183,
+     "y_m": -23,
+     "souterrain": true,
+     "osm_id": "way/588798748"
+    },
+    {
+     "ref": "2",
+     "longueur_m": 77,
+     "largeur_m": 4.6,
+     "angle": 71.4,
+     "x_m": 194,
+     "y_m": -28,
+     "souterrain": true,
+     "osm_id": "way/588798749"
+    }
+   ]
+  },
+  "GARE_EST": {
+   "nombre": 13,
+   "souterrains": 1,
+   "quais": [
+    {
+     "ref": "29;30",
+     "longueur_m": 284,
+     "largeur_m": 22.1,
+     "angle": 72.6,
+     "x_m": 144,
+     "y_m": 129,
+     "souterrain": false,
+     "osm_id": "way/86199266"
+    },
+    {
+     "ref": "27;28",
+     "longueur_m": 419,
+     "largeur_m": 47.7,
+     "angle": 79.7,
+     "x_m": 137,
+     "y_m": 176,
+     "souterrain": false,
+     "osm_id": "way/86199268"
+    },
+    {
+     "ref": "25;26",
+     "longueur_m": 435,
+     "largeur_m": 48.4,
+     "angle": 78.5,
+     "x_m": 121,
+     "y_m": 169,
+     "souterrain": false,
+     "osm_id": "way/86216980"
+    },
+    {
+     "ref": "23;24",
+     "longueur_m": 309,
+     "largeur_m": 19.2,
+     "angle": 71.1,
+     "x_m": 103,
+     "y_m": 134,
+     "souterrain": false,
+     "osm_id": "way/86199269"
+    },
+    {
+     "ref": "21;22",
+     "longueur_m": 290,
+     "largeur_m": 17.3,
+     "angle": 71.1,
+     "x_m": 95,
+     "y_m": 152,
+     "souterrain": false,
+     "osm_id": "way/86199265"
+    },
+    {
+     "ref": "19;20",
+     "longueur_m": 285,
+     "largeur_m": 14.1,
+     "angle": 70.1,
+     "x_m": 83,
+     "y_m": 156,
+     "souterrain": false,
+     "osm_id": "way/86199264"
+    },
+    {
+     "ref": "17;18",
+     "longueur_m": 301,
+     "largeur_m": 13.4,
+     "angle": 70.0,
+     "x_m": 73,
+     "y_m": 165,
+     "souterrain": false,
+     "osm_id": "way/86198736"
+    },
+    {
+     "ref": "15;16",
+     "longueur_m": 277,
+     "largeur_m": 8.8,
+     "angle": 68.7,
+     "x_m": 58,
+     "y_m": 163,
+     "souterrain": false,
+     "osm_id": "way/86198737"
+    },
+    {
+     "ref": "13;14",
+     "longueur_m": 293,
+     "largeur_m": 6.8,
+     "angle": 68.1,
+     "x_m": 48,
+     "y_m": 172,
+     "souterrain": false,
+     "osm_id": "way/86198685"
+    },
+    {
+     "ref": "11;12",
+     "longueur_m": 323,
+     "largeur_m": 6.3,
+     "angle": 68.1,
+     "x_m": 33,
+     "y_m": 170,
+     "souterrain": false,
+     "osm_id": "way/86198684"
+    },
+    {
+     "ref": "9;10",
+     "longueur_m": 333,
+     "largeur_m": 6.7,
+     "angle": 67.8,
+     "x_m": 21,
+     "y_m": 174,
+     "souterrain": false,
+     "osm_id": "way/86197269"
+    },
+    {
+     "ref": "7;8",
+     "longueur_m": 352,
+     "largeur_m": 9.3,
+     "angle": 67.4,
+     "x_m": 12,
+     "y_m": 187,
+     "souterrain": false,
+     "osm_id": "way/86199267"
+    },
+    {
+     "ref": "5;6",
+     "longueur_m": 343,
+     "largeur_m": 11.1,
+     "angle": 66.9,
+     "x_m": -2,
+     "y_m": 188,
+     "souterrain": false,
+     "osm_id": "way/112882926"
+    },
+    {
+     "ref": "52;54",
+     "longueur_m": 225,
+     "largeur_m": 17.8,
+     "angle": 64.6,
+     "x_m": -45,
+     "y_m": 405,
+     "souterrain": true,
+     "osm_id": "relation/13847454"
+    }
+   ]
+  },
+  "GARE_ST_LAZARE": {
+   "nombre": 16,
+   "souterrains": 2,
+   "quais": [
+    {
+     "ref": "27",
+     "longueur_m": 369,
+     "largeur_m": 14.6,
+     "angle": 124.7,
+     "x_m": 11,
+     "y_m": 157,
+     "souterrain": false,
+     "osm_id": "way/119527446"
+    },
+    {
+     "ref": "25;26",
+     "longueur_m": 361,
+     "largeur_m": 10.0,
+     "angle": 124.7,
+     "x_m": -17,
+     "y_m": 175,
+     "souterrain": false,
+     "osm_id": "way/119527434"
+    },
+    {
+     "ref": "23;24",
+     "longueur_m": 254,
+     "largeur_m": 11.3,
+     "angle": 123.9,
+     "x_m": 2,
+     "y_m": 126,
+     "souterrain": false,
+     "osm_id": "way/119527443"
+    },
+    {
+     "ref": "24",
+     "longueur_m": 53,
+     "largeur_m": 3.3,
+     "angle": 124.6,
+     "x_m": -88,
+     "y_m": 256,
+     "souterrain": false,
+     "osm_id": "way/433838691"
+    },
+    {
+     "ref": "22",
+     "longueur_m": 335,
+     "largeur_m": 8.9,
+     "angle": 124.1,
+     "x_m": -35,
+     "y_m": 165,
+     "souterrain": false,
+     "osm_id": "way/119527433"
+    },
+    {
+     "ref": "20;21",
+     "longueur_m": 208,
+     "largeur_m": 9.7,
+     "angle": 122.6,
+     "x_m": -3,
+     "y_m": 100,
+     "souterrain": false,
+     "osm_id": "way/119527431"
+    },
+    {
+     "ref": "18;19",
+     "longueur_m": 283,
+     "largeur_m": 7.4,
+     "angle": 122.0,
+     "x_m": -35,
+     "y_m": 125,
+     "souterrain": false,
+     "osm_id": "way/119527440"
+    },
+    {
+     "ref": "16;17",
+     "longueur_m": 232,
+     "largeur_m": 10.2,
+     "angle": 121.2,
+     "x_m": -33,
+     "y_m": 95,
+     "souterrain": false,
+     "osm_id": "way/119527436"
+    },
+    {
+     "ref": "14;15",
+     "longueur_m": 199,
+     "largeur_m": 11.9,
+     "angle": 119.8,
+     "x_m": -48,
+     "y_m": 87,
+     "souterrain": false,
+     "osm_id": "way/119527437"
+    },
+    {
+     "ref": "12;13",
+     "longueur_m": 195,
+     "largeur_m": 12.2,
+     "angle": 117.8,
+     "x_m": -58,
+     "y_m": 78,
+     "souterrain": false,
+     "osm_id": "way/64046211"
+    },
+    {
+     "ref": "10;11",
+     "longueur_m": 194,
+     "largeur_m": 13.9,
+     "angle": 116.1,
+     "x_m": -69,
+     "y_m": 71,
+     "souterrain": false,
+     "osm_id": "way/64046216"
+    },
+    {
+     "ref": "8;9",
+     "longueur_m": 194,
+     "largeur_m": 15.3,
+     "angle": 114.3,
+     "x_m": -86,
+     "y_m": 79,
+     "souterrain": false,
+     "osm_id": "way/64046223"
+    },
+    {
+     "ref": "6;7",
+     "longueur_m": 191,
+     "largeur_m": 15.1,
+     "angle": 112.5,
+     "x_m": -97,
+     "y_m": 75,
+     "souterrain": false,
+     "osm_id": "way/64046220"
+    },
+    {
+     "ref": "4;5",
+     "longueur_m": 188,
+     "largeur_m": 16.0,
+     "angle": 111.1,
+     "x_m": -109,
+     "y_m": 72,
+     "souterrain": false,
+     "osm_id": "way/64046212"
+    },
+    {
+     "ref": "2;3",
+     "longueur_m": 189,
+     "largeur_m": 15.2,
+     "angle": 109.3,
+     "x_m": -120,
+     "y_m": 71,
+     "souterrain": false,
+     "osm_id": "way/64046218"
+    },
+    {
+     "ref": "1",
+     "longueur_m": 200,
+     "largeur_m": 17.5,
+     "angle": 107.1,
+     "x_m": -136,
+     "y_m": 82,
+     "souterrain": false,
+     "osm_id": "way/64046214"
+    },
+    {
+     "ref": "32;34",
+     "longueur_m": 225,
+     "largeur_m": 19.3,
+     "angle": 177.1,
+     "x_m": 251,
+     "y_m": -186,
+     "souterrain": true,
+     "osm_id": "relation/13908323"
+    },
+    {
+     "ref": "31;33",
+     "longueur_m": 225,
+     "largeur_m": 21.3,
+     "angle": 177.1,
+     "x_m": 253,
+     "y_m": -159,
+     "souterrain": true,
+     "osm_id": "relation/13908324"
+    }
+   ]
+  },
+  "GARE_LYON": {
+   "nombre": 16,
+   "souterrains": 2,
+   "quais": [
+    {
+     "ref": "23",
+     "longueur_m": 454,
+     "largeur_m": 16.1,
+     "angle": 137.6,
+     "x_m": 350,
+     "y_m": -156,
+     "souterrain": false,
+     "osm_id": "way/361731434"
+    },
+    {
+     "ref": "19;21",
+     "longueur_m": 445,
+     "largeur_m": 10.7,
+     "angle": 138.8,
+     "x_m": 336,
+     "y_m": -161,
+     "souterrain": false,
+     "osm_id": "way/361731429"
+    },
+    {
+     "ref": "15;17",
+     "longueur_m": 445,
+     "largeur_m": 8.7,
+     "angle": 139.0,
+     "x_m": 342,
+     "y_m": -184,
+     "souterrain": false,
+     "osm_id": "relation/5444292"
+    },
+    {
+     "ref": "11;13",
+     "longueur_m": 411,
+     "largeur_m": 7.6,
+     "angle": 139.3,
+     "x_m": 312,
+     "y_m": -175,
+     "souterrain": false,
+     "osm_id": "way/361731435"
+    },
+    {
+     "ref": "7;9",
+     "longueur_m": 351,
+     "largeur_m": 6.6,
+     "angle": 139.7,
+     "x_m": 290,
+     "y_m": -173,
+     "souterrain": false,
+     "osm_id": "way/361731430"
+    },
+    {
+     "ref": "5",
+     "longueur_m": 295,
+     "largeur_m": 9.7,
+     "angle": 139.7,
+     "x_m": 262,
+     "y_m": -168,
+     "souterrain": false,
+     "osm_id": "way/436239151"
+    },
+    {
+     "ref": "B",
+     "longueur_m": 157,
+     "largeur_m": 6.5,
+     "angle": 139.8,
+     "x_m": 91,
+     "y_m": -26,
+     "souterrain": false,
+     "osm_id": "way/436236023"
+    },
+    {
+     "ref": "A;C",
+     "longueur_m": 414,
+     "largeur_m": 6.6,
+     "angle": 139.8,
+     "x_m": 178,
+     "y_m": -111,
+     "souterrain": false,
+     "osm_id": "relation/5444294"
+    },
+    {
+     "ref": "C;D",
+     "longueur_m": 409,
+     "largeur_m": 7.3,
+     "angle": 140.3,
+     "x_m": 180,
+     "y_m": -123,
+     "souterrain": false,
+     "osm_id": "way/129299895"
+    },
+    {
+     "ref": "D;E",
+     "longueur_m": 408,
+     "largeur_m": 9.4,
+     "angle": 140.3,
+     "x_m": 161,
+     "y_m": -119,
+     "souterrain": false,
+     "osm_id": "relation/5444295"
+    },
+    {
+     "ref": "E;G",
+     "longueur_m": 409,
+     "largeur_m": 11.0,
+     "angle": 140.9,
+     "x_m": 166,
+     "y_m": -133,
+     "souterrain": false,
+     "osm_id": "way/129299897"
+    },
+    {
+     "ref": "G;H",
+     "longueur_m": 445,
+     "largeur_m": 16.9,
+     "angle": 141.7,
+     "x_m": 161,
+     "y_m": -138,
+     "souterrain": false,
+     "osm_id": "relation/5398289"
+    },
+    {
+     "ref": "I;J",
+     "longueur_m": 445,
+     "largeur_m": 19.1,
+     "angle": 142.1,
+     "x_m": 160,
+     "y_m": -153,
+     "souterrain": false,
+     "osm_id": "relation/5444318"
+    },
+    {
+     "ref": "K;L",
+     "longueur_m": 450,
+     "largeur_m": 21.4,
+     "angle": 142.6,
+     "x_m": 154,
+     "y_m": -164,
+     "souterrain": false,
+     "osm_id": "relation/5444319"
+    },
+    {
+     "ref": "M;N",
+     "longueur_m": 464,
+     "largeur_m": 33.0,
+     "angle": 143.3,
+     "x_m": 143,
+     "y_m": -176,
+     "souterrain": false,
+     "osm_id": "relation/5444317"
+    },
+    {
+     "ref": "",
+     "longueur_m": 341,
+     "largeur_m": 7.5,
+     "angle": 139.8,
+     "x_m": 99,
+     "y_m": -157,
+     "souterrain": false,
+     "osm_id": "way/436245078"
+    },
+    {
+     "ref": "1;3",
+     "longueur_m": 311,
+     "largeur_m": 12.1,
+     "angle": 139.6,
+     "x_m": 27,
+     "y_m": -103,
+     "souterrain": true,
+     "osm_id": "way/406470899"
+    },
+    {
+     "ref": "2;4",
+     "longueur_m": 312,
+     "largeur_m": 12.6,
+     "angle": 139.6,
+     "x_m": 16,
+     "y_m": -119,
+     "souterrain": true,
+     "osm_id": "way/406470900"
+    }
+   ]
+  },
+  "GARE_MONTPARNASSE": {
+   "nombre": 15,
+   "souterrains": 0,
+   "quais": [
+    {
+     "ref": "1",
+     "longueur_m": 475,
+     "largeur_m": 26.4,
+     "angle": 47.7,
+     "x_m": -17,
+     "y_m": -154,
+     "souterrain": false,
+     "osm_id": "way/391040951"
+    },
+    {
+     "ref": "2;3",
+     "longueur_m": 516,
+     "largeur_m": 23.9,
+     "angle": 47.9,
+     "x_m": -37,
+     "y_m": -154,
+     "souterrain": false,
+     "osm_id": "way/391040952"
+    },
+    {
+     "ref": "4;5",
+     "longueur_m": 479,
+     "largeur_m": 18.8,
+     "angle": 48.9,
+     "x_m": -42,
+     "y_m": -139,
+     "souterrain": false,
+     "osm_id": "way/391040953"
+    },
+    {
+     "ref": "6;7",
+     "longueur_m": 478,
+     "largeur_m": 14.5,
+     "angle": 49.6,
+     "x_m": -48,
+     "y_m": -124,
+     "souterrain": false,
+     "osm_id": "way/391040954"
+    },
+    {
+     "ref": "8;9",
+     "longueur_m": 476,
+     "largeur_m": 12.7,
+     "angle": 50.1,
+     "x_m": -59,
+     "y_m": -116,
+     "souterrain": false,
+     "osm_id": "way/391040955"
+    },
+    {
+     "ref": "10;11",
+     "longueur_m": 286,
+     "largeur_m": 7.9,
+     "angle": 50.6,
+     "x_m": -35,
+     "y_m": -67,
+     "souterrain": false,
+     "osm_id": "way/313374958"
+    },
+    {
+     "ref": "12;13",
+     "longueur_m": 250,
+     "largeur_m": 6.2,
+     "angle": 51.4,
+     "x_m": -31,
+     "y_m": -42,
+     "souterrain": false,
+     "osm_id": "way/313374957"
+    },
+    {
+     "ref": "14;15",
+     "longueur_m": 287,
+     "largeur_m": 6.3,
+     "angle": 51.6,
+     "x_m": -53,
+     "y_m": -49,
+     "souterrain": false,
+     "osm_id": "way/313374956"
+    },
+    {
+     "ref": "16;17",
+     "longueur_m": 256,
+     "largeur_m": 6.3,
+     "angle": 51.6,
+     "x_m": -50,
+     "y_m": -25,
+     "souterrain": false,
+     "osm_id": "way/313374955"
+    },
+    {
+     "ref": "18;19",
+     "longueur_m": 476,
+     "largeur_m": 17.1,
+     "angle": 54.2,
+     "x_m": -104,
+     "y_m": -79,
+     "souterrain": false,
+     "osm_id": "way/313374954"
+    },
+    {
+     "ref": "20;21",
+     "longueur_m": 477,
+     "largeur_m": 19.7,
+     "angle": 54.8,
+     "x_m": -114,
+     "y_m": -69,
+     "souterrain": false,
+     "osm_id": "way/313374953"
+    },
+    {
+     "ref": "22;23",
+     "longueur_m": 479,
+     "largeur_m": 22.3,
+     "angle": 55.5,
+     "x_m": -130,
+     "y_m": -69,
+     "souterrain": false,
+     "osm_id": "way/313374952"
+    },
+    {
+     "ref": "25;26",
+     "longueur_m": 398,
+     "largeur_m": 14.3,
+     "angle": 53.7,
+     "x_m": -356,
+     "y_m": -354,
+     "souterrain": false,
+     "osm_id": "way/331307737"
+    },
+    {
+     "ref": "24",
+     "longueur_m": 479,
+     "largeur_m": 27.1,
+     "angle": 56.0,
+     "x_m": -155,
+     "y_m": -81,
+     "souterrain": false,
+     "osm_id": "way/313374959"
+    },
+    {
+     "ref": "27;28",
+     "longueur_m": 397,
+     "largeur_m": 14.3,
+     "angle": 53.6,
+     "x_m": -368,
+     "y_m": -348,
+     "souterrain": false,
+     "osm_id": "way/331307736"
+    }
+   ]
+  }
+ },
+ "source": "OpenStreetMap (railway=platform)",
+ "licence": "© contributeurs OpenStreetMap, ODbL",
+ "unites": "m ; x vers l'est, y vers le nord, depuis la position de la gare ; angle en degrés"
+}

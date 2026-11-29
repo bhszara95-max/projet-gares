@@ -33,6 +33,8 @@ pytest                                               # tests unitaires
 python scripts/generer_donnees.py                    # régénérer les JSON (lit gares/data/osm/ s'il existe)
 python scripts/extraire_osm.py                       # re-télécharger les données OpenStreetMap (internet)
 python scripts/extraire_osm.py --seine-seule         # recalculer seine_carte.json, sans internet
+python scripts/extraire_osm.py --quais               # quais des gares -> gares/data/osm/quais.json (internet)
+python scripts/extraire_opendata.py                  # SNCF / IDFM -> gares/data/opendata/ (lit data_brut/, sans internet)
 python scripts/preparer_web.py && python -m pygbag --ume_block 0 build/site   # version web en local (http://localhost:8000)
                                                      # publiée sur GitHub Pages par .github/workflows/web.yml à chaque push
 ```
@@ -48,10 +50,14 @@ gares/ui/        app.py (navigation accueil → gare → pages, menu, fil d'Aria
                  reponses.py (carte d'itinéraire), vue_carte.py, vue_gare.py,
                  widgets.py, particules.py, rendu.py (primitives de dessin), scenario.py (historique)
 gares/style.py   tokens de design (couleurs, polices, espacements, durées, easings)
-gares/config.py  paramètres (seuils τ, α, θ1, θ2, δ, Δt, vitesse)
+gares/config.py  paramètres (seuils τ, α, θ1, θ2, δ, Δt, vitesse, heure simulée)
+gares/opendata.py  chargement des données ouvertes (sans pygame), avec repli si un fichier manque
+gares/data/opendata/  frequentation.json, profils_horaires.json, lignes.json, accessibilite.json (SNCF / IDFM)
+data_brut/       fichiers SNCF / IDFM téléchargés à la main (NON versionné, liste dans le README)
 gares/data/osm/  extraits OpenStreetMap : distances.json (positions, distances à pied, règles appliquées),
-                 gares.geojson, sources.geojson, seine.geojson, seine_carte.json (Seine prête pour la carte)
-scripts/         extraire_osm.py (osmnx/Overpass) — seul endroit qui touche au réseau ;
+                 gares.geojson, sources.geojson, seine.geojson, seine_carte.json (Seine prête pour la carte),
+                 quais.json (quais réels, extraire_osm.py --quais)
+scripts/         extraire_osm.py (osmnx/Overpass) — seul endroit qui touche au réseau ; extraire_opendata.py (hors ligne) ;
                  generer_donnees.py, valider.py, visualiser.py, preparer_web.py (dossier de la version web)
 assets/          polices (.ttf), pictos, carte de Paris
 tests/           tests pytest du core
@@ -63,7 +69,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 
 ### Données
 - **Les JSON sont générés par `scripts/generer_donnees.py`.** Pour changer une donnée, modifie le script puis relance-le. Ne modifie jamais les JSON à la main. Ensuite, lance `python scripts/valider.py`, puis `python scripts/visualiser.py` pour régénérer les planches.
-- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 69 tests (dont `tests/test_osm.py` : chargement OSM et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
+- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 86 tests (dont `tests/test_osm.py` : chargement OSM et repli ; `tests/test_opendata.py` : extraction SNCF / IDFM, chargement et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
 - Si tu changes un modèle (coût, flux, fumée), mets à jour `docs/RAPPORT_NOTES.md` et lance `python -m gares --captures`.
 - Le JSON des graphes internes **doit garder le format imposé** par la section 2.3 du sujet, avec ses clés en français : `noeuds`, `aretes`, `capacite_max`, `occupation`, `capteur_fumee`, `niveau_fumee`, `statut`, `sens`, `pmr`, `longueur`. Ne renomme jamais ces clés.
 - Les IDs sont en MAJUSCULES_AVEC_UNDERSCORE et doivent être uniques. Chaque gare a ses 4 sources.
@@ -72,6 +78,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 - **Repli obligatoire** : sans `gares/data/osm/`, le générateur, l'appli et les tests doivent marcher avec les valeurs estimées (`DECALAGE`, `ACCES` dans `generer_donnees.py`, Seine de `gares/data/carte/seine.json`).
 - **Règles OSM décidées par le groupe** (constantes en tête de `extraire_osm.py`) : une source par type, la plus proche ; longueur minimale de 50 m ; vol d'oiseau × 1,3 si la source est à moins de 150 m et que la marche dépasse 3 fois cette distance ; gare routière sans parkings ; quartier hors du bâtiment de la gare. Les liaisons métro, RER et bus entre gares ne viennent pas d'OSM.
 - **osmnx** : toute modification de `ox.settings` qui change le texte des requêtes (par exemple `requests_timeout`) invalide le cache `~/.cache/osmnx_gares`. Tout serait alors retéléchargé (~30 min). Les distances viennent du réseau piéton OSM (projection EPSG:2154). La mention « © contributeurs OpenStreetMap » doit rester visible dans l'appli et dans le README (licence ODbL).
+- **Données ouvertes SNCF / IDFM** : `extraire_opendata.py` lit seulement `data_brut/` (jamais internet) et écrit `gares/data/opendata/`. L'appli et le générateur passent par `gares/opendata.py` ou `charger_opendata()`. Sans fichier, **repli obligatoire** : facteur horaire 1, valeurs du groupe, `INTER_GARES`. Nos gares sont reconnues par leur nom exact (`GARES` dans le script) ; n'additionne pas une gare voisine (Haussmann Saint-Lazare). La fréquentation sert aux **proportions** entre gares, pas en valeur absolue. Licences : Licence Ouverte (SNCF), ODbL (IDFM, OSM), affichées dans l'écran « Sources » et le README.
 - Unités : capacités en personnes par pas de temps, distances en km entre les gares et en m à l'intérieur d'une gare.
 
 ### Algorithmes
@@ -123,6 +130,8 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 | modifier le plan intérieur d'une gare        | `gares/data/<gare>_interne.json`                      |
 | changer les seuils vert/orange/rouge         | `gares/config.py` + `RAPPORT_NOTES.md`                |
 | régler α, θ1, θ2, δ par défaut               | `gares/config.py`                                     |
+| ajouter / changer une donnée ouverte         | `scripts/extraire_opendata.py` (+ `FICHIERS`, `GARES`), `gares/opendata.py`, `tests/test_opendata.py`, README |
+| changer l'heure simulée par défaut           | `HEURE_DEFAUT`, `JOUR_DEFAUT` dans `gares/config.py` |
 | changer couleurs / typos / animations        | `gares/style.py` (thèmes NUIT et SIGNALETIQUE)        |
 | modifier le comportement des voyageurs       | `gares/core/flux.py` (ReglesGare, ReglesMacro)        |
 | régler la fumée                              | `gares/core/fumee.py` + `gares/config.py`             |

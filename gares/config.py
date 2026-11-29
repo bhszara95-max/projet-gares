@@ -4,6 +4,8 @@
 DT = 1 / 6                 # pas de temps Δt en minutes (10 s)
 PART_PMR = 0.02            # part des voyageurs en fauteuil roulant
 AFFLUENCE = 1.0            # multiplicateur des flux d'entrée (slider « affluence »)
+HEURE_DEFAUT = 12          # heure simulée (profils horaires IDFM réels ; sans données : sans effet)
+JOUR_DEFAUT = "JOHV"       # jour type IDFM : jour ouvré hors vacances scolaires
 CRITERE_DEFAUT = "fluide"  # critère de routage des voyageurs valides
 HISTORIQUE_MAX = 3000      # nombre de pas gardés pour la timeline
 
