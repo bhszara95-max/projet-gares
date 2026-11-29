@@ -45,13 +45,36 @@ def test_noms_des_5_gares():
     assert all(C.nom_gare(g, long=True).startswith("Gare") for g in gares)
 
 
+def contraste(c1, c2) -> float:
+    """Rapport de contraste WCAG entre deux couleurs RVB (1 = identiques, 21 = noir / blanc)."""
+    def lum(c):
+        v = [x / 255 for x in c]
+        v = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in v]
+        return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+    a, b = sorted((lum(c1), lum(c2)), reverse=True)
+    return (a + .05) / (b + .05)
+
+
+def test_itineraires_couleur_et_forme():
+    """Plus court = bleu foncé plein épais ; moins encombré = bleu clair en tirets ; accessible = violet fin à
+    étapes. Les formes diffèrent (lisible en noir et blanc) et les contrastes sont suffisants."""
+    t = style.TRAITS_ITINERAIRE
+    assert {t[c][1] for c in t} == {"plein", "tirets", "etapes"} and t["court"][2] > t["fluide"][2] > t["pmr"][2]
+    for th in style.THEMES:
+        assert contraste(th.itineraire, th.itineraire_clair) >= 2.0          # les deux bleus se distinguent
+        assert contraste(th.itineraire_clair, th.seine) >= 2.0               # bleu clair ≠ Seine
+        assert contraste(th.itineraire, th.arrondissement) >= 3.0            # bleu foncé lisible sur la carte
+    nuit = next(th for th in style.THEMES if th.sombre)
+    assert contraste(nuit.itineraire, nuit.fond) >= 3.0                     # bleu foncé visible sur le fond Nuit
+
+
 def test_une_couleur_un_sens():
     """Dans chaque thème : feu = rouge danger, évacuation = vert sûr, et l'itinéraire n'a pas la couleur
     d'un autre rôle (interface, occupation, PMR, Seine)."""
     for th in style.THEMES:
         assert th.feu == th.haut and th.evacuation == th.bas
         autres = {th.accent, th.bas, th.moyen, th.haut, th.fumee, th.seine, style.PMR}
-        assert th.itineraire not in autres
+        assert th.itineraire not in autres and th.itineraire_clair not in autres
         assert len({th.accent, th.bas, th.moyen, th.haut, th.fumee, style.PMR}) == 6
 
 

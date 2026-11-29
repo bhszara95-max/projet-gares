@@ -67,8 +67,9 @@ Un chiffre n'est jamais affiché seul. Il porte une unité (« 4 257 voyageurs �
 | Couleur | Sens | Où on la voit | Jamais pour |
 |---|---|---|---|
 | **Jaune** (`accent`) | ce sur quoi on agit (interface) | bouton principal, page courante, gare choisie, pictos des gares | une donnée |
-| **Bleu** (`itineraire`) | l'itinéraire calculé | pages Itinéraire (plus court, moins encombré) | Seine, survol, pastilles de ligne, pictos |
-| **Violet** (`style.PMR`) | accessible en fauteuil roulant | itinéraire PMR, évacuation accessible, ascenseurs (phase 3) | pastilles métro |
+| **Bleu foncé** (`itineraire`) | itinéraire le plus court | page Itinéraire le plus court : **trait plein épais** | Seine, survol, pastilles de ligne, pictos |
+| **Bleu clair** (`itineraire_clair`) | itinéraire le moins encombré | page Itinéraire le moins encombré : **tirets** | Seine, survol |
+| **Violet** (`style.PMR`) | accessible en fauteuil roulant | itinéraire PMR : **trait fin avec un rond à chaque étape** ; évacuation accessible, ascenseurs | pastilles métro |
 | **Vert** (`bas`) | fluide, sûr | occupation < 40 %, sortie libre, flèches d'évacuation | pastille Bus 91 |
 | **Ambre** (`moyen`) | attention | occupation de 40 à 80 % | le feu |
 | **Rouge** (`haut`) | danger | occupation ≥ 80 % (page Flux) ; **sur la page Incendie, uniquement le feu et les zones bloquées** (l'occupation n'y est pas affichée ; voyageurs bloqués, chiffre « Bloqués » et repère ALARME sont en encre) | — |
@@ -76,9 +77,22 @@ Un chiffre n'est jamais affiché seul. Il porte une unité (« 4 257 voyageurs �
 | **Encre** (`couloir`, `texte`) | structure, sans état | plan, couloirs, pastilles de ligne (M4, RER D, Bus 91), pictos des sources, survol | — |
 | Décor (`seine`, `arrondissement`) | aucun sens | Seine, arrondissements | — |
 
+### Les trois itinéraires : couleur ET forme
+
+| Itinéraire | Couleur | Forme du trait | Jeton |
+|---|---|---|---|
+| le plus court | bleu foncé | plein, épais (6 px) | `TRAITS_ITINERAIRE["court"]` |
+| le moins encombré | bleu clair | tirets (12 px, espace 7 px) | `TRAITS_ITINERAIRE["fluide"]` |
+| accessible (PMR) | violet | plein, fin (2,5 px), un rond à chaque étape | `TRAITS_ITINERAIRE["pmr"]` |
+
+- Les formes suffisent à reconnaître les trois itinéraires en noir et blanc. L'écran de palette les montre en couleur puis en gris.
+- Chaque trait a un liseré clair dessous, pour rester visible sur la carte et sur le fond Nuit.
+- Contrastes vérifiés par `tests/test_conventions.py` dans les deux thèmes : les deux bleus ≥ 2, bleu clair / Seine ≥ 2, bleu foncé / arrondissements ≥ 3, bleu foncé / fond Nuit ≥ 3.
+- La légende de chaque page Itinéraire montre l'échantillon du trait (forme et couleur) à côté de son nom.
+
 Changements faits pour respecter cette règle :
 - Le **feu** est rouge : avant, son orange se confondait avec l'occupation moyenne.
-- Les **chemins** « plus court » et « moins encombré » ont la même couleur, le bleu « itinéraire ». Avant, le « moins encombré » était jaune comme l'interface.
+- Le **chemin** « moins encombré » n'est plus jaune comme l'interface : il est bleu clair, en tirets (voir ci-dessus).
 - Les **pastilles de ligne** sont neutres. Avant, le métro était violet comme le PMR, le RER bleu comme l'itinéraire et le bus vert comme l'occupation faible.
 - Les **pictos des sources** (P, quartier) sont des panneaux monochromes. Avant, ils étaient bleus comme l'itinéraire.
 - La **Seine** du thème Nuit est un bleu-gris sourd, et non plus un cyan lumineux.
@@ -97,5 +111,6 @@ Changements faits pour respecter cette règle :
 | Vue de la gare | aucune (plan neutre) |
 | Incendie, avant le feu | aucune : une phrase au centre du plan |
 | Incendie, après le feu | feu · fumée · zone bloquée · évacuation · évacuation accessible |
-| Itinéraire (plus court, moins encombré) | itinéraire · départ possible (cliquez) |
-| Itinéraire PMR | itinéraire accessible · départ possible (cliquez) |
+| Itinéraire le plus court | (trait plein épais bleu foncé) le plus court · départ possible (cliquez) |
+| Itinéraire le moins encombré | (tirets bleu clair) le moins encombré · départ possible (cliquez) |
+| Itinéraire accessible (PMR) | (trait fin violet à ronds) accessible en fauteuil · départ possible (cliquez) |

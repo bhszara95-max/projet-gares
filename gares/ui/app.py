@@ -566,7 +566,8 @@ class App:
         th = self.theme
         r = r or (self.visuel if self.page in ("z_court", "z_fluide", "z_pmr") else self.vgare.rect)
         tailles = [R.taille_texte(lab, 11)[0] for _, lab in items]
-        largeur = sum(t + (8 if sym == "texte" else 30) for (sym, _), t in zip(items, tailles)) + 10
+        largeur = sum(t + (8 if sym == "texte" else 38 if str(sym).startswith("iti_") else 30)
+                      for (sym, _), t in zip(items, tailles)) + 10
         boite = pygame.Rect(r.x + 4, r.y + 4, largeur, 26)
         plaque = pygame.Surface(boite.size, pygame.SRCALPHA)
         pygame.draw.rect(plaque, (*th.fond[:3], 220), plaque.get_rect(), border_radius=13)
@@ -591,6 +592,12 @@ class App:
                 R.chevron(surf, th.evacuation if sym == "evac" else style.PMR, (cx, y), 0, 5, 2.4)
             elif sym in ("itineraire", "itineraire_pmr"):
                 R.ligne(surf, th.itineraire if sym == "itineraire" else style.PMR, (cx - 7, y), (cx + 7, y), 4)
+            elif sym.startswith("iti_"):   # forme du trait de l'itinéraire, à côté de sa couleur
+                from .vue_carte import tracer_itineraire
+                crit = sym[4:]
+                tracer_itineraire(surf, th, crit, [(cx - 12, y), (cx + 12, y)],
+                                  [(cx - 12, y), (cx + 12, y)] if crit == "pmr" else ())
+                cx += 8
             elif sym == "depart":
                 R.disque(surf, R.melange(th.fond, th.texte, .45), (cx, y), 4)
             R.texte(surf, lab, (cx + 12, y), 11, th.texte, style.TEXTE, "midleft")
@@ -659,7 +666,7 @@ class App:
             R.disque(surf, (255, 210, 110), (x, y + 5), 4)
             R.polygone(surf, th.feu, [(x - 7, y), (x, y - 13), (x + 7, y)])
         else:
-            coul = {"court": th.itineraire, "fluide": th.itineraire, "pmr": style.PMR}[kind]
+            coul = {"court": th.itineraire, "fluide": th.itineraire_clair, "pmr": style.PMR}[kind]
             R.polyligne(surf, coul, [(x - 11, y + 8), (x - 3, y - 2), (x + 4, y + 4), (x + 11, y - 8)], 3.5)
             R.disque(surf, th.texte, (x - 11, y + 8), 3)
             R.disque(surf, th.texte, (x + 11, y - 8), 3)
@@ -679,8 +686,9 @@ class App:
             self.dessiner_simulation(surf)
             return
         self.vue_active().dessiner(surf)
-        self._legende(surf, [("itineraire_pmr" if p == "z_pmr" else "itineraire",
-                              "itinéraire accessible" if p == "z_pmr" else "itinéraire"),
+        self._legende(surf, [({"z_court": "iti_court", "z_fluide": "iti_fluide", "z_pmr": "iti_pmr"}[p],
+                              {"z_court": "le plus court", "z_fluide": "le moins encombré",
+                               "z_pmr": "accessible en fauteuil"}[p]),
                              ("depart", "départ possible (cliquez)")])
         blocs = self.blocs_reponse(p)
         if blocs is not None:
@@ -1062,4 +1070,9 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     app.accueil()
     anim(40)
     snap("09_accueil_nuit")
+    app.theme_idx = 1   # un plan par gare (thème jour)
+    for gid in ("GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"):
+        app.ouvrir_gare(gid, app.carte.pos[gid])
+        anim(50)
+        snap(f"plan_{gid[5:].lower()}")
     return fichiers

@@ -121,6 +121,25 @@ def polyligne(surf, couleur, pts: list[Pt], ep: float = 1.0) -> None:
         ligne(surf, couleur, a, b, ep)
 
 
+def polyligne_tirets(surf, couleur, pts: list[Pt], ep: float = 2, tiret: float = 12, espace: float = 7) -> None:
+    """Polyligne en tirets réguliers sur toute sa longueur (les tirets ne recommencent pas à chaque sommet)."""
+    reste, plein = tiret, True
+    for a, b in zip(pts, pts[1:]):
+        L = math.dist(a, b)
+        s = 0.0
+        while s < L:
+            d = min(reste, L - s)
+            if plein:
+                p = (a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L)
+                q = (a[0] + (b[0] - a[0]) * (s + d) / L, a[1] + (b[1] - a[1]) * (s + d) / L)
+                ligne(surf, couleur, p, q, ep)
+            s += d
+            reste -= d
+            if reste <= 1e-6:
+                plein = not plein
+                reste = tiret if plein else espace
+
+
 def pointilles(surf, couleur, a: Pt, b: Pt, ep: float = 2, tiret: float = 8, espace: float = 6, phase: float = 0) -> None:
     L = math.dist(a, b)
     if L < 1:

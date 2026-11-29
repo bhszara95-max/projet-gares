@@ -44,7 +44,8 @@ class Theme:
     sur_accent: Couleur        # texte posé sur la couleur d'accent
     # --- palette sémantique : UNE couleur = UN sens, sur toutes les pages (docs/CONVENTIONS.md) ---
     accent: Couleur            # JAUNE « interface » : bouton principal, page courante, sélection, gares cliquables
-    itineraire: Couleur        # BLEU « itinéraire » : l'itinéraire calculé, et rien d'autre
+    itineraire: Couleur        # BLEU FONCÉ « itinéraire le plus court » (trait plein épais)
+    itineraire_clair: Couleur  # BLEU CLAIR « itinéraire le moins encombré » (tirets)
     bas: Couleur               # VERT « fluide / sûr » : occupation < 40 %, sortie libre, évacuation
     moyen: Couleur             # AMBRE « attention » : occupation 40 à 80 %
     haut: Couleur              # ROUGE « danger » : occupation ≥ 80 %, feu, zone bloquée, voyageurs bloqués, alarme
@@ -63,7 +64,7 @@ NUIT = Theme(
     epaisseur_bord=1,
     seine=hexa("#16385C"), seine_bord=hexa("#2A5E92"),   # décor : bleu-gris sourd, jamais confondu avec l'itinéraire
     texte=hexa("#E8F0FA"), texte_doux=hexa("#7C8DA8"), texte_inverse=hexa("#050B16"), sur_accent=hexa("#050B16"),
-    accent=hexa("#FFC93C"), itineraire=hexa("#4C9DFF"),
+    accent=hexa("#FFC93C"), itineraire=hexa("#2E6BFF"), itineraire_clair=hexa("#8FD8FF"),
     bas=hexa("#2EF2A0"), moyen=hexa("#FFB02E"), haut=hexa("#FF3D5A"),
     couloir=hexa("#1A2C46"),
     fumee=hexa("#9AA3B8"), feu=hexa("#FF3D5A"), evacuation=hexa("#2EF2A0"),
@@ -78,7 +79,7 @@ SIGNALETIQUE = Theme(
     epaisseur_bord=4,
     seine=hexa("#FFFFFF"), seine_bord=hexa("#111418"),
     texte=hexa("#111418"), texte_doux=hexa("#5A6472"), texte_inverse=hexa("#FFFFFF"), sur_accent=hexa("#111418"),
-    accent=hexa("#FFD02E"), itineraire=hexa("#1F5FD1"),
+    accent=hexa("#FFD02E"), itineraire=hexa("#123C9C"), itineraire_clair=hexa("#1FA6F0"),
     bas=hexa("#16A06A"), moyen=hexa("#F28C1B"), haut=hexa("#E0243C"),
     couloir=hexa("#2B323B"),
     fumee=hexa("#6B7280"), feu=hexa("#E0243C"), evacuation=hexa("#16A06A"),
@@ -92,6 +93,13 @@ DALTONIEN = (hexa("#56B4E9"), hexa("#F0E442"), hexa("#D55E00"))
 
 # VIOLET « accessible en fauteuil roulant (PMR) » : itinéraire PMR, évacuation PMR, ascenseurs (deux thèmes)
 PMR = hexa("#A35CF5")
+
+# forme du trait de chaque itinéraire : reconnaissable même en noir et blanc
+# (couleur du thème ou style.PMR, forme, épaisseur en px)
+TRAITS_ITINERAIRE = {"court": ("itineraire", "plein", 6.0), "fluide": ("itineraire_clair", "tirets", 4.5),
+                     "pmr": (PMR, "etapes", 2.5)}
+TIRET, ESPACE_TIRET = 12, 7      # px, itinéraire « moins encombré »
+RAYON_ETAPE = 4.5                # px, petit rond à chaque étape de l'itinéraire accessible
 
 # pictos des sources : panneaux monochromes (encre / blanc), pour ne pas réutiliser une couleur de sens
 PICTO_ENCRE = hexa("#111418")

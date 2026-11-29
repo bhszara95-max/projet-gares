@@ -25,7 +25,7 @@ NUMEROS = {"Louvre": 1, "Bourse": 2, "Temple": 3, "Hôtel-de-Ville": 4, "Panthé
            "Palais-Bourbon": 7, "Élysée": 8, "Opéra": 9, "Enclos-St-Laurent": 10, "Popincourt": 11, "Reuilly": 12,
            "Gobelins": 13, "Observatoire": 14, "Vaugirard": 15, "Passy": 16, "Batignolles-Monceau": 17,
            "Butte-Montmartre": 18, "Buttes-Chaumont": 19, "Ménilmontant": 20}
-COULEURS_CRITERES = {"court": "itineraire", "fluide": "itineraire", "pmr": style.PMR}  # bleu ; violet = accessible
+COULEURS_CRITERES = {c: t[0] for c, t in style.TRAITS_ITINERAIRE.items()}  # bleu foncé, bleu clair, violet
 RAYON_COURONNE = 50
 DECALAGE_BADGE_MARCHE = 96  # px : la pastille « à pied » est posée à côté du trait, pas dessus
 MENTION_OSM = "© contributeurs OpenStreetMap"
@@ -425,11 +425,12 @@ class VueCarte:
                 pts_tot += _decaler(pts, decal)
             self.traces[crit] = pts_tot
             n = max(2, int(len(pts_tot) * e))
-            R.polyligne(surf, th.fond if th.sombre else (255, 255, 255), pts_tot[:n], 7)
-            R.polyligne(surf, coul, pts_tot[:n], 4)
+            tracer_itineraire(surf, th, crit, pts_tot[:n],
+                              [self.pos[x] for x in chemin[:max(1, round(len(chemin) * e))]])
+            liseré = R.melange(th.fond, th.texte, .85) if th.sombre else (255, 255, 255)
             for s in [(self.t * .25 + j / 6) % 1 for j in range(6)]:
                 p, ang = R.point_sur(pts_tot[:n], s)
-                R.chevron(surf, th.fond if th.sombre else (255, 255, 255), p, ang, 4, 2)
+                R.chevron(surf, coul if crit == "pmr" else liseré, p, ang, 4, 2)
 
     # -- interactions ----------------------------------------------------------------------------
     def element_sous(self, pos) -> str | int | None:
@@ -496,6 +497,29 @@ class VueCarte:
                     f"{C.debit(n.extra['flux_generation'])} vers la gare"]
         return [C.nom_gare(el, long=True), f"{C.nombre(n.occupation)} voyageurs · occupation {C.pourcent(n.taux)}",
                 "clic : ouvrir la gare" if self.mode == "accueil" else ""]
+
+
+def tracer_itineraire(surf, th, critere: str, pts, etapes=()) -> None:
+    """Trait d'un itinéraire selon son critère (style.TRAITS_ITINERAIRE) : couleur ET forme, avec un liseré
+    clair dessous pour rester visible sur la carte et sur le fond Nuit.
+    plus court : plein épais ; moins encombré : tirets ; accessible : fin, avec un rond à chaque étape."""
+    cle, forme, ep = style.TRAITS_ITINERAIRE[critere]
+    coul = getattr(th, cle) if isinstance(cle, str) else cle
+    liseré = R.melange(th.fond, th.texte, .85) if th.sombre else (255, 255, 255)
+    if len(pts) < 2:
+        return
+    if forme == "tirets":   # en thème Nuit, liseré sombre : les espaces entre tirets restent bien visibles
+        if th.sombre:
+            liseré = R.melange(th.fond, th.texte, .08)
+        R.polyligne_tirets(surf, liseré, pts, ep + 3.5, style.TIRET, style.ESPACE_TIRET)
+        R.polyligne_tirets(surf, coul, pts, ep, style.TIRET, style.ESPACE_TIRET)
+        return
+    R.polyligne(surf, liseré, pts, ep + 3.5)
+    R.polyligne(surf, coul, pts, ep)
+    if forme == "etapes":
+        for p in etapes:
+            R.disque(surf, liseré, p, style.RAYON_ETAPE + 2)
+            R.disque(surf, coul, p, style.RAYON_ETAPE)
 
 
 def _cote(pts, p, d: float) -> tuple[float, float]:

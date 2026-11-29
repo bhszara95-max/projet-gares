@@ -17,8 +17,9 @@ from . import rendu as R
 # (token du thème ou couleur fixe, nom, sens, où on la voit)
 ROLES = [
     ("accent", "Jaune · interface", "ce sur quoi on agit", "bouton principal, page courante, gare choisie, pictos des gares"),
-    ("itineraire", "Bleu · itinéraire", "l'itinéraire calculé, et rien d'autre", "pages Itinéraire (plus court, moins encombré)"),
-    (style.PMR, "Violet · accessible", "praticable en fauteuil roulant (PMR)", "itinéraire PMR, évacuation accessible, ascenseurs"),
+    ("itineraire", "Bleu foncé · plus court", "itinéraire le plus court (trait plein épais)", "page Itinéraire le plus court"),
+    ("itineraire_clair", "Bleu clair · moins encombré", "itinéraire le moins encombré (tirets)", "page Itinéraire le moins encombré"),
+    (style.PMR, "Violet · accessible", "praticable en fauteuil roulant (trait fin, un rond par étape)", "itinéraire PMR, évacuation accessible, ascenseurs"),
     ("bas", "Vert · fluide, sûr", "tout va bien / on peut sortir par là", "occupation < 40 %, sortie libre, flèches d'évacuation"),
     ("moyen", "Ambre · attention", "ça se remplit", "occupation de 40 à 80 %"),
     ("haut", "Rouge · danger", "saturé, bloqué, dangereux", "occupation ≥ 80 % (Flux) ; Incendie : feu et zone bloquée seulement"),
@@ -56,8 +57,8 @@ def dessiner_palette(app, surf: pygame.Surface) -> None:
         ("Accueil, Flux", app.items_occupation()),
         ("Incendie", [("feu", "feu"), ("fumee", "fumée"), ("bloque", "zone bloquée"), ("evac", "évacuation"),
                       ("evac_pmr", "évacuation accessible")]),
-        ("Itinéraire", [("itineraire", "itinéraire"), ("depart", "départ possible (cliquez)")]),
-        ("Itinéraire PMR", [("itineraire_pmr", "itinéraire accessible"), ("depart", "départ possible (cliquez)")]),
+        ("Itinéraires (une page chacun)", [("iti_court", "le plus court"), ("iti_fluide", "le moins encombré"),
+                                           ("iti_pmr", "accessible en fauteuil")]),
     ]
     yy = 150
     for titre, items in exemples:
@@ -73,10 +74,30 @@ def dessiner_palette(app, surf: pygame.Surface) -> None:
     p = pygame.Rect(x0 + 170, yy + 6, 46, 22)
     R.rect_arrondi(surf, th.texte, p, 9)
     R.texte(surf, "M4", p.center, 11, th.fond, style.CHIFFRES_GRAS, "center")
-    R.ligne(surf, th.itineraire, (x0 + 236, yy + 17), (x0 + 300, yy + 17), 5)
-    R.ligne(surf, style.PMR, (x0 + 316, yy + 17), (x0 + 380, yy + 17), 5)
     for k, t in enumerate(("parking", "quartier", "gare_RER", "gare_routiere")):
-        R.picto(surf, t, (x0 + 410 + k * 30, yy + 17), 22, th)
+        R.picto(surf, t, (x0 + 240 + k * 30, yy + 17), 22, th)
+    # les trois traits d'itinéraire sur la carte (fond réel des deux thèmes), et en niveaux de gris
+    from .vue_carte import tracer_itineraire
+    yy += 50
+    R.texte(surf, "ITINÉRAIRES SUR LA CARTE · en couleur, puis en noir et blanc", (x0, yy), 10, th.texte_doux,
+            style.CHIFFRES_GRAS)
+    carte = pygame.Rect(x0, yy + 16, 520, 120)
+    R.rect_arrondi(surf, th.arrondissement, carte, 8)
+    clip = surf.get_clip()
+    surf.set_clip(carte)
+    R.ligne(surf, th.seine_bord, (carte.x - 20, carte.bottom - 14), (carte.right + 20, carte.bottom - 26), 14)
+    R.ligne(surf, th.seine, (carte.x - 20, carte.bottom - 14), (carte.right + 20, carte.bottom - 26), 9)
+    surf.set_clip(clip)
+    R.texte(surf, "Seine", (carte.right - 40, carte.bottom - 40), 10, th.texte_doux, style.TEXTE)
+    for k, crit in enumerate(("court", "fluide", "pmr")):
+        y_ = carte.y + 22 + k * 30
+        pts = [(carte.x + 20, y_), (carte.x + 120, y_ + 8), (carte.x + 230, y_)]
+        tracer_itineraire(surf, th, crit, pts, pts if crit == "pmr" else ())
+        gris = pygame.Surface((240, 26))
+        gris.blit(surf, (0, 0), pygame.Rect(carte.x + 10, y_ - 13, 240, 26))
+        gris = pygame.transform.grayscale(gris)
+        surf.blit(gris, (carte.x + 270, y_ - 13))
+    yy = carte.bottom - 44   # les formats viennent sous l'échantillon de carte
     # 4. formats
     yy += 64
     R.texte(surf, "FORMATS", (x0, yy), 10, th.texte_doux, style.CHIFFRES_GRAS)
