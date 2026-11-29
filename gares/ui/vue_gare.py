@@ -465,9 +465,11 @@ class VueGare:
                         "accessible en fauteuil" if a.pmr else "non accessible en fauteuil"]
             return [titre, f"{C.distance(a.longueur / 1000)} · " + ("accessible en fauteuil" if a.pmr else "non accessible en fauteuil")]
         n = g.noeuds[el]
-        if page == "g_flux":
-            return [n.nom, f"{C.nombre(n.occupation)} voyageurs sur {C.nombre(n.capacite_max)} places",
-                    f"occupation {C.pourcent(n.taux)}"]
+        if page == "g_flux":   # cohérent avec le total affiché à droite
+            total = self.sc.sim.total() or 1
+            return [n.nom, f"{C.nombre(n.occupation)} {C.voyageurs(n.occupation)} ici, "
+                           f"soit {C.pourcent(n.occupation / total)} des {C.nombre(total)} de la gare",
+                    f"occupation de la zone : {C.pourcent(n.taux)} ({C.nombre(n.capacite_max)} places)"]
         if page == "f_sim":
             return [n.nom, f"fumée {C.pourcent(n.niveau_fumee / 100)} · {C.STATUTS.get(n.statut, n.statut)}",
                     "détecteur de fumée : oui" if n.capteur_fumee else "pas de détecteur (détection retardée)"]

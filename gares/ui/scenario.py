@@ -68,6 +68,9 @@ def scenario_macro(etat) -> Scenario:
 def scenario_gare(etat, gare_id: str, macro: Graphe) -> Scenario:
     def fab():
         g = charger_gare(gare_id)
+        if not getattr(etat, "detecteurs", True):   # scénario « sans détecteurs » : aucune zone équipée
+            for n in g.noeuds.values():
+                n.capteur_fumee = False
         regles = ReglesGare(flux_entrees_gare(macro, gare_id, g), facteur=etat.facteur_gare(gare_id))
         sim = Simulation(g, dt=config.DT, critere=etat.critere, connaissance=etat.connaissance,
                          part_pmr=config.PART_PMR, regles=regles, graine=random.randint(0, 9999))

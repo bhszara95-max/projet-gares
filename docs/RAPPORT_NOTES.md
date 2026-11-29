@@ -111,6 +111,22 @@ On peut donc montrer l'intérêt des capteurs : des voyageurs peuvent être envo
 - Quand toutes les personnes qui peuvent sortir sont sorties (`t_fin_evacuation`), **la fumée cesse d'évoluer** : le scénario est terminé, l'état final est figé pour le bilan. Avant, la fumée continuait jusqu'à bloquer toute la gare, sorties comprises, alors que plus personne n'y était.
 - Bilan affiché : pourcentage évacué, durée (alarme → fin), nombre de personnes bloquées et la zone où elles sont le plus nombreuses.
 
+### Scénarios à l'heure de pointe (8 h) et scénario « difficile »
+
+Les scénarios d'incendie se jouent par défaut à 8 h, la pointe du matin (`config.HEURE_DEFAUT`). Le scénario difficile allume un feu dans le hall principal de la gare (`config.HALL_PRINCIPAL`). Les accès réels ne changent pas. Voyageurs bloqués et durée de l'évacuation :
+
+| Gare | Hall | Présents | détecteurs, info globale | détecteurs, info locale | sans détecteurs, globale | sans détecteurs, locale |
+|---|---|---|---|---|---|---|
+| Nord | Hall grandes lignes | 3 161 | 250 (8 %) · 4 min 20 | 250 (8 %) · 4 min 20 | 518 (16 %) · 4 min 10 | 518 (16 %) · 4 min 10 |
+| Est | Hall départs | 564 | 39 (7 %) · 2 min 10 | 39 (7 %) · 2 min 10 | 77 (14 %) · 2 min 10 | 77 (14 %) · 2 min 10 |
+| Saint-Lazare | Salle des pas perdus | 2 190 | 27 (1 %) · 4 min 50 | 27 (1 %) · 4 min 50 | 105 (5 %) · 4 min 50 | 105 (5 %) · 4 min 50 |
+| Lyon | Hall 1 | 1 698 | 276 (16 %) · 3 min 30 | 276 (16 %) · 3 min 30 | 362 (21 %) · 2 min 30 | 362 (21 %) · 2 min 30 |
+| Montparnasse | Hall Maine | 1 565 | 584 (36 %) · 6 min | 584 (36 %) · 6 min | 727 (46 %) · 5 min | 727 (46 %) · 5 min |
+
+- **Détecteurs** : sans eux, l'alarme part 1 min après le franchissement du seuil d'enfumage au lieu de 20 s, et il y a 1,3 à 4 fois plus de voyageurs bloqués. C'est l'effet le plus fort du modèle.
+- **Information locale ou globale** : aucun écart, dans aucune gare. Ce n'est pas un réglage à forcer. En information locale, chaque zone voit son propre état et celui de ses voisines directes. Or, dans nos graphes, presque toutes les zones sont à un ou deux couloirs du hall en feu (les quais réels mènent directement aux halls) : l'information locale suffit donc à voir le hall bloqué. L'écart n'apparaîtrait que dans un graphe plus profond, où la zone bloquée serait à trois couloirs ou plus.
+- Avec les mêmes réglages, à 8 h, les scénarios simples bloquent peu de voyageurs : feu dans un commerce 0 à 2 % (8 % à Montparnasse), feu sur un quai 0 à 3 %.
+
 ### Questions de modélisation
 
 - **Personnes déjà engagées dans une arête qui devient bloquée.** Elles terminent leur traversée, puisque leur place est réservée. Si le nœud d'arrivée est devenu infranchissable à leur arrivée, elles sont comptées comme **piégées dans le couloir** (`pieges_couloir`). Les autres sont re-routées au pas suivant.

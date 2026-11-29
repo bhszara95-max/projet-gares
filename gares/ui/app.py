@@ -53,9 +53,9 @@ TITRES_COURTS = {"gare": "La gare", "g_flux": "Flux", "f_sim": "Incendie", "z_co
                  "z_fluide": "Moins encombré", "z_pmr": "Accessible (PMR)"}  # raccourcis, fenêtre étroite
 ORDRE = [p[0] for p in PAGES]
 COLONNE_REPONSE = 350
-DEPART_DEFAUT = {"GARE_NORD": "QUARTIER_MONTPARNASSE", "GARE_EST": "QUARTIER_MONTPARNASSE",
-                 "GARE_ST_LAZARE": "QUARTIER_MONTPARNASSE", "GARE_LYON": "QUARTIER_ST_LAZ",
-                 "GARE_MONTPARNASSE": "QUARTIER_ST_LAZ"}
+DEPART_DEFAUT = {"GARE_NORD": "GARE_MONTPARNASSE", "GARE_EST": "GARE_MONTPARNASSE",
+                 "GARE_ST_LAZARE": "GARE_MONTPARNASSE", "GARE_LYON": "GARE_ST_LAZARE",
+                 "GARE_MONTPARNASSE": "GARE_NORD"}  # départ par défaut : une autre gare
 
 
 class _VueVide:
@@ -83,6 +83,12 @@ class App:
         self.critere, self.connaissance, self.affluence = config.CRITERE_DEFAUT, "globale", config.AFFLUENCE
         self.lecture, self.pas_par_seconde = True, config.PAS_PAR_SECONDE
         self.heure, self.jour = config.HEURE_DEFAUT, config.JOUR_DEFAUT  # profils horaires réels (IDFM)
+        self.type_jour = "normal"           # normal / chargé / exceptionnel (page Flux)
+        self.detecteurs = True              # scénario d'incendie avec ou sans détecteurs
+        self.propagation = "moyenne"        # lente / moyenne / rapide
+        self.horloge_t0 = 0                 # pas de simulation où l'horloge vaut self.heure
+        self._h_applique = None
+        self._feu_affiche = False
         self.params_feu = ParametresIncendie(config.ALPHA, config.THETA1, config.THETA2, config.DELTA, config.SOURCE_FEU)
         self.page, self.gare_active = "accueil", None
         self.macro = scenario_macro(self)
@@ -206,6 +212,13 @@ class App:
         p = self.page
         if p in ("z_court", "z_fluide", "z_pmr"):
             self.carte_iti.preparer(self.visuel)
+            # les 4 départs possibles : les autres gares, en gros boutons nommés
+            autres = [v for v, n in self.macro.g.noeuds.items() if n.type == "gare" and v != self.gare_active]
+            bw = (self.reponse.w - 44 - 10) / 2
+            for k, gid in enumerate(autres):
+                r = pygame.Rect(self.reponse.x + 22 + (k % 2) * (bw + 10), self.reponse.y + 46 + (k // 2) * 46, bw, 38)
+                self.widgets.append(Bouton(r, C.nom_gare(gid), lambda g_=gid: self._choisir_depart(g_),
+                                           actif=lambda g_=gid: self.carte_iti.depart == g_))
             self.carte_iti.criteres_affiches = [p[2:]]
             self.carte_iti.arrivee = self.gare_active
             if self.carte_iti.depart in (None, self.gare_active) or \
@@ -221,25 +234,41 @@ class App:
             self._controles("flux" if p == "g_flux" else "incendie")
 
     def _controles(self, p: str) -> None:
-        """Colonne de droite : au plus 2 boutons et le chiffre clé de la page.
-        Tous les autres réglages vont dans « Réglages avancés », repliée par défaut."""
+        """Colonne de droite : l'action de la page, puis le chiffre clé ; le reste dans « Réglages » (replié)."""
         c = self.colonne
         x, w, y = c.x + 20, c.w - 40, c.y + 20
         hw = (w - 16) / 2
         self.titres_avances = []
-        if p == "flux":  # visibles : Lecture/Pause, Affluence, « Personnes dans la gare »
+        self.textes_avances: list[tuple[int, str]] = []
+        sc = self.scenario_page
+        if p == "flux":  # visibles : Lecture/Pause, heure, jour, puis le chiffre clé
             self.bouton_lecture = Bouton(pygame.Rect(x, y, w, 40), "Pause" if self.lecture else "Lecture",
                                          self._basculer_lecture, principal=True)
+            self.horloge_t0 = sc.sim.t if sc else 0
             self.widgets += [self.bouton_lecture,
-                             Curseur(pygame.Rect(x, y + 64, w, 30), "Affluence", .3, 2.5, lambda: self.affluence,
-                                     lambda v: (setattr(self, "affluence", v), self.appliquer()), "× {:.1f}", .1)]
-            self.y_chiffres = y + 124
-            y_repli = y + 206
-        else:  # visibles : Recommencer, « Évacués », « Bloqués » (+ durée à la fin)
-            self.widgets.append(Bouton(pygame.Rect(x, y, w, 40), "Recommencer", self.reinitialiser, principal=True))
-            self.y_chiffres = y + 66
-            y_repli = y + 66 + 3 * 34 + 14
-        self.widgets.append(Repli(pygame.Rect(x, y_repli, w, 30), "Réglages avancés", lambda: self.avance_ouvert,
+                             Curseur(pygame.Rect(x, y + 64, w, 30), "Heure de la journée", 6, 23, lambda: self.heure,
+                                     self._regler_heure, "{:.0f} h", 1),
+                             Segments(pygame.Rect(x, y + 124, w, 32), [(k, k) for k in config.JOURS],
+                                      lambda: self.type_jour, self._regler_jour)]
+            self.titres_avances = [(y + 108, "Jour")]
+            self.y_chiffres = y + 180
+            y_repli = y + 300
+        else:
+            self._feu_affiche = bool(sc and sc.sim.incendie)
+            if not self._feu_affiche:   # avant le feu : choisir un scénario (les compteurs sont cachés)
+                self.titres_avances = [(y, "Choisir un scénario")]
+                for k, (cle, lab) in enumerate((("commerce", "Feu dans un commerce"), ("quai", "Feu sur un quai"),
+                                                ("hall", "Feu dans le hall principal (difficile)"))):
+                    self.widgets.append(Bouton(pygame.Rect(x, y + 20 + k * 44, w, 36), lab,
+                                               lambda c_=cle: self.lancer_scenario(c_), principal=(k == 0)))
+                self.textes_avances = [(y + 158, "ou cliquez une zone du plan")]
+                self.y_chiffres = None
+                y_repli = y + 196
+            else:                        # après : Recommencer, compteurs, bilan
+                self.widgets.append(Bouton(pygame.Rect(x, y, w, 40), "Recommencer", self.reinitialiser, principal=True))
+                self.y_chiffres = y + 66
+                y_repli = y + 66 + 4 * 34 + 14
+        self.widgets.append(Repli(pygame.Rect(x, y_repli, w, 30), "Réglages", lambda: self.avance_ouvert,
                                   self._basculer_avance))
         if not self.avance_ouvert:
             return
@@ -247,31 +276,29 @@ class App:
         vitesse = lambda r: Curseur(r, "Vitesse de lecture", 1, 30, lambda: self.pas_par_seconde,  # noqa: E731
                                     lambda v: setattr(self, "pas_par_seconde", v), "{:.0f}", 1)
         if p == "flux":
-            self.titres_avances = [(y + 50, "Routage des voyageurs")]
+            self.titres_avances += [(y + 50, "Les voyageurs choisissent")]
             self.widgets += [
                 vitesse(pygame.Rect(x, y, w, 30)),
-                Segments(pygame.Rect(x, y + 68, w, 34), [("court", "Plus court"), ("fluide", "Moins encombré")],
+                Segments(pygame.Rect(x, y + 68, w, 34), [("court", "le plus court"), ("fluide", "le moins encombré")],
                          lambda: self.critere, lambda v: (setattr(self, "critere", v), self.appliquer())),
                 Bouton(pygame.Rect(x, y + 118, w, 36), "Recommencer", self.reinitialiser),
             ]
         else:
             self.bouton_lecture = Bouton(pygame.Rect(x, y - 4, hw, 34), "Pause" if self.lecture else "Lecture",
                                          self._basculer_lecture)
-            self.titres_avances = [(y + 140, "Information des voyageurs")]
+            self.titres_avances += [(y + 44, "Propagation de la fumée"), (y + 100, "Détecteurs de fumée"),
+                                    (y + 156, "Information des voyageurs")]
+            self.textes_avances += [(y + 212, "locale : chacun ne voit que les zones voisines ;"),
+                                    (y + 226, "globale : tout le monde connaît les zones bloquées.")]
             self.widgets += [
                 self.bouton_lecture,
                 vitesse(pygame.Rect(x + hw + 16, y, hw, 30)),
-                Curseur(pygame.Rect(x, y + 46, hw, 30), "α diffusion", .02, .5, lambda: self.params_feu.alpha,
-                        lambda v: self._feu("alpha", v), "{:.2f}", .01),
-                Curseur(pygame.Rect(x + hw + 16, y + 46, hw, 30), "δ retard", 0, 20, lambda: self.params_feu.delta,
-                        lambda v: self._feu("delta", int(v)), "{:.0f}", 1),
-                Curseur(pygame.Rect(x, y + 92, hw, 30), "θ1 enfumé", 5, 90, lambda: self.params_feu.theta1,
-                        lambda v: self._feu("theta1", min(v, self.params_feu.theta2 - 5)), "{:.0f}", 1),
-                Curseur(pygame.Rect(x + hw + 16, y + 92, hw, 30), "θ2 bloqué", 10, 100, lambda: self.params_feu.theta2,
-                        lambda v: self._feu("theta2", max(v, self.params_feu.theta1 + 5)), "{:.0f}", 1),
-                Segments(pygame.Rect(x, y + 158, w, 34), [("globale", "Info globale"), ("locale", "Info locale")],
+                Segments(pygame.Rect(x, y + 60, w, 30), [(k, k) for k in config.PROPAGATION],
+                         lambda: self.propagation, self._regler_propagation),
+                Segments(pygame.Rect(x, y + 116, w, 30), [(True, "oui"), (False, "non")],
+                         lambda: self.detecteurs, self._regler_detecteurs),
+                Segments(pygame.Rect(x, y + 172, w, 30), [("globale", "globale"), ("locale", "locale")],
                          lambda: self.connaissance, lambda v: (setattr(self, "connaissance", v), self.appliquer())),
-                Bouton(pygame.Rect(x, y + 206, w, 36), "Déclencher l'évacuation", self.evacuer),
             ]
 
     def _basculer_avance(self) -> None:
@@ -297,16 +324,67 @@ class App:
             sc.sim.declencher_evacuation()
             sc.evenements.append((sc.sim.t, "alarme"))
 
+    def heure_courante(self) -> float:
+        """Heure de la journée simulée : l'heure choisie + le temps écoulé depuis (page Flux)."""
+        sc = self.scenario_page
+        if self.page != "g_flux" or sc is None:
+            return float(self.heure)
+        return self.heure + max(0, sc.sim.t - self.horloge_t0) * config.DT / 60
+
     def facteur_gare(self, gid: str) -> float:
         """Multiplicateur des entrées d'une gare : affluence × profil horaire réel à l'heure simulée (1 sans données)."""
-        return self.affluence * opendata.facteur_horaire(gid, self.heure, self.jour)
+        return self.affluence * opendata.facteur_horaire(gid, int(self.heure_courante()) % 24, self.jour)
 
     def facteurs_horaires(self) -> dict[str, float]:
         """Profil horaire de chaque gare à l'heure simulée (macro-graphe ; l'affluence s'applique à part)."""
-        return {v: opendata.facteur_horaire(v, self.heure, self.jour)
+        return {v: opendata.facteur_horaire(v, int(self.heure_courante()) % 24, self.jour)
                 for v, n in self.macro.g.noeuds.items() if n.type == "gare"} if hasattr(self, "macro") else {}
 
+    def _regler_heure(self, v: float) -> None:
+        self.heure = int(round(v))
+        sc = self.scenario_page
+        self.horloge_t0 = sc.sim.t if sc else 0
+        self.appliquer()
+
+    def _regler_jour(self, v: str) -> None:
+        self.type_jour, self.affluence = v, config.JOURS[v]
+        self.appliquer()
+
+    def _regler_detecteurs(self, v: bool) -> None:
+        if v != self.detecteurs:
+            self.detecteurs = v
+            for sc in self.sc_feu.values():   # les détecteurs font partie du scénario : on le recommence
+                sc.reinitialiser()
+                for _ in range(60):
+                    sc.avancer()
+            self.construire()
+
+    def _regler_propagation(self, v: str) -> None:
+        self.propagation = v
+        self.params_feu.alpha = config.PROPAGATION[v]
+        self.appliquer()
+
+    def lancer_scenario(self, kind: str) -> None:
+        """Scénario prêt à l'emploi : feu dans un commerce, sur le quai le plus chargé, ou dans le hall principal."""
+        sc = self.scenario_page
+        if sc is None:
+            return
+        sc.reinitialiser()
+        for _ in range(60):
+            sc.avancer()
+        g = sc.sim.g
+        if kind == "commerce":
+            v = next(x for x, n in g.noeuds.items() if n.type == "magasin")
+        elif kind == "quai":
+            v = max((x for x, n in g.noeuds.items() if n.type == "quai"), key=sc.sim.occupation)
+        else:
+            v = config.HALL_PRINCIPAL[self.gare_active]
+        sc.allumer(v, self.params_feu)
+        self.lecture = True
+        self.construire()
+
     def appliquer(self) -> None:
+        self._h_applique = int(self.heure_courante())
         self.macro.sim.regles.facteur = self.affluence
         self.macro.sim.regles.facteurs_gare = self.facteurs_horaires()
         for gid, sc in [*self.sc_flux.items(), *self.sc_feu.items()]:
@@ -330,6 +408,84 @@ class App:
         self.construire()
 
     # -- cartes « réponse » ------------------------------------------------------------------------
+    def _choisir_depart(self, gid: str) -> None:
+        self.carte_iti.depart = gid
+        self.carte_iti.calculer_itineraires()
+
+    def resume_itineraires(self) -> dict:
+        """Pour chaque critère : chemin, durée (min), distance (km), étapes [(moyen, distance km, durée min)]."""
+        g, ci = self.macro.g, self.carte_iti
+        res = {}
+        for crit in ("court", "fluide", "pmr"):
+            ch, _ = ci.itineraires.get(crit, ([], 0))
+            if not ch:
+                res[crit] = None
+                continue
+            etapes = []
+            for u, v in zip(ch, ch[1:]):
+                a = g.arete(u, v)
+                moyen = "à pied" if a.type_passage == "marche" or not a.extra.get("ligne") else a.extra["ligne"]
+                if etapes and etapes[-1][0] == moyen:
+                    m, d, t = etapes[-1]
+                    etapes[-1] = (m, d + a.longueur, t + a.temps_traversee)
+                else:
+                    etapes.append((moyen, a.longueur, a.temps_traversee))
+            res[crit] = {"chemin": ch, "minutes": sum(e[2] for e in etapes),
+                         "km": longueur_chemin(g, ch), "etapes": etapes}
+        return res
+
+    def dessiner_comparaison(self, surf) -> None:
+        """Colonne des pages Itinéraire : départs, puis les 3 critères comparés dans un même encadré, puis les
+        étapes de l'itinéraire de la page (durée et distance de chaque marche)."""
+        from .reponses import fond_carte
+        from .vue_carte import tracer_itineraire
+        th, r = self.theme, self.reponse
+        fond_carte(surf, th, r)
+        x, w = r.x + 22, r.w - 44
+        R.texte(surf, "DÉPART", (x, r.y + 22), 10, th.texte_doux, style.CHIFFRES_GRAS)
+        res = self.resume_itineraires()
+        y = r.y + 150
+        R.texte(surf, f"ARRIVÉE : {C.nom_gare(self.gare_active, long=True).upper()}", (x, y), 10, th.texte_doux,
+                style.CHIFFRES_GRAS)
+        y += 24
+        page = self.page[2:]
+        noms = {"court": "le plus court", "fluide": "le moins encombré", "pmr": "accessible"}
+        ref = res.get("court")
+        for crit in ("court", "fluide", "pmr"):
+            ligne = pygame.Rect(x - 8, y - 6, w + 16, 44)
+            if crit == page:
+                R.rect_arrondi(surf, R.melange(th.panneau if th.sombre else (255, 255, 255), th.accent, .25), ligne, 8)
+            tracer_itineraire(surf, th, crit, [(x, y + 8), (x + 26, y + 8)],
+                              [(x, y + 8), (x + 26, y + 8)] if crit == "pmr" else ())
+            R.texte(surf, noms[crit], (x + 36, y), 13, th.texte, style.TITRE if crit == page else style.TEXTE)
+            d = res.get(crit)
+            if not d:
+                R.texte(surf, "impossible", (x + w, y), 13, th.texte_doux, style.CHIFFRES, "topright")
+            else:
+                R.texte(surf, f"{C.duree_trajet(d['minutes'])} · {C.distance(d['km'])}", (x + w, y), 13, th.texte,
+                        style.CHIFFRES_GRAS, "topright")
+                if crit != "court" and ref:
+                    if d["chemin"] == ref["chemin"]:
+                        note = "le même itinéraire que le plus court"
+                    else:
+                        ecart = d["minutes"] - ref["minutes"]
+                        note = (f"soit {C.duree_trajet(abs(ecart))} de {'plus' if ecart > 0 else 'moins'} que le plus court"
+                                if abs(ecart) >= .5 else "aussi rapide que le plus court")
+                    R.texte(surf, note, (x + 36, y + 18), 11, th.texte_doux)
+            y += 50
+        d = res.get(page)
+        y += 6
+        R.texte(surf, f"ÉTAPES ({noms[page].upper()})", (x, y), 10, th.texte_doux, style.CHIFFRES_GRAS)
+        y += 22
+        if not d:
+            R.texte(surf, "Aucun itinéraire possible.", (x, y), 13, th.texte)
+            return
+        for moyen, km, minutes in d["etapes"]:
+            R.texte(surf, moyen, (x, y), 13, th.texte)
+            info = f"{C.distance(km)} · {C.duree_trajet(minutes)}" if moyen == "à pied" else C.duree_trajet(minutes)
+            R.texte(surf, info, (x + w, y), 13, th.texte, style.CHIFFRES_GRAS, "topright")
+            y += 21
+
     def blocs_reponse(self, p: str):
         if p not in ("z_court", "z_fluide", "z_pmr"):
             return None
@@ -446,13 +602,27 @@ class App:
         self.page = page
         self.construire()
 
+    def question(self) -> tuple[str, str]:
+        """Titre-question de la page et sa consigne d'action (une seule)."""
+        nom = C.nom_gare(self.gare_active, long=True)
+        if self.page == "g_flux":
+            return (f"Où la {nom} est-elle chargée ?",
+                    "Choisissez l'heure et le jour : chaque zone prend la couleur de son occupation.")
+        if self.page == "f_sim":
+            return ("Que se passe-t-il en cas d'incendie ?",
+                    "Choisissez un scénario à droite, ou cliquez une zone du plan pour y allumer un feu.")
+        if self.page in ("z_court", "z_fluide", "z_pmr"):
+            return (f"Comment venir à la {nom} ?", "Choisissez votre gare de départ à droite (ou un point sur la carte).")
+        cle, titre, grp, etiquette, desc = next(p for p in PAGES if p[0] == self.page)
+        return titre, desc
+
     def dessiner_entete(self, surf) -> None:
         th = self.theme
-        cle, titre, grp, etiquette, desc = next(p for p in PAGES if p[0] == self.page)
+        titre, consigne = self.question()
         x, y = self.contenu.x + 28, self.contenu.y + 18
-        R.texte(surf, etiquette.upper(), (x, y), 10, th.accent if th.sombre else th.texte_doux, style.CHIFFRES_GRAS)
+        R.texte(surf, TITRES[self.page].upper(), (x, y), 10, th.accent if th.sombre else th.texte_doux, style.CHIFFRES_GRAS)
         R.texte(surf, titre, (x, y + 14), 30, th.texte, style.TITRE)
-        R.texte(surf, desc, (x + 1, y + 54), 13, th.texte_doux)
+        R.texte(surf, consigne, (x + 1, y + 54), 13, th.texte_doux)
 
     # -- dessin : pages ------------------------------------------------------------------------------
     def dessiner_accueil(self, surf) -> None:
@@ -491,18 +661,27 @@ class App:
         x, w = c.x + 20, c.w - 40
         sim = self.scenario_page.sim
         y = self.y_chiffres
-        if self.page == "g_flux":  # le chiffre clé de la page
-            R.texte(surf, "VOYAGEURS DANS LA GARE", (x, y), 10, th.texte_doux, style.CHIFFRES_GRAS)
-            R.texte(surf, C.nombre(sim.total()), (x, y + 16), 34, th.texte, style.TITRE)
+        if self.page == "g_flux":  # le chiffre clé de la page, avec son repère
+            cap = sum(n.capacite_max for n in sim.g.noeuds.values() if n.type != "sortie")
+            R.texte(surf, f"À {C.heure(int(self.heure_courante() * 60) / 60)}", (x, y), 10, th.texte_doux,
+                    style.CHIFFRES_GRAS)
+            R.texte(surf, f"{C.nombre(sim.total())} voyageurs", (x, y + 16), 30, th.texte, style.TITRE)
+            R.texte(surf, f"{C.pourcent(sim.total() / cap)} de la capacité de la gare ({C.nombre(cap)} places)",
+                    (x, y + 56), 12, th.texte_doux)
             self._legende(surf, self.items_occupation())
         else:
             c_ = sim.compteurs
             piege = (sum(sim.bloques.values()) + sum(sim.pieges_couloir.values())) if sim.evacuation else 0
-            lignes = [("Évacués", C.nombre(c_.evacues)), ("Bloqués", C.nombre(piege))]
+            lignes = [("Évacués", C.nombre(c_.evacues)), ("Bloqués", C.nombre(piege))] if sim.incendie else []
+            if sim.incendie and not sim.evacuation:
+                lignes = [("Alarme", "pas encore : la fumée n'est pas détectée")]
             if c_.t_fin_evacuation is not None and c_.t_alarme is not None:
                 self._bilan(surf, x, y, w, sim)
                 lignes = []
             for k, (lab, v) in enumerate(lignes):
+                if lab == "Alarme":
+                    R.texte(surf, "Alarme : pas encore (fumée pas encore détectée)", (x, y + 4), 12, th.texte_doux)
+                    continue
                 yy = y + k * 34
                 R.texte(surf, lab, (x, yy + 4), 13, th.texte_doux)
                 R.texte(surf, v, (x + w, yy), 20, th.texte,  # pendant l'incendie, rouge = feu ou zone bloquée seulement
@@ -514,31 +693,35 @@ class App:
                                      ("evac", "évacuation"), ("evac_pmr", "évacuation accessible")])
         for yy, titre in self.titres_avances:
             R.texte(surf, titre.upper(), (x, yy), 10, th.texte_doux, style.CHIFFRES_GRAS)
+        for yy, texte in getattr(self, "textes_avances", []):
+            R.texte(surf, texte, (x, yy), 11, th.texte_doux)
         self.dessiner_timeline(surf)
 
-    def _bilan(self, surf, x: int, y: int, w: int, sim) -> None:
-        """Bilan de fin d'évacuation (la fumée est alors figée) : pourcentage évacué, durée, bloqués et où."""
-        th, c_ = self.theme, sim.compteurs
+    def phrase_bilan(self, sim) -> str:
+        """Le bilan final en une phrase : « 96 % évacués en 6 min 20. 110 voyageurs bloqués dans « X » : la
+        fumée a coupé son seul couloir. » Chiffres arrondis cohérents (évacués + bloqués = présents)."""
+        c_ = sim.compteurs
         presents = c_.presents_alarme or (c_.evacues + sim.total())
         bloques = {v: sim.bloques.get(v, 0.0) + sim.pieges_couloir.get(v, 0.0)
                    for v in set(sim.bloques) | set(sim.pieges_couloir)}
-        # chiffres arrondis cohérents entre eux : évacués + bloqués = présents (affichés)
-        n_presents = round(presents)
-        n_bloques = round(sum(bloques.values()))
-        n_evacues = n_presents - n_bloques
-        pct = 100 * n_evacues / n_presents if n_presents else 100
-        R.texte(surf, f"{C.pourcent(pct / 100, strict=True)} évacués", (x, y - 4), 26, th.texte, style.TITRE)
-        R.texte(surf, f"en {C.duree(sim.dt * (c_.t_fin_evacuation - c_.t_alarme))}", (x, y + 28), 15, th.texte, style.TITRE)
-        R.texte(surf, f"{C.nombre(n_evacues)} {C.voyageurs(n_evacues)} sur {C.nombre(n_presents)} présents à l'alarme",
-                (x, y + 52), 12, th.texte_doux)
-        if n_bloques >= 1:
-            ou = max(bloques, key=bloques.get)
-            nom = sim.g.noeuds[ou].nom if ou in sim.g.noeuds else ou
-            texte = f"{C.nombre(n_bloques)} {C.voyageurs(n_bloques)} {'bloqué' if n_bloques == 1 else 'bloqués'}, surtout : {nom}"
-            for k, ligne in enumerate(couper(texte, 40)):  # en entier, sur plusieurs lignes
-                R.texte(surf, ligne, (x, y + 72 + 17 * k), 12, th.texte, style.TITRE)
-        else:
-            R.texte(surf, "Aucun voyageur bloqué.", (x, y + 72), 12, th.texte_doux)
+        n_pres, n_bl = round(presents), round(sum(bloques.values()))
+        pct = C.pourcent((n_pres - n_bl) / n_pres if n_pres else 1, strict=True)
+        texte = f"{pct} des voyageurs évacués en {C.duree(sim.dt * (c_.t_fin_evacuation - c_.t_alarme))}."
+        if n_bl < 1:
+            return texte + " Aucun voyageur bloqué."
+        ou = max(bloques, key=bloques.get)
+        nom = sim.g.noeuds[ou].nom if ou in sim.g.noeuds else ou
+        k = sum(1 for a in sim.g.aretes if ou in (a.source, a.cible))
+        raison = "son seul couloir" if k == 1 else f"ses {k} couloirs"
+        return (f"{texte} {C.nombre(n_bl)} {C.voyageurs(n_bl)} {'bloqué' if n_bl == 1 else 'bloqués'} "
+                f"dans « {nom} » : la fumée a coupé {raison}.")
+
+    def _bilan(self, surf, x: int, y: int, w: int, sim) -> None:
+        """Bilan de fin d'évacuation (la fumée est alors figée) : une phrase."""
+        th = self.theme
+        R.texte(surf, "BILAN", (x, y - 2), 10, th.texte_doux, style.CHIFFRES_GRAS)
+        for k, ligne in enumerate(couper(self.phrase_bilan(sim), 30)):
+            R.texte(surf, ligne, (x, y + 16 + 21 * k), 15, th.texte, style.TITRE)
 
     def _phrase_centrale(self, surf, s: str) -> None:
         """Une phrase au centre du plan. Un voile léger pâlit le plan derrière, qui reste visible et cliquable."""
@@ -619,9 +802,24 @@ class App:
             # FEU à gauche de son repère, ALARME à droite : les deux libellés ne se chevauchent jamais
             R.texte(surf, lab.upper(), (ex - 4, zone.y - 9) if lab == "feu" else (ex + 4, zone.y - 9), 9, coul,
                     style.CHIFFRES_GRAS, "bottomright" if lab == "feu" else "bottomleft")
+        if self.page == "g_flux":   # graduations en heures de la journée (toutes les 10 min, heures pleines nommées)
+            t0 = sc.historique[0]["t"]
+            minute = lambda t: (self.heure * 60 + (t - self.horloge_t0) * config.DT)  # noqa: E731
+            m_deb, m_fin = minute(t0), minute(t0 + max(1, n - 1))
+            m = (int(m_deb) // 10 + 1) * 10
+            while m <= m_fin and m_fin > m_deb:
+                gx = zone.x + zone.w * (m - m_deb) / (m_fin - m_deb)
+                plein = m % 60 == 0
+                pygame.draw.line(surf, th.texte_doux, (gx, zone.bottom + 2), (gx, zone.bottom + (8 if plein else 4)), 1)
+                if plein or (m_fin - m_deb) < 90:
+                    R.texte(surf, C.heure(m / 60), (gx, zone.bottom + 9), 9, th.texte_doux, style.CHIFFRES, "midtop")
+                m += 10
         px = zone.x + zone.w * sc.index / max(1, n - 1)
-        R.disque(surf, th.accent, (px, zone.centery), 7)
-        R.cercle(surf, th.texte if not th.sombre else th.fond, (px, zone.centery), 7, 2)
+        R.disque(surf, th.accent, (px, zone.centery), 9)   # poignée bien visible
+        R.cercle(surf, th.texte if not th.sombre else th.fond, (px, zone.centery), 9, 2.5)
+        if self.page == "g_flux":
+            R.etiquette(surf, C.heure(int(self.heure_courante() * 60) / 60), (px, zone.y - 8), 10, th.texte,
+                        th.fond, style.CHIFFRES_GRAS, "midbottom")
 
     def dessiner_gare(self, surf) -> None:
         """Page d'une gare : son plan, en grand et animé, avec des raccourcis vers les 5 pages."""
@@ -690,9 +888,8 @@ class App:
                               {"z_court": "le plus court", "z_fluide": "le moins encombré",
                                "z_pmr": "accessible en fauteuil"}[p]),
                              ("depart", "départ possible (cliquez)")])
-        blocs = self.blocs_reponse(p)
-        if blocs is not None:
-            carte_reponse(surf, th, self.reponse, blocs, "ITINÉRAIRE")
+        if p in ("z_court", "z_fluide", "z_pmr"):
+            self.dessiner_comparaison(surf)
 
     def vue_active(self):
         if self.page == "accueil":
@@ -892,6 +1089,10 @@ class App:
         elif self.page in ("gare", "g_flux", "f_sim"):
             self.vgare.maj(dt)
             sc = self.scenario_page
+            if self.page == "g_flux" and int(self.heure_courante()) != self._h_applique:
+                self.appliquer()
+            if self.page == "f_sim" and sc and bool(sc.sim.incendie) != self._feu_affiche:
+                self.construire()   # avant / après le feu : la colonne de droite change
             if (self.page == "f_sim" and self.lecture and sc and sc.au_present
                     and sc.sim.compteurs.t_fin_evacuation is not None):
                 self._basculer_lecture()  # évacuation terminée : la fumée est figée, on s'arrête sur le bilan

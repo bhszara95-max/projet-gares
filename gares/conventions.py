@@ -75,6 +75,11 @@ def duree(minutes: float) -> str:
     return f"{m} min {s:02d}" if s else f"{m} min"
 
 
+def duree_trajet(minutes: float) -> str:
+    """Durée d'un itinéraire : à la minute près au-delà de 10 min (« 42 min »), sinon en min et s (« 3 min 40 »)."""
+    return duree(round(minutes)) if minutes >= 10 else duree(minutes)
+
+
 def distance(km: float) -> str:
     """0.65 -> « 650 m » (arrondi à 10 m) ; 5.83 -> « 5,8 km »."""
     if km < 1:

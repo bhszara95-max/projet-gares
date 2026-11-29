@@ -29,6 +29,7 @@ def test_formats():
     assert (C.distance(.65), C.distance(5.83)) == ("650 m", "5,8 km")
     assert (C.heure(8), C.heure(18.5)) == ("8 h", "18 h 30")
     assert C.debit(12.4) == "12 voyageurs/min" and C.facteur(1) == "× 1,0"
+    assert (C.duree_trajet(37.7), C.duree_trajet(3.67)) == ("38 min", "3 min 40")
     assert (C.voyageurs(1), C.voyageurs(0), C.voyageurs(2)) == ("voyageur", "voyageurs", "voyageurs")
 
 
