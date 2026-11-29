@@ -6,6 +6,7 @@ import random
 
 import pygame
 
+from .. import conventions as C
 from .. import style
 from ..core.flux import SORTIE
 from . import rendu as R
@@ -158,7 +159,7 @@ class VueGare:
                 for s in (-1, 1):
                     R.ligne(surf, th.haut, (m[0] - 7, m[1] - 7 * s), (m[0] + 7, m[1] + 7 * s), 3.5)
         if self.survol == i or self.app.selection == i:
-            R.ligne(surf, th.accent_2, p, q, 3.5)
+            R.ligne(surf, th.texte, p, q, 3.5)
 
     def _taille(self, n) -> tuple[str, float, float]:
         if n.type == "quai":  # la pastille prend la largeur de son nom : jamais de nom coupé
@@ -193,7 +194,7 @@ class VueGare:
                 R.hachures(surf, th.haut, r, 6, 2)
             self._label(surf, n.nom, (p[0], r.bottom + 6), sortie=True)
             if self.survol == v:
-                R.rect_arrondi(surf, None, r.inflate(8, 8), 9, 2, th.accent_2)
+                R.rect_arrondi(surf, None, r.inflate(8, 8), 9, 2, th.texte)
             return
         # lueur d'occupation (page Flux seulement)
         if th.lueur and not bloque and not self.neutre:
@@ -246,9 +247,9 @@ class VueGare:
                 R.cercle(surf, th.haut, p, max(w, h) * .7 + 12 + 3 * math.sin(self.t * 8), 2)
         if self.survol == v or self.app.selection == v:
             if forme == "pilule":
-                R.rect_arrondi(surf, None, zone.inflate(10, 10), 24, 2, th.accent_2)
+                R.rect_arrondi(surf, None, zone.inflate(10, 10), 24, 2, th.texte)
             else:
-                R.cercle(surf, th.accent_2, p, max(w, h) * .62 + 10, 2.5)
+                R.cercle(surf, th.texte, p, max(w, h) * .62 + 10, 2.5)
 
     def _label(self, surf, s, pos, sortie: bool = False) -> None:
         """Nom sous une sortie : en entier, sur deux lignes s'il est long (jamais coupé par « … »)."""
@@ -366,17 +367,20 @@ class VueGare:
         page = self.app.page
         if isinstance(el, int):  # couloir : seulement ce qui concerne la page
             a = g.aretes[el]
-            titre = f"{a.type_passage.replace('_', ' ')} · {g.noeuds[a.source].nom} ↔ {g.noeuds[a.cible].nom}"[:60]
+            passage = "couloir" if a.type_passage == "couloir" else a.type_passage.replace("_", " ")
+            titre = f"{passage} : {g.noeuds[a.source].nom} ↔ {g.noeuds[a.cible].nom}"
             if page == "g_flux":
-                return [titre, f"flux      {a.flux / self.sc.sim.dt:.0f} / {a.capacite_max:.0f} pers/min",
-                        f"τ         {a.taux * 100:.0f} %"]
+                return [titre, f"{C.debit(a.flux / self.sc.sim.dt)} sur {C.debit(a.capacite_max)} possibles",
+                        f"occupation {C.pourcent(a.taux)}"]
             if page == "f_sim":
-                return [titre, f"statut    {a.statut}", f"PMR       {'oui' if a.pmr else 'non'}"]
-            return [titre, f"longueur  {a.longueur:.0f} m · PMR {'oui' if a.pmr else 'non'}"]
+                return [titre, C.STATUTS.get(a.statut, a.statut),
+                        "accessible en fauteuil" if a.pmr else "non accessible en fauteuil"]
+            return [titre, f"{C.distance(a.longueur / 1000)} · " + ("accessible en fauteuil" if a.pmr else "non accessible en fauteuil")]
         n = g.noeuds[el]
         if page == "g_flux":
-            return [n.nom, f"occupation {n.occupation:.0f} / {n.capacite_max}", f"τ          {n.taux * 100:.0f} %"]
+            return [n.nom, f"{C.nombre(n.occupation)} voyageurs sur {C.nombre(n.capacite_max)} places",
+                    f"occupation {C.pourcent(n.taux)}"]
         if page == "f_sim":
-            return [n.nom, f"fumée      {n.niveau_fumee:.0f} / 100 · {n.statut}",
-                    f"capteur    {'oui' if n.capteur_fumee else 'non (retard δ)'}"]
-        return [n.nom, f"{n.type}"]
+            return [n.nom, f"fumée {C.pourcent(n.niveau_fumee / 100)} · {C.STATUTS.get(n.statut, n.statut)}",
+                    "détecteur de fumée : oui" if n.capteur_fumee else "pas de détecteur (détection retardée)"]
+        return [n.nom, C.ZONES.get(n.type, n.type)]

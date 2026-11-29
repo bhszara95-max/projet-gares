@@ -20,7 +20,7 @@ Ce document reprend les choix de modélisation **tels qu'ils sont implémentés 
 
 - Ces seuils correspondent à peu près aux niveaux de service piéton de Fruin (fluide → contraint → saturé).
 - Ils sont centralisés dans `gares/config.py`.
-- L'interface propose une palette daltonienne (Okabe-Ito), touche `D`.
+- Dans l'interface, les libellés sont « moins de 40 % », « 40 à 80 % », « 80 % et plus » (le mot « occupation » remplace τ) ; le vert, l'ambre et le rouge gardent le même sens sur toutes les pages (voir `docs/CONVENTIONS.md`). Le mode daltonien (Okabe-Ito) est retiré pour l'instant.
 
 ### Itinéraires (question 1.2) — `gares/core/chemins.py`
 

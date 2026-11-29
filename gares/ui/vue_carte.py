@@ -6,6 +6,7 @@ import math
 
 import pygame
 
+from .. import conventions as C
 from .. import opendata, style
 from ..core import chemins
 from ..core.graphe import DATA
@@ -18,13 +19,13 @@ ANGLES = {"GARE_NORD": (250, 280, 310, 340), "GARE_EST": (60, 95, 130, 165),
           "GARE_ST_LAZARE": (60, 100, 140, 180), "GARE_LYON": (-110, -70, -30, 10),
           "GARE_MONTPARNASSE": (120, 160, 200, 240)}
 ORDRE_SOURCES = ("parking", "quartier", "gare_RER", "gare_routiere")
-ETIQUETTE = {"GARE_NORD": (-1, -1),"GARE_EST": (1, 0), "GARE_ST_LAZARE": (-1, -1), "GARE_LYON": (1, 1),
+ETIQUETTE = {"GARE_NORD": (-1, -1),"GARE_EST": (1, 0), "GARE_ST_LAZARE": (-1, 0), "GARE_LYON": (1, 1),
              "GARE_MONTPARNASSE": (1, 1)}
 NUMEROS = {"Louvre": 1, "Bourse": 2, "Temple": 3, "Hôtel-de-Ville": 4, "Panthéon": 5, "Luxembourg": 6,
            "Palais-Bourbon": 7, "Élysée": 8, "Opéra": 9, "Enclos-St-Laurent": 10, "Popincourt": 11, "Reuilly": 12,
            "Gobelins": 13, "Observatoire": 14, "Vaugirard": 15, "Passy": 16, "Batignolles-Monceau": 17,
            "Butte-Montmartre": 18, "Buttes-Chaumont": 19, "Ménilmontant": 20}
-COULEURS_CRITERES = {"court": "accent_2", "fluide": "accent", "pmr": style.PMR}
+COULEURS_CRITERES = {"court": "itineraire", "fluide": "itineraire", "pmr": style.PMR}  # bleu ; violet = accessible
 RAYON_COURONNE = 50
 DECALAGE_BADGE_MARCHE = 96  # px : la pastille « à pied » est posée à côté du trait, pas dessus
 MENTION_OSM = "© contributeurs OpenStreetMap"
@@ -229,7 +230,7 @@ class VueCarte:
             else:
                 R.polyligne(couche, c, pts, max(1.6, ep * .35))
             if self.survol == i:
-                R.polyligne(couche, th.accent_2, pts, ep + 3)
+                R.polyligne(couche, th.texte, pts, ep + 3)
         visibles = {i for i, a in enumerate(g.aretes) if self.mode != "accueil" or g.noeuds[a.cible].type == "gare"
                     and (g.noeuds[a.source].type == "gare" or g.noeuds[a.source].extra.get("gare") == gare_vue)}
         sauv = self.particules.liste
@@ -254,7 +255,7 @@ class VueCarte:
             if n.type == "source" and (self.mode != "accueil" or n.extra["gare"] == gare_vue):
                 p = self.pos[v]
                 if self.survol == v or v in (self.depart, self.arrivee):
-                    R.cercle(surf, th.accent_2, p, 17, 2.5)
+                    R.cercle(surf, self._couleur_chemin() if v in (self.depart, self.arrivee) else th.texte, p, 17, 2.5)
                 R.picto(surf, n.extra["type_source"], p, 22, th)
         # gares
         for v, n in g.noeuds.items():
@@ -298,7 +299,7 @@ class VueCarte:
                 continue
             p = self.pos[v]
             if v == self.depart:
-                R.cercle(surf, th.accent_2, p, 22, 3)
+                R.cercle(surf, self._couleur_chemin(), p, 22, 3)
                 R.picto(surf, n.extra["type_source"], p, 30, th)
             elif self.survol == v:
                 R.picto(surf, n.extra["type_source"], p, 22, th)
@@ -322,11 +323,16 @@ class VueCarte:
                 else:
                     R.disque(surf, pale, p, 7 if self.survol != v else 9)
                 if self.survol == v:
-                    R.cercle(surf, th.accent_2, p, 13, 2)
+                    R.cercle(surf, th.texte, p, 13, 2)
         if self.mention_osm:
             R.etiquette(surf, MENTION_OSM, (self.rect.right - 12, self.rect.bottom - 8), 11, th.texte_doux,
                         th.fond, style.TEXTE, "bottomright", alpha=235)
         surf.set_clip(clip)
+
+    def _couleur_chemin(self):
+        """Bleu « itinéraire », ou violet « accessible » sur la page PMR."""
+        c = COULEURS_CRITERES[(self.criteres_affiches or ["court"])[0]]
+        return getattr(self.app.theme, c) if isinstance(c, str) else c
 
     def _gare_survolee(self) -> str | None:
         g = self.app.macro.g
@@ -342,9 +348,13 @@ class VueCarte:
         w, h = R.taille_texte(lab, 11, style.CHIFFRES_GRAS)
         r = pygame.Rect(0, 0, w + 14, h + 6)
         r.center = (round(p[0]), round(p[1]))
-        coul = style.LIGNES.get(a.type_passage, th.texte_doux)
-        R.rect_arrondi(surf, coul, r, 9, 2 if not th.sombre else 0, th.arrondissement_bord)
-        R.texte(surf, lab, r.center, 11, (255, 255, 255), style.CHIFFRES_GRAS, "center")
+        # pastille neutre : la couleur ne porte pas de sens ici (une couleur = un sens, docs/CONVENTIONS.md)
+        if a.type_passage == "marche":
+            R.rect_arrondi(surf, th.fond, r, 9, 1, th.texte_doux)
+            R.texte(surf, lab, r.center, 11, th.texte_doux, style.CHIFFRES_GRAS, "center")
+        else:
+            R.rect_arrondi(surf, th.texte, r, 9)
+            R.texte(surf, lab, r.center, 11, th.fond, style.CHIFFRES_GRAS, "center")
 
     def _gare(self, surf, v, n) -> None:
         th, app = self.app.theme, self.app
@@ -364,14 +374,16 @@ class VueCarte:
         if not th.sombre:
             R.cercle(surf, th.arrondissement_bord, p, 12, 3)
             R.cercle(surf, th.arrondissement_bord, p, 24, 3)
-        if self.survol == v or v in (self.depart, self.arrivee) or (self.mode == "zone" and v == app.gare_active):
-            R.cercle(surf, th.accent_2, p, 29, 3)
+        if v in (self.depart, self.arrivee):
+            R.cercle(surf, self._couleur_chemin(), p, 29, 3)
+        elif self.survol == v or (self.mode == "zone" and v == app.gare_active):
+            R.cercle(surf, th.texte, p, 29, 3)
         # étiquette (pages Chemin : seulement le nom, l'occupation n'est pas le sujet)
         sx, sy = ETIQUETTE[v]
-        nom = n.nom.replace("Paris ", "").upper()
+        nom = C.nom_gare(v).upper()
         avec_occupation = self.mode != "itineraire"
         w1, h1 = R.taille_texte(nom, 15, style.TITRE)
-        info = f"{tau * 100:4.0f} %  ·  {n.occupation:,.0f}".replace(",", " ")
+        info = f"{C.pourcent(tau)} · {C.nombre(n.occupation)} voyageurs"
         w2 = R.taille_texte(info, 11, style.CHIFFRES)[0] if avec_occupation else 0
         w = max(w1, w2) + (22 if avec_occupation else 24)
         r = pygame.Rect(0, 0, w, 46 if avec_occupation else 30)
@@ -418,18 +430,6 @@ class VueCarte:
             for s in [(self.t * .25 + j / 6) % 1 for j in range(6)]:
                 p, ang = R.point_sur(pts_tot[:n], s)
                 R.chevron(surf, th.fond if th.sombre else (255, 255, 255), p, ang, 4, 2)
-
-    def _legende(self, surf) -> None:
-        th = self.app.theme
-        x, y = self.rect.x + 22, self.rect.bottom - 150
-        R.texte(surf, "SOURCES", (x, y), 10, th.texte_doux, style.CHIFFRES_GRAS)
-        for k, (t, lab) in enumerate([("parking", "Parking"), ("quartier", "Quartier"),
-                                      ("gare_RER", "RER / métro"), ("gare_routiere", "Bus / taxis")]):
-            R.picto(surf, t, (x + 10, y + 30 + k * 24), 18, th)
-            R.texte(surf, lab, (x + 26, y + 30 + k * 24), 12, th.texte, style.TEXTE, "midleft")
-        yy = y + 30 + 4 * 24
-        R.pointilles(surf, th.texte_doux, (x, yy), (x + 20, yy), 2.5, 5, 4)
-        R.texte(surf, "non accessible PMR", (x + 26, yy), 12, th.texte, style.TEXTE, "midleft")
 
     # -- interactions ----------------------------------------------------------------------------
     def element_sous(self, pos) -> str | int | None:
@@ -483,19 +483,19 @@ class VueCarte:
             if isinstance(el, int):
                 return None
             n = g.noeuds[el]
-            nom = n.nom if n.type == "gare" else f"{n.nom.split(' — ')[0]} · {g.noeuds[n.extra['gare']].nom}"
-            return [nom.replace("Paris ", "")]
+            return [C.nom_gare(el, long=True) if n.type == "gare" else C.nom_source(n.extra["type_source"], n.extra["gare"])]
         if isinstance(el, int):
             a = g.aretes[el]
             nom = a.extra.get("ligne") or f"{g.noeuds[a.source].nom.split(' — ')[0]} → {g.noeuds[a.cible].nom}"
-            return [nom, f"capacité  {a.capacite_max:.0f} pers/min", f"flux      {a.flux / self.app.macro.sim.dt:.0f} pers/min",
-                    f"τ         {a.taux * 100:.0f} %", f"longueur  {a.longueur} km · {a.temps_traversee} min",
-                    f"PMR       {'oui' if a.pmr else 'non'}"]
+            return [nom, f"{C.distance(a.longueur)} · {C.duree(a.temps_traversee)}",
+                    f"en ce moment : {C.debit(a.flux / self.app.macro.sim.dt)} ({C.pourcent(a.taux)} de la capacité)",
+                    "accessible en fauteuil" if a.pmr else "non accessible en fauteuil"]
         n = g.noeuds[el]
         if n.type == "source":
-            return [n.nom, f"génère    {n.extra['flux_generation']} pers/min", f"vers      {g.noeuds[n.extra['gare']].nom}"]
-        return [n.nom, f"occupation {n.occupation:,.0f} / {n.capacite_max:,.0f}".replace(",", " "),
-                f"τ          {n.taux * 100:.0f} %", "clic : ouvrir la gare" if self.mode == "accueil" else ""]
+            return [C.nom_source(n.extra["type_source"], n.extra["gare"]),
+                    f"{C.debit(n.extra['flux_generation'])} vers la gare"]
+        return [C.nom_gare(el, long=True), f"{C.nombre(n.occupation)} voyageurs · occupation {C.pourcent(n.taux)}",
+                "clic : ouvrir la gare" if self.mode == "accueil" else ""]
 
 
 def _cote(pts, p, d: float) -> tuple[float, float]:

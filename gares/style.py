@@ -42,15 +42,16 @@ class Theme:
     texte_doux: Couleur
     texte_inverse: Couleur
     sur_accent: Couleur        # texte posé sur la couleur d'accent
-    accent: Couleur            # gares
-    accent_2: Couleur          # sélection, interactions
-    bas: Couleur               # τ < 0,4
-    moyen: Couleur             # 0,4 ≤ τ < 0,8
-    haut: Couleur              # τ ≥ 0,8
-    couloir: Couleur           # arêtes dans la vue gare
-    fumee: Couleur
-    feu: Couleur
-    evacuation: Couleur
+    # --- palette sémantique : UNE couleur = UN sens, sur toutes les pages (docs/CONVENTIONS.md) ---
+    accent: Couleur            # JAUNE « interface » : bouton principal, page courante, sélection, gares cliquables
+    itineraire: Couleur        # BLEU « itinéraire » : l'itinéraire calculé, et rien d'autre
+    bas: Couleur               # VERT « fluide / sûr » : occupation < 40 %, sortie libre, évacuation
+    moyen: Couleur             # AMBRE « attention » : occupation 40 à 80 %
+    haut: Couleur              # ROUGE « danger » : occupation ≥ 80 %, feu, zone bloquée, voyageurs bloqués, alarme
+    couloir: Couleur           # structure neutre du plan (couloirs, zones hors page Flux)
+    fumee: Couleur             # GRIS « fumée »
+    feu: Couleur               # = haut (rouge danger)
+    evacuation: Couleur        # = bas (vert sûr)
     lueur: bool                # effets additifs (néon)
 
 
@@ -60,12 +61,12 @@ NUIT = Theme(
     panneau=hexa("#0A1424"), panneau_bord=hexa("#1B2C45"),
     arrondissement=hexa("#0F2036"), arrondissement_2=hexa("#122641"), arrondissement_bord=hexa("#27466E"),
     epaisseur_bord=1,
-    seine=hexa("#1BA8FF"), seine_bord=hexa("#7FD6FF"),
+    seine=hexa("#16385C"), seine_bord=hexa("#2A5E92"),   # décor : bleu-gris sourd, jamais confondu avec l'itinéraire
     texte=hexa("#E8F0FA"), texte_doux=hexa("#7C8DA8"), texte_inverse=hexa("#050B16"), sur_accent=hexa("#050B16"),
-    accent=hexa("#FFC93C"), accent_2=hexa("#5CE1FF"),
+    accent=hexa("#FFC93C"), itineraire=hexa("#4C9DFF"),
     bas=hexa("#2EF2A0"), moyen=hexa("#FFB02E"), haut=hexa("#FF3D5A"),
     couloir=hexa("#1A2C46"),
-    fumee=hexa("#9AA3B8"), feu=hexa("#FF6A1F"), evacuation=hexa("#2EF2A0"),
+    fumee=hexa("#9AA3B8"), feu=hexa("#FF3D5A"), evacuation=hexa("#2EF2A0"),
     lueur=True,
 )
 
@@ -77,10 +78,10 @@ SIGNALETIQUE = Theme(
     epaisseur_bord=4,
     seine=hexa("#FFFFFF"), seine_bord=hexa("#111418"),
     texte=hexa("#111418"), texte_doux=hexa("#5A6472"), texte_inverse=hexa("#FFFFFF"), sur_accent=hexa("#111418"),
-    accent=hexa("#FFD02E"), accent_2=hexa("#1F5FD1"),
+    accent=hexa("#FFD02E"), itineraire=hexa("#1F5FD1"),
     bas=hexa("#16A06A"), moyen=hexa("#F28C1B"), haut=hexa("#E0243C"),
     couloir=hexa("#2B323B"),
-    fumee=hexa("#6B7280"), feu=hexa("#FF5A1F"), evacuation=hexa("#0E9F6E"),
+    fumee=hexa("#6B7280"), feu=hexa("#E0243C"), evacuation=hexa("#16A06A"),
     lueur=False,
 )
 
@@ -89,12 +90,13 @@ THEMES = [NUIT, SIGNALETIQUE]
 # palette alternative pour le mode daltonien (Okabe-Ito : bleu ciel / jaune / vermillon)
 DALTONIEN = (hexa("#56B4E9"), hexa("#F0E442"), hexa("#D55E00"))
 
-# chemin / évacuation accessibles PMR (identique dans les deux thèmes)
-PMR = hexa("#C484FC")
+# VIOLET « accessible en fauteuil roulant (PMR) » : itinéraire PMR, évacuation PMR, ascenseurs (deux thèmes)
+PMR = hexa("#A35CF5")
 
-# couleurs des lignes de transport (vue carte)
-LIGNES = {"metro": hexa("#9B6BFF"), "RER": hexa("#3D8BFF"), "bus": hexa("#2EC48A"),
-          "marche": hexa("#8C9BB0"), "correspondance": hexa("#8C9BB0")}
+# pictos des sources : panneaux monochromes (encre / blanc), pour ne pas réutiliser une couleur de sens
+PICTO_ENCRE = hexa("#111418")
+PICTO_BLANC = hexa("#FFFFFF")
+# les pastilles de ligne (M4, RER D, Bus 91) sont neutres : encre sur fond clair (thème jour), clair sur sombre
 
 # tailles de texte
 T_ENORME, T_TITRE, T_SOUS_TITRE, T_TEXTE, T_PETIT, T_MINI = 44, 26, 17, 14, 12, 10

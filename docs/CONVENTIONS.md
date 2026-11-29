@@ -1,0 +1,101 @@
+# Conventions de l'interface
+
+Ce document fixe le vocabulaire, les formats, la palette et la légende utilisés sur **toutes** les pages. Le but : qu'une personne qui découvre le site lise la même chose de la même façon partout.
+
+- Code : `gares/conventions.py` (noms, glossaire, formats) et `gares/style.py` (palette).
+- Contrôle visuel : `python -m gares --palette` produit `docs/captures/palette_signaletique.png` et `palette_nuit.png`.
+- Contrôle automatique : `tests/test_conventions.py` vérifie les formats, la palette (une couleur = un sens) et l'absence des mots bannis dans les textes de `gares/ui/`.
+
+## 1. Glossaire
+
+| Terme retenu | Sens | À ne plus écrire |
+|---|---|---|
+| **voyageurs** | les personnes simulées, dans une gare ou entre les gares | personnes, gens, usagers, pers |
+| **occupation** | part de la capacité d'une zone utilisée à un instant, en % | taux, τ, densité, charge |
+| **capacité** | nombre maximal de voyageurs dans une zone, ou par minute dans un couloir | cap, c_max |
+| **zone** | un lieu du plan : quai, hall, commerce, sanitaires, sortie | nœud, sommet |
+| **couloir** | le passage entre deux zones (escaliers, escalators, rampes, ascenseurs compris) | arête, lien |
+| **quai** | là où l'on monte dans le train | voie (pour le quai) |
+| **hall** | grande zone de circulation | carrefour, salle |
+| **commerce** | boutique, restauration, presse | magasin, boutique |
+| **sortie** | accès vers l'extérieur de la gare (rue, parking, bus, métro / RER) | issue |
+| **itinéraire** | le chemin calculé d'un départ à une arrivée (pages Itinéraire) | chemin, trajet, parcours |
+| **étape** | une partie de l'itinéraire faite avec un seul moyen (à pied, une ligne) | tronçon, segment |
+| **liaison** | une ligne qui relie deux gares sans correspondance (métro, RER, bus, à pied) | connexion, arête |
+| **accessible** | praticable en fauteuil roulant ; « PMR » (personne à mobilité réduite) entre parenthèses | adapté |
+| **feu** | le départ de l'incendie | foyer, source |
+| **fumée** | ce qui se propage depuis le feu | niveau f |
+| **zone enfumée** | fumée présente : on passe encore, plus lentement | θ1 |
+| **zone bloquée** | trop de fumée : on ne passe plus | θ2, infranchissable |
+| **détecteur** | détecteur de fumée d'une zone | capteur |
+| **alarme** | le moment où l'évacuation commence | déclenchement |
+| **évacués** | voyageurs sortis après l'alarme | sortis |
+| **bloqués** | voyageurs qui ne peuvent plus atteindre aucune sortie | piégés |
+
+Les lettres grecques (α, θ1, θ2, δ, τ) restent dans `config.py` et dans le rapport. Elles ne s'affichent plus que dans « Réglages avancés » de la page Incendie, et elles en sortiront à la phase 3.
+
+### Noms des gares
+
+| Identifiant | Nom court (carte, menu, fil d'Ariane, étapes) | Nom long (titres, infobulles, arrivée) |
+|---|---|---|
+| `GARE_NORD` | Nord | Gare du Nord |
+| `GARE_EST` | Est | Gare de l'Est |
+| `GARE_ST_LAZARE` | Saint-Lazare | Gare Saint-Lazare |
+| `GARE_LYON` | Lyon | Gare de Lyon |
+| `GARE_MONTPARNASSE` | Montparnasse | Gare Montparnasse |
+
+Il n'y a plus d'abréviations (« LAZ », « MONT ») ni de « Paris » devant le nom. Une source s'écrit « Type · Gare », par exemple « Parking · Nord » ou « Quartier (à pied) · Montparnasse ».
+
+## 2. Formats
+
+| Quoi | Format | Exemple | Fonction |
+|---|---|---|---|
+| nombre | espace entre les milliers | 4 257 | `nombre` |
+| décimale | virgule | 1,5 | `nombre(x, 1)` |
+| pourcentage | entier, espace avant % ; un total incomplet n'affiche jamais 100 % | 85 % · 99 % (1 026 sur 1 027) | `pourcent(x, strict=True)` |
+| durée | min et s, ou h et min | 6 min 20 · 30 s · 1 h 05 | `duree` |
+| distance | m sous 1 km (arrondi à 10 m), km au-delà (1 décimale) | 650 m · 5,8 km | `distance` |
+| heure | « h » | 8 h · 18 h 30 | `heure` |
+| débit | voyageurs par minute | 12 voyageurs/min | `debit` |
+| facteur | signe × | × 1,0 | `facteur` |
+| accord | 1 voyageur, 0 ou 2 voyageurs | 1 voyageur bloqué | `voyageurs` |
+
+Un chiffre n'est jamais affiché seul. Il porte une unité (« 4 257 voyageurs ») ou il est accompagné de son repère (« 956 voyageurs sur 956 présents à l'alarme »).
+
+## 3. Palette : une couleur = un sens
+
+| Couleur | Sens | Où on la voit | Jamais pour |
+|---|---|---|---|
+| **Jaune** (`accent`) | ce sur quoi on agit (interface) | bouton principal, page courante, gare choisie, pictos des gares | une donnée |
+| **Bleu** (`itineraire`) | l'itinéraire calculé | pages Itinéraire (plus court, moins encombré) | Seine, survol, pastilles de ligne, pictos |
+| **Violet** (`style.PMR`) | accessible en fauteuil roulant | itinéraire PMR, évacuation accessible, ascenseurs (phase 3) | pastilles métro |
+| **Vert** (`bas`) | fluide, sûr | occupation < 40 %, sortie libre, flèches d'évacuation | pastille Bus 91 |
+| **Ambre** (`moyen`) | attention | occupation de 40 à 80 % | le feu |
+| **Rouge** (`haut`) | danger | occupation ≥ 80 %, feu, zone bloquée, voyageurs bloqués, alarme | — |
+| **Gris** (`fumee`) | fumée | fumée, zone enfumée | — |
+| **Encre** (`couloir`, `texte`) | structure, sans état | plan, couloirs, pastilles de ligne (M4, RER D, Bus 91), pictos des sources, survol | — |
+| Décor (`seine`, `arrondissement`) | aucun sens | Seine, arrondissements | — |
+
+Changements faits pour respecter cette règle :
+- Le **feu** est rouge : avant, son orange se confondait avec l'occupation moyenne.
+- Les **chemins** « plus court » et « moins encombré » ont la même couleur, le bleu « itinéraire ». Avant, le « moins encombré » était jaune comme l'interface.
+- Les **pastilles de ligne** sont neutres. Avant, le métro était violet comme le PMR, le RER bleu comme l'itinéraire et le bus vert comme l'occupation faible.
+- Les **pictos des sources** (P, quartier) sont des panneaux monochromes. Avant, ils étaient bleus comme l'itinéraire.
+- La **Seine** du thème Nuit est un bleu-gris sourd, et non plus un cyan lumineux.
+- Le **survol** est un anneau encre, et non plus bleu.
+- Le **mode daltonien** est retiré pour l'instant. Sa palette (Okabe-Ito) reste dans `style.DALTONIEN`.
+
+## 4. La légende unique
+
+- **Un seul composant** : `App._legende(items)`, sur une seule ligne, sur fond semi-transparent.
+- **Une seule place** : en haut à gauche du visuel de la page (plan ou carte). Sur l'accueil, elle est sous le titre « PARIS ».
+- **Seulement ce qui est utile à la page** :
+
+| Page | Légende |
+|---|---|
+| Accueil, Flux | occupation : moins de 40 % · 40 à 80 % · 80 % et plus (libellés tirés de `config.py`) |
+| Vue de la gare | aucune (plan neutre) |
+| Incendie, avant le feu | aucune : une phrase au centre du plan |
+| Incendie, après le feu | feu · fumée · zone bloquée · évacuation · évacuation accessible |
+| Itinéraire (plus court, moins encombré) | itinéraire · départ possible (cliquez) |
+| Itinéraire PMR | itinéraire accessible · départ possible (cliquez) |

@@ -135,7 +135,7 @@ class Curseur(Widget):
 
     def dessiner(self, surf, th) -> None:
         R.texte(surf, self.libelle, (self.rect.x, self.rect.y), style.T_PETIT, th.texte_doux, style.TEXTE)
-        R.texte(surf, self.fmt.format(self.lire()), (self.rect.right, self.rect.y), style.T_PETIT, th.texte,
+        R.texte(surf, self.fmt.format(self.lire()).replace(".", ","), (self.rect.right, self.rect.y), style.T_PETIT, th.texte,
                 style.CHIFFRES, "topright")
         p = self._piste()
         R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .15), p, 2)

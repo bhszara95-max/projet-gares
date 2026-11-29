@@ -56,7 +56,7 @@ def carte_reponse(surf, th, r: pygame.Rect, blocs: list[tuple], titre: str = "NO
             boite = pygame.Rect(x, y, w, 14 + 19 * len(lignes))
             R.rect_arrondi(surf, R.melange(th.fond, th.texte, .07 if th.sombre else .05), boite, 8)
             for k, l in enumerate(lignes):
-                R.texte(surf, l, (x + 12, y + 8 + 19 * k), 13, th.accent_2, style.CHIFFRES_GRAS)
+                R.texte(surf, l, (x + 12, y + 8 + 19 * k), 13, th.itineraire, style.CHIFFRES_GRAS)
             y += boite.h + 10
         elif kind == "valeur":
             lab, v = val

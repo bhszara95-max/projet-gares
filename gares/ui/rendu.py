@@ -234,27 +234,27 @@ def picto(surf, type_source: str, c: Pt, taille: float, theme) -> None:
     x, y, t = c[0], c[1], taille
     r = pygame.Rect(0, 0, t, t)
     r.center = (round(x), round(y))
-    encre = (17, 20, 24)
+    encre = style.PICTO_ENCRE
     if type_source == "parking":
-        disque(surf, (61, 124, 201), c, t / 2)
-        cercle(surf, (255, 255, 255), c, t / 2 - 2)
-        texte(surf, "P", (x, y + 1), int(t * .62), (255, 255, 255), style.TITRE, "center")
+        disque(surf, encre, c, t / 2)
+        cercle(surf, style.PICTO_BLANC, c, t / 2 - 2)
+        texte(surf, "P", (x, y + 1), int(t * .62), style.PICTO_BLANC, style.TITRE, "center")
     elif type_source == "gare_RER":
-        rect_arrondi(surf, (255, 255, 255), r, 4, 2, encre)
+        rect_arrondi(surf, style.PICTO_BLANC, r, 4, 2, encre)
         texte(surf, "RER", (x, y + 1), max(7, int(t * .36)), encre, style.CHIFFRES_GRAS, "center")
     elif type_source == "gare_routiere":
-        rect_arrondi(surf, (255, 255, 255), r, 5, 2, encre)
+        rect_arrondi(surf, style.PICTO_BLANC, r, 5, 2, encre)
         bus = pygame.Rect(0, 0, t * .62, t * .5)
         bus.center = (round(x), round(y - t * .04))
         rect_arrondi(surf, encre, bus, 3)
         vitre = pygame.Rect(bus.x + 2, bus.y + 2, bus.w - 4, bus.h * .42)
-        rect_arrondi(surf, (255, 255, 255), vitre, 1)
+        rect_arrondi(surf, style.PICTO_BLANC, vitre, 1)
         disque(surf, encre, (bus.x + bus.w * .25, bus.bottom + 1), max(1.5, t * .07))
         disque(surf, encre, (bus.right - bus.w * .25, bus.bottom + 1), max(1.5, t * .07))
     elif type_source == "quartier":
-        rect_arrondi(surf, (31, 78, 158), r, 3)
+        rect_arrondi(surf, encre, r, 3)
         tri = [(x, r.y + t * .16), (r.right - t * .14, r.bottom - t * .16), (r.x + t * .14, r.bottom - t * .16)]
-        polygone(surf, (255, 255, 255), tri)
+        polygone(surf, style.PICTO_BLANC, tri)
         # petit piéton
         disque(surf, encre, (x + t * .02, y - t * .05), max(1.2, t * .06))
         ligne(surf, encre, (x, y), (x - t * .07, y + t * .2), max(1.5, t * .07))

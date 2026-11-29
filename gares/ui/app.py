@@ -17,6 +17,7 @@ from pathlib import Path
 import pygame
 
 from .. import config, opendata, style
+from .. import conventions as C
 from ..core.chemins import longueur_chemin
 from ..core.fumee import ParametresIncendie
 from . import rendu as R
@@ -41,19 +42,20 @@ COLONNE = 320
 GROUPES = [("1", "Simulation"), ("2", "Itinéraires")]
 PAGES = [  # clé, titre, groupe, étiquette, description courte
     ("gare", "La gare", "0", "", "Choisissez ce que vous voulez explorer."),
-    ("g_flux", "Flux de voyageurs", "1", "Simulation", "Les voyageurs circulent dans la gare ; chaque zone est colorée selon son taux d'occupation."),
+    ("g_flux", "Flux de voyageurs", "1", "Simulation", "Les voyageurs circulent dans la gare ; chaque zone est colorée selon son occupation."),
     ("f_sim", "Incendie & évacuation", "1", "Simulation", "Un feu se déclare : la fumée se propage et les voyageurs évacuent par les sorties encore libres."),
-    ("z_court", "Chemin le plus court", "2", "Itinéraire", "Cliquez un point de départ sur la carte : le chemin le plus court jusqu'à la gare."),
-    ("z_fluide", "Chemin le moins encombré", "2", "Itinéraire", "Cliquez un point de départ sur la carte : le chemin qui évite les zones chargées."),
-    ("z_pmr", "Chemin accessible PMR", "2", "Itinéraire", "Cliquez un point de départ sur la carte : un chemin praticable en fauteuil roulant."),
+    ("z_court", "Itinéraire le plus court", "2", "Itinéraire", "Cliquez un point de départ sur la carte : l'itinéraire le plus court jusqu'à la gare."),
+    ("z_fluide", "Itinéraire le moins encombré", "2", "Itinéraire", "Cliquez un point de départ sur la carte : l'itinéraire qui évite les zones chargées."),
+    ("z_pmr", "Itinéraire accessible (PMR)", "2", "Itinéraire", "Cliquez un point de départ sur la carte : un itinéraire accessible en fauteuil roulant."),
 ]
 TITRES = {p[0]: p[1] for p in PAGES}
+TITRES_COURTS = {"gare": "La gare", "g_flux": "Flux", "f_sim": "Incendie", "z_court": "Plus court",
+                 "z_fluide": "Moins encombré", "z_pmr": "Accessible (PMR)"}  # raccourcis, fenêtre étroite
 ORDRE = [p[0] for p in PAGES]
 COLONNE_REPONSE = 350
 DEPART_DEFAUT = {"GARE_NORD": "QUARTIER_MONTPARNASSE", "GARE_EST": "QUARTIER_MONTPARNASSE",
                  "GARE_ST_LAZARE": "QUARTIER_MONTPARNASSE", "GARE_LYON": "QUARTIER_ST_LAZ",
                  "GARE_MONTPARNASSE": "QUARTIER_ST_LAZ"}
-FORMULES = {"court": "w(e) = longueur", "fluide": "w(e) = longueur · (1 + 4τe² + 4τv²)", "pmr": "w(e) = longueur si PMR, sinon ∞"}
 
 
 class _VueVide:
@@ -242,7 +244,7 @@ class App:
         if not self.avance_ouvert:
             return
         y = y_repli + 46
-        vitesse = lambda r: Curseur(r, "Vitesse (pas / s)", 1, 30, lambda: self.pas_par_seconde,  # noqa: E731
+        vitesse = lambda r: Curseur(r, "Vitesse de lecture", 1, 30, lambda: self.pas_par_seconde,  # noqa: E731
                                     lambda v: setattr(self, "pas_par_seconde", v), "{:.0f}", 1)
         if p == "flux":
             self.titres_avances = [(y + 50, "Routage des voyageurs")]
@@ -335,21 +337,21 @@ class App:
         crit = p[2:]
         ch, _ = ci.itineraires.get(crit, ([], 0))
         nd = g.noeuds[ci.depart]
-        dep = nd.nom.replace("Paris ", "") if nd.type == "gare" else \
-            f"{nd.nom.split(' — ')[0]}, {g.noeuds[nd.extra['gare']].nom.replace('Paris ', '')}"
+        nom = lambda v: C.nom_gare(v) if g.noeuds[v].type == "gare" else C.SOURCES.get(  # noqa: E731
+            g.noeuds[v].extra["type_source"], v)
+        dep = C.nom_gare(ci.depart) if nd.type == "gare" else C.nom_source(nd.extra["type_source"], nd.extra["gare"])
         b = [("titre", "Départ"), ("texte", dep),
-             ("titre", "Arrivée"), ("texte", g.noeuds[self.gare_active].nom.replace("Paris ", "")),
-             ("titre", "Trajet")]
+             ("titre", "Arrivée"), ("texte", C.nom_gare(self.gare_active, long=True)),
+             ("titre", "Étapes")]
         if not ch:
-            return b + [("texte", "Aucun chemin possible.")]
+            return b + [("texte", "Aucun itinéraire possible.")]
         for u, v in zip(ch, ch[1:]):
             a = g.arete(u, v)
-            b.append(("valeur", (a.extra.get("ligne") or "à pied",
-                                 f"→ {g.noeuds[v].nom.replace('Paris ', '').split(' — ')[0][:16]}")))
+            b.append(("valeur", (a.extra.get("ligne") or "à pied", f"→ {nom(v)}")))
         temps = sum(g.arete(u, v).temps_traversee for u, v in zip(ch, ch[1:]))
-        b += [("espace", 6), ("valeur", ("Distance", f"{longueur_chemin(g, ch):.1f} km")),
-              ("valeur", ("Durée estimée", f"{temps:.0f} min"))]
-        return b  # départ, arrivée, trajet, distance, durée : rien d'autre
+        b += [("espace", 6), ("valeur", ("Distance", C.distance(longueur_chemin(g, ch)))),
+              ("valeur", ("Durée estimée", C.duree(temps)))]
+        return b  # départ, arrivée, étapes, distance, durée : rien d'autre
 
     # -- dessin : cadre -------------------------------------------------------------------------------
     def dessiner_barre(self, surf) -> None:
@@ -364,7 +366,7 @@ class App:
         self.miettes = []
         items = [("Paris", self.accueil)]
         if self.page != "accueil":
-            nom = self.macro.g.noeuds[self.gare_active].nom.replace("Paris ", "")
+            nom = C.nom_gare(self.gare_active)
             items += [(nom, lambda: self.aller("gare"))] + ([] if self.page == "gare" else [(TITRES[self.page], None)])
         for k, (lab, action) in enumerate(items):
             dernier = k == len(items) - 1
@@ -386,28 +388,29 @@ class App:
         pygame.draw.line(surf, th.panneau_bord, (r.right - 1, r.y), (r.right - 1, r.bottom), 1 if th.sombre else 3)
         n = self.macro.g.noeuds[self.gare_active]
         x = r.x + 20
-        R.texte(surf, n.nom.replace("Paris ", "").upper(), (x, r.y + 16), 18, th.texte, style.TITRE)
+        R.texte(surf, C.nom_gare(self.gare_active, long=True).upper(), (x, r.y + 16), 18, th.texte, style.TITRE)
         # changer de gare sans quitter la page
         self.liens_menu = []
-        cx = x
+        cx, cy = x, r.y + 46
         for gid, ng in self.macro.g.noeuds.items():
             if ng.type != "gare":
                 continue
-            code = {"GARE_NORD": "NORD", "GARE_EST": "EST", "GARE_ST_LAZARE": "LAZ", "GARE_LYON": "LYON",
-                    "GARE_MONTPARNASSE": "MONT"}[gid]
-            w = R.taille_texte(code, 10, style.CHIFFRES_GRAS)[0] + 12
-            chip = pygame.Rect(cx, r.y + 46, w, 20)
+            code = C.nom_gare(gid)   # noms en entier (plus d'abréviations « LAZ », « MONT »)
+            w = R.taille_texte(code, 11, style.TEXTE)[0] + 16
+            if cx + w > r.right - 14:   # retour à la ligne
+                cx, cy = x, cy + 26
+            chip = pygame.Rect(cx, cy, w, 22)
             if gid == self.gare_active:
                 R.rect_arrondi(surf, th.accent, chip, 10)
                 coul = th.sur_accent
             else:
                 R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .12 if chip.collidepoint(self.souris) else .06), chip, 10)
                 coul = th.texte_doux
-            R.texte(surf, code, chip.center, 10, coul, style.CHIFFRES_GRAS, "center")
+            R.texte(surf, code, chip.center, 11, coul, style.TEXTE, "center")
             if gid != self.gare_active:
                 self.liens_menu.append((chip, lambda g=gid: self._changer_gare(g)))
             cx += w + 4
-        y = r.y + 80
+        y = cy + 36
         item = pygame.Rect(r.x + 8, y, r.w - 16, 30)
         actif = self.page == "gare"
         if actif:
@@ -471,18 +474,13 @@ class App:
             item = pygame.Rect(r.x + 8, r.y + 42 + k * 62, r.w - 16, 56)
             if item.collidepoint(self.souris) or self.carte._gare_survolee() == n.id:
                 R.rect_arrondi(surf, R.melange(fond, th.accent, .18), item, 10)
-            R.texte(surf, n.nom.replace("Paris ", ""), (item.x + 14, item.y + 8), 16, th.texte, style.TITRE)
-            R.texte(surf, f"{n.taux * 100:.0f} %", (item.right - 14, item.y + 9), 13, th.texte, style.CHIFFRES_GRAS, "topright")
+            R.texte(surf, C.nom_gare(n.id), (item.x + 14, item.y + 8), 16, th.texte, style.TITRE)
+            R.texte(surf, C.pourcent(n.taux), (item.right - 14, item.y + 9), 13, th.texte, style.CHIFFRES_GRAS, "topright")
             piste = pygame.Rect(item.x + 14, item.y + 36, item.w - 28, 6)
             R.rect_arrondi(surf, R.melange(fond, th.texte, .1), piste, 3)
             R.rect_arrondi(surf, self.couleur_taux(n.taux), pygame.Rect(piste.x, piste.y, max(6, piste.w * min(1, n.taux)), 6), 3)
             self.liens_gares.append((item, n.id))
-        y = r.bottom + 14
-        R.texte(surf, "taux d'occupation τ", (r.x + 4, y), 11, th.texte_doux)
-        for k, (lab, t) in enumerate([("< 0,4", .1), ("0,4 – 0,8", .5), ("≥ 0,8", .9)]):
-            cx = r.x + 4 + k * 100
-            R.rect_arrondi(surf, self.couleur_taux(t), pygame.Rect(cx, y + 22, 16, 9), 3)
-            R.texte(surf, lab, (cx + 22, y + 17), 11, th.texte, style.CHIFFRES)
+        self._legende(surf, self.items_occupation(), pygame.Rect(32, BARRE + 108, 10, 10))
 
     def dessiner_simulation(self, surf) -> None:
         th = self.theme
@@ -494,27 +492,26 @@ class App:
         sim = self.scenario_page.sim
         y = self.y_chiffres
         if self.page == "g_flux":  # le chiffre clé de la page
-            R.texte(surf, "PERSONNES DANS LA GARE", (x, y), 10, th.texte_doux, style.CHIFFRES_GRAS)
-            R.texte(surf, f"{sim.total():,.0f}".replace(",", " "), (x, y + 16), 34, th.texte, style.TITRE)
-            self._legende(surf, [("texte", "occupation"), (("taux", .1), "< 0,4"), (("taux", .5), "0,4 – 0,8"),
-                                 (("taux", .9), "≥ 0,8")])
+            R.texte(surf, "VOYAGEURS DANS LA GARE", (x, y), 10, th.texte_doux, style.CHIFFRES_GRAS)
+            R.texte(surf, C.nombre(sim.total()), (x, y + 16), 34, th.texte, style.TITRE)
+            self._legende(surf, self.items_occupation())
         else:
             c_ = sim.compteurs
             piege = (sum(sim.bloques.values()) + sum(sim.pieges_couloir.values())) if sim.evacuation else 0
-            lignes = [("Évacués", f"{c_.evacues:,.0f}"), ("Bloqués", f"{piege:,.0f}")]
+            lignes = [("Évacués", C.nombre(c_.evacues)), ("Bloqués", C.nombre(piege))]
             if c_.t_fin_evacuation is not None and c_.t_alarme is not None:
                 self._bilan(surf, x, y, w, sim)
                 lignes = []
             for k, (lab, v) in enumerate(lignes):
                 yy = y + k * 34
                 R.texte(surf, lab, (x, yy + 4), 13, th.texte_doux)
-                R.texte(surf, v.replace(",", " "), (x + w, yy), 20, th.haut if lab == "Bloqués" and piege > .5 else th.texte,
+                R.texte(surf, v, (x + w, yy), 20, th.haut if lab == "Bloqués" and piege > .5 else th.texte,
                         style.CHIFFRES_GRAS, "topright")
             if not sim.incendie:  # avant le feu : une seule phrase, au centre du plan
                 self._phrase_centrale(surf, "Cliquez un endroit pour déclencher un feu")
             else:
-                self._legende(surf, [("feu", "feu"), ("fumee", "fumée"), ("bloque", "bloqué"),
-                                     ("evac", "évacuation"), ("evac_pmr", "évacuation PMR")])
+                self._legende(surf, [("feu", "feu"), ("fumee", "fumée"), ("bloque", "zone bloquée"),
+                                     ("evac", "évacuation"), ("evac_pmr", "évacuation accessible")])
         for yy, titre in self.titres_avances:
             R.texte(surf, titre.upper(), (x, yy), 10, th.texte_doux, style.CHIFFRES_GRAS)
         self.dessiner_timeline(surf)
@@ -525,20 +522,23 @@ class App:
         presents = c_.presents_alarme or (c_.evacues + sim.total())
         bloques = {v: sim.bloques.get(v, 0.0) + sim.pieges_couloir.get(v, 0.0)
                    for v in set(sim.bloques) | set(sim.pieges_couloir)}
-        n_bloques = sum(bloques.values())
-        pct = 100 * c_.evacues / presents if presents else 100
-        R.texte(surf, f"{pct:.0f} % évacués", (x, y - 4), 26, th.texte, style.TITRE)
-        R.texte(surf, f"en {duree(sim.dt * (c_.t_fin_evacuation - c_.t_alarme))}", (x, y + 28), 15, th.texte, style.TITRE)
-        R.texte(surf, f"{c_.evacues:,.0f} sur {presents:,.0f} personnes présentes à l'alarme".replace(",", " "),
+        # chiffres arrondis cohérents entre eux : évacués + bloqués = présents (affichés)
+        n_presents = round(presents)
+        n_bloques = round(sum(bloques.values()))
+        n_evacues = n_presents - n_bloques
+        pct = 100 * n_evacues / n_presents if n_presents else 100
+        R.texte(surf, f"{C.pourcent(pct / 100, strict=True)} évacués", (x, y - 4), 26, th.texte, style.TITRE)
+        R.texte(surf, f"en {C.duree(sim.dt * (c_.t_fin_evacuation - c_.t_alarme))}", (x, y + 28), 15, th.texte, style.TITRE)
+        R.texte(surf, f"{C.nombre(n_evacues)} {C.voyageurs(n_evacues)} sur {C.nombre(n_presents)} présents à l'alarme",
                 (x, y + 52), 12, th.texte_doux)
-        if n_bloques >= .5:
+        if n_bloques >= 1:
             ou = max(bloques, key=bloques.get)
             nom = sim.g.noeuds[ou].nom if ou in sim.g.noeuds else ou
-            texte = f"{n_bloques:,.0f} personnes bloquées, surtout : {nom}".replace(",", " ")
+            texte = f"{C.nombre(n_bloques)} {C.voyageurs(n_bloques)} {'bloqué' if n_bloques == 1 else 'bloqués'}, surtout : {nom}"
             for k, ligne in enumerate(couper(texte, 40)):  # en entier, sur plusieurs lignes
                 R.texte(surf, ligne, (x, y + 72 + 17 * k), 12, th.haut, style.TEXTE)
         else:
-            R.texte(surf, "Personne n'est resté bloqué.", (x, y + 72), 12, th.texte_doux)
+            R.texte(surf, "Aucun voyageur bloqué.", (x, y + 72), 12, th.texte_doux)
 
     def _phrase_centrale(self, surf, s: str) -> None:
         """Une phrase au centre du plan. Un voile léger pâlit le plan derrière, qui reste visible et cliquable."""
@@ -555,10 +555,16 @@ class App:
         R.rect_arrondi(surf, None, r, r.h // 2, 2, th.feu)
         R.texte(surf, s, r.center, 18, th.texte, style.TITRE, "center")
 
-    def _legende(self, surf, items) -> None:
-        """Légende sur une seule ligne, en haut à gauche du plan (zone vide). items : (symbole, libellé)."""
+    def items_occupation(self) -> list:
+        """Légende des 3 classes d'occupation (seuils de config, libellés de conventions)."""
+        return [("texte", "occupation")] + [(("taux", t), lab) for t, lab in C.seuils_occupation()]
+
+    def _legende(self, surf, items, r: pygame.Rect | None = None) -> None:
+        """LA légende de l'appli : une seule ligne, en haut à gauche du visuel de la page (plan ou carte).
+        items : (symbole, libellé). Symboles : texte, (taux, t), feu, fumee, bloque, evac, evac_pmr,
+        itineraire, itineraire_pmr, depart."""
         th = self.theme
-        r = self.vgare.rect
+        r = r or (self.visuel if self.page in ("z_court", "z_fluide", "z_pmr") else self.vgare.rect)
         tailles = [R.taille_texte(lab, 11)[0] for _, lab in items]
         largeur = sum(t + (8 if sym == "texte" else 30) for (sym, _), t in zip(items, tailles)) + 10
         boite = pygame.Rect(r.x + 4, r.y + 4, largeur, 26)
@@ -583,6 +589,10 @@ class App:
                     R.ligne(surf, th.haut, (cx - 5, y - 5 * s), (cx + 5, y + 5 * s), 2.4)
             elif sym in ("evac", "evac_pmr"):
                 R.chevron(surf, th.evacuation if sym == "evac" else style.PMR, (cx, y), 0, 5, 2.4)
+            elif sym in ("itineraire", "itineraire_pmr"):
+                R.ligne(surf, th.itineraire if sym == "itineraire" else style.PMR, (cx - 7, y), (cx + 7, y), 4)
+            elif sym == "depart":
+                R.disque(surf, R.melange(th.fond, th.texte, .45), (cx, y), 4)
             R.texte(surf, lab, (cx + 12, y), 11, th.texte, style.TEXTE, "midleft")
             x = cx + 12 + tw + 18
 
@@ -611,18 +621,19 @@ class App:
         th = self.theme
         n = self.macro.g.noeuds[self.gare_active]
         x0, y0 = self.contenu.x + 28, self.contenu.y + 18
-        R.texte(surf, n.nom.replace("Paris ", ""), (x0, y0 + 4), 30, th.texte, style.TITRE)
+        R.texte(surf, C.nom_gare(self.gare_active, long=True), (x0, y0 + 4), 30, th.texte, style.TITRE)
         self.vgare.dessiner(surf)  # plan neutre : seulement les noms des quais et des sorties
         # raccourcis
         self.liens_cartes = []
         x, y = self.corps.x, self.corps.y - 8
         cles = [p[0] for p in PAGES if p[2] in ("1", "2")]
         # se resserre sur une fenêtre étroite (largeur logique 1280) pour tenir sur une ligne
-        for marge, ecart in ((58, 10), (48, 6), (44, 4)):
-            if sum(R.taille_texte(TITRES[c], 13)[0] + marge for c in cles) + ecart * (len(cles) - 1) <= self.corps.w:
+        # titres complets si la place le permet, sinon titres courts (jamais de texte qui déborde)
+        for noms, marge, ecart in ((TITRES, 58, 10), (TITRES, 54, 6), (TITRES_COURTS, 58, 10), (TITRES_COURTS, 54, 6)):
+            if sum(R.taille_texte(noms[c], 13)[0] + marge for c in cles) + ecart * (len(cles) - 1) <= self.corps.w:
                 break
         for cle in cles:
-            lab = TITRES[cle]
+            lab = noms[cle]
             w = R.taille_texte(lab, 13)[0] + marge
             r = pygame.Rect(x, y, w, 34)
             survol = r.collidepoint(self.souris)
@@ -648,7 +659,7 @@ class App:
             R.disque(surf, (255, 210, 110), (x, y + 5), 4)
             R.polygone(surf, th.feu, [(x - 7, y), (x, y - 13), (x + 7, y)])
         else:
-            coul = {"court": th.accent_2, "fluide": th.accent, "pmr": style.PMR}[kind]
+            coul = {"court": th.itineraire, "fluide": th.itineraire, "pmr": style.PMR}[kind]
             R.polyligne(surf, coul, [(x - 11, y + 8), (x - 3, y - 2), (x + 4, y + 4), (x + 11, y - 8)], 3.5)
             R.disque(surf, th.texte, (x - 11, y + 8), 3)
             R.disque(surf, th.texte, (x + 11, y - 8), 3)
@@ -668,6 +679,9 @@ class App:
             self.dessiner_simulation(surf)
             return
         self.vue_active().dessiner(surf)
+        self._legende(surf, [("itineraire_pmr" if p == "z_pmr" else "itineraire",
+                              "itinéraire accessible" if p == "z_pmr" else "itinéraire"),
+                             ("depart", "départ possible (cliquez)")])
         blocs = self.blocs_reponse(p)
         if blocs is not None:
             carte_reponse(surf, th, self.reponse, blocs, "ITINÉRAIRE")
@@ -748,8 +762,7 @@ class App:
                     th.texte_doux)
             etat = "présent" if ok else "absent : modèle actuel gardé"
             if ok and src["manquantes"]:  # ex. une gare sans équipements connus : le modèle est gardé pour elle
-                noms = ", ".join(self.macro.g.noeuds[g].nom.replace("Paris ", "") for g in src["manquantes"]
-                                 if g in self.macro.g.noeuds)
+                noms = ", ".join(C.nom_gare(g) for g in src["manquantes"])
                 etat = f"données manquantes : {noms}"
             R.texte(surf, etat, (r.right - 32, y + 10), style.T_PETIT, th.bas if ok else th.texte_doux,
                     style.CHIFFRES_GRAS if ok else style.CHIFFRES, "topright")
@@ -960,14 +973,6 @@ class App:
                 self.fenetre.fill(self.theme.fond)
             pygame.transform.smoothscale(self.ecran, (w, h), self.fenetre.subsurface(pygame.Rect(self.decalage, (w, h))))
         pygame.display.flip()
-
-
-def duree(minutes: float) -> str:
-    """6.33 -> « 6 min 20 » ; 0.5 -> « 30 s »."""
-    s = round(minutes * 60)
-    if s < 60:
-        return f"{s} s"
-    return f"{s // 60} min {s % 60:02d}" if s % 60 else f"{s // 60} min"
 
 
 def taille_fenetre() -> tuple[int, int]:

@@ -29,6 +29,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\ac
 pip install -r requirements.txt                      # installer les dépendances
 python -m gares                                      # lancer l'application
 python -m gares --captures                           # régénérer docs/captures/
+python -m gares --palette                            # écran de test des conventions (palette, légende, formats)
 pytest                                               # tests unitaires
 python scripts/generer_donnees.py                    # régénérer les JSON (lit gares/data/osm/ s'il existe)
 python scripts/extraire_osm.py                       # re-télécharger les données OpenStreetMap (internet)
@@ -52,6 +53,7 @@ gares/ui/        app.py (navigation accueil → gare → pages, menu, fil d'Aria
 gares/style.py   tokens de design (couleurs, polices, espacements, durées, easings)
 gares/config.py  paramètres (seuils τ, α, θ1, θ2, δ, Δt, vitesse, heure simulée)
 gares/opendata.py  chargement des données ouvertes (sans pygame), avec repli si un fichier manque
+gares/conventions.py  glossaire, noms des gares, formats (nombres, %, durées, distances) — voir docs/CONVENTIONS.md
 gares/data/opendata/  frequentation.json, profils_horaires.json, lignes.json, accessibilite.json (SNCF / IDFM)
 data_brut/       fichiers SNCF / IDFM téléchargés à la main (NON versionné, liste dans le README)
 gares/data/osm/  extraits OpenStreetMap : distances.json (positions, distances à pied, règles appliquées),
@@ -69,7 +71,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 
 ### Données
 - **Les JSON sont générés par `scripts/generer_donnees.py`.** Pour changer une donnée, modifie le script puis relance-le. Ne modifie jamais les JSON à la main. Ensuite, lance `python scripts/valider.py`, puis `python scripts/visualiser.py` pour régénérer les planches.
-- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 97 tests (dont `tests/test_evacuation.py` : conservation des personnes et fumée figée ; `tests/test_osm.py` : chargement OSM et repli ; `tests/test_opendata.py` : extraction SNCF / IDFM, chargement et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
+- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 114 tests (dont `tests/test_conventions.py` : formats, palette, vocabulaire banni ; `tests/test_evacuation.py` : conservation des personnes et fumée figée ; `tests/test_osm.py` : chargement OSM et repli ; `tests/test_opendata.py` : extraction SNCF / IDFM, chargement et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
 - Si tu changes un modèle (coût, flux, fumée), mets à jour `docs/RAPPORT_NOTES.md` et lance `python -m gares --captures`.
 - Le JSON des graphes internes **doit garder le format imposé** par la section 2.3 du sujet, avec ses clés en français : `noeuds`, `aretes`, `capacite_max`, `occupation`, `capteur_fumee`, `niveau_fumee`, `statut`, `sens`, `pmr`, `longueur`. Ne renomme jamais ces clés.
 - Les IDs sont en MAJUSCULES_AVEC_UNDERSCORE et doivent être uniques. Chaque gare a ses 4 sources.
@@ -90,6 +92,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 - Si tu changes une fonction de coût, un seuil ou une règle de diffusion, mets à jour la justification dans `docs/RAPPORT_NOTES.md`. On s'en sert pour le rapport.
 
 ### Design
+- **Conventions** (`docs/CONVENTIONS.md`) : glossaire, formats, palette « une couleur = un sens », légende unique. Tout texte affiché passe par `gares/conventions.py` (`nom_gare`, `nombre`, `pourcent`, `duree`, `distance`…). Écris « voyageurs », « occupation », « itinéraire », « détecteur » ; jamais « personnes », « τ », « chemin », « capteur » (vérifié par `tests/test_conventions.py`). Une seule légende : `App._legende`, en haut à gauche du visuel.
 - Toutes les couleurs, typos, durées et easings passent par les **tokens** de `gares/style.py`. Pas de couleur en dur dans les composants.
 - Seuils d'occupation par défaut : vert si τ < 0,4, orange si 0,4 ≤ τ < 0,8, rouge si τ ≥ 0,8. Ils sont définis une seule fois, dans un fichier de config.
 - Mode daltonien : **retiré de l'interface pour l'instant** (décision du groupe). La palette `style.DALTONIEN` et `app.daltonien` restent dans le code ; si on le remet, il devra marcher sur chaque page.
@@ -132,7 +135,8 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 | régler α, θ1, θ2, δ par défaut               | `gares/config.py`                                     |
 | ajouter / changer une donnée ouverte         | `scripts/extraire_opendata.py` (+ `FICHIERS`, `GARES`), `gares/opendata.py`, `tests/test_opendata.py`, README |
 | changer l'heure simulée par défaut           | `HEURE_DEFAUT`, `JOUR_DEFAUT` dans `gares/config.py` |
-| changer couleurs / typos / animations        | `gares/style.py` (thèmes NUIT et SIGNALETIQUE)        |
+| changer couleurs / typos / animations        | `gares/style.py` (thèmes NUIT et SIGNALETIQUE), puis `python -m gares --palette` et `docs/CONVENTIONS.md` |
+| changer un mot, un format de nombre          | `gares/conventions.py` + `docs/CONVENTIONS.md`        |
 | modifier le comportement des voyageurs       | `gares/core/flux.py` (ReglesGare, ReglesMacro)        |
 | régler la fumée                              | `gares/core/fumee.py` + `gares/config.py`             |
 | modifier une vue (carte, gare, incendie…)    | `gares/ui/`                                           |
