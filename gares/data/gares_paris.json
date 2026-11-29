@@ -13,7 +13,7 @@
       "id": "PARKING_NORD",
       "type": "parking",
       "gare": "GARE_NORD",
-      "flux_generation": 18.7,
+      "flux_generation": 14.3,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.88117,
       "lon": 2.3544,
@@ -25,7 +25,7 @@
       "id": "QUARTIER_NORD",
       "type": "quartier",
       "gare": "GARE_NORD",
-      "flux_generation": 93.6,
+      "flux_generation": 71.5,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.88394,
       "lon": 2.34937,
@@ -37,7 +37,7 @@
       "id": "RER_NORD",
       "type": "gare_RER",
       "gare": "GARE_NORD",
-      "flux_generation": 374.4,
+      "flux_generation": 285.8,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.87974,
       "lon": 2.35488,
@@ -49,7 +49,7 @@
       "id": "ROUTIERE_NORD",
       "type": "gare_routiere",
       "gare": "GARE_NORD",
-      "flux_generation": 56.2,
+      "flux_generation": 42.9,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.87993,
       "lon": 2.35529,
@@ -61,7 +61,7 @@
       "id": "PARKING_EST",
       "type": "parking",
       "gare": "GARE_EST",
-      "flux_generation": 9.2,
+      "flux_generation": 4.8,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.87743,
       "lon": 2.35926,
@@ -73,7 +73,7 @@
       "id": "QUARTIER_EST",
       "type": "quartier",
       "gare": "GARE_EST",
-      "flux_generation": 30.7,
+      "flux_generation": 15.9,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.8778,
       "lon": 2.36789,
@@ -85,7 +85,7 @@
       "id": "RER_EST",
       "type": "gare_RER",
       "gare": "GARE_EST",
-      "flux_generation": 61.4,
+      "flux_generation": 31.8,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.87639,
       "lon": 2.35962,
@@ -97,7 +97,7 @@
       "id": "ROUTIERE_EST",
       "type": "gare_routiere",
       "gare": "GARE_EST",
-      "flux_generation": 30.7,
+      "flux_generation": 15.9,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.87642,
       "lon": 2.35926,
@@ -109,7 +109,7 @@
       "id": "PARKING_ST_LAZ",
       "type": "parking",
       "gare": "GARE_ST_LAZARE",
-      "flux_generation": 8.8,
+      "flux_generation": 9.7,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.87632,
       "lon": 2.32568,
@@ -121,7 +121,7 @@
       "id": "QUARTIER_ST_LAZ",
       "type": "quartier",
       "gare": "GARE_ST_LAZARE",
-      "flux_generation": 58.8,
+      "flux_generation": 64.9,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.8781,
       "lon": 2.3347,
@@ -133,7 +133,7 @@
       "id": "RER_ST_LAZ",
       "type": "gare_RER",
       "gare": "GARE_ST_LAZARE",
-      "flux_generation": 73.5,
+      "flux_generation": 81.1,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.87598,
       "lon": 2.32612,
@@ -145,7 +145,7 @@
       "id": "ROUTIERE_ST_LAZ",
       "type": "gare_routiere",
       "gare": "GARE_ST_LAZARE",
-      "flux_generation": 17.6,
+      "flux_generation": 19.5,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.87594,
       "lon": 2.32618,
@@ -157,7 +157,7 @@
       "id": "PARKING_LYON",
       "type": "parking",
       "gare": "GARE_LYON",
-      "flux_generation": 9.9,
+      "flux_generation": 11.4,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.84395,
       "lon": 2.37289,
@@ -169,7 +169,7 @@
       "id": "QUARTIER_LYON",
       "type": "quartier",
       "gare": "GARE_LYON",
-      "flux_generation": 31.6,
+      "flux_generation": 36.3,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.84866,
       "lon": 2.37255,
@@ -181,7 +181,7 @@
       "id": "RER_LYON",
       "type": "gare_RER",
       "gare": "GARE_LYON",
-      "flux_generation": 79.0,
+      "flux_generation": 90.8,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.84432,
       "lon": 2.37343,
@@ -193,7 +193,7 @@
       "id": "ROUTIERE_LYON",
       "type": "gare_routiere",
       "gare": "GARE_LYON",
-      "flux_generation": 47.4,
+      "flux_generation": 54.5,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.84535,
       "lon": 2.37362,
@@ -205,7 +205,7 @@
       "id": "PARKING_MONTPARNASSE",
       "type": "parking",
       "gare": "GARE_MONTPARNASSE",
-      "flux_generation": 8.6,
+      "flux_generation": 8.5,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.84003,
       "lon": 2.31913,
@@ -217,7 +217,7 @@
       "id": "QUARTIER_MONTPARNASSE",
       "type": "quartier",
       "gare": "GARE_MONTPARNASSE",
-      "flux_generation": 34.3,
+      "flux_generation": 34.0,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.84149,
       "lon": 2.32028,
@@ -229,7 +229,7 @@
       "id": "RER_MONTPARNASSE",
       "type": "gare_RER",
       "gare": "GARE_MONTPARNASSE",
-      "flux_generation": 51.4,
+      "flux_generation": 51.0,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.84163,
       "lon": 2.3202,
@@ -241,7 +241,7 @@
       "id": "ROUTIERE_MONTPARNASSE",
       "type": "gare_routiere",
       "gare": "GARE_MONTPARNASSE",
-      "flux_generation": 17.1,
+      "flux_generation": 17.0,
       "origine_valeur": "SNCF (calibré)",
       "lat": 48.84016,
       "lon": 2.31737,
@@ -328,7 +328,7 @@
     {
       "source": "QUARTIER_NORD",
       "cible": "GARE_NORD",
-      "capacite_max": 187.2,
+      "capacite_max": 143.0,
       "longueur": 0.686,
       "temps_traversee": 9.5,
       "accessibilite_pmr": true,
@@ -340,7 +340,7 @@
     {
       "source": "RER_NORD",
       "cible": "GARE_NORD",
-      "capacite_max": 748.8,
+      "capacite_max": 571.6,
       "longueur": 0.102,
       "temps_traversee": 1.4,
       "accessibilite_pmr": false,
@@ -352,7 +352,7 @@
     {
       "source": "ROUTIERE_NORD",
       "cible": "GARE_NORD",
-      "capacite_max": 112.4,
+      "capacite_max": 85.8,
       "longueur": 0.053,
       "temps_traversee": 0.7,
       "accessibilite_pmr": true,
@@ -376,7 +376,7 @@
     {
       "source": "QUARTIER_EST",
       "cible": "GARE_EST",
-      "capacite_max": 61.4,
+      "capacite_max": 40,
       "longueur": 0.827,
       "temps_traversee": 11.5,
       "accessibilite_pmr": true,
@@ -388,7 +388,7 @@
     {
       "source": "RER_EST",
       "cible": "GARE_EST",
-      "capacite_max": 122.8,
+      "capacite_max": 63.6,
       "longueur": 0.117,
       "temps_traversee": 1.6,
       "accessibilite_pmr": false,
@@ -400,7 +400,7 @@
     {
       "source": "ROUTIERE_EST",
       "cible": "GARE_EST",
-      "capacite_max": 61.4,
+      "capacite_max": 40,
       "longueur": 0.089,
       "temps_traversee": 1.2,
       "accessibilite_pmr": true,
@@ -424,7 +424,7 @@
     {
       "source": "QUARTIER_ST_LAZ",
       "cible": "GARE_ST_LAZARE",
-      "capacite_max": 117.6,
+      "capacite_max": 129.8,
       "longueur": 0.936,
       "temps_traversee": 13.0,
       "accessibilite_pmr": true,
@@ -436,7 +436,7 @@
     {
       "source": "RER_ST_LAZ",
       "cible": "GARE_ST_LAZARE",
-      "capacite_max": 147.0,
+      "capacite_max": 162.2,
       "longueur": 0.146,
       "temps_traversee": 2.0,
       "accessibilite_pmr": false,
@@ -472,7 +472,7 @@
     {
       "source": "QUARTIER_LYON",
       "cible": "GARE_LYON",
-      "capacite_max": 63.2,
+      "capacite_max": 72.6,
       "longueur": 0.556,
       "temps_traversee": 7.7,
       "accessibilite_pmr": true,
@@ -484,7 +484,7 @@
     {
       "source": "RER_LYON",
       "cible": "GARE_LYON",
-      "capacite_max": 158.0,
+      "capacite_max": 181.6,
       "longueur": 0.062,
       "temps_traversee": 0.9,
       "accessibilite_pmr": true,
@@ -496,7 +496,7 @@
     {
       "source": "ROUTIERE_LYON",
       "cible": "GARE_LYON",
-      "capacite_max": 94.8,
+      "capacite_max": 109.0,
       "longueur": 0.106,
       "temps_traversee": 1.5,
       "accessibilite_pmr": true,
@@ -520,7 +520,7 @@
     {
       "source": "QUARTIER_MONTPARNASSE",
       "cible": "GARE_MONTPARNASSE",
-      "capacite_max": 68.6,
+      "capacite_max": 68.0,
       "longueur": 0.203,
       "temps_traversee": 2.8,
       "accessibilite_pmr": true,
@@ -532,7 +532,7 @@
     {
       "source": "RER_MONTPARNASSE",
       "cible": "GARE_MONTPARNASSE",
-      "capacite_max": 102.8,
+      "capacite_max": 102.0,
       "longueur": 0.228,
       "temps_traversee": 3.2,
       "accessibilite_pmr": false,
@@ -596,7 +596,7 @@
       "source": "GARE_MONTPARNASSE",
       "cible": "GARE_ST_LAZARE",
       "capacite_max": 500,
-      "longueur": 5.2,
+      "longueur": 4.63,
       "temps_traversee": 10.2,
       "accessibilite_pmr": false,
       "type_transport": "metro",
@@ -645,6 +645,19 @@
       "statut": "libre"
     },
     {
+      "source": "GARE_MONTPARNASSE",
+      "cible": "GARE_NORD",
+      "capacite_max": 500,
+      "longueur": 5.63,
+      "temps_traversee": 16.8,
+      "accessibilite_pmr": false,
+      "type_transport": "metro",
+      "ligne": "Métro 4",
+      "origine_geo": "IDFM GTFS",
+      "sens": "bidirectionnel",
+      "statut": "libre"
+    },
+    {
       "source": "GARE_EST",
       "cible": "GARE_NORD",
       "capacite_max": 500,
@@ -684,29 +697,16 @@
       "statut": "libre"
     }
   ],
-  "bridage_pointe": {
-    "occupation_max": 0.8,
-    "gares": {
-      "GARE_NORD": {
-        "bride": 0.677,
-        "occupation_pointe": 0.818
-      },
-      "GARE_EST": {
-        "bride": 1.0,
-        "occupation_pointe": 0.765
-      },
-      "GARE_ST_LAZARE": {
-        "bride": 0.468,
-        "occupation_pointe": 0.673
-      },
-      "GARE_LYON": {
-        "bride": 0.45,
-        "occupation_pointe": 0.651
-      },
-      "GARE_MONTPARNASSE": {
-        "bride": 0.521,
-        "occupation_pointe": 0.81
-      }
+  "mise_a_echelle": {
+    "facteur_commun": 0.5169,
+    "reference": "GARE_MONTPARNASSE",
+    "occupation_cible": 0.8,
+    "occupation_pointe": {
+      "GARE_NORD": 0.769,
+      "GARE_EST": 0.635,
+      "GARE_ST_LAZARE": 0.724,
+      "GARE_LYON": 0.725,
+      "GARE_MONTPARNASSE": 0.806
     }
   },
   "licence_geo": "Positions et distances à pied : © contributeurs OpenStreetMap, ODbL"

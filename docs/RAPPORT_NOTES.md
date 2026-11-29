@@ -41,8 +41,10 @@ Exemple, du quartier Saint-Lazare à Montparnasse :
 
 | Critère | Chemin | Distance |
 |---|---|---|
-| Plus court | métro 13 | 3,9 km |
-| PMR | métro 14 jusqu'à Gare de Lyon, puis bus 91 | 9,9 km (le métro 13 n'est pas accessible) |
+| Plus court | métro 12 | 5,2 km, environ 25 min |
+| PMR | métro 14 jusqu'à Gare de Lyon, puis bus 91 | 11,3 km, environ 51 min (les métros 12 et 13 ne sont pas accessibles) |
+
+(Chiffres avec les liaisons réelles du GTFS IDFM, novembre 2026 ; avant : métro 13, 3,9 km et PMR 9,9 km.)
 
 Pour l'évacuation, on fait **un seul Dijkstra sur le graphe transposé**, en partant de toutes les sorties à la fois. On obtient ainsi, pour chaque nœud, le prochain pas vers la sortie la plus proche, en O((n + m) log n). C'est la fonction `prochains_pas_vers`.
 
@@ -80,8 +82,8 @@ On peut les désactiver avec `echanges=False, deux_passes=False`.
 
 - **Profil horaire** : le débit d'entrée d'une gare à l'heure h vaut `flux_generation × affluence × profil[h] / moyenne(profil[6 h…23 h])`, où `profil` est la part des validations IDFM de l'heure (jour ouvré hors vacances, `JOHV`), ramenée à 1 pour l'heure la plus chargée. La moyenne sur la journée de service reste donc égale aux débits du modèle : l'heure de pointe les dépasse, le creux les réduit. Sans données, le facteur vaut 1. Côté macro-graphe, `ReglesMacro(facteurs_gare=…)` applique le facteur de chaque gare à ses propres sources (O(S·G) par pas).
 - **Fréquentation** : les débits des 4 sources d'une gare sont multipliés par un même facteur k_g = (D · F_g / ΣF) / D_g, où D est le débit total des 5 gares, F_g la fréquentation SNCF annuelle et D_g le débit actuel de la gare. La répartition entre sources et le débit total sont conservés : seul le **poids relatif** des gares change. On n'utilise pas les valeurs absolues, car nos graphes internes (quelques milliers de places) ne représentent pas toute la gare réelle.
-- **Bridage à l'heure de pointe** : après le calibrage, chaque gare est simulée 1 h (360 pas) à son heure la plus chargée (facteur horaire maximal entre 6 h et 23 h). Si son occupation dépasse 80 % de sa capacité, ses 4 sources sont multipliées par 0,8 / occupation × 0,97 et on recommence (6 essais au plus). Raison : nos graphes internes ne représentent qu'une partie de la gare réelle ; sans bridage, Nord (43 % de la fréquentation) saturerait. L'ordre Nord > Lyon > Saint-Lazare est conservé ; l'Est, petit et jamais bridé, passe devant Montparnasse.
-- **Liaisons entre gares** : temps = médiane, sur toutes les courses du GTFS (30 jours), de (arrivée en B − départ de A) entre deux gares consécutives de la course. Tracé = plus court chemin (Dijkstra codé à la main) sur les polylignes de la ligne, simplifié par Douglas-Peucker (tolérance 15 m).
+- **Mise à l'échelle commune** : après le calibrage, tous les débits sont multipliés par **un seul facteur k**, le même pour les 5 gares : les proportions et l'ordre de la fréquentation réelle sont donc conservés exactement. k est calé par simulation : chaque gare est simulée 1 h (360 pas) à son heure la plus chargée, et k est ajusté (k ← k × 0,8 / occupation maximale) jusqu'à ce que la gare la plus contrainte atteigne 80 % de sa capacité. Résultat : k = 0,52, calé sur Montparnasse ; Nord monte à 77 %. Un calage sur Nord seul (k = 0,65) mettait Lyon, Saint-Lazare et Montparnasse au-dessus de 100 % à 18 h, car leurs graphes internes sont petits par rapport à leur trafic.
+- **Liaisons entre gares** : toute paire de nos gares desservies par une même course est une liaison directe (sans correspondance), même si la course passe par une autre de nos gares (ex. métro 4 Nord → Montparnasse, via l'Est). Temps = médiane, sur toutes les courses du GTFS (30 jours), de (arrivée en B − départ de A). Tracé = plus court chemin (Dijkstra codé à la main) sur les polylignes de la ligne, simplifié par Douglas-Peucker (tolérance 15 m).
 
 ## 3. Incendie — `gares/core/fumee.py`
 

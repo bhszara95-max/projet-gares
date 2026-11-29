@@ -19,7 +19,7 @@ casse) et la liste « Données ouvertes » du README. Ensuite : python scripts/g
 
 Aucune dépendance hors bibliothèque standard. Licences (fiches officielles) : ODbL pour les jeux SNCF
 (https://data.sncf.com/pages/licence), Licence Ouverte 2.0 pour les profils horaires et l'accessibilité IDFM,
-Licence Mobilité pour le GTFS IDFM, ODbL pour OSM et les tracés IDFM.
+Licence Mobilités (IDFM) pour le GTFS IDFM, ODbL pour OSM et les tracés IDFM.
 """
 from __future__ import annotations
 
@@ -348,8 +348,9 @@ def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
 
     1. routes.txt : métro et RER (A–E) seulement.
     2. stops.txt : arrêts à moins de RAYON_ARRETS de l'une de nos gares (rattachés à la plus proche).
-    3. stop_times.txt (lu en flux) : pour chaque course, suite des gares desservies ; deux gares
-       consécutives = une liaison ; temps = médiane (arrivée en B − départ de A) sur toutes les courses.
+    3. stop_times.txt (lu en flux) : pour chaque course, suite des gares desservies ; TOUTE paire de
+       gares de la même course = une liaison directe (sans correspondance, éventuellement « via » une
+       autre de nos gares) ; temps = médiane (arrivée en B − départ de A) sur toutes les courses.
     4. tracé : shapes.txt s'il existe, sinon le GeoJSON « Tracés des lignes » ; portion entre A et B
        (Dijkstra sur les polylignes), simplifiée (Douglas-Peucker, TOLERANCE_TRACE).
     O(taille de stop_times) en temps, mémoire limitée aux arrêts de nos gares."""
@@ -389,20 +390,28 @@ def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
                                                     _minutes(st["departure_time"]), st["stop_id"]))
         temps: dict = defaultdict(list)       # (route, A, B) -> [minutes]
         exemples: dict = defaultdict(list)    # (route, A, B) -> [(shape, arrêt côté A, arrêt côté B)]
+        via: dict = {}                        # (route, A, B) -> nos gares desservies entre A et B
         for trip, pas in passages.items():
             rid, shape = courses[trip]
             pas.sort()
-            # une gare peut avoir plusieurs arrêts consécutifs (quais) : 1er départ / dernière arrivée gardés
+            # une gare peut avoir plusieurs arrêts consécutifs (quais) : on garde [gare, 1re arrivée,
+            # dernier départ, 1er arrêt, dernier arrêt]
             suite: list = []
             for _, gid, arr, dep, sid in pas:
                 if suite and suite[-1][0] == gid:
-                    suite[-1][2], suite[-1][3] = dep, sid
+                    suite[-1][2], suite[-1][4] = dep, sid
                 else:
-                    suite.append([gid, arr, dep, sid])
-            for (ga, _, dep_a, sa), (gb, arr_b, _, sb) in zip(suite, suite[1:]):
-                if dep_a is not None and arr_b is not None and arr_b > dep_a:
+                    suite.append([gid, arr, dep, sid, sid])
+            # TOUTES les paires de gares desservies par la même course = liaison directe, sans correspondance
+            # (ex. Métro 4 Nord -> Montparnasse, en passant par l'Est). Temps : départ de A -> arrivée en B.
+            for i in range(len(suite)):
+                for j in range(i + 1, len(suite)):
+                    (ga, _, dep_a, _, sa), (gb, arr_b, _, sb, _) = suite[i], suite[j]
+                    if ga == gb or dep_a is None or arr_b is None or arr_b <= dep_a:
+                        continue
                     cle = (rid, *sorted((ga, gb)))
                     temps[cle].append(arr_b - dep_a)
+                    via.setdefault(cle, [x[0] for x in suite[i + 1:j]])
                     if shape and len(exemples[cle]) < 8:
                         exemples[cle].append((shape, *((sa, sb) if ga < gb else (sb, sa))))
         formes: dict = {}                     # shape_id -> polyligne [(lon, lat)]
@@ -420,11 +429,13 @@ def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
         polylignes, source_trace = traces_depuis_geojson(traces_geojson), "IDFM Tracés des lignes (GeoJSON)"
     par_ligne: dict = defaultdict(list)
     ex_ligne: dict = defaultdict(list)
+    via_ligne: dict = {}
     for (rid, a, b), t in temps.items():
         nom, mode = nom_ligne(routes[rid])
         cle = (nom, mode, routes[rid].get("route_color", ""), a, b)
         par_ligne[cle] += t
         ex_ligne[cle] += exemples[(rid, a, b)]
+        via_ligne.setdefault(cle, via.get((rid, a, b), []))
     liaisons = []
     for cle, t in sorted(par_ligne.items()):
         nom, mode, coul, a, b = cle
@@ -440,11 +451,12 @@ def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
         tr = douglas_peucker(sans_boucles(tr), TOLERANCE_TRACE) if tr else None
         km = longueur_m(tr) / 1000 if tr else distance_m(positions[a], positions[b]) / 1000
         liaisons.append({"ligne": nom, "mode": mode, "couleur": f"#{coul}" if coul else None, "gares": [a, b],
+                         "via": via_ligne.get(cle, []),
                          "minutes": round(statistics.median(t), 1), "courses": len(t), "km": round(km, 2),
                          "trace": [[round(x, 6), round(y, 6)] for x, y in tr] if tr else []})
     return {"liaisons": liaisons, "rayon_arrets_m": RAYON_ARRETS, "trace_source": source_trace,
             "source": "Île-de-France Mobilités — GTFS (offre horaires TC)", "fichier": chemin_zip.name,
-            "licence": "Licence Mobilité (IDFM)"}
+            "licence": "Licence Mobilités (IDFM)"}
 
 
 def traces_depuis_geojson(chemin: Path) -> dict[str, list[list[tuple[float, float]]]]:

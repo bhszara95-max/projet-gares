@@ -125,24 +125,28 @@ def test_regles_macro_facteur_par_gare():
 def _gtfs(chemin: Path, avec_shapes=True) -> Path:
     def table(entetes, lignes):
         return "\n".join([",".join(entetes)] + [",".join(str(x) for x in l) for l in lignes])
-    nord, lyon, est = POS["GARE_NORD"], POS["GARE_LYON"], POS["GARE_EST"]
+    nord, lyon, est, mont = POS["GARE_NORD"], POS["GARE_LYON"], POS["GARE_EST"], POS["GARE_MONTPARNASSE"]
     with zipfile.ZipFile(chemin, "w") as z:
         z.writestr("routes.txt", table(["route_id", "route_short_name", "route_type", "route_color"],
                                        [["IDFM:D", "D", 2, "00643C"], ["IDFM:5", "5", 1, "FF7E2E"],
+                                       ["IDFM:4", "4", 1, "A0006E"],
                                         ["IDFM:BUS", "91", 3, "000000"], ["IDFM:P", "P", 2, "000000"]]))
         z.writestr("stops.txt", table(["stop_id", "stop_name", "stop_lat", "stop_lon"],
                                       [["S1", "Gare du Nord", nord[1], nord[0]], ["S1b", "Gare du Nord", nord[1], nord[0]],
                                        ["S2", "Châtelet", 48.8585, 2.3470], ["S3", "Gare de Lyon", lyon[1], lyon[0]],
-                                       ["S4", "Gare de l'Est", est[1], est[0]]]))
+                                       ["S4", "Gare de l'Est", est[1], est[0]],
+                                       ["S5", "Montparnasse Bienvenüe", mont[1], mont[0]]]))
         z.writestr("trips.txt", table(["route_id", "trip_id", "shape_id"],
                                       [["IDFM:D", "T1", "SH1"], ["IDFM:D", "T2", "SH1"], ["IDFM:5", "T3", ""],
-                                       ["IDFM:BUS", "T4", ""]]))
+                                       ["IDFM:BUS", "T4", ""], ["IDFM:4", "T5", ""]]))
         z.writestr("stop_times.txt", table(["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"], [
             ["T1", "08:00:00", "08:01:00", "S1", 1], ["T1", "08:02:00", "08:03:00", "S1b", 2],
             ["T1", "08:07:00", "08:07:30", "S2", 3], ["T1", "08:12:00", "08:12:00", "S3", 4],
             ["T2", "09:00:00", "09:00:00", "S3", 1], ["T2", "09:13:00", "09:13:00", "S1", 2],
             ["T3", "10:00:00", "10:00:00", "S1", 1], ["T3", "10:02:00", "10:02:00", "S4", 2],
-            ["T4", "11:00:00", "11:00:00", "S1", 1], ["T4", "11:30:00", "11:30:00", "S3", 2]]))
+            ["T4", "11:00:00", "11:00:00", "S1", 1], ["T4", "11:30:00", "11:30:00", "S3", 2],
+            ["T5", "12:00:00", "12:00:00", "S1", 1], ["T5", "12:01:00", "12:01:30", "S4", 2],
+            ["T5", "12:17:00", "12:17:00", "S5", 3]]))
         if avec_shapes:
             pts = [nord, (2.350, 48.870), (2.3470, 48.8585), (2.360, 48.850), lyon]
             z.writestr("shapes.txt", table(["shape_id", "shape_pt_lat", "shape_pt_lon", "shape_pt_sequence"],
@@ -153,7 +157,13 @@ def _gtfs(chemin: Path, avec_shapes=True) -> Path:
 def test_lignes_gtfs(tmp_path):
     d = ext.lignes_gtfs(_gtfs(tmp_path / "IDFM-gtfs.zip"), positions=POS)
     par = {(l["ligne"], tuple(l["gares"])): l for l in d["liaisons"]}
-    assert set(par) == {("RER D", ("GARE_LYON", "GARE_NORD")), ("Métro 5", ("GARE_EST", "GARE_NORD"))}  # ni bus ni Transilien
+    assert set(par) == {("RER D", ("GARE_LYON", "GARE_NORD")), ("Métro 5", ("GARE_EST", "GARE_NORD")),
+                        ("Métro 4", ("GARE_EST", "GARE_NORD")), ("Métro 4", ("GARE_EST", "GARE_MONTPARNASSE")),
+                        ("Métro 4", ("GARE_MONTPARNASSE", "GARE_NORD"))}  # ni bus ni Transilien
+    # toute paire de gares d'une même course est une liaison directe (sans correspondance), même via une autre gare
+    m4 = par[("Métro 4", ("GARE_MONTPARNASSE", "GARE_NORD"))]
+    assert m4["minutes"] == 17.0 and m4["via"] == ["GARE_EST"]
+    assert par[("Métro 4", ("GARE_EST", "GARE_MONTPARNASSE"))]["minutes"] == 15.5   # départ de l'Est à 12 h 01 min 30
     d_ = par[("RER D", ("GARE_LYON", "GARE_NORD"))]
     assert d_["minutes"] == 11.0        # médiane de 9 (départ du 2e quai de Nord, 8 h 03) et 13 min
     assert d_["couleur"] == "#00643C" and len(d_["trace"]) >= 2 and d_["km"] > 3

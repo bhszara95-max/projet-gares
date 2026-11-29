@@ -34,7 +34,7 @@ SOURCES = [
     ("profils_horaires.json", "Profils horaires de validation par jour type", "Île-de-France Mobilités",
      "Licence Ouverte 2.0", LICENCE_OUVERTE),
     ("lignes.json", "Lignes RER et métro, tracés et temps de trajet (GTFS)", "Île-de-France Mobilités",
-     "Licence Mobilité", LICENCE_MOBILITE),
+     "Licence Mobilités (IDFM)", LICENCE_MOBILITE),
     ("accessibilite.json", "Ascenseurs, escaliers mécaniques, accessibilité",
      "SNCF Gares & Connexions (ODbL) · Île-de-France Mobilités (Licence Ouverte 2.0)", "ODbL, Licence Ouverte 2.0",
      LICENCE_SNCF),

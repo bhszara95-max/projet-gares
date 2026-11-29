@@ -743,7 +743,9 @@ class App:
         for src in lignes:
             ok = src["present"]
             R.texte(surf, src["contenu"], (r.x + 32, y), style.T_TEXTE, th.texte, style.TITRE)
-            R.texte(surf, f"{src['producteur']} · {src['licence']}", (r.x + 32, y + 22), style.T_PETIT, th.texte_doux)
+            lien = src["lien"].replace("https://", "").replace("www.", "").rstrip("/")
+            R.texte(surf, f"{src['producteur']} · {src['licence']} : {lien}", (r.x + 32, y + 22), style.T_PETIT,
+                    th.texte_doux)
             etat = "présent" if ok else "absent : modèle actuel gardé"
             if ok and src["manquantes"]:  # ex. une gare sans équipements connus : le modèle est gardé pour elle
                 noms = ", ".join(self.macro.g.noeuds[g].nom.replace("Paris ", "") for g in src["manquantes"]
@@ -753,7 +755,7 @@ class App:
                     style.CHIFFRES_GRAS if ok else style.CHIFFRES, "topright")
             y += 58
         R.texte(surf, "Licences : ODbL (data.sncf.com/pages/licence, opendatacommons.org) · Licence Ouverte 2.0 "
-                      "(etalab.gouv.fr) · Licence Mobilité (IDFM) · polices : SIL OFL", (r.x + 32, r.bottom - 34),
+                      "(etalab.gouv.fr) · Licence Mobilités (IDFM) · polices : SIL OFL", (r.x + 32, r.bottom - 34),
                 style.T_MINI + 1, th.texte_doux)
         R.texte(surf, "clic ou Échap pour fermer", (r.right - 32, r.y + 30), style.T_PETIT, th.texte_doux, ancre="topright")
 

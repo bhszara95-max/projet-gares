@@ -26,7 +26,7 @@ OPENDATA = DATA / "opendata"   # produit par scripts/extraire_opendata.py (facul
 # liaisons GTFS : capacité (pers/min) par mode ; lignes de métro accessibles en fauteuil (les RER le sont)
 CAPACITE_MODE = {"RER": 800, "Métro": 500}
 METRO_PMR = {"Métro 14"}
-OCCUPATION_MAX_POINTE = 0.8   # bridage : à l'heure la plus chargée, une gare ne dépasse pas ~80 % de sa capacité
+OCCUPATION_MAX_POINTE = 0.8   # mise à l'échelle : à son heure de pointe, aucune gare ne dépasse ~80 % de sa capacité
 DUREE_TEST_POINTE = 360       # pas simulés (1 h à Δt = 10 s) pour mesurer l'occupation de pointe
 
 # ---------------------------------------------------------------------------
@@ -368,20 +368,21 @@ def facteur_pointe(gid: str, dossier: Path = OPENDATA) -> float:
     return max(opendata.facteur_horaire(gid, h, dossier=dossier) for h in opendata.HEURES_SERVICE)
 
 
-def borner_pointe(capacites: dict, osm: dict | None, opendata: dict, essais: int = 6) -> tuple[dict, dict]:
-    """Macro-graphe calibré sur la fréquentation, puis bridé gare par gare : si une gare dépasse
-    OCCUPATION_MAX_POINTE à son heure de pointe, ses débits sont réduits (même facteur pour ses
-    4 sources) et on recommence. Renvoie (macro, {gare: (bride, occupation de pointe)})."""
-    bride = {g: 1.0 for g, *_ in GARES}
+def borner_pointe(capacites: dict, osm: dict | None, opendata: dict, essais: int = 12) -> tuple[dict, dict]:
+    """Macro-graphe calibré sur la fréquentation, puis mis à l'échelle par UN SEUL facteur k commun
+    aux 5 gares (l'ordre et les proportions de la fréquentation réelle sont donc conservés).
+    k est calé sur la gare la plus contrainte : à son heure de pointe, aucune gare (Nord compris) ne
+    dépasse OCCUPATION_MAX_POINTE. Renvoie (macro, {"k", "reference", "gares": {gare: occupation}})."""
+    k = 1.0
     for _ in range(essais):
-        macro = construire_macro(capacites, osm, opendata, bride)
-        occ = {g: occupation_max(macro, g, facteur_pointe(g)) for g in bride}
-        trop = {g: o for g, o in occ.items() if o > OCCUPATION_MAX_POINTE + .02}
-        if not trop:
+        macro = construire_macro(capacites, osm, opendata, {g: k for g, *_ in GARES})
+        occ = {g: occupation_max(macro, g, facteur_pointe(g)) for g, *_ in GARES}
+        pire = max(occ.values())   # la gare la plus contrainte fixe k : aucune ne dépasse la cible
+        if abs(pire - OCCUPATION_MAX_POINTE) < .01:
             break
-        for g, o in trop.items():
-            bride[g] *= OCCUPATION_MAX_POINTE / o * .97
-    return macro, {g: (round(bride[g], 3), round(occ[g], 3)) for g in bride}
+        k *= OCCUPATION_MAX_POINTE / pire   # l'occupation croît avec k : on corrige proportionnellement
+    return macro, {"k": round(k, 4), "reference": max(occ, key=occ.get),
+                   "gares": {g: round(o, 3) for g, o in occ.items()}}
 
 
 def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | None = None,
@@ -389,8 +390,8 @@ def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | 
     """Macro-graphe. Avec `osm` : positions, longueurs source -> gare et marche entre gares venant d'OSM.
     Chaque gare, source et connexion porte `origine_geo` = "OpenStreetMap" ou "estimee".
     Avec `opendata` (charger_opendata) : débits calibrés sur la fréquentation SNCF réelle, liaisons
-    métro / RER du GTFS IDFM. Sans : valeurs du groupe (repli). `bride` : multiplicateur par gare
-    (bridage de pointe, voir borner_pointe), appliqué seulement avec la fréquentation réelle."""
+    métro / RER du GTFS IDFM. Sans : valeurs du groupe (repli). `bride` : multiplicateur des débits
+    (facteur commun, voir borner_pointe), appliqué seulement avec la fréquentation réelle."""
     osm_gares = (osm or {}).get("gares", {})
     osm_paires = (osm or {}).get("paires_marche_km", {})
     freq_reelle = (opendata or {}).get("frequentation")
@@ -488,12 +489,14 @@ def main() -> None:
     print("Données OpenStreetMap :", "utilisées (gares/data/osm/)" if osm else "absentes -> valeurs estimées")
     opendata = charger_opendata()
     print("Données ouvertes :", ", ".join(k for k, v in opendata.items() if v) or "absentes -> valeurs du groupe")
-    if opendata["frequentation"]:   # calibrage sur la fréquentation réelle, bridé à l'heure de pointe
+    if opendata["frequentation"]:   # calibrage sur la fréquentation réelle, mis à l'échelle (facteur commun)
         macro, bilan = borner_pointe(capacites, osm, opendata)
-        macro["bridage_pointe"] = {"occupation_max": OCCUPATION_MAX_POINTE,
-                                   "gares": {g: {"bride": b, "occupation_pointe": o} for g, (b, o) in bilan.items()}}
-        for g, (b, o) in bilan.items():
-            print(f"  {g:18s} bridage × {b:<6} occupation à l'heure de pointe : {o * 100:.0f} %")
+        macro["mise_a_echelle"] = {"facteur_commun": bilan["k"], "reference": bilan["reference"],
+                                   "occupation_cible": OCCUPATION_MAX_POINTE,
+                                   "occupation_pointe": bilan["gares"]}
+        print(f"  facteur commun k = {bilan['k']} (calé sur {bilan['reference']}, la plus contrainte)")
+        for g, o in bilan["gares"].items():
+            print(f"  {g:18s} occupation à son heure de pointe : {o * 100:.0f} %")
     else:
         macro = construire_macro(capacites, osm, opendata)
     if osm:

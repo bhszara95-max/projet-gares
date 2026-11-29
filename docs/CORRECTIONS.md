@@ -88,15 +88,15 @@ Les morceaux d'un même quai (« 27 » et « Voie 27 », un quai coupé en deux)
 
 ### Résultat de l'extraction (29/11/2026, fichiers de data_brut/)
 
-**Fréquentation 2025 (SNCF) et débits obtenus** (bridage : aucune gare au-dessus d'environ 80 % de sa capacité à l'heure de pointe)
+**Fréquentation 2025 (SNCF) et débits obtenus** : un seul facteur d'échelle k = 0,52, commun aux 5 gares, calé sur la gare la plus contrainte (Montparnasse) pour qu'aucune gare ne dépasse environ 80 % de sa capacité à son heure de pointe. Les proportions réelles sont conservées exactement.
 
-| Gare | Voyageurs / an | Part réelle | Débit avant (groupe) | Débit après | Part après | Bridage | Occupation max 8 h | Occupation max 18 h |
-|---|---|---|---|---|---|---|---|---|
-| Nord | 263 160 032 | 43 % | 290 pers/min | 543 | 49 % | × 0,68 | 82 % | 79 % |
-| Est | 43 352 080 | 7 % | 215 | 132 | 12 % | × 1 | 60 % | 70 % |
-| Saint-Lazare | 111 236 515 | 18 % | 540 | 159 | 14 % | × 0,47 | 61 % | 67 % |
-| Lyon | 122 546 761 | 20 % | 425 | 168 | 15 % | × 0,45 | 54 % | 64 % |
-| Montparnasse | 70 170 177 | 11 % | 390 | 111 | 10 % | × 0,52 | 61 % | 81 % |
+| Gare | Voyageurs / an | Part réelle | Débit avant (groupe) | Débit après | Part après | Occupation max 8 h | Occupation max 18 h |
+|---|---|---|---|---|---|---|---|
+| Nord | 263 160 032 | 43,1 % | 290 pers/min | 414,5 | 43,1 % | 77 % | 75 % |
+| Lyon | 122 546 761 | 20,1 % | 425 | 193,0 | 20,1 % | 58 % | 71 % |
+| Saint-Lazare | 111 236 515 | 18,2 % | 540 | 175,2 | 18,2 % | 62 % | 72 % |
+| Montparnasse | 70 170 177 | 11,5 % | 390 | 110,5 | 11,5 % | 60 % | 81 % |
+| Est | 43 352 080 | 7,1 % | 215 | 68,4 | 7,1 % | 60 % | 63 % |
 
 **Liaisons trouvées dans le GTFS IDFM** (remplacent les liaisons métro / RER estimées ; temps médian sur toutes les courses)
 
@@ -107,15 +107,16 @@ Les morceaux d'un même quai (« 27 » et « Voie 27 », un quai coupé en deux)
 | Nord – Lyon | RER D | 7,5 min | 5,62 km |
 | Nord – Saint-Lazare | RER E (Magenta – Haussmann Saint-Lazare) | 2,7 min | 2,45 km |
 | Est – Montparnasse | Métro 4 | 15,2 min | 5,17 km |
+| Nord – Montparnasse | Métro 4 (direct, via l'Est) | 16,8 min | 5,63 km |
 | Saint-Lazare – Lyon | Métro 14 | 7,7 min | 5,39 km |
 | Saint-Lazare – Montparnasse | Métro 12 | 11,8 min | 4,24 km |
 | Saint-Lazare – Montparnasse | Métro 13 | 10,2 min | 5,20 km |
 
-Changements par rapport au modèle : « Métro 4 Nord – Montparnasse » devient Nord – Est puis Est – Montparnasse (c'est la même ligne). Nouveaux : Métro 5 Nord – Est, Métro 12 Saint-Lazare – Montparnasse. Gardés du modèle : marche Nord – Est, Bus 91 Lyon – Montparnasse. Corrections du script : arrêts rattachés par zone de correspondance (`parent_station`, sinon le Métro 4 « Montparnasse Bienvenüe », à 570 m, était manqué) ; rayon ramené à 350 m (sinon « Quai de la Rapée », Métro 5, comptait pour Lyon) ; tracé découpé entre les arrêts réellement desservis et nettoyé de ses allers-retours (forme GTFS du Métro 13).
+Changements par rapport au modèle : le métro 4 donne trois liaisons directes, Nord – Est, Est – Montparnasse et Nord – Montparnasse (via l'Est, sans correspondance). Une première version du script ne gardait que les gares consécutives d'une course et avait perdu Nord – Montparnasse (corrigé le 29/11/2026). Nouveaux : Métro 5 Nord – Est, Métro 12 Saint-Lazare – Montparnasse. Gardés du modèle : marche Nord – Est, Bus 91 Lyon – Montparnasse. Corrections du script : arrêts rattachés par zone de correspondance (`parent_station`, sinon le Métro 4 « Montparnasse Bienvenüe », à 570 m, était manqué) ; rayon ramené à 350 m (sinon « Quai de la Rapée », Métro 5, comptait pour Lyon) ; tracé découpé entre les arrêts réellement desservis et nettoyé de ses allers-retours (forme GTFS du Métro 13).
 
 **Accessibilité (SNCF élévatique)** : Nord 16 ascenseurs / 41 escaliers mécaniques ; Est 5 / 11 ; Saint-Lazare 7 / 29 ; Lyon 10 / 42 ; Montparnasse 14 / 60. Aucune gare manquante. Niveau IDFM des 5 gares : « train accessible sur réservation préalable (AssistenGare) ».
 
-**Licences** (fiches officielles) : jeux SNCF sous ODbL (data.sncf.com/pages/licence) ; profils horaires et accessibilité IDFM sous Licence Ouverte 2.0 ; GTFS IDFM sous Licence Mobilité.
+**Licences** (fiches officielles) : jeux SNCF sous ODbL (data.sncf.com/pages/licence) ; profils horaires et accessibilité IDFM sous Licence Ouverte 2.0 ; GTFS IDFM sous Licence Mobilités (IDFM).
 
 ### Accès aux quais dans notre modèle (avant la phase 2)
 
@@ -132,3 +133,20 @@ Changements par rapport au modèle : « Métro 4 Nord – Montparnasse » devien
 | Montparnasse | Quais grandes lignes | 2 | mezzanine (niveau +1) ; hall Pasteur | 15 quais ; 14 ascenseurs, 60 escaliers mécaniques |
 
 Les quais à un seul accès expliquent la plupart des personnes bloquées en cas de feu près des quais (20 à 30 % à Saint-Lazare, Lyon et Montparnasse pendant l'audit) : la fumée coupe le seul couloir. La phase 2 (plan de gare) les remplacera par les quais réels.
+
+### Les 10 paires de gares dans le GTFS (liaisons directes, sans correspondance)
+
+| Paire | Lignes directes (temps médian) |
+|---|---|
+| Nord – Est | Métro 4 (1,1 min), Métro 5 (1,6 min) ; + marche rue d'Alsace (modèle, OSM) |
+| Nord – Saint-Lazare | RER E (2,7 min, Magenta – Haussmann Saint-Lazare) |
+| Nord – Lyon | RER D (7,5 min) |
+| Nord – Montparnasse | Métro 4 (16,8 min, via l'Est) — **ajoutée** |
+| Est – Saint-Lazare | aucune (le RER E à Magenta est rattaché à Nord, la gare la plus proche) |
+| Est – Lyon | aucune |
+| Est – Montparnasse | Métro 4 (15,2 min) |
+| Saint-Lazare – Lyon | Métro 14 (7,7 min) |
+| Saint-Lazare – Montparnasse | Métro 13 (10,2 min), Métro 12 (11,8 min) |
+| Lyon – Montparnasse | aucune ligne métro / RER ; Bus 91 du modèle gardé |
+
+Effet sur la page Itinéraires : 8 itinéraires sur 240 changent (20 sources × 4 gares d'arrivée × 3 critères), tous en « plus court » entre Nord et Montparnasse : le métro 4 direct remplace « marche rue d'Alsace + métro 4 depuis l'Est » (7 à 8 min de moins). Les critères « moins encombré » et PMR ne changent pas (le métro 4 n'est pas accessible).
