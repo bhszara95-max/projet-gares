@@ -698,23 +698,7 @@ class App:
         self.dessiner_timeline(surf)
 
     def phrase_bilan(self, sim) -> str:
-        """Le bilan final en une phrase : « 96 % évacués en 6 min 20. 110 voyageurs bloqués dans « X » : la
-        fumée a coupé son seul couloir. » Chiffres arrondis cohérents (évacués + bloqués = présents)."""
-        c_ = sim.compteurs
-        presents = c_.presents_alarme or (c_.evacues + sim.total())
-        bloques = {v: sim.bloques.get(v, 0.0) + sim.pieges_couloir.get(v, 0.0)
-                   for v in set(sim.bloques) | set(sim.pieges_couloir)}
-        n_pres, n_bl = round(presents), round(sum(bloques.values()))
-        pct = C.pourcent((n_pres - n_bl) / n_pres if n_pres else 1, strict=True)
-        texte = f"{pct} des voyageurs évacués en {C.duree(sim.dt * (c_.t_fin_evacuation - c_.t_alarme))}."
-        if n_bl < 1:
-            return texte + " Aucun voyageur bloqué."
-        ou = max(bloques, key=bloques.get)
-        nom = sim.g.noeuds[ou].nom if ou in sim.g.noeuds else ou
-        k = sum(1 for a in sim.g.aretes if ou in (a.source, a.cible))
-        raison = "son seul couloir" if k == 1 else f"ses {k} couloirs"
-        return (f"{texte} {C.nombre(n_bl)} {C.voyageurs(n_bl)} {'bloqué' if n_bl == 1 else 'bloqués'} "
-                f"dans « {nom} » : la fumée a coupé {raison}.")
+        return C.phrase_bilan(sim)
 
     def _bilan(self, surf, x: int, y: int, w: int, sim) -> None:
         """Bilan de fin d'évacuation (la fumée est alors figée) : une phrase."""

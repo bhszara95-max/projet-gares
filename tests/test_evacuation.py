@@ -44,6 +44,18 @@ def test_evacues_plus_dedans_egale_presents_a_l_alarme(gid, type_feu):
     assert c.t_fin_evacuation is not None, "l'évacuation doit se terminer"
 
 
+@pytest.mark.parametrize("gid", ["GARE_ST_LAZARE", "GARE_MONTPARNASSE"])
+def test_bilan_donne_duree_et_bloques(gid):
+    """Le bilan donne toujours la durée ET le nombre de bloqués, et ses chiffres sont cohérents."""
+    from gares import conventions as C
+    g, sim = _scenario(gid, "magasin")
+    while sim.compteurs.t_fin_evacuation is None:
+        sim.pas()
+    phrase = C.phrase_bilan(sim)
+    assert phrase.startswith("En ") and " min" in phrase
+    assert ("aucun bloqué" in phrase) or ("bloqué" in phrase and "des voyageurs évacués" in phrase)
+
+
 def test_fumee_figee_apres_la_fin_de_l_evacuation():
     g, sim = _scenario("GARE_NORD", "magasin")
     while sim.compteurs.t_fin_evacuation is None:

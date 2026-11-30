@@ -123,9 +123,41 @@ Les scénarios d'incendie se jouent par défaut à 8 h, la pointe du matin (`con
 | Lyon | Hall 1 | 1 698 | 276 (16 %) · 3 min 30 | 276 (16 %) · 3 min 30 | 362 (21 %) · 2 min 30 | 362 (21 %) · 2 min 30 |
 | Montparnasse | Hall Maine | 1 565 | 584 (36 %) · 6 min | 584 (36 %) · 6 min | 727 (46 %) · 5 min | 727 (46 %) · 5 min |
 
+**Règle de lecture** : une durée d'évacuation se lit toujours avec le nombre de voyageurs bloqués. À Lyon, sans détecteurs, l'évacuation est plus courte (2 min 30 au lieu de 3 min 30), mais parce que 86 voyageurs de plus restent bloqués (21 % au lieu de 16 %).
+
 - **Détecteurs** : sans eux, l'alarme part 1 min après le franchissement du seuil d'enfumage au lieu de 20 s, et il y a 1,3 à 4 fois plus de voyageurs bloqués. C'est l'effet le plus fort du modèle.
 - **Information locale ou globale** : aucun écart, dans aucune gare. Ce n'est pas un réglage à forcer. En information locale, chaque zone voit son propre état et celui de ses voisines directes. Or, dans nos graphes, presque toutes les zones sont à un ou deux couloirs du hall en feu (les quais réels mènent directement aux halls) : l'information locale suffit donc à voir le hall bloqué. L'écart n'apparaîtrait que dans un graphe plus profond, où la zone bloquée serait à trois couloirs ou plus.
 - Avec les mêmes réglages, à 8 h, les scénarios simples bloquent peu de voyageurs : feu dans un commerce 0 à 2 % (8 % à Montparnasse), feu sur un quai 0 à 3 %.
+
+### Points d'articulation des plans de gare (Tarjan, `points_articulation`)
+
+On réutilise l'algorithme de la section 4 sur le graphe interne de chaque gare, non orienté, avec un nœud « extérieur » relié à toutes les sorties. Une zone est alors un point d'articulation si sa perte coupe d'autres zones de **toute** sortie : c'est ce qui compte pour l'évacuation. Sans ce nœud, chaque hall qui dessert une sortie en impasse serait un point d'articulation, ce qui n'apprend rien.
+
+| Gare | Points d'articulation | Zones coupées de toute sortie si elles sont perdues |
+|---|---|---|
+| Nord | hall grandes lignes · hall Transilien · mezzanine RER | commerces et sanitaires du hall · boutique · sanitaires RER |
+| Est | hall départs · hall arrivées | presse, boutique des quais, sanitaires, **quai 5-6** · café |
+| Saint-Lazare | galerie commerciale · salle des pas perdus | 3 commerces · sanitaires |
+| Lyon | salle d'échanges · hall 1 · hall 2 | **quais RER 1-3 et 2-4**, sanitaires RER · restaurant, boutiques, sanitaires · presse |
+| Montparnasse | mezzanine · **hall Maine** · hall Pasteur | presse, sanitaires · **boutiques, restauration** · **quais 25-26 et 27-28** |
+
+- Le **hall Maine** est un point d'articulation, mais seulement pour deux commerces du modèle (« Boutiques », « Restauration ») qui n'y ont qu'un couloir. Il ne coupe aucun quai.
+- Le scénario « feu dans le hall Maine » bloque beaucoup de voyageurs pour une autre raison : ce hall est un **passage obligé** vers les sorties place Raoul-Dautry, bus / taxis et métro. Les voyageurs bloqués (405) y entrent en évacuant, et la fumée, passée par les quais, bloque ensuite le hall Pasteur (157).
+- Les vrais points faibles liés aux **données réelles** : le quai 5-6 de l'Est (seul accès relié : la tête de quai vers le hall départs), les quais RER de Lyon (seulement par la salle d'échanges), les quais Vaugirard 25 à 28 de Montparnasse (têtes vers le hall Pasteur seulement, aucun autre accès dans OSM).
+
+### Information locale ou globale : un défaut du modèle
+
+Aucun écart n'apparaît entre information locale et globale, quel que soit le feu : hall principal, sortie la plus utilisée en entrée, sortie la plus utilisée en évacuation. Les tables de routage sont identiques, pas à pas.
+
+**Cause** : en mode local, `prochains_pas_vers` reçoit l'état « connu », mais le coût des couloirs (`chemins.cout`) relit l'état **réel** de toutes les zones et de tous les couloirs, et le choix de la sortie visée (`Simulation._cibles`) écarte les sorties réellement bloquées. L'information locale ne peut donc qu'ajouter des blocages, jamais en cacher.
+
+**Expérience (non intégrée, en attente de décision)** : avec une information vraiment locale (chaque zone ne connaît l'état réel que d'elle-même et de ses voisines, pour le coût comme pour le choix de la sortie), l'écart n'apparaît qu'à Montparnasse, le seul graphe assez profond :
+
+| Feu, à 8 h, avec détecteurs | Information globale | Information vraiment locale |
+|---|---|---|
+| Montparnasse, sortie bus / taxis | 2 bloqués, en 7 min 50 | 339 bloqués (21 %), en 9 min 30 |
+| Montparnasse, hall Maine | 584 bloqués (36 %), en 6 min | 1 003 bloqués (63 %), en 6 min |
+| les 4 autres gares (sortie la plus utilisée, puis hall) | 0 à 276 bloqués | identique |
 
 ### Questions de modélisation
 

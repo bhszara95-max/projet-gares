@@ -61,6 +61,8 @@ Il n'y a plus d'abréviations (« LAZ », « MONT ») ni de « Paris » devant l
 | facteur | signe × | × 1,0 | `facteur` |
 | accord | 1 voyageur, 0 ou 2 voyageurs | 1 voyageur bloqué | `voyageurs` |
 
+**Une durée d'évacuation n'est jamais donnée sans le nombre de voyageurs bloqués** : une évacuation plus courte peut seulement vouloir dire que plus de voyageurs sont restés bloqués (bilan : `phrase_bilan`).
+
 Un chiffre n'est jamais affiché seul. Il porte une unité (« 4 257 voyageurs ») ou il est accompagné de son repère (« 956 voyageurs sur 956 présents à l'alarme »).
 
 ## 3. Palette : une couleur = un sens
