@@ -64,8 +64,8 @@ def pourcent(fraction: float, strict: bool = False) -> str:
 
 
 def duree(minutes: float) -> str:
-    """6.33 -> « 6 min 20 » ; 0.5 -> « 30 s » ; 65 -> « 1 h 05 »."""
-    s = round(minutes * 60)
+    """6.33 -> « 6 min 20 » ; 7.7 -> « 7 min 40 » ; 0.5 -> « 30 s » ; 65 -> « 1 h 05 ». Arrondie aux 10 s."""
+    s = round(minutes * 6) * 10
     if s < 60:
         return f"{s} s"
     m, s = divmod(s, 60)

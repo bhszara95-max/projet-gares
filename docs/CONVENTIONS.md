@@ -53,7 +53,7 @@ Il n'y a plus d'abréviations (« LAZ », « MONT ») ni de « Paris » devant l
 | nombre | espace entre les milliers | 4 257 | `nombre` |
 | décimale | virgule | 1,5 | `nombre(x, 1)` |
 | pourcentage | entier, espace avant % ; un total incomplet n'affiche jamais 100 % | 85 % · 99 % (1 026 sur 1 027) | `pourcent(x, strict=True)` |
-| durée | min et s, ou h et min | 6 min 20 · 30 s · 1 h 05 | `duree` |
+| durée | min et s (arrondie aux 10 s), ou h et min | 6 min 20 · 30 s · 1 h 05 | `duree` |
 | durée d'itinéraire | à la minute au-delà de 10 min | 38 min · 3 min 40 | `duree_trajet` |
 | distance | m sous 1 km (arrondi à 10 m), km au-delà (1 décimale) | 650 m · 5,8 km | `distance` |
 | heure | « h » | 8 h · 18 h 30 | `heure` |

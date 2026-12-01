@@ -191,7 +191,8 @@ class VueCarte:
         return res
 
     def gares_etiquetees(self) -> set[str]:
-        """Itinéraire : seules les gares de départ et d'arrivée gardent leur étiquette."""
+        """Itinéraire : les gares de départ et d'arrivée gardent leur grande étiquette (les gares traversées
+        ont leur nom en petit, voir dessiner)."""
         g = self.app.macro.g
         res = {self.arrivee} if self.arrivee else set()
         if self.depart:
@@ -317,9 +318,12 @@ class VueCarte:
                 self._gare(surf, v, n)
             else:  # gare traversée : point à la couleur du chemin ; autre gare : petit point pâle
                 p = self.pos[v]
-                if v in sur_chemin:
+                if v in sur_chemin:   # gare traversée : son nom aussi, en plus petit
                     R.disque(surf, th.fond if th.sombre else (255, 255, 255), p, 8)
                     R.cercle(surf, coul_chemin, p, 8, 3)
+                    sx, sy = ETIQUETTE[v]
+                    R.etiquette(surf, C.nom_gare(v), (p[0] + (14 if sx > 0 else -14), p[1] + sy * 14), 12, th.texte,
+                                th.fond, style.TITRE, "midleft" if sx > 0 else "midright", alpha=225)
                 else:
                     R.disque(surf, pale, p, 7 if self.survol != v else 9)
                 if self.survol == v:
