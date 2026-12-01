@@ -145,6 +145,20 @@ On réutilise l'algorithme de la section 4 sur le graphe interne de chaque gare,
 - Le scénario « feu dans le hall Maine » bloque beaucoup de voyageurs pour une autre raison : ce hall est un **passage obligé** vers les sorties place Raoul-Dautry, bus / taxis et métro. Les voyageurs bloqués (405) y entrent en évacuant, et la fumée, passée par les quais, bloque ensuite le hall Pasteur (157).
 - Les vrais points faibles liés aux **données réelles** : le quai 5-6 de l'Est (seul accès relié : la tête de quai vers le hall départs), les quais RER de Lyon (seulement par la salle d'échanges), les quais Vaugirard 25 à 28 de Montparnasse (têtes vers le hall Pasteur seulement, aucun autre accès dans OSM).
 
+### Sorties réelles absentes du modèle (OSM et inventaire SNCF, rien n'est ajouté)
+
+Entrées de gare nommées dans OSM (`railway=train_station_entrance`), comparées aux sorties de notre modèle (relevé du 01/12/2026) :
+
+| Gare | Sorties du modèle | Entrées OSM qui n'y figurent pas |
+|---|---|---|
+| Nord | parvis rue de Dunkerque, parking, bus / taxis, métro / RER, rue d'Alsace | place Napoléon III (7 portes), rue de Maubeuge, rue du Faubourg-Saint-Denis (niveau 1), gare routière – parking vélos (niveau 1) |
+| Est | parvis place du 11-Novembre, rue d'Alsace, bus / taxis, métro / RER, parking | rue du Faubourg-Saint-Martin (3 portes), Château-Landon |
+| Saint-Lazare | cour du Havre, cour de Rome, parking, métro / RER | rue d'Amsterdam (4 portes, niveau 1 = niveau des quais), rue de Rome (niveau 1), rue de Londres (niveau 2), place Georges-Berry, rue du Havre |
+| Lyon | parvis bd Diderot, bus / taxis, parking, RER / métro | rue de Bercy (3), cour Chalon, place Henri-Frenay, place Louis-Armand, rue Van-Gogh, rue du Charolais, tour de l'Horloge |
+| Montparnasse | place Raoul-Dautry, bus / taxis, parking, métro, Pasteur / Vaugirard | **porte Mouchotte**, **porte Vaugirard**, rue du Cotentin (niveau 4), boulevard Pasteur (niveau 4) |
+
+À Montparnasse, l'inventaire SNCF le confirme : des escalators relient le **Hall 1 niveau 2** (têtes de quai) directement aux sorties « rue du Commandant Mouchotte » (AC 05, AC 06) et « boulevard de Vaugirard » (AC 14, AC 15), sans passer par le hall Maine. Le Hall 4 (niveau 0) dessert les quais Île-de-France 10 à 17 et le métro (MA 08 à MA 11). Si on les ajoute, avec leur source, le hall Maine ne sera plus un passage obligé. **Décision du groupe en attente.**
+
 ### Information locale ou globale : un défaut du modèle
 
 Aucun écart n'apparaît entre information locale et globale, quel que soit le feu : hall principal, sortie la plus utilisée en entrée, sortie la plus utilisée en évacuation. Les tables de routage sont identiques, pas à pas.
