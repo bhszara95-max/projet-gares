@@ -29,10 +29,16 @@ PENALITE_ASCENSEUR = 8.0  # une personne valide préfère l'escalier : l'ascense
 CRITERES = ("court", "fluide", "pmr")
 
 
-def cout(critere: str, g: Graphe, a: Arete, v: str, poids: str = "longueur") -> float:
-    """Coût de traversée de l'arête a pour arriver en v."""
+def cout(critere: str, g: Graphe, a: Arete, v: str, poids: str = "longueur",
+         statut_noeud: Callable[[str], str] | None = None, statut_arete: Callable[[Arete], str] | None = None) -> float:
+    """Coût de traversée de l'arête a pour arriver en v.
+
+    `statut_noeud(x)` / `statut_arete(a)` : l'état CONNU de celui qui calcule (information locale ou globale).
+    Par défaut, l'état enregistré dans le graphe. Le coût n'utilise jamais rien d'autre que ces deux états."""
     n = g.noeuds[v]
-    if a.statut == "bloqué" or n.statut == "bloqué":
+    sn = statut_noeud(v) if statut_noeud else n.statut
+    sa = statut_arete(a) if statut_arete else a.statut
+    if sa == "bloqué" or sn == "bloqué":
         return INFINI
     base = a.temps_traversee if poids == "temps" and a.temps_traversee else a.longueur
     if critere == "pmr" and not a.pmr:
@@ -41,7 +47,7 @@ def cout(critere: str, g: Graphe, a: Arete, v: str, poids: str = "longueur") -> 
         base *= PENALITE_ASCENSEUR
     if critere == "fluide":
         base *= 1 + BETA * a.taux ** 2 + BETA * n.taux ** 2
-    if a.statut == "enfumé" or n.statut == "enfumé":
+    if sa == "enfumé" or sn == "enfumé":
         base *= PENALITE_ENFUME
     return base
 
@@ -109,18 +115,18 @@ def longueur_chemin(g: Graphe, chemin: list[str]) -> float:
 
 
 def prochains_pas_vers(g: Graphe, cibles: list[str], critere: str = "court",
-                       etat_connu: Callable[[str], str] | None = None) -> tuple[dict[str, str | None], dict[str, float]]:
+                       etat_connu: Callable[[str], str] | None = None,
+                       etat_arete: Callable[[Arete], str] | None = None) -> tuple[dict[str, str | None], dict[str, float]]:
     """Pour chaque nœud, le voisin suivant sur le meilleur chemin vers l'une des `cibles`.
 
     Un seul Dijkstra sur le graphe transposé (multi-source depuis les cibles) : O((n+m) log n).
-    `etat_connu(v)` permet de simuler une connaissance partielle de l'état du graphe.
+    `etat_connu(v)` / `etat_arete(a)` : connaissance partielle de l'état du graphe. Quand ils sont donnés,
+    le coût n'utilise QUE ces états connus (jamais l'état réel des zones et des couloirs).
     """
     def w(a: Arete, u: str, v: str) -> float:
-        if etat_connu is not None:
-            for x in (u, v):
-                if etat_connu(x) == "bloqué":
-                    return INFINI
-        return cout(critere, g, a, v)
+        if etat_connu is not None and etat_connu(u) == "bloqué":
+            return INFINI
+        return cout(critere, g, a, v, statut_noeud=etat_connu, statut_arete=etat_arete)
 
     dist, pred = dijkstra(g, cibles, w, inverse=True)
     # en inverse, pred[v] est le nœud suivant sur le chemin v -> cible

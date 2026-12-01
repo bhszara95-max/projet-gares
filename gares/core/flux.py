@@ -63,6 +63,7 @@ class Simulation:
         self.pop: dict[str, dict[Cle, float]] = {v: defaultdict(float) for v in g.noeuds}
         self.compteurs = Compteurs()
         self.incendie: Incendie | None = None
+        self.decouverts: set[str] = set()   # zones bloquées découvertes en butant dessus (état connu)
         self.evacuation = False
         self.regles = regles or Regles()
         self.bloques: dict[str, float] = {}  # personnes sans chemin possible (par nœud)
@@ -120,10 +121,20 @@ class Simulation:
         for item in self.transit:  # ceux qui sont en route changent aussi de destination
             item[2] = (SORTIE, item[2][1])
 
-    # -- routage -------------------------------------------------------------
-    def _cibles(self, dest: str) -> list[str]:
+    # -- routage : uniquement l'état CONNU ---------------------------------------
+    def statut_connu(self, x: str) -> str:
+        """État connu d'une zone : celui que les détecteurs ont signalé (statut), ou « bloqué » si des
+        voyageurs l'ont découverte en essayant d'y entrer. Jamais le niveau de fumée réel."""
+        if x in self.decouverts:
+            return "bloqué"
+        return self.g.noeuds[x].statut
+
+    def _cibles(self, dest: str, connu=None) -> list[str]:
+        """Sorties visées : celles qui ne sont pas CONNUES comme bloquées (selon `connu`, état connu
+        de celui qui choisit). Si toutes le sont, toutes (on tente quand même)."""
         if dest == SORTIE:
-            sorties = [s for s in self.g.sorties() if not self._infranchissable(s)]
+            connu = connu or self.statut_connu
+            sorties = [s for s in self.g.sorties() if connu(s) != "bloqué"]
             return sorties or self.g.sorties()
         return [dest]
 
@@ -131,21 +142,29 @@ class Simulation:
         return self.incendie is not None and self.incendie.infranchissable(v)
 
     def _tables(self, cles: set[Cle]) -> dict[Cle, dict[str, str | None]]:
+        """Prochain pas de chaque zone vers sa destination, d'après l'état CONNU seulement.
+
+        - information globale : l'état connu (détecté ou découvert) de toutes les zones et couloirs ;
+        - information locale : chaque zone ne connaît que son propre état et celui de ses voisines
+          directes (et des couloirs qui la touchent) ; ailleurs, tout lui paraît libre.
+        Le coût des couloirs ET le choix de la sortie visée utilisent cet état connu.
+        Coût : globale O(K (n+m) log n) ; locale O(K n (n+m) log n) (un Dijkstra par zone)."""
         tables = {}
+        locale = self.connaissance == "locale" and self.incendie is not None
         for dest, pmr in cles:
             critere = "pmr" if pmr else self.critere
-            cibles = self._cibles(dest)
-            if self.connaissance == "locale" and self.incendie is not None:
-                # chaque nœud ne connaît que l'état de lui-même et de ses voisins
+            if locale:
                 table = {}
                 for u in self.g.noeuds:
                     proches = self.g.voisinage(u) | {u}
-                    etat = (lambda x, p=proches: self.g.noeuds[x].statut if x in p else "libre")
-                    suiv, _ = prochains_pas_vers(self.g, cibles, critere, etat_connu=etat)
+                    etat = (lambda x, p=proches: self.statut_connu(x) if x in p else "libre")
+                    etat_a = (lambda a, p=proches: a.statut if (a.source in p or a.cible in p) else "libre")
+                    suiv, _ = prochains_pas_vers(self.g, self._cibles(dest, etat), critere,
+                                                 etat_connu=etat, etat_arete=etat_a)
                     table[u] = suiv[u]
                 tables[(dest, pmr)] = table
             else:
-                suiv, _ = prochains_pas_vers(self.g, cibles, critere)
+                suiv, _ = prochains_pas_vers(self.g, self._cibles(dest), critere, etat_connu=self.statut_connu)
                 tables[(dest, pmr)] = suiv
         return tables
 
@@ -175,6 +194,8 @@ class Simulation:
                     continue
                 v = tables[k].get(u)
                 if v is None or self._infranchissable(v):
+                    if v is not None:   # contrainte physique : on bute sur la zone, on la découvre
+                        self.decouverts.add(v)
                     self.bloques[u] = self.bloques.get(u, 0.0) + q
                     continue
                 demandes[(u, v)][k] += q
@@ -305,7 +326,8 @@ class Simulation:
                  set(self.incendie.detectes)),
                 "regles": self.regles.etat(), "rng": self.rng.getstate(),
                 "transit": [list(x) for x in self.transit], "reserve": dict(self.reserve),
-                "pieges_couloir": dict(self.pieges_couloir), "bloques": dict(self.bloques)}
+                "pieges_couloir": dict(self.pieges_couloir), "bloques": dict(self.bloques),
+                "decouverts": set(self.decouverts)}
 
     def restaurer(self, s: dict) -> None:
         self.t = s["t"]
@@ -324,6 +346,7 @@ class Simulation:
         self.reserve = defaultdict(float, s["reserve"])
         self.pieges_couloir = defaultdict(float, s["pieges_couloir"])
         self.bloques = dict(s["bloques"])
+        self.decouverts = set(s.get("decouverts", ()))
         self.rng.setstate(s["rng"])
         self._maj_occupation()
 
