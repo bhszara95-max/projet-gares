@@ -746,7 +746,9 @@ def occupation_max(macro: dict, gid: str, facteur: float, pas: int = DUREE_TEST_
     g = charger_gare(gid)
     cap = sum(n.capacite_max for n in g.noeuds.values() if n.type != "sortie")
     sim = Simulation(g, dt=config.DT, part_pmr=config.PART_PMR, graine=1,
-                     regles=ReglesGare(flux_entrees_gare(m, gid, g), facteur=facteur))
+                     regles=ReglesGare(flux_entrees_gare(m, gid, g), facteur=facteur,
+                                       hall=config.HALL_PRINCIPAL.get(gid), part_hall=config.PART_ATTENTE_HALL,
+                                       attente_hall=config.DUREE_ATTENTE_HALL))
     pic = 0.0
     for _ in range(pas):
         sim.pas()

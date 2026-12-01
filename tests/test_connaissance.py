@@ -30,7 +30,8 @@ def _sim(connaissance: str, s1_detectee: bool = True) -> Simulation:
 
 
 def _prochain(sim: Simulation, u: str) -> str:
-    return sim._tables({(SORTIE, False)})[(SORTIE, False)][u]
+    choix = sim._tables({(SORTIE, False)})[(SORTIE, False)][u]
+    return choix[0][0] if choix else None
 
 
 def test_globale_evite_tout_de_suite_une_sortie_bloquee_connue():

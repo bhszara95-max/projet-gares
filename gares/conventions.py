@@ -118,23 +118,30 @@ def seuils_occupation() -> list[tuple[float, str]]:
 def phrase_bilan(sim) -> str:
     """Bilan d'évacuation en une phrase. La durée est TOUJOURS donnée avec le nombre de voyageurs bloqués
     (une évacuation plus courte peut seulement vouloir dire plus de bloqués). Chiffres arrondis cohérents :
-    évacués + bloqués = présents à l'alarme.
-    « En 6 min 20 : 95 % des voyageurs évacués, 115 voyageurs bloqués dans « X » (la fumée a coupé ses 7 couloirs). »"""
+    évacués + bloqués + en attente d'assistance = présents à l'alarme.
+    « En 6 min 20 : 95 % des voyageurs évacués, 115 voyageurs bloqués dans « X » (la fumée a coupé ses 7 couloirs). »
+    Les voyageurs en fauteuil qui ne peuvent sortir qu'en ascenseur (pas d'ascenseur en évacuation) sont
+    « en attente d'assistance », comptés à part des bloqués."""
     c_ = sim.compteurs
     presents = c_.presents_alarme or (c_.evacues + sim.total())
     bloques = {v: sim.bloques.get(v, 0.0) + sim.pieges_couloir.get(v, 0.0)
                for v in set(sim.bloques) | set(sim.pieges_couloir)}
     n_pres, n_bl = round(presents), round(sum(bloques.values()))
+    n_as = round(sum(getattr(sim, "attente_assistance", {}).values()))
     d = duree(sim.dt * (c_.t_fin_evacuation - c_.t_alarme))
+    assistance = (f" ; {nombre(n_as)} {voyageurs(n_as)} en fauteuil en attente d'assistance (pas d'ascenseur "
+                  f"pendant une évacuation)" if n_as >= 1 else "")
+    pct = pourcent((n_pres - n_bl - n_as) / n_pres if n_pres else 1, strict=True)
     if n_bl < 1:
-        return f"En {d} : tous les voyageurs évacués, aucun bloqué."
-    pct = pourcent((n_pres - n_bl) / n_pres if n_pres else 1, strict=True)
+        if n_as < 1:
+            return f"En {d} : tous les voyageurs évacués, aucun bloqué."
+        return f"En {d} : {pct} des voyageurs évacués, aucun bloqué{assistance}."
     ou = max(bloques, key=bloques.get)
     nom = sim.g.noeuds[ou].nom if ou in sim.g.noeuds else ou
     k = sum(1 for a in sim.g.aretes if ou in (a.source, a.cible))
     raison = "son seul couloir" if k == 1 else f"ses {k} couloirs"
     return (f"En {d} : {pct} des voyageurs évacués, {nombre(n_bl)} {voyageurs(n_bl)} "
-            f"{'bloqué' if n_bl == 1 else 'bloqués'} dans « {nom} » (la fumée a coupé {raison}).")
+            f"{'bloqué' if n_bl == 1 else 'bloqués'} dans « {nom} » (la fumée a coupé {raison}){assistance}.")
 
 
 def nom_gare(gid: str, long: bool = False) -> str:

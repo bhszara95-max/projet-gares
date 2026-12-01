@@ -24,6 +24,12 @@ Temps de traversée (extension) : une personne qui s'engage sur une arête e arr
 préserve o_v ≤ c_v à l'arrivée. Si le nœud d'arrivée est devenu infranchissable entre-temps, ces personnes
 sont comptées comme piégées dans le couloir (réponse à la question du sujet sur les personnes engagées
 dans une arête qui se bloque).
+Évacuation incendie (règles réelles, voir chemins.py) :
+ - routage au coût « moins encombré » (comme les itinéraires, avec l'état connu) : les voyageurs se
+   répartissent entre les sorties au lieu d'aller tous à la plus proche ; en fauteuil, critère « pmr » ;
+ - pas d'ascenseur : capacité des couloirs = `capacite_evacuation` ;
+ - un voyageur en fauteuil qui ne peut sortir qu'en ascenseur reste sur place, « en attente
+   d'assistance » (`attente_assistance`), compté à part des bloqués.
 """
 from __future__ import annotations
 
@@ -32,7 +38,7 @@ import random
 from collections import defaultdict
 from dataclasses import dataclass
 
-from .chemins import prochains_pas_vers
+from .chemins import capacite_evacuation, prochains_pas_vers, repartition_vers
 from .fumee import Incendie
 from .graphe import INFINI, Graphe
 
@@ -67,6 +73,7 @@ class Simulation:
         self.evacuation = False
         self.regles = regles or Regles()
         self.bloques: dict[str, float] = {}  # personnes sans chemin possible (par nœud)
+        self.attente_assistance: dict[str, float] = {}  # en fauteuil, sans sortie possible sans ascenseur
         self.transit: list[list] = []       # [pas d'arrivée, nœud d'arrivée, clé, quantité]
         self.reserve: dict[str, float] = defaultdict(float)
         self.pieges_couloir: dict[str, float] = defaultdict(float)
@@ -141,31 +148,44 @@ class Simulation:
     def _infranchissable(self, v: str) -> bool:
         return self.incendie is not None and self.incendie.infranchissable(v)
 
-    def _tables(self, cles: set[Cle]) -> dict[Cle, dict[str, str | None]]:
-        """Prochain pas de chaque zone vers sa destination, d'après l'état CONNU seulement.
+    def _tables(self, cles: set[Cle], ascenseurs: bool = False) -> dict[Cle, dict[str, list[tuple[str, float]]]]:
+        """Couloirs à prendre depuis chaque zone vers sa destination, avec la part des voyageurs sur chacun,
+        d'après l'état CONNU seulement.
 
         - information globale : l'état connu (détecté ou découvert) de toutes les zones et couloirs ;
         - information locale : chaque zone ne connaît que son propre état et celui de ses voisines
-          directes (et des couloirs qui la touchent) ; ailleurs, tout lui paraît libre.
-        Le coût des couloirs ET le choix de la sortie visée utilisent cet état connu.
+          directes (et des couloirs qui la touchent) ; ailleurs, tout lui paraît libre et vide.
+        Le coût des couloirs, l'encombrement ET le choix de la sortie visée utilisent cet état connu.
+        Hors évacuation : un seul couloir, le meilleur (part 1). En évacuation : critère « fluide » (« pmr »
+        en fauteuil), pas d'ascenseur (sauf si `ascenseurs`, qui sert seulement à savoir si un voyageur en
+        fauteuil attend une assistance), et répartition entre les couloirs sans grand détour, au prorata de
+        leur capacité (`repartition_vers`).
         Coût : globale O(K (n+m) log n) ; locale O(K n (n+m) log n) (un Dijkstra par zone)."""
         tables = {}
         locale = self.connaissance == "locale" and self.incendie is not None
+        evac = self.evacuation and not ascenseurs
+
+        def calcul(cibles, critere, seulement=None, **etat):
+            if self.evacuation:
+                return repartition_vers(self.g, cibles, critere, evacuation=evac, seulement=seulement, **etat)
+            suiv, _ = prochains_pas_vers(self.g, cibles, critere, evacuation=evac, **etat)
+            return {u: ([(suiv[u], 1.0)] if suiv[u] is not None else []) for u in (seulement or self.g.noeuds)}
+
         for dest, pmr in cles:
-            critere = "pmr" if pmr else self.critere
+            critere = "pmr" if pmr else ("fluide" if self.evacuation else self.critere)
             if locale:
                 table = {}
                 for u in self.g.noeuds:
                     proches = self.g.voisinage(u) | {u}
                     etat = (lambda x, p=proches: self.statut_connu(x) if x in p else "libre")
                     etat_a = (lambda a, p=proches: a.statut if (a.source in p or a.cible in p) else "libre")
-                    suiv, _ = prochains_pas_vers(self.g, self._cibles(dest, etat), critere,
-                                                 etat_connu=etat, etat_arete=etat_a)
-                    table[u] = suiv[u]
+                    t_n = (lambda x, p=proches: self.g.noeuds[x].taux if x in p else 0.0)
+                    t_a = (lambda a, p=proches: a.taux if (a.source in p or a.cible in p) else 0.0)
+                    table[u] = calcul(self._cibles(dest, etat), critere, [u], etat_connu=etat, etat_arete=etat_a,
+                                      taux_noeud=t_n, taux_arete=t_a)[u]
                 tables[(dest, pmr)] = table
             else:
-                suiv, _ = prochains_pas_vers(self.g, self._cibles(dest), critere, etat_connu=self.statut_connu)
-                tables[(dest, pmr)] = suiv
+                tables[(dest, pmr)] = calcul(self._cibles(dest), critere, etat_connu=self.statut_connu)
         return tables
 
     # -- un pas de simulation --------------------------------------------------
@@ -180,10 +200,14 @@ class Simulation:
 
         cles = {k for v in self.g.noeuds for k, q in self.pop[v].items() if q > 1e-9}
         tables = self._tables(cles)
-        self.tables = tables  # gardé pour l'affichage (chemins d'évacuation)
+        # gardé pour l'affichage (chemins d'évacuation) : le couloir principal de chaque zone
+        self.tables = {k: {u: (max(r, key=lambda t: t[1])[0] if r else None) for u, r in t.items()}
+                       for k, t in tables.items()}
         # 2. demandes
         demandes: dict[tuple[str, str], dict[Cle, float]] = defaultdict(lambda: defaultdict(float))
         self.bloques = {}
+        self.attente_assistance = {}
+        assistance = None   # tables avec ascenseurs, calculées seulement si un voyageur en fauteuil en a besoin
         for u in self.g.noeuds:
             if self._infranchissable(u):
                 if self.occupation(u) > 1e-9:
@@ -192,18 +216,34 @@ class Simulation:
             for k, q in self.pop[u].items():
                 if q <= 1e-9 or self._arrive(u, k[0]):
                     continue
-                v = tables[k].get(u)
-                if v is None or self._infranchissable(v):
-                    if v is not None:   # contrainte physique : on bute sur la zone, on la découvre
+                choix = tables[k].get(u) or []
+                for v, _ in choix:   # contrainte physique : on bute sur une zone infranchissable, on la découvre
+                    if self._infranchissable(v):
                         self.decouverts.add(v)
+                libres = [(v, part) for v, part in choix if not self._infranchissable(v)]
+                if not libres and self.evacuation and k[1]:
+                    # en fauteuil, sans sortie possible sans ascenseur : attend une assistance s'il en existait une
+                    # avec ascenseur ; sinon il est bloqué comme les autres
+                    if assistance is None:
+                        assistance = self._tables({c for c in cles if c[1]}, ascenseurs=True)
+                    if assistance[k].get(u):
+                        self.attente_assistance[u] = self.attente_assistance.get(u, 0.0) + q
+                        continue
+                if not libres:
                     self.bloques[u] = self.bloques.get(u, 0.0) + q
                     continue
-                demandes[(u, v)][k] += q
+                tot = sum(part for _, part in libres)
+                for v, part in libres:
+                    demandes[(u, v)][k] += q * part / tot
         for a in self.g.aretes:
             a.flux = 0.0
             a.extra["flux_av"] = a.extra["flux_ar"] = 0.0
-        cap_restante = {id(a): a.capacite_max * self.dt * (self.incendie.facteur_capacite(a.source, a.cible)
-                                                           if self.incendie else 1.0) for a in self.g.aretes}
+        # capacité réelle de chaque couloir pendant ce pas : sans ascenseur en évacuation, divisée par 2 s'il est
+        # enfumé. Le taux d'encombrement (critère « fluide ») se mesure sur cette capacité réelle.
+        cap_pas = {id(a): (capacite_evacuation(a) if self.evacuation else a.capacite_max) * self.dt
+                   * (self.incendie.facteur_capacite(a.source, a.cible) if self.incendie else 1.0)
+                   for a in self.g.aretes}
+        cap_restante = dict(cap_pas)
         # 3 bis. échanges à contre-sens (extension) : sur une arête, m personnes vont de u vers v pendant que
         # m autres vont de v vers u. L'occupation des deux nœuds ne change pas, donc aucune place libre n'est
         # nécessaire : cela évite l'interblocage de deux nœuds pleins qui veulent échanger leurs occupants.
@@ -226,14 +266,15 @@ class Simulation:
         for _ in range(2 if self.deux_passes else 1):
             self._passe(demandes, cap_restante)
         for a in self.g.aretes:
-            a.extra["taux"] = a.flux / (a.capacite_max * self.dt) if a.capacite_max else 0.0
+            a.extra["taux"] = a.flux / cap_pas[id(a)] if cap_pas[id(a)] else 0.0
         self._sorties()
         self.regles.apres_mouvement(self)
         self._nettoyer()
         self._maj_occupation()
         self.t += 1
         if self.evacuation and self.compteurs.t_fin_evacuation is None:
-            restants = self.total() - sum(self.bloques.values()) - sum(self.pieges_couloir.values())
+            restants = (self.total() - sum(self.bloques.values()) - sum(self.pieges_couloir.values())
+                        - sum(self.attente_assistance.values()))
             if restants < 0.5:
                 self.compteurs.t_fin_evacuation = self.t
 
@@ -327,6 +368,7 @@ class Simulation:
                 "regles": self.regles.etat(), "rng": self.rng.getstate(),
                 "transit": [list(x) for x in self.transit], "reserve": dict(self.reserve),
                 "pieges_couloir": dict(self.pieges_couloir), "bloques": dict(self.bloques),
+                "attente_assistance": dict(self.attente_assistance),
                 "decouverts": set(self.decouverts)}
 
     def restaurer(self, s: dict) -> None:
@@ -346,6 +388,7 @@ class Simulation:
         self.reserve = defaultdict(float, s["reserve"])
         self.pieges_couloir = defaultdict(float, s["pieges_couloir"])
         self.bloques = dict(s["bloques"])
+        self.attente_assistance = dict(s.get("attente_assistance", {}))
         self.decouverts = set(s.get("decouverts", ()))
         self.rng.setstate(s["rng"])
         self._maj_occupation()
@@ -370,12 +413,17 @@ class ReglesGare(Regles):
     - Sur un quai, ils montent dans un train : fraction Δt / attente_quai par pas.
     - Dans un magasin ou aux sanitaires, ils repartent (Δt / attente_magasin) vers un quai (70 %) ou une sortie.
     - Toutes les `periode_train` minutes, un train arrive à chaque quai (décalés) et débarque des voyageurs.
+    - Attente dans le hall (si `hall` est donné) : une part `part_hall` des voyageurs qui vont vers un quai
+      entre d'abord dans le hall et y attend que sa voie s'affiche (en moyenne `attente_hall` minutes :
+      fraction Δt / attente_hall libérée par pas), puis part vers un quai tiré au sort.
     Pendant une évacuation, plus personne n'entre et les trains ne débarquent plus.
     """
 
     def __init__(self, flux_entrees: dict[str, float], facteur: float = 0.7, attente_quai: float = 3.0,
-                 attente_magasin: float = 2.0, periode_train: float = 4.0, part_train: float = 0.12) -> None:
+                 attente_magasin: float = 2.0, periode_train: float = 4.0, part_train: float = 0.12,
+                 hall: str | None = None, part_hall: float = 0.0, attente_hall: float = 1.0) -> None:
         self.flux_entrees, self.facteur = flux_entrees, facteur
+        self.hall, self.part_hall, self.attente_hall = hall, (part_hall if hall else 0.0), attente_hall
         self.attente_quai, self.attente_magasin = attente_quai, attente_magasin
         self.periode_train, self.part_train = periode_train, part_train
 
@@ -407,6 +455,9 @@ class ReglesGare(Regles):
         for sortie, debit in self.flux_entrees.items():
             n = debit * self.facteur * sim.dt
             for v, p in dests:
+                if self.part_hall and sim.g.noeuds[v].type == "quai":   # une part attend d'abord dans le hall
+                    sim.injecter(sortie, self.hall, n * p * self.part_hall)
+                    p *= 1 - self.part_hall
                 sim.injecter(sortie, v, n * p)
         # trains : arrivée périodique, décalée selon le quai
         quais = [v for v in sim.g.noeuds if sim.g.noeuds[v].type == "quai"]
@@ -421,7 +472,15 @@ class ReglesGare(Regles):
         for v, noeud in sim.g.noeuds.items():
             arrives = [(k, q) for k, q in sim.pop[v].items() if k[0] == v]
             for (dest, pmr), q in arrives:
-                if noeud.type == "quai":
+                if v == self.hall:   # leur voie s'affiche : ils partent vers un quai
+                    part = min(1.0, sim.dt / self.attente_hall) * q
+                    sim.pop[v][(dest, pmr)] -= part
+                    quais = [(x, p) for x, p in self._destinations(sim) if sim.g.noeuds[x].type == "quai"]
+                    if quais:
+                        sim.pop[v][(self._tirer(sim, quais), pmr)] += part
+                    else:
+                        sim.pop[v][(SORTIE, pmr)] += part
+                elif noeud.type == "quai":
                     part = min(1.0, sim.dt / self.attente_quai)
                     sim.pop[v][(dest, pmr)] -= q * part
                     sim.compteurs.partis_train += q * part

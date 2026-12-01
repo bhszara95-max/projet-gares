@@ -123,7 +123,10 @@ def test_evacuation_complete_sans_incendie():
     sim.declencher_evacuation()
     for _ in range(400):
         sim.pas()
-    assert sim.total() < 1e-6
+    # tout le monde est sorti, sauf les voyageurs en fauteuil des quais RER (accès par ascenseur seulement,
+    # pas d'ascenseur en évacuation) : ils attendent une assistance sur place
+    assert sim.total() == pytest.approx(sum(sim.attente_assistance.values()), abs=1e-6)
+    assert all(g.noeuds[v].type == "quai" for v in sim.attente_assistance)
     assert sim.compteurs.t_fin_evacuation is not None
 
 

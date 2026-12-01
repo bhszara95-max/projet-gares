@@ -13,6 +13,10 @@ HEURE_DEFAUT = 8           # heure simulée par défaut : pointe du matin (profi
 # hall principal de chaque gare : lieu du scénario d'incendie « difficile » (feu dans le hall, à 8 h)
 HALL_PRINCIPAL = {"GARE_NORD": "NORD_H1", "GARE_EST": "EST_H1", "GARE_ST_LAZARE": "LAZ_G2",
                   "GARE_LYON": "LYON_H1", "GARE_MONTPARNASSE": "MONT_H1"}
+# attente dans le hall (hypothèse du groupe) : une part des voyageurs qui vont prendre un train attend dans le
+# hall principal que leur voie s'affiche, puis va sur le quai. Durée moyenne en minutes (6 pas de 10 s).
+PART_ATTENTE_HALL = 0.4
+DUREE_ATTENTE_HALL = 1.0
 JOUR_DEFAUT = "JOHV"       # jour type IDFM : jour ouvré hors vacances scolaires
 CRITERE_DEFAUT = "fluide"  # critère de routage des voyageurs valides
 HISTORIQUE_MAX = 3000      # nombre de pas gardés pour la timeline
