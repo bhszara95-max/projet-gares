@@ -144,6 +144,17 @@ def phrase_bilan(sim) -> str:
             f"{'bloqué' if n_bl == 1 else 'bloqués'} dans « {nom} » (la fumée a coupé {raison}){assistance}.")
 
 
+def nom_sortie(nom: str) -> str:
+    """Nom écrit sous le picto de sortie : le lieu seul (« Sortie rue de Maubeuge » -> « Rue de Maubeuge »),
+    le picto disant déjà « sortie ». Un nom qui commence ensuite par un chiffre est gardé en entier."""
+    for prefixe in ("Sorties ", "Sortie "):
+        if nom.startswith(prefixe):
+            reste = nom[len(prefixe):]
+            if reste and not reste[0].isdigit():
+                return reste[:1].upper() + reste[1:]
+    return nom
+
+
 def nom_gare(gid: str, long: bool = False) -> str:
     return (NOMS_LONGS if long else NOMS_COURTS).get(gid, gid)
 

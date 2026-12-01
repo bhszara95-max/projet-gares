@@ -14,8 +14,9 @@ uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
 python -m gares               # l'application
-pytest                        # 171 tests unitaires
+pytest                        # 186 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
+python -m gares --planches    # chaque page (jour / nuit) + planche_jour.png et planche_nuit.png (docs/captures/pages/)
 ```
 
 ### Données (seulement pour changer les données)
@@ -68,7 +69,7 @@ Le site ne montre que ce qu'on manipule. Les justifications (fonctions de coût,
 | | |
 |---|---|
 | ![](docs/captures/02_g_flux.png) | ![](docs/captures/04_f_sim.png) |
-| ![](docs/captures/05_z_court.png) | ![](docs/captures/08_incendie_nuit.png) |
+| ![](docs/captures/05_itineraire_court.png) | ![](docs/captures/08_incendie_nuit.png) |
 
 ## Organisation
 

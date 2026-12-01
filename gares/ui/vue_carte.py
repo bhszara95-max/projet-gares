@@ -156,9 +156,9 @@ class VueCarte:
             R.polyligne(s, th.seine, seine, 9)
         for ile in self.seine["iles"]:
             pts = [(x - ox, y - oy) for x, y in (self.proj(*c) for c in ile)]
-            R.polygone(s, th.arrondissement, pts, th.epaisseur_bord if not th.sombre else 1, th.arrondissement_bord)
+            R.polygone(s, th.arrondissement, pts, th.epaisseur_limite, th.limite_arrondissement)
         for nom, pts in polys:
-            R.polygone(s, None, pts, th.epaisseur_bord, th.arrondissement_bord)
+            R.polygone(s, None, pts, th.epaisseur_limite, th.limite_arrondissement)   # fines et claires
         if th.sombre:  # vignette
             v = pygame.Surface(self.rect.size, pygame.SRCALPHA)
             for k in range(14):

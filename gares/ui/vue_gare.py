@@ -16,6 +16,10 @@ PERSONNES_PAR_POINT = 6  # 1 particule ≈ 6 personnes (deux fois moins de parti
 
 
 LARGEUR_NOM = 26  # caractères par ligne pour les noms de sorties (au-delà : retour à la ligne)
+T_VOIE = 12       # taille des numéros de voies
+T_COMMERCE = 10   # taille des noms de commerces
+MARGE_PLAQUE = 6  # marge intérieure des plaques des noms de commerces
+MARGE_COLLECTEUR = 48   # écart entre les têtes de quais et le collecteur des couloirs (place des numéros)
 
 
 def couper(s: str, n: int) -> list[str]:
@@ -85,8 +89,8 @@ class VueGare:
         bandes = {v: self._bande(v, n) for v, n in g.noeuds.items() if n.type == "quai" and "plan" in n.extra}
         surf_ = [r for v, (r, _, _) in bandes.items() if g.noeuds[v].extra.get("niveau", 0) >= 0]
         sous_ = [r for v, (r, _, _) in bandes.items() if g.noeuds[v].extra.get("niveau", 0) < 0]
-        y_bas = max((r.bottom for r in surf_), default=0) + 32   # sous les numéros de voies
-        y_haut = min((r.top for r in surf_), default=0) - 32
+        y_bas = max((r.bottom for r in surf_), default=0) + MARGE_COLLECTEUR   # au-delà des numéros de voies
+        y_haut = min((r.top for r in surf_), default=0) - MARGE_COLLECTEUR
         y_sous = min((r.top for r in sous_), default=0) - 10
         self.trace: dict[int, list[tuple[float, float]]] = {}
         for i, a in enumerate(g.aretes):
@@ -109,9 +113,161 @@ class VueGare:
         for i, a in enumerate(g.aretes):
             self.index_paire[(a.source, a.cible)] = (i, 0)
             self.index_paire[(a.cible, a.source)] = (i, 1)
+        self.voies = self._placer_voies(bandes)
+        self.noms_commerces = self._placer_noms_commerces()
+        # sens de la flèche de chaque sortie : de sa zone vers la sortie (on sort par là)
+        self.sens_sortie = {}
+        for v, n in g.noeuds.items():
+            if n.type == "sortie":
+                voisin = next((self.ancre_paire[(v, w)][1] for w in g.voisinage(v) if (v, w) in self.ancre_paire), None)
+                x, y = self.pos[v]
+                self.sens_sortie[v] = math.atan2(y - voisin[1], x - voisin[0]) if voisin else 0.0
+        self._cache_textes: dict = {}
         self.particules.vider()
         self.braises.clear()
         self.pos_cle = (rect.topleft, rect.size)
+
+    def _placer_voies(self, bandes) -> dict:
+        """Numéros de voies à la tête des quais, sans chevauchement : sur une ligne s'ils tiennent, sinon en
+        biais (45°), sinon un sur deux en biais (les autres apparaissent au survol du quai). Par groupe de
+        quais (même niveau, têtes du même côté). O(q log q)."""
+        g = self.sc.g
+        groupes: dict = {}
+        for v, (r, y_tete, sens) in bandes.items():
+            groupes.setdefault((g.noeuds[v].extra.get("niveau", 0) < 0, sens), []).append(v)
+        h = R.taille_texte("0", T_VOIE, style.CHIFFRES_GRAS)[1]
+        res = {}
+        occupe = self._rects_occupes()   # zones, noms des sorties, puis numéros déjà placés (autres groupes)
+        for vs in sorted(groupes.values(), key=len, reverse=True):
+            vs.sort(key=lambda w: bandes[w][0].centerx)
+            labs = {w: "–".join(g.noeuds[w].extra.get("voies", [])) or "?" for w in vs}
+            larg = {w: R.taille_texte(labs[w], T_VOIE, style.CHIFFRES_GRAS)[0] for w in vs}
+            xs = [bandes[w][0].centerx for w in vs]
+            ecart = min((b - a for a, b in zip(xs, xs[1:])), default=10 ** 6)
+            def tient(k: int) -> bool:   # libellés à k rangs d'écart côte à côte, sans se toucher
+                return all(larg[vs[i]] / 2 + larg[vs[i + k]] / 2 + 12 <= xs[i + k] - xs[i]   # plaques comprises
+                           for i in range(len(vs) - k))
+            if tient(1):
+                mode, un_sur = "ligne", 1
+            elif tient(2):
+                mode, un_sur = "quinconce", 1   # deux rangées : tous les numéros restent écrits
+            elif tient(4):
+                mode, un_sur = "quinconce", 2   # un numéro sur deux (les autres au survol du quai)
+            elif ecart >= h * 1.45:            # en biais : deux libellés voisins sont à ecart / √2 l'un de l'autre
+                mode, un_sur = "biais", 1
+            else:
+                mode, un_sur = "biais", 2
+            # à la tête, ou au bout libre du quai (côté opposé) : là où les numéros recouvrent le moins de zones
+            # et de noms de sorties
+            sens0 = bandes[vs[0]][2]
+            y_libre = (max(bandes[w][0].bottom for w in vs) if sens0 > 0 else min(bandes[w][0].top for w in vs))
+
+            rangs = 2 if mode == "quinconce" else 1
+
+            def collisions(au_bout_libre: bool, decal: int) -> int:
+                n_ = 0
+                for k, w in enumerate(vs):
+                    if k % un_sur:
+                        continue
+                    r, y_tete, sens = bandes[w]
+                    if au_bout_libre:
+                        y_tete, sens = y_libre, -sens
+                    rang = (k // un_sur) % 2 if mode == "quinconce" else 0
+                    y = y_tete - sens * (6 + (rang + decal) * (h + 4))
+                    lr = pygame.Rect(0, 0, larg[w] + 14, h + 8)
+                    setattr(lr, "midbottom" if sens > 0 else "midtop", (r.centerx, y + (2 if sens > 0 else -2)))
+                    n_ += sum(1 for o in occupe if lr.colliderect(o))
+                return n_
+            # le choix sans collision le plus proche de la tête : bout (tête / libre) et éloignement (0 à 2 rangées)
+            _, bout_libre, decal = min((collisions(bl, d) * 10 + d + (0.5 if bl else 0), bl, d)
+                                       for bl in (False, True) for d in range(3 - rangs + 1))
+            # au bout libre, les bandes n'ont pas la même longueur : les numéros s'alignent sur la plus longue
+            for k, w in enumerate(vs):
+                r, y_tete, sens = bandes[w]
+                if bout_libre:   # l'autre extrémité de la bande, et les libellés regardent de l'autre côté
+                    y_tete, sens = y_libre, -sens
+                rang = (k // un_sur) % 2 if mode == "quinconce" else 0
+                res[w] = {"lab": labs[w], "x": r.centerx, "y": y_tete - sens * (6 + (rang + decal) * (h + 4)),
+                          "sens": sens, "mode": mode, "visible": k % un_sur == 0}
+                if res[w]["visible"]:
+                    lr = pygame.Rect(0, 0, larg[w] + 10, h + 2)
+                    setattr(lr, "midbottom" if sens > 0 else "midtop", (r.centerx, res[w]["y"]))
+                    occupe.append(lr)
+        return res
+
+    def _rects_occupes(self) -> list[pygame.Rect]:
+        """Ce que les numéros de voies ne doivent pas recouvrir : les zones (hors quais) et les noms des sorties."""
+        g = self.sc.g
+        res = [r for v, (f, r) in self.formes.items() if f != "quai"]
+        for v, n in g.noeuds.items():
+            if n.type != "sortie":
+                continue
+            r = self.formes[v][1]
+            for k, ligne in enumerate(couper(C.nom_sortie(n.nom), LARGEUR_NOM)):
+                lr = pygame.Rect(0, 0, R.taille_texte(ligne, 11)[0] + 10, 16)
+                lr.midtop = (r.centerx, r.bottom + 5 + 16 * k)
+                res.append(lr)
+        return res
+
+    def _placer_noms_commerces(self) -> dict:
+        """Où écrire le nom de chaque commerce : la première position autour de la zone (droite, gauche, dessous,
+        dessus, diagonales, puis un peu plus loin) qu'aucun couloir ne traverse et qui ne recouvre aucune zone ;
+        sur deux lignes si aucune ne convient sur une seule ; à défaut, la moins encombrée. O(c · (m + n)).
+        Résultat : (ancre, point, cadre, lignes)."""
+        g = self.sc.g
+        segments = [(u, w) for t in self.trace.values() for u, w in zip(t, t[1:])]
+        res = {}
+        for v, n in g.noeuds.items():
+            if n.type != "magasin":
+                continue
+            r = self.formes[v][1]
+            meilleur = None
+            candidats = [(ancre, (x + dx * e, y + dy * e)) for e in (0, 14, 28)   # contre la zone, puis plus loin
+                         for ancre, (x, y), (dx, dy) in (
+                             ("midleft", (r.right + 2, r.centery), (1, 0)), ("midright", (r.x - 2, r.centery), (-1, 0)),
+                             ("midtop", (r.centerx, r.bottom + 3), (0, 1)), ("midbottom", (r.centerx, r.y - 3), (0, -1)),
+                             ("topleft", (r.right + 3, r.bottom + 1), (1, 1)),
+                             ("topright", (r.x - 3, r.bottom + 1), (-1, 1)),
+                             ("bottomleft", (r.right + 3, r.y - 1), (1, -1)),
+                             ("bottomright", (r.x - 3, r.y - 1), (-1, -1)))]
+            mots = n.nom.split()
+            coupes = [[n.nom]] + ([couper(n.nom, max(len(n.nom) // 2, max(len(m) for m in mots)))]
+                                  if len(mots) > 1 else [])
+            for lignes in coupes:
+                tw = max(R.taille_texte(l, T_COMMERCE, style.TEXTE)[0] for l in lignes)
+                th_ = R.taille_texte(n.nom, T_COMMERCE, style.TEXTE)[1]
+                for ancre, p in candidats:
+                    lr = pygame.Rect(0, 0, tw + MARGE_PLAQUE, (th_ + 2) * len(lignes))
+                    setattr(lr, ancre, p)
+                    gene = lr.inflate(2, 2)
+                    coups = sum(1 for a, b in segments if gene.clipline(a, b))
+                    coups += 3 * sum(1 for w, (_, rr) in self.formes.items() if w != v and rr.colliderect(lr))
+                    if meilleur is None or coups < meilleur[0]:
+                        meilleur = (coups, ancre, p, lr, lignes)
+                    if coups == 0:
+                        break
+                if meilleur[0] == 0:
+                    break
+            res[v] = meilleur[1:]
+        return res
+
+    def _texte_voie(self, surf, d: dict, couleur) -> None:
+        if d["mode"] in ("ligne", "quinconce"):   # sur une plaque : les couloirs de tête ne le barrent pas
+            R.etiquette(surf, d["lab"], (d["x"], d["y"]), T_VOIE, couleur, self.app.theme.fond, style.CHIFFRES_GRAS,
+                        "midbottom" if d["sens"] > 0 else "midtop", alpha=240)
+            return
+        cle = (d["lab"], tuple(couleur), d["sens"])
+        img = self._cache_textes.get(cle)
+        if img is None:   # rendu tourné une seule fois (anticrénelé), puis réutilisé
+            brut = R.police(str(R._fonte(d["lab"], style.CHIFFRES_GRAS)), T_VOIE).render(d["lab"], True, couleur)
+            img = self._cache_textes[cle] = pygame.transform.rotozoom(brut, 45 if d["sens"] > 0 else -45, 1)
+        h = R.taille_texte("0", T_VOIE, style.CHIFFRES_GRAS)[1]
+        r = img.get_rect()
+        if d["sens"] > 0:
+            r.bottomleft = (round(d["x"] - h * .55), round(d["y"] + 2))
+        else:
+            r.topleft = (round(d["x"] - h * .55), round(d["y"] - 2))
+        surf.blit(img, r)
 
     def geometrie(self, i: int, sens: int):
         t = self.trace[i]
@@ -146,7 +302,7 @@ class VueGare:
         elif n.type == "sanitaire":
             r = pygame.Rect(0, 0, 22, 22)
         else:
-            r = pygame.Rect(0, 0, 54 if self._est_metro(n) else 48, 26)
+            r = pygame.Rect(0, 0, 54, 26) if self._est_metro(n) else pygame.Rect(0, 0, 20, 20)
         r.center = (round(x), round(y))
         return {"carrefour": "hall", "magasin": "commerce", "sanitaire": "wc"}.get(n.type, "sortie"), r
 
@@ -203,8 +359,58 @@ class VueGare:
         self._evacuation(surf)
         for v, n in g.noeuds.items():
             self._noeud(surf, v, n)
+        self._noms_commerces(surf)
         self._feu(surf)
+        if self.app.page == "f_sim" and sim.compteurs.t_fin_evacuation is not None:
+            self._bilan(surf)
         surf.set_clip(clip)
+
+    def _noms_commerces(self, surf) -> None:
+        """Numéros de voies et noms des commerces, par-dessus tout le plan, sur une plaque : aucun couloir ni
+        aucune zone ne les barre."""
+        th = self.app.theme
+        for v, d in self.voies.items():
+            if d["visible"] or self.survol == v:
+                self._texte_voie(surf, d, th.texte)
+        coul = R.melange(th.texte_doux, th.texte, .3)
+        for v, (ancre, p, cadre, lignes) in self.noms_commerces.items():
+            hl = cadre.h / len(lignes)
+            for k, l in enumerate(lignes):
+                R.etiquette(surf, l, (cadre.centerx, cadre.y + k * hl), T_COMMERCE, coul, th.fond, style.TEXTE,
+                            "midtop", alpha=235, marge=MARGE_PLAQUE)
+
+    def restes_bloques(self) -> dict[str, float]:
+        """Voyageurs encore bloqués par zone (dans la zone, ou piégés dans un couloir qui y mène)."""
+        sim = self.sc.sim
+        return {v: sim.bloques.get(v, 0.0) + sim.pieges_couloir.get(v, 0.0)
+                for v in set(sim.bloques) | set(sim.pieges_couloir)}
+
+    def _bilan(self, surf) -> None:
+        """Fin de l'évacuation : le plan s'estompe (zones bloquées en hachures claires) ; seules ressortent les
+        zones où restent des voyageurs bloqués, avec leur nombre."""
+        th, g = self.app.theme, self.sc.g
+        voile = pygame.Surface(self.rect.size, pygame.SRCALPHA)
+        voile.fill((*th.fond[:3], 185))
+        surf.blit(voile, self.rect)
+        pale = R.melange(th.haut, th.fond, .6)
+        for v, n in g.noeuds.items():
+            if n.statut == "bloqué":
+                R.hachures(surf, pale, self.formes[v][1].inflate(6, 6), 7, 1)
+        for v, q in sorted(self.restes_bloques().items(), key=lambda t: t[1]):
+            if q < .5:
+                continue
+            _, r = self.formes[v]
+            self._noeud(surf, v, g.noeuds[v])
+            cadre = r.inflate(12, 12)
+            if th.lueur:
+                R.lueur(surf, th.haut, cadre.center, max(cadre.size) * .7, .45)
+            R.rect_arrondi(surf, None, cadre, 9, 3, th.haut)
+            s = f"{C.nombre(q)} {'bloqué' if round(q) == 1 else 'bloqués'}"
+            tw, h = R.taille_texte(s, 12, style.CHIFFRES_GRAS)
+            b = pygame.Rect(0, 0, tw + 16, h + 6)
+            b.midbottom = (cadre.centerx, cadre.y - 4)
+            R.rect_arrondi(surf, th.haut, b, b.h // 2)
+            R.texte(surf, s, b.center, 12, (255, 255, 255), style.CHIFFRES_GRAS, "center")
 
     def _arete(self, surf, i, a) -> None:
         th, app = self.app.theme, self.app
@@ -282,17 +488,21 @@ class VueGare:
             coul = th.evacuation if evac else (th.texte if th.sombre else th.couloir)
             if evac and th.lueur:
                 R.lueur(surf, th.evacuation, r.center, 40 + 6 * math.sin(self.t * 6), .5)
-            R.rect_arrondi(surf, coul, r, 6)
+            R.rect_arrondi(surf, coul, r, 6 if self._est_metro(n) else 5)
             sur = th.texte_inverse if th.sombre or evac else (255, 255, 255)
             if self._est_metro(n):   # logo générique : M (métro) + RER
                 R.cercle(surf, sur, (r.x + 13, r.centery), 8, 1.6)
                 R.texte(surf, "M", (r.x + 13, r.centery + 1), 10, sur, style.TITRE, "center")
                 R.texte(surf, "RER", (r.x + 36, r.centery + 1), 9, sur, style.CHIFFRES_GRAS, "center")
-            else:
-                R.texte(surf, "SORTIE", (r.centerx, r.centery + 1), 10, sur, style.CHIFFRES_GRAS, "center")
+            else:   # picto discret : une flèche qui sort, de la zone vers la rue
+                ang = self.sens_sortie.get(v, 0.0)
+                dx, dy = math.cos(ang), math.sin(ang)
+                cx, cy = r.center
+                R.ligne(surf, sur, (cx - dx * 5, cy - dy * 5), (cx + dx * 4, cy + dy * 4), 2.2)
+                R.chevron(surf, sur, (cx + dx * 4, cy + dy * 4), ang, 4.5, 2.2)
             if bloque:
                 R.hachures(surf, th.haut, r, 6, 2)
-            self._label(surf, n.nom, (r.centerx, r.bottom + 6), sortie=True)
+            self._label(surf, C.nom_sortie(n.nom), (r.centerx, r.bottom + 5), sortie=True)
             if self.survol == v:
                 R.rect_arrondi(surf, None, r.inflate(8, 8), 9, 2, th.texte)
             return
@@ -303,11 +513,7 @@ class VueGare:
             if n.extra.get("niveau", 0) < 0:   # quai souterrain : contour pointillé
                 R.rect_arrondi(surf, None, r.inflate(6, 6), 4, 1, th.texte_doux)
             _, y_tete, sens = self._bande(v, n)
-            lab = "–".join(n.extra.get("voies", [])) or "?"
-            rang = sorted((w for w, m in self.sc.g.noeuds.items() if m.type == "quai"),
-                          key=lambda w: self.pos[w][0]).index(v)
-            decal = 9 + (12 if rang % 2 else 0)   # quinconce : deux hauteurs de libellés
-            R.texte(surf, lab, (r.centerx, y_tete - sens * decal), 9, th.texte, style.CHIFFRES_GRAS, "center")
+            pass   # numéro de voies : dessiné après toutes les zones (_textes_finaux)
             R.ligne(surf, encre, (r.x - 2, y_tete), (r.right + 2, y_tete), 3)   # la tête (butoirs)
             for i, a in enumerate(self.sc.g.aretes):
                 if v not in (a.source, a.cible):
@@ -325,8 +531,7 @@ class VueGare:
             for k, l in enumerate(couper(n.nom, 20)):
                 R.texte(surf, l, (r.centerx, r.y + 11 + 15 * k), 12, th.texte, style.TITRE, "midtop")
         elif forme == "commerce":
-            R.rect_arrondi(surf, c, r, 4, 1 if th.sombre else 2, encre)
-            R.texte(surf, n.nom, (r.right + 5, r.centery), 10, th.texte_doux, style.TEXTE, "midleft")
+            R.rect_arrondi(surf, c, r, 4, 1 if th.sombre else 2, encre)   # nom : dessiné après toutes les zones
         else:   # sanitaires
             R.disque(surf, encre, r.center, r.w / 2 + 1)
             R.disque(surf, c, r.center, r.w / 2 - 1)

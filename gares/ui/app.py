@@ -44,15 +44,16 @@ PAGES = [  # clé, titre, groupe, étiquette, description courte
     ("gare", "La gare", "0", "", "Choisissez ce que vous voulez explorer."),
     ("g_flux", "Flux de voyageurs", "1", "Simulation", "Les voyageurs circulent dans la gare ; chaque zone est colorée selon son occupation."),
     ("f_sim", "Incendie & évacuation", "1", "Simulation", "Un feu se déclare : la fumée se propage et les voyageurs évacuent par les sorties encore libres."),
-    ("z_court", "Itinéraire le plus court", "2", "Itinéraire", "Cliquez un point de départ sur la carte : l'itinéraire le plus court jusqu'à la gare."),
-    ("z_fluide", "Itinéraire le moins encombré", "2", "Itinéraire", "Cliquez un point de départ sur la carte : l'itinéraire qui évite les zones chargées."),
-    ("z_pmr", "Itinéraire accessible (PMR)", "2", "Itinéraire", "Cliquez un point de départ sur la carte : un itinéraire accessible en fauteuil roulant."),
+    ("itin", "Itinéraires", "2", "Itinéraire", "Choisissez un départ : l'itinéraire le plus court, le moins encombré ou accessible en fauteuil."),
 ]
+# onglets de la page Itinéraires : critère, libellé de l'onglet, libellé de la légende
+ONGLETS_ITINERAIRE = [("court", "le plus court", "le plus court"), ("fluide", "le moins encombré", "le moins encombré"),
+                      ("pmr", "accessible", "accessible en fauteuil")]
 TITRES = {p[0]: p[1] for p in PAGES}
-TITRES_COURTS = {"gare": "La gare", "g_flux": "Flux", "f_sim": "Incendie", "z_court": "Plus court",
-                 "z_fluide": "Moins encombré", "z_pmr": "Accessible (PMR)"}  # raccourcis, fenêtre étroite
+TITRES_COURTS = {"gare": "La gare", "g_flux": "Flux", "f_sim": "Incendie", "itin": "Itinéraires"}  # fenêtre étroite
 ORDRE = [p[0] for p in PAGES]
 COLONNE_REPONSE = 350
+ACCES_QUAI = ("acces", "accès au quai (escalier, escalator, ascenseur)")   # point sur une bande de quai
 TYPES_SOURCE = ("parking", "quartier", "gare_RER", "gare_routiere")   # 2e rangée des pages Itinéraire
 Y_SOURCES = 144   # haut de la rangée « En partant de » dans la colonne des pages Itinéraire
 DEPART_DEFAUT = {"GARE_NORD": "GARE_MONTPARNASSE", "GARE_EST": "GARE_MONTPARNASSE",
@@ -93,6 +94,7 @@ class App:
         self._feu_affiche = False
         self.params_feu = ParametresIncendie(config.ALPHA, config.THETA1, config.THETA2, config.DELTA, config.SOURCE_FEU)
         self.page, self.gare_active = "accueil", None
+        self.crit_iti = "court"               # onglet de la page Itinéraires
         self.macro = scenario_macro(self)
         self.macro.sim.regles.facteurs_gare = self.facteurs_horaires()  # (self.macro n'existait pas encore)
         self.sc_flux: dict = {}
@@ -212,7 +214,12 @@ class App:
         self.visuel = pygame.Rect(self.corps.x, self.corps.y, self.corps.w - COLONNE_REPONSE - 20, self.corps.h)
         self.reponse = pygame.Rect(self.visuel.right + 20, self.corps.y, COLONNE_REPONSE, self.corps.h)
         p = self.page
-        if p in ("z_court", "z_fluide", "z_pmr"):
+        if p == "itin":
+            # trois onglets au-dessus de la carte : ils choisissent le tracé affiché et les étapes
+            self.widgets.append(Segments(pygame.Rect(self.visuel.x, self.corps.y, min(560, self.visuel.w), 36),
+                                         [(c, lab) for c, lab, _ in ONGLETS_ITINERAIRE], lambda: self.crit_iti,
+                                         self._choisir_onglet))
+            self.visuel = pygame.Rect(self.corps.x, self.corps.y + 48, self.visuel.w, self.corps.h - 48)
             self.carte_iti.preparer(self.visuel)
             # les 4 départs possibles : les autres gares, en gros boutons nommés
             autres = [v for v, n in self.macro.g.noeuds.items() if n.type == "gare" and v != self.gare_active]
@@ -228,7 +235,7 @@ class App:
                                 self.reponse.y + Y_SOURCES + 22 + (k // 2) * 38, sw, 30)
                 self.widgets.append(Bouton(r, C.SOURCES[ts], lambda t_=ts: self._choisir_source(t_),
                                            actif=lambda t_=ts: self._source_choisie() == t_))
-            self.carte_iti.criteres_affiches = [p[2:]]
+            self.carte_iti.criteres_affiches = [self.crit_iti]
             self.carte_iti.arrivee = self.gare_active
             if self.carte_iti.depart in (None, self.gare_active) or \
                     self.macro.g.noeuds[self.carte_iti.depart].extra.get("gare") == self.gare_active:
@@ -276,7 +283,7 @@ class App:
             else:                        # après : Recommencer, compteurs, bilan
                 self.widgets.append(Bouton(pygame.Rect(x, y, w, 40), "Recommencer", self.reinitialiser, principal=True))
                 self.y_chiffres = y + 66
-                y_repli = y + 66 + 4 * 34 + 14
+                y_repli = y + 66 + 250   # place pour le bilan : phrase + trois gros chiffres
         self.widgets.append(Repli(pygame.Rect(x, y_repli, w, 30), "Réglages", lambda: self.avance_ouvert,
                                   self._basculer_avance))
         if not self.avance_ouvert:
@@ -417,6 +424,13 @@ class App:
         self.construire()
 
     # -- cartes « réponse » ------------------------------------------------------------------------
+    def _choisir_onglet(self, crit: str) -> None:
+        """Onglet de la page Itinéraires : le tracé affiché et les étapes suivent (fondu de style.D_ITINERAIRE)."""
+        if crit != self.crit_iti:
+            self.crit_iti = crit
+            self.carte_iti.criteres_affiches = [crit]
+            self.carte_iti.calculer_itineraires()
+
     def _choisir_depart(self, gid: str) -> None:
         self.carte_iti.depart = gid
         self.carte_iti.calculer_itineraires()
@@ -483,11 +497,13 @@ class App:
         R.texte(surf, f"ARRIVÉE : {C.nom_gare(self.gare_active, long=True).upper()}", (x, y), 10, th.texte_doux,
                 style.CHIFFRES_GRAS)
         y += 24
-        page = self.page[2:]
-        noms = {"court": "le plus court", "fluide": "le moins encombré", "pmr": "accessible"}
+        page = self.crit_iti
+        noms = {c: lab for c, lab, _ in ONGLETS_ITINERAIRE}
+        self.lignes_comparaison = []
         ref = res.get("court")
         for crit in ("court", "fluide", "pmr"):
             ligne = pygame.Rect(x - 8, y - 6, w + 16, 44)
+            self.lignes_comparaison.append((ligne, crit))   # cliquer une ligne = choisir son onglet
             if crit == page:
                 R.rect_arrondi(surf, R.melange(th.panneau if th.sombre else (255, 255, 255), th.accent, .25), ligne, 8)
             tracer_itineraire(surf, th, crit, [(x, y + 8), (x + 26, y + 8)],
@@ -522,10 +538,10 @@ class App:
             y += 21
 
     def blocs_reponse(self, p: str):
-        if p not in ("z_court", "z_fluide", "z_pmr"):
+        if p != "itin":
             return None
         g, ci = self.macro.g, self.carte_iti
-        crit = p[2:]
+        crit = self.crit_iti
         ch, _ = ci.itineraires.get(crit, ([], 0))
         nd = g.noeuds[ci.depart]
         nom = lambda v: C.nom_gare(v) if g.noeuds[v].type == "gare" else C.SOURCES.get(  # noqa: E731
@@ -646,7 +662,7 @@ class App:
         if self.page == "f_sim":
             return ("Que se passe-t-il en cas d'incendie ?",
                     "Choisissez un scénario à droite, ou cliquez une zone du plan pour y allumer un feu.")
-        if self.page in ("z_court", "z_fluide", "z_pmr"):
+        if self.page == "itin":
             return (f"Comment venir à la {nom} ?", "Choisissez votre gare de départ à droite, puis d'où vous en partez.")
         cle, titre, grp, etiquette, desc = next(p for p in PAGES if p[0] == self.page)
         return titre, desc
@@ -703,7 +719,7 @@ class App:
             R.texte(surf, f"{C.nombre(sim.total())} voyageurs", (x, y + 16), 30, th.texte, style.TITRE)
             R.texte(surf, f"{C.pourcent(sim.total() / cap)} de la capacité de la gare ({C.nombre(cap)} places)",
                     (x, y + 56), 12, th.texte_doux)
-            self._legende(surf, self.items_occupation())
+            self._legende(surf, self.items_occupation() + [ACCES_QUAI])
         else:
             c_ = sim.compteurs
             piege = (sum(sim.bloques.values()) + sum(sim.pieges_couloir.values())) if sim.evacuation else 0
@@ -728,7 +744,7 @@ class App:
                 self._phrase_centrale(surf, "Cliquez un endroit pour déclencher un feu")
             else:
                 self._legende(surf, [("feu", "feu"), ("fumee", "fumée"), ("bloque", "zone bloquée"),
-                                     ("evac", "évacuation"), ("evac_pmr", "évacuation accessible")])
+                                     ("evac", "évacuation"), ("evac_pmr", "évacuation accessible"), ACCES_QUAI])
         for yy, titre in self.titres_avances:
             R.texte(surf, titre.upper(), (x, yy), 10, th.texte_doux, style.CHIFFRES_GRAS)
         for yy, texte in getattr(self, "textes_avances", []):
@@ -738,12 +754,31 @@ class App:
     def phrase_bilan(self, sim) -> str:
         return C.phrase_bilan(sim)
 
+    def chiffres_bilan(self, sim) -> list[tuple[str, int]]:
+        """Les trois chiffres du bilan, arrondis comme dans la phrase : évacués + bloqués + en attente
+        d'assistance = présents à l'alarme."""
+        c_ = sim.compteurs
+        presents = round(c_.presents_alarme or (c_.evacues + sim.total()))
+        bloques = round(sum(sim.bloques.values()) + sum(sim.pieges_couloir.values()))
+        assistance = round(sum(sim.attente_assistance.values()))
+        return [("évacués", presents - bloques - assistance), ("bloqués", bloques),
+                ("en attente d'assistance", assistance)]
+
     def _bilan(self, surf, x: int, y: int, w: int, sim) -> None:
-        """Bilan de fin d'évacuation (la fumée est alors figée) : une phrase."""
+        """Bilan de fin d'évacuation (la fumée est alors figée) : une phrase, puis trois gros chiffres."""
         th = self.theme
         R.texte(surf, "BILAN", (x, y - 2), 10, th.texte_doux, style.CHIFFRES_GRAS)
-        for k, ligne in enumerate(couper(self.phrase_bilan(sim), 30)):
-            R.texte(surf, ligne, (x, y + 16 + 21 * k), 15, th.texte, style.TITRE)
+        lignes = couper(self.phrase_bilan(sim), 34)
+        for k, ligne in enumerate(lignes):
+            R.texte(surf, ligne, (x, y + 16 + 19 * k), 14, th.texte, style.TITRE)
+        yy = y + 16 + 19 * len(lignes) + 18
+        cw = w / 3
+        for k, (lab, n) in enumerate(self.chiffres_bilan(sim)):
+            cx = x + k * cw
+            coul = th.haut if lab == "bloqués" and n > 0 else th.texte
+            R.texte(surf, C.nombre(n), (cx, yy), 28, coul, style.TITRE)
+            for j, l in enumerate(couper(lab, 12)):
+                R.texte(surf, l, (cx, yy + 36 + 13 * j), 11, th.texte_doux)
 
     def _phrase_centrale(self, surf, s: str) -> None:
         """Une phrase au centre du plan. Un voile léger pâlit le plan derrière, qui reste visible et cliquable."""
@@ -769,7 +804,7 @@ class App:
         items : (symbole, libellé). Symboles : texte, (taux, t), feu, fumee, bloque, evac, evac_pmr,
         itineraire, itineraire_pmr, depart."""
         th = self.theme
-        r = r or (self.visuel if self.page in ("z_court", "z_fluide", "z_pmr") else self.vgare.rect)
+        r = r or (self.visuel if self.page == "itin" else self.vgare.rect)
         tailles = [R.taille_texte(lab, 11)[0] for _, lab in items]
         largeur = sum(t + (8 if sym == "texte" else 38 if str(sym).startswith("iti_") else 30)
                       for (sym, _), t in zip(items, tailles)) + 10
@@ -805,6 +840,11 @@ class App:
                 cx += 8
             elif sym == "depart":
                 R.disque(surf, R.melange(th.fond, th.texte, .45), (cx, y), 4)
+            elif sym == "acces":   # un bout de bande de quai et le point d'un accès (escalier, ascenseur…)
+                encre = th.texte if th.sombre else th.arrondissement_bord
+                R.rect_arrondi(surf, R.melange(th.fond, th.texte, .42 if th.sombre else .5),
+                               pygame.Rect(cx - 4, y - 8, 8, 16), 2, 0 if th.sombre else 1, encre)
+                R.disque(surf, encre, (cx, y), 2.6)
             R.texte(surf, lab, (cx + 12, y), 11, th.texte, style.TEXTE, "midleft")
             x = cx + 12 + tw + 18
 
@@ -850,6 +890,7 @@ class App:
         x0, y0 = self.contenu.x + 28, self.contenu.y + 18
         R.texte(surf, C.nom_gare(self.gare_active, long=True), (x0, y0 + 4), 30, th.texte, style.TITRE)
         self.vgare.dessiner(surf)  # plan neutre : seulement les noms des quais et des sorties
+        self._legende(surf, [ACCES_QUAI], self.vgare.rect)
         # raccourcis
         self.liens_cartes = []
         x, y = self.corps.x, self.corps.y - 8
@@ -867,7 +908,7 @@ class App:
             fond = th.panneau if th.sombre else (255, 255, 255)
             R.rect_arrondi(surf, R.melange(fond, th.accent, .25) if survol else fond, r, 17, 1 if th.sombre else 2,
                            th.panneau_bord if th.sombre else th.texte)
-            icone = {"g_flux": "flux", "f_sim": "feu", "z_court": "court", "z_fluide": "fluide", "z_pmr": "pmr"}[cle]
+            icone = {"g_flux": "flux", "f_sim": "feu", "itin": "court"}[cle]
             self._icone(surf, icone, (r.x + 22, r.centery), petit=True)
             R.texte(surf, lab, (r.x + 42, r.centery), 13, th.texte, ancre="midleft")
             self.liens_cartes.append((r, cle))
@@ -906,11 +947,9 @@ class App:
             self.dessiner_simulation(surf)
             return
         self.vue_active().dessiner(surf)
-        self._legende(surf, [({"z_court": "iti_court", "z_fluide": "iti_fluide", "z_pmr": "iti_pmr"}[p],
-                              {"z_court": "le plus court", "z_fluide": "le moins encombré",
-                               "z_pmr": "accessible en fauteuil"}[p]),
-                             ("depart", "départ possible (cliquez)")])
-        if p in ("z_court", "z_fluide", "z_pmr"):
+        legende = {c: lab for c, _, lab in ONGLETS_ITINERAIRE}
+        self._legende(surf, [(f"iti_{self.crit_iti}", legende[self.crit_iti]), ("depart", "départ possible (cliquez)")])
+        if p == "itin":
             self.dessiner_comparaison(surf)
 
     def vue_active(self):
@@ -918,7 +957,7 @@ class App:
             return self.carte
         if self.page == "gare":
             return self.vgare
-        if self.page in ("z_court", "z_fluide", "z_pmr"):
+        if self.page == "itin":
             return self.carte_iti
         return self.vgare
 
@@ -1060,6 +1099,11 @@ class App:
                     if r.collidepoint(e.pos):
                         action()
                         return
+            if self.page == "itin":
+                for r, crit in getattr(self, "lignes_comparaison", []):
+                    if r.collidepoint(e.pos):
+                        self._choisir_onglet(crit)
+                        return
             if self.page == "gare":
                 for r, cle in getattr(self, "liens_cartes", []):
                     if r.collidepoint(e.pos):
@@ -1100,7 +1144,7 @@ class App:
             w.maj(dt, self.souris)
         if self.page == "accueil":
             self.carte.maj(dt)
-        elif self.page in ("z_court", "z_fluide", "z_pmr"):
+        elif self.page == "itin":
             self.carte_iti.maj(dt)
             self.t_recalcul += dt
             if self.t_recalcul > 2:  # le critère « moins encombré » dépend de l'occupation actuelle
@@ -1282,10 +1326,11 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     anim(30)
     snap("04_f_sim")
     app.pas_par_seconde = config.PAS_PAR_SECONDE
-    for k, page in enumerate(("z_court", "z_fluide", "z_pmr")):
-        app.aller(page)
+    app.aller("itin")
+    for k, (crit, _, _) in enumerate(ONGLETS_ITINERAIRE):
+        app._choisir_onglet(crit)
         anim(40)
-        snap(f"{k + 5:02d}_{page}")
+        snap(f"{k + 5:02d}_itineraire_{crit}")
     app.theme_idx = 0
     app.aller("f_sim")
     anim(20)
@@ -1298,4 +1343,76 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
         app.ouvrir_gare(gid, app.carte.pos[gid])
         anim(50)
         snap(f"plan_{gid[5:].lower()}")
+    return fichiers
+
+
+# --- planches : chaque page dans les deux thèmes, assemblées en deux images (rapport, soutenance) --------
+PLANCHE = ["1_accueil", "2_plan", "3_flux", "4_incendie_avant", "5_incendie_bilan",
+           "6_itineraire_court", "6_itineraire_fluide", "6_itineraire_pmr"]
+
+
+def capturer_planches(dossier: str = "docs/captures/pages", gare: str = "GARE_ST_LAZARE") -> list[Path]:
+    """Une capture de chaque page (thèmes jour et nuit), puis planche_jour.png et planche_nuit.png :
+    4 × 2 vignettes de 800 × 450, dans l'ordre de PLANCHE."""
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    pygame.init()
+    out = Path(dossier)
+    out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("*.png"):
+        f.unlink()
+    fichiers: list[Path] = []
+    for theme_idx, theme in ((1, "jour"), (0, "nuit")):
+        app = App(pygame.display.set_mode((1600, H)))
+        app.theme_idx = theme_idx
+        app.construire()
+
+        def anim(n=40):
+            for _ in range(n):
+                app.maj(1 / 30)
+                app.dessiner()
+
+        def snap(nom):
+            anim(1)
+            f = out / f"{nom}_{theme}.png"
+            pygame.image.save(app.ecran, str(f))
+            fichiers.append(f)
+
+        anim(60)
+        snap("1_accueil")
+        app.ouvrir_gare(gare, app.carte.pos[gare])
+        anim(50)
+        snap("2_plan")
+        app.aller("g_flux")
+        anim(120)
+        g = app.vgare.sc.g
+        v = max((x for x, n in g.noeuds.items() if n.type == "carrefour"), key=lambda x: g.noeuds[x].occupation)
+        app.vgare.survol, app.souris = v, tuple(map(int, app.vgare.pos[v]))   # infobulle d'une zone
+        anim(2)
+        snap("3_flux")
+        app.vgare.survol, app.souris = None, (0, 0)
+        app.aller("f_sim")
+        anim(30)
+        snap("4_incendie_avant")
+        app.lancer_scenario("hall")
+        app.pas_par_seconde = 30
+        for _ in range(4000):   # jusqu'au bilan : fin de l'évacuation
+            app.maj(1 / 20)
+            if app.scenario_page.sim.compteurs.t_fin_evacuation is not None:
+                break
+        anim(5)
+        snap("5_incendie_bilan")
+        app.pas_par_seconde = config.PAS_PAR_SECONDE
+        app.aller("itin")
+        for crit, _, _ in ONGLETS_ITINERAIRE:
+            app._choisir_onglet(crit)
+            anim(50)
+            snap(f"6_itineraire_{crit}")
+    for theme in ("jour", "nuit"):
+        planche = pygame.Surface((3200, 900))
+        for k, nom in enumerate(PLANCHE):
+            img = pygame.image.load(str(out / f"{nom}_{theme}.png"))
+            planche.blit(pygame.transform.smoothscale(img, (800, 450)), ((k % 4) * 800, (k // 4) * 450))
+        f = out / f"planche_{theme}.png"
+        pygame.image.save(planche, str(f))
+        fichiers.append(f)
     return fichiers

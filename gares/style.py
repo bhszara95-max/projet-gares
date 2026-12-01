@@ -34,8 +34,10 @@ class Theme:
     panneau_bord: Couleur
     arrondissement: Couleur
     arrondissement_2: Couleur
-    arrondissement_bord: Couleur
+    arrondissement_bord: Couleur   # encre des contours (plan de gare, pictos de la carte)
     epaisseur_bord: int
+    limite_arrondissement: Couleur  # limites des arrondissements sur la carte : fines et claires (le décor
+    epaisseur_limite: float         # ne doit jamais dominer l'itinéraire)
     seine: Couleur
     seine_bord: Couleur
     texte: Couleur
@@ -61,7 +63,7 @@ NUIT = Theme(
     fond=hexa("#050B16"), fond_2=hexa("#0B1A2E"),
     panneau=hexa("#0A1424"), panneau_bord=hexa("#1B2C45"),
     arrondissement=hexa("#0F2036"), arrondissement_2=hexa("#122641"), arrondissement_bord=hexa("#27466E"),
-    epaisseur_bord=1,
+    epaisseur_bord=1, limite_arrondissement=hexa("#1B3150"), epaisseur_limite=1,
     seine=hexa("#16385C"), seine_bord=hexa("#2A5E92"),   # décor : bleu-gris sourd, jamais confondu avec l'itinéraire
     texte=hexa("#E8F0FA"), texte_doux=hexa("#7C8DA8"), texte_inverse=hexa("#050B16"), sur_accent=hexa("#050B16"),
     accent=hexa("#FFC93C"), itineraire=hexa("#2E6BFF"), itineraire_clair=hexa("#8FD8FF"),
@@ -76,7 +78,7 @@ SIGNALETIQUE = Theme(
     fond=hexa("#EEF2F5"), fond_2=hexa("#E2E9EF"),
     panneau=hexa("#FFFFFF"), panneau_bord=hexa("#111418"),
     arrondissement=hexa("#BDD4E6"), arrondissement_2=hexa("#A7C4DA"), arrondissement_bord=hexa("#111418"),
-    epaisseur_bord=4,
+    epaisseur_bord=4, limite_arrondissement=hexa("#8DA9C0"), epaisseur_limite=1.5,
     seine=hexa("#FFFFFF"), seine_bord=hexa("#111418"),
     texte=hexa("#111418"), texte_doux=hexa("#5A6472"), texte_inverse=hexa("#FFFFFF"), sur_accent=hexa("#111418"),
     accent=hexa("#FFD02E"), itineraire=hexa("#123C9C"), itineraire_clair=hexa("#1FA6F0"),

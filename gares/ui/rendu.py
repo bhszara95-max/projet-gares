@@ -44,10 +44,11 @@ def taille_texte(s: str, taille: int, fonte=style.TEXTE) -> tuple[int, int]:
 
 
 def etiquette(surf, s: str, pos: Pt, taille: int, couleur, fond, fonte=style.TEXTE, ancre: str = "midtop",
-              alpha: int = 200) -> pygame.Rect:
-    """Texte sur un petit fond semi-opaque (opacité `alpha`, lisible par-dessus les couloirs et les particules)."""
+              alpha: int = 200, marge: int = 10) -> pygame.Rect:
+    """Texte sur un petit fond semi-opaque (opacité `alpha`, lisible par-dessus les couloirs et les particules).
+    `marge` : largeur ajoutée au texte (les deux côtés ensemble)."""
     w, h = taille_texte(s, taille, fonte)
-    r = pygame.Rect(0, 0, w + 10, h + 2)
+    r = pygame.Rect(0, 0, w + marge, h + 2)
     setattr(r, ancre, (round(pos[0]), round(pos[1])))
     plaque = pygame.Surface(r.size, pygame.SRCALPHA)
     pygame.draw.rect(plaque, (*fond[:3], alpha), plaque.get_rect(), border_radius=5)
@@ -187,7 +188,7 @@ def rect_arrondi(surf, couleur, rect: pygame.Rect, rayon: int = 8, bord: int = 0
         pygame.draw.rect(surf, couleur_bord, rect, width=bord, border_radius=rayon)
 
 
-def polygone(surf, couleur, pts: list[Pt], bord: int = 0, couleur_bord=None) -> None:
+def polygone(surf, couleur, pts: list[Pt], bord: float = 0, couleur_bord=None) -> None:
     ipts = [(round(x), round(y)) for x, y in pts]
     if len(ipts) < 3:
         return

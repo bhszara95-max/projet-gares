@@ -70,8 +70,8 @@ Un chiffre n'est jamais affiché seul. Il porte une unité (« 4 257 voyageurs �
 | Couleur | Sens | Où on la voit | Jamais pour |
 |---|---|---|---|
 | **Jaune** (`accent`) | ce sur quoi on agit (interface) | bouton principal, page courante, gare choisie, pictos des gares | une donnée |
-| **Bleu foncé** (`itineraire`) | itinéraire le plus court | page Itinéraire le plus court : **trait plein épais** | Seine, survol, pastilles de ligne, pictos |
-| **Bleu clair** (`itineraire_clair`) | itinéraire le moins encombré | page Itinéraire le moins encombré : **tirets** | Seine, survol |
+| **Bleu foncé** (`itineraire`) | itinéraire le plus court | onglet « le plus court » : **trait plein épais** | Seine, survol, pastilles de ligne, pictos |
+| **Bleu clair** (`itineraire_clair`) | itinéraire le moins encombré | onglet « le moins encombré » : **tirets** | Seine, survol |
 | **Violet** (`style.PMR`) | accessible en fauteuil roulant | itinéraire PMR : **trait fin avec un rond à chaque étape** ; évacuation accessible, ascenseurs | pastilles métro |
 | **Vert** (`bas`) | fluide, sûr | occupation < 40 %, sortie libre, flèches d'évacuation | pastille Bus 91 |
 | **Ambre** (`moyen`) | attention | occupation de 40 à 80 % | le feu |
@@ -110,10 +110,11 @@ Changements faits pour respecter cette règle :
 
 | Page | Légende |
 |---|---|
-| Accueil, Flux | occupation : moins de 40 % · 40 à 80 % · 80 % et plus (libellés tirés de `config.py`) |
-| Vue de la gare | aucune (plan neutre) |
+| Accueil | occupation : moins de 40 % · 40 à 80 % · 80 % et plus (libellés tirés de `config.py`) |
+| Flux | occupation (les 3 classes) · accès au quai |
+| Vue de la gare | accès au quai (escalier, escalator, ascenseur) |
 | Incendie, avant le feu | aucune : une phrase au centre du plan |
-| Incendie, après le feu | feu · fumée · zone bloquée · évacuation · évacuation accessible |
-| Itinéraire le plus court | (trait plein épais bleu foncé) le plus court · départ possible (cliquez) |
-| Itinéraire le moins encombré | (tirets bleu clair) le moins encombré · départ possible (cliquez) |
-| Itinéraire accessible (PMR) | (trait fin violet à ronds) accessible en fauteuil · départ possible (cliquez) |
+| Incendie, après le feu | feu · fumée · zone bloquée · évacuation · évacuation accessible · accès au quai |
+| Itinéraires, onglet « le plus court » | (trait plein épais bleu foncé) le plus court · départ possible (cliquez) |
+| Itinéraires, onglet « le moins encombré » | (tirets bleu clair) le moins encombré · départ possible (cliquez) |
+| Itinéraires, onglet « accessible » | (trait fin violet à ronds) accessible en fauteuil · départ possible (cliquez) |
