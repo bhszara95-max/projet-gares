@@ -53,6 +53,8 @@ TITRES_COURTS = {"gare": "La gare", "g_flux": "Flux", "f_sim": "Incendie", "z_co
                  "z_fluide": "Moins encombré", "z_pmr": "Accessible (PMR)"}  # raccourcis, fenêtre étroite
 ORDRE = [p[0] for p in PAGES]
 COLONNE_REPONSE = 350
+TYPES_SOURCE = ("parking", "quartier", "gare_RER", "gare_routiere")   # 2e rangée des pages Itinéraire
+Y_SOURCES = 144   # haut de la rangée « En partant de » dans la colonne des pages Itinéraire
 DEPART_DEFAUT = {"GARE_NORD": "GARE_MONTPARNASSE", "GARE_EST": "GARE_MONTPARNASSE",
                  "GARE_ST_LAZARE": "GARE_MONTPARNASSE", "GARE_LYON": "GARE_ST_LAZARE",
                  "GARE_MONTPARNASSE": "GARE_NORD"}  # départ par défaut : une autre gare
@@ -218,7 +220,14 @@ class App:
             for k, gid in enumerate(autres):
                 r = pygame.Rect(self.reponse.x + 22 + (k % 2) * (bw + 10), self.reponse.y + 46 + (k // 2) * 46, bw, 38)
                 self.widgets.append(Bouton(r, C.nom_gare(gid), lambda g_=gid: self._choisir_depart(g_),
-                                           actif=lambda g_=gid: self.carte_iti.depart == g_))
+                                           actif=lambda g_=gid: self.gare_de_depart() == g_))
+            # 2e rangée : d'où l'on part, autour de la gare de départ choisie (ses 4 sources)
+            sw = (self.reponse.w - 44 - 10) / 2
+            for k, ts in enumerate(TYPES_SOURCE):
+                r = pygame.Rect(self.reponse.x + 22 + (k % 2) * (sw + 10),
+                                self.reponse.y + Y_SOURCES + 22 + (k // 2) * 38, sw, 30)
+                self.widgets.append(Bouton(r, C.SOURCES[ts], lambda t_=ts: self._choisir_source(t_),
+                                           actif=lambda t_=ts: self._source_choisie() == t_))
             self.carte_iti.criteres_affiches = [p[2:]]
             self.carte_iti.arrivee = self.gare_active
             if self.carte_iti.depart in (None, self.gare_active) or \
@@ -412,6 +421,30 @@ class App:
         self.carte_iti.depart = gid
         self.carte_iti.calculer_itineraires()
 
+    def gare_de_depart(self) -> str | None:
+        """La gare de départ choisie (celle de la source, si l'on part d'une source)."""
+        d = self.carte_iti.depart
+        if d is None:
+            return None
+        n = self.macro.g.noeuds[d]
+        return n.extra.get("gare") if n.type == "source" else d
+
+    def _source_choisie(self) -> str | None:
+        d = self.carte_iti.depart
+        n = self.macro.g.noeuds[d] if d else None
+        return n.extra.get("type_source") if n is not None and n.type == "source" else None
+
+    def _choisir_source(self, type_source: str) -> None:
+        """Partir d'une source de la gare de départ ; un 2e clic sur la même source repart de la gare."""
+        gare = self.gare_de_depart()
+        if self._source_choisie() == type_source:
+            self._choisir_depart(gare)
+            return
+        for v, n in self.macro.g.noeuds.items():
+            if n.type == "source" and n.extra.get("gare") == gare and n.extra.get("type_source") == type_source:
+                self._choisir_depart(v)
+                return
+
     def resume_itineraires(self) -> dict:
         """Pour chaque critère : chemin, durée (min), distance (km), étapes [(moyen, distance km, durée min)]."""
         g, ci = self.macro.g, self.carte_iti
@@ -443,8 +476,10 @@ class App:
         fond_carte(surf, th, r)
         x, w = r.x + 22, r.w - 44
         R.texte(surf, "DÉPART", (x, r.y + 22), 10, th.texte_doux, style.CHIFFRES_GRAS)
+        R.texte(surf, f"EN PARTANT DE ({C.nom_gare(self.gare_de_depart()).upper()})", (x, r.y + Y_SOURCES), 10,
+                th.texte_doux, style.CHIFFRES_GRAS)
         res = self.resume_itineraires()
-        y = r.y + 150
+        y = r.y + Y_SOURCES + 22 + 2 * 38 + 14
         R.texte(surf, f"ARRIVÉE : {C.nom_gare(self.gare_active, long=True).upper()}", (x, y), 10, th.texte_doux,
                 style.CHIFFRES_GRAS)
         y += 24
@@ -612,7 +647,7 @@ class App:
             return ("Que se passe-t-il en cas d'incendie ?",
                     "Choisissez un scénario à droite, ou cliquez une zone du plan pour y allumer un feu.")
         if self.page in ("z_court", "z_fluide", "z_pmr"):
-            return (f"Comment venir à la {nom} ?", "Choisissez votre gare de départ à droite (ou un point sur la carte).")
+            return (f"Comment venir à la {nom} ?", "Choisissez votre gare de départ à droite, puis d'où vous en partez.")
         cle, titre, grp, etiquette, desc = next(p for p in PAGES if p[0] == self.page)
         return titre, desc
 
@@ -673,6 +708,9 @@ class App:
             c_ = sim.compteurs
             piege = (sum(sim.bloques.values()) + sum(sim.pieges_couloir.values())) if sim.evacuation else 0
             lignes = [("Évacués", C.nombre(c_.evacues)), ("Bloqués", C.nombre(piege))] if sim.incendie else []
+            assistance = sum(sim.attente_assistance.values()) if sim.evacuation else 0
+            if sim.incendie and assistance >= 0.5:   # en fauteuil, sans ascenseur : comptés à part des bloqués
+                lignes.append(("En attente d'assistance", C.nombre(assistance)))
             if sim.incendie and not sim.evacuation:
                 lignes = [("Alarme", "pas encore : la fumée n'est pas détectée")]
             if c_.t_fin_evacuation is not None and c_.t_alarme is not None:
