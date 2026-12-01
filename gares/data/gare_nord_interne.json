@@ -627,6 +627,76 @@
         "longueur": 48.8,
         "sens": 1
       }
+    },
+    {
+      "id": "NORD_X1",
+      "type": "sortie",
+      "nom": "Sortie place Napoléon-III",
+      "capacite_max": 900,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -84.0,
+      "y": -92.0,
+      "source": "OSM node/4086451419; OSM node/4086451420; OSM node/4086451421; OSM node/4086451422; OSM node/4086451423; OSM node/4086451424; OSM node/4086451425",
+      "sortie_reelle": true
+    },
+    {
+      "id": "NORD_X2",
+      "type": "sortie",
+      "nom": "Sortie rue de Maubeuge",
+      "capacite_max": 400,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -54.0,
+      "y": -176.0,
+      "source": "OSM node/4036641166; SNCF élévatique : Esc mec - Maubeuge Gauche; SNCF élévatique : Esc mec - Maubeuge Droit; SNCF élévatique : Sortie 9 - Rue de Maubeuge",
+      "sortie_reelle": true
+    },
+    {
+      "id": "NORD_X3",
+      "type": "sortie",
+      "nom": "Sortie rue du Faubourg-Saint-Denis (niveau +1)",
+      "capacite_max": 300,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 156.0,
+      "y": -84.0,
+      "source": "OSM node/4104584498",
+      "sortie_reelle": true
+    },
+    {
+      "id": "NORD_X4",
+      "type": "sortie",
+      "nom": "Sorties 1 et 8 (niveau +1, dalle routière)",
+      "capacite_max": 500,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 108.0,
+      "y": -174.0,
+      "source": "SNCF élévatique : Ascenseur - Triplex EOLE / AS1A, AS1B, AS1C : Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine",
+      "sortie_reelle": true
+    },
+    {
+      "id": "NORD_X5",
+      "type": "sortie",
+      "nom": "Portes sans nom (niveau 0, côté ouest)",
+      "capacite_max": 700,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -192.0,
+      "y": -6.0,
+      "source": "OSM node/4086595176; OSM node/4086595177; OSM node/4086595183; OSM node/4086595184; OSM node/4099144386",
+      "sortie_reelle": true
     }
   ],
   "aretes": [
@@ -2752,6 +2822,66 @@
       "largeur": 7.5,
       "type_passage": "escalier",
       "temps_traversee": 41.7
+    },
+    {
+      "source": "NORD_H1",
+      "cible": "NORD_X1",
+      "capacite_max": 1092,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 14.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "NORD_C1",
+      "cible": "NORD_X2",
+      "capacite_max": 110,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.0,
+      "type_passage": "escalator",
+      "temps_traversee": 25.0
+    },
+    {
+      "source": "NORD_H2",
+      "cible": "NORD_X3",
+      "capacite_max": 138,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.5,
+      "type_passage": "escalier",
+      "temps_traversee": 25.0
+    },
+    {
+      "source": "NORD_C1",
+      "cible": "NORD_X4",
+      "capacite_max": 12,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 3.0,
+      "type_passage": "ascenseur",
+      "temps_traversee": 40.0
+    },
+    {
+      "source": "NORD_H1",
+      "cible": "NORD_X5",
+      "capacite_max": 780,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 10.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
     }
   ]
 }

@@ -232,3 +232,80 @@ Hypothèses : midi, jour ouvré, affluence × 1, réglages par défaut. Feu dans
 | Montparnasse | quai | Quai voie 24 | 673 | 0 | 4 min 50 | — |
 
 Pendant l'audit, avec un seul bloc de quais et un seul couloir, un feu sur les quais bloquait 20 à 30 % des voyageurs à Saint-Lazare, Lyon et Montparnasse. Avec les quais réels, un feu ne touche plus qu'**un** quai, et les autres gardent leurs accès réels. Les voyageurs bloqués restent surtout dans le commerce en feu, qui n'a qu'un couloir (le restaurant à l'étage de Lyon : 3 %).
+
+## Sorties réelles ajoutées (01/12/2026)
+
+Toute sortie de l'inventaire SNCF ou d'OSM (`railway=train_station_entrance`) absente du modèle est ajoutée, avec ses sources, quel que soit son effet sur les résultats. Elle mène à la zone du modèle de même niveau et du même côté (position OSM), ou à celle que cite l'inventaire SNCF. Aucune entrée de voyageurs n'y est rattachée (pas de source du macro-graphe) : ce sont des sorties en plus. Script : `SORTIES_REELLES` dans `generer_donnees.py` ; entrées OSM : `extraire_osm.py --entrees` (`gares/data/osm/entrees.json`).
+
+### Gare du Nord
+
+| Sortie ajoutée | Mène à | Passage | Sources |
+|---|---|---|---|
+| Sortie place Napoléon-III | Hall grandes lignes | couloir ×7 | 7 portes OSM |
+| Sortie rue de Maubeuge | Mezzanine RER (niveau -1) | escalator ×2 | 1 porte OSM ; SNCF : Esc mec - Maubeuge Gauche ; Esc mec - Maubeuge Droit ; Sortie 9 - Rue de Maubeuge |
+| Sortie rue du Faubourg-Saint-Denis (niveau +1) | Hall Transilien | escalier ×1 | 1 porte OSM |
+| Sorties 1 et 8 (niveau +1, dalle routière) | Mezzanine RER (niveau -1) | ascenseur ×3 | SNCF : Ascenseur - Triplex EOLE / AS1A, AS1B, AS1C : Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine |
+| Portes sans nom (niveau 0, côté ouest) | Hall grandes lignes | couloir ×5 | 5 portes OSM |
+
+Déjà dans le modèle : « Rue de Dunkerque » = E1 parvis ; « Gare routière – Parking vélos » = E3 bus / taxis ; « Gare du Nord » = E4 métro / RER ; « portes sans nom » = E4 (niveaux -1, -2).
+
+### Gare de l'Est
+
+| Sortie ajoutée | Mène à | Passage | Sources |
+|---|---|---|---|
+| Sortie rue du Faubourg-Saint-Martin | Hall arrivées | couloir ×3 | 3 portes OSM |
+| Sortie rue du Château-Landon | Hall arrivées | couloir ×1 | 1 porte OSM ; SNCF : esc mec - Château Landon : Métro Château Landon / Sortie rue Château Landon |
+| Porte sans nom (niveau 0, côté est) | Hall arrivées | couloir ×1 | 1 porte OSM |
+
+Déjà dans le modèle : « Place du 11 Novembre 1918 » = E1 parvis ; « Rue d'Alsace » = E2.
+Écartée : « Sortie Perchoir » (accès au bar-terrasse du toit, pas une sortie vers la rue).
+
+### Gare Saint-Lazare
+
+| Sortie ajoutée | Mène à | Passage | Sources |
+|---|---|---|---|
+| Sortie cour de Rome - rue Saint-Lazare | Cour de Rome | couloir ×2 | 2 portes OSM |
+| Sortie cour du Havre - rue Saint-Lazare | Cour du Havre | couloir ×2 | 2 portes OSM |
+| Sortie rue Saint-Lazare | Cour du Havre | couloir ×1 | 1 porte OSM |
+| Sortie place Georges-Berry | Cour du Havre | couloir ×1 | 1 porte OSM |
+| Sortie rue du Havre | Cour du Havre | couloir ×1 | 1 porte OSM |
+| Sortie rue de Rome (niveau 0) | Cour de Rome | couloir ×1 | 1 porte OSM ; SNCF : esc mec - EM 26 / EM 27 - sortie 34 rue de Rome : Souterrain / Sortie 34 Rue de Rome |
+| Sortie rue de Rome (niveau des quais) | Salle des pas perdus | couloir ×2 | 2 portes OSM ; SNCF : esc mec - EM 1 - QT vers Rue 20 rue de Rome : Sortie 20 Rue de Rome / Hall Niveau Quais |
+| Sortie rue d'Amsterdam (niveau des quais) | Salle des pas perdus | couloir ×4 | 4 portes OSM |
+| Sortie rue de Londres (depuis la voie 27) | Quai voie 27 | escalator ×3 | 1 porte OSM ; SNCF : esc mec - EM 28 / EM 29 - sortie Londres haut : Voie 27 / Sortie Rue de Londres ; Ascenseur - 11 Sortie Londres : Voie 27 / Sortie rue de Londres |
+
+Déjà dans le modèle : « Cour de Rome » = E2 ; « Cour du Havre » = E1 ; « Parking Saint-Lazare » = E3 ; « Parking Saint-Lazare Paris » = E3 ; « Gare Saint-Lazare » = E4 métro ; « Gare Saint-Lazare - Métro niveau -1 » = E4 métro ; « Gare Haussman Saint-Lazare » = E4 (RER E) ; « portes sans nom » = E4 (niveau -1).
+
+### Gare de Lyon
+
+| Sortie ajoutée | Mène à | Passage | Sources |
+|---|---|---|---|
+| Sortie tour de l'Horloge | Hall 1 | couloir ×1 | 1 porte OSM |
+| Sortie Centre Gamma | Hall 1 | couloir ×1 | 1 porte OSM |
+| Sortie cour Chalon | Hall 1 | escalier ×1 | 1 porte OSM |
+| Sortie rue de Bercy | Hall 2 | escalier ×3 | 3 portes OSM |
+| Sortie place Henri-Frenay | Hall 2 | couloir ×1 | 1 porte OSM |
+| Sortie rue du Charolais | Hall 2 | couloir ×1 | 1 porte OSM |
+| Sortie rue Van-Gogh (niveau -2) | Salle d'échanges RER / métro (niveau -1) | couloir ×1 | 1 porte OSM |
+| Portes sans nom (niveau 0, côté est) | Hall 2 | escalier ×6 | 6 portes OSM |
+| Portes sans nom (niveau 1, côté est) | Hall 2 | couloir ×5 | 5 portes OSM |
+
+Déjà dans le modèle : « Place Louis Armand » = E1 parvis (bd Diderot).
+
+### Gare Montparnasse
+
+| Sortie ajoutée | Mène à | Passage | Sources |
+|---|---|---|---|
+| Sortie rue du Commandant-Mouchotte | Mezzanine (niveau +1) | escalator ×2 | 1 porte OSM ; SNCF : Esc mec - AC 05 - Sortie rue du Commandant Mouchotte vers Hall 1 ; Esc mec - AC 06 - Hall 1 sortie vers rue du Commandant Mouchotte |
+| Sortie boulevard de Vaugirard | Mezzanine (niveau +1) | escalator ×2 | 1 porte OSM ; SNCF : Esc mec - AC 14 - Hall 1 sortie bd de Vaugirard ; Esc mec - AC15 - Hall 1 sortie Bd de Vaugirard |
+| Sortie boulevard Pasteur (niveau 4) | Hall Pasteur | escalier ×2 | 2 portes OSM |
+| Sortie rue du Cotentin (niveau 4) | Hall Pasteur | escalier ×1 | 1 porte OSM |
+| Portes sans nom (niveau 2, têtes de quai) | Mezzanine (niveau +1) | couloir ×2 | 2 portes OSM |
+| Porte sans nom (niveau 4) | Hall Pasteur | escalier ×1 | 1 porte OSM |
+
+Déjà dans le modèle : « Porte Océane » = E1 place Raoul-Dautry ; « Hall 2 - Pasteur » = E5 Pasteur / Vaugirard.
+Placement sur le plan : chaque sortie ajoutée est posée à la place libre la plus proche de sa zone, sans recouvrir une zone, une étiquette, un quai ou un couloir (`place_libre`). C'est purement visuel : la longueur de son couloir est fixée à 15 m.
+
+## Génération reproductible (01/12/2026)
+
+Quand un couloir de quai regroupait autant d'escaliers que d'escalators, son type principal dépendait de l'ordre interne d'un `set` Python, qui change à chaque lancement. Exemple : à Nord, le couloir du quai 16 vers la mezzanine était tantôt un escalier, tantôt un escalator, ce qui faisait varier légèrement les résultats d'incendie (feu à la Presse : 49 à 100 voyageurs bloqués selon la génération). Correction : à égalité, on garde le premier type dans l'ordre des données OSM. Les JSON sont maintenant identiques d'une génération à l'autre (vérifié avec trois valeurs de `PYTHONHASHSEED`).

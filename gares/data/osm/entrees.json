@@ -1,0 +1,1056 @@
+{
+ "gares": {
+  "GARE_NORD": [
+   {
+    "nom": "Rue de Dunkerque",
+    "niveau": "0",
+    "x_m": 83,
+    "y_m": -47,
+    "fauteuil": "",
+    "osm_id": "node/2521442817"
+   },
+   {
+    "nom": "Rue de Maubeuge",
+    "niveau": "0",
+    "x_m": -24,
+    "y_m": 191,
+    "fauteuil": "no",
+    "osm_id": "node/4036641166"
+   },
+   {
+    "nom": "Place Napoléon III",
+    "niveau": "0",
+    "x_m": 1,
+    "y_m": -33,
+    "fauteuil": "yes",
+    "osm_id": "node/4086451419"
+   },
+   {
+    "nom": "Place Napoléon III",
+    "niveau": "0",
+    "x_m": -2,
+    "y_m": -32,
+    "fauteuil": "yes",
+    "osm_id": "node/4086451420"
+   },
+   {
+    "nom": "Place Napoléon III",
+    "niveau": "0",
+    "x_m": -5,
+    "y_m": -31,
+    "fauteuil": "yes",
+    "osm_id": "node/4086451421"
+   },
+   {
+    "nom": "Place Napoléon III",
+    "niveau": "0",
+    "x_m": -8,
+    "y_m": -30,
+    "fauteuil": "yes",
+    "osm_id": "node/4086451422"
+   },
+   {
+    "nom": "Place Napoléon III",
+    "niveau": "0",
+    "x_m": -11,
+    "y_m": -29,
+    "fauteuil": "yes",
+    "osm_id": "node/4086451423"
+   },
+   {
+    "nom": "Place Napoléon III",
+    "niveau": "0",
+    "x_m": -14,
+    "y_m": -28,
+    "fauteuil": "yes",
+    "osm_id": "node/4086451424"
+   },
+   {
+    "nom": "Place Napoléon III",
+    "niveau": "0",
+    "x_m": -17,
+    "y_m": -28,
+    "fauteuil": "yes",
+    "osm_id": "node/4086451425"
+   },
+   {
+    "nom": "Rue de Dunkerque",
+    "niveau": "0",
+    "x_m": 102,
+    "y_m": -53,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595156"
+   },
+   {
+    "nom": "Rue de Dunkerque",
+    "niveau": "0",
+    "x_m": 99,
+    "y_m": -52,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595157"
+   },
+   {
+    "nom": "Rue de Dunkerque",
+    "niveau": "0",
+    "x_m": 91,
+    "y_m": -49,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595158"
+   },
+   {
+    "nom": "Rue de Dunkerque",
+    "niveau": "0",
+    "x_m": 87,
+    "y_m": -48,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595159"
+   },
+   {
+    "nom": "Rue de Dunkerque",
+    "niveau": "0",
+    "x_m": 80,
+    "y_m": -46,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595161"
+   },
+   {
+    "nom": "Rue de Dunkerque",
+    "niveau": "0",
+    "x_m": 76,
+    "y_m": -45,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595162"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": -75,
+    "y_m": 7,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595176"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": -74,
+    "y_m": 10,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595177"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": -69,
+    "y_m": 23,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595183"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": -69,
+    "y_m": 26,
+    "fauteuil": "yes",
+    "osm_id": "node/4086595184"
+   },
+   {
+    "nom": "Gare du Nord",
+    "niveau": "-1",
+    "x_m": 16,
+    "y_m": -36,
+    "fauteuil": "yes",
+    "osm_id": "node/4088291286"
+   },
+   {
+    "nom": "Gare du Nord",
+    "niveau": "-1",
+    "x_m": 0,
+    "y_m": -31,
+    "fauteuil": "yes",
+    "osm_id": "node/4088294091"
+   },
+   {
+    "nom": "",
+    "niveau": "-2",
+    "x_m": 252,
+    "y_m": 317,
+    "fauteuil": "",
+    "osm_id": "node/4089581330"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": -67,
+    "y_m": 31,
+    "fauteuil": "yes",
+    "osm_id": "node/4099144386"
+   },
+   {
+    "nom": "Rue du Faubourg Saint-Denis",
+    "niveau": "1",
+    "x_m": 209,
+    "y_m": 65,
+    "fauteuil": "yes",
+    "osm_id": "node/4104584498"
+   },
+   {
+    "nom": "Gare du Nord",
+    "niveau": "-2",
+    "x_m": 202,
+    "y_m": 90,
+    "fauteuil": "yes",
+    "osm_id": "node/9547823883"
+   },
+   {
+    "nom": "Gare du Nord",
+    "niveau": "-2",
+    "x_m": 202,
+    "y_m": 92,
+    "fauteuil": "yes",
+    "osm_id": "node/9547823884"
+   },
+   {
+    "nom": "Gare du Nord",
+    "niveau": "-2",
+    "x_m": 204,
+    "y_m": 96,
+    "fauteuil": "yes",
+    "osm_id": "node/9547823885"
+   },
+   {
+    "nom": "Gare du Nord",
+    "niveau": "-2",
+    "x_m": 205,
+    "y_m": 100,
+    "fauteuil": "yes",
+    "osm_id": "node/9547823886"
+   },
+   {
+    "nom": "Gare du Nord",
+    "niveau": "-2",
+    "x_m": 206,
+    "y_m": 104,
+    "fauteuil": "yes",
+    "osm_id": "node/9547823887"
+   },
+   {
+    "nom": "Gare du Nord",
+    "niveau": "-2",
+    "x_m": 207,
+    "y_m": 106,
+    "fauteuil": "yes",
+    "osm_id": "node/9547823888"
+   },
+   {
+    "nom": "",
+    "niveau": "-1",
+    "x_m": 162,
+    "y_m": -27,
+    "fauteuil": "yes",
+    "osm_id": "node/9549617331"
+   },
+   {
+    "nom": "Gare routière – Parking vélos",
+    "niveau": "1",
+    "x_m": 117,
+    "y_m": 25,
+    "fauteuil": "yes",
+    "osm_id": "node/12120458033"
+   },
+   {
+    "nom": "",
+    "niveau": "-1",
+    "x_m": -80,
+    "y_m": 53,
+    "fauteuil": "yes",
+    "osm_id": "node/12433064699"
+   },
+   {
+    "nom": "Gare du Nord",
+    "niveau": "-1",
+    "x_m": 118,
+    "y_m": -72,
+    "fauteuil": "",
+    "osm_id": "node/12444586874"
+   }
+  ],
+  "GARE_EST": [
+   {
+    "nom": "Gare de l'Est - Château-Landon",
+    "niveau": "0",
+    "x_m": 188,
+    "y_m": 199,
+    "fauteuil": "no",
+    "osm_id": "node/264775551"
+   },
+   {
+    "nom": "Place du 11 Novembre 1918",
+    "niveau": "0",
+    "x_m": 26,
+    "y_m": -84,
+    "fauteuil": "yes",
+    "osm_id": "node/2506668844"
+   },
+   {
+    "nom": "Place du 11 Novembre 1918",
+    "niveau": "0",
+    "x_m": -27,
+    "y_m": -62,
+    "fauteuil": "yes",
+    "osm_id": "node/2506668854"
+   },
+   {
+    "nom": "Place du 11 Novembre 1918",
+    "niveau": "0",
+    "x_m": -81,
+    "y_m": -41,
+    "fauteuil": "yes",
+    "osm_id": "node/2506668859"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": 103,
+    "y_m": -9,
+    "fauteuil": "yes",
+    "osm_id": "node/4036879272"
+   },
+   {
+    "nom": "Place du 11 Novembre 1918",
+    "niveau": "0",
+    "x_m": 30,
+    "y_m": -85,
+    "fauteuil": "yes",
+    "osm_id": "node/4050182889"
+   },
+   {
+    "nom": "Place du 11 Novembre 1918",
+    "niveau": "0",
+    "x_m": 22,
+    "y_m": -82,
+    "fauteuil": "yes",
+    "osm_id": "node/4050182890"
+   },
+   {
+    "nom": "Place du 11 Novembre 1918",
+    "niveau": "0",
+    "x_m": -24,
+    "y_m": -64,
+    "fauteuil": "yes",
+    "osm_id": "node/4050182957"
+   },
+   {
+    "nom": "Place du 11 Novembre 1918",
+    "niveau": "0",
+    "x_m": -31,
+    "y_m": -61,
+    "fauteuil": "yes",
+    "osm_id": "node/4050182968"
+   },
+   {
+    "nom": "Place du 11 Novembre 1918",
+    "niveau": "0",
+    "x_m": -76,
+    "y_m": -42,
+    "fauteuil": "yes",
+    "osm_id": "node/4050182991"
+   },
+   {
+    "nom": "Place du 11 Novembre 1918",
+    "niveau": "0",
+    "x_m": -84,
+    "y_m": -39,
+    "fauteuil": "yes",
+    "osm_id": "node/4050182993"
+   },
+   {
+    "nom": "Rue du Faubourg Saint-Martin",
+    "niveau": "0",
+    "x_m": 88,
+    "y_m": -34,
+    "fauteuil": "yes",
+    "osm_id": "node/4050183033"
+   },
+   {
+    "nom": "Rue du Faubourg Saint-Martin",
+    "niveau": "0",
+    "x_m": 89,
+    "y_m": -32,
+    "fauteuil": "yes",
+    "osm_id": "node/4050183045"
+   },
+   {
+    "nom": "Rue du Faubourg Saint-Martin",
+    "niveau": "0",
+    "x_m": 90,
+    "y_m": -30,
+    "fauteuil": "yes",
+    "osm_id": "node/4050183066"
+   },
+   {
+    "nom": "Rue d'Alsace",
+    "niveau": "0",
+    "x_m": -94,
+    "y_m": 35,
+    "fauteuil": "yes",
+    "osm_id": "node/4050183413"
+   },
+   {
+    "nom": "Rue d'Alsace",
+    "niveau": "0",
+    "x_m": -93,
+    "y_m": 37,
+    "fauteuil": "yes",
+    "osm_id": "node/4050183414"
+   },
+   {
+    "nom": "Rue d'Alsace",
+    "niveau": "0",
+    "x_m": -92,
+    "y_m": 39,
+    "fauteuil": "yes",
+    "osm_id": "node/4050183415"
+   }
+  ],
+  "GARE_ST_LAZARE": [
+   {
+    "nom": "Gare Saint-Lazare - Rue de Londres",
+    "niveau": "2",
+    "x_m": 51,
+    "y_m": 175,
+    "fauteuil": "yes",
+    "osm_id": "node/434307684"
+   },
+   {
+    "nom": "Rue du Havre",
+    "niveau": "0",
+    "x_m": 103,
+    "y_m": -204,
+    "fauteuil": "no",
+    "osm_id": "node/841988595"
+   },
+   {
+    "nom": "Rue Saint-Lazare",
+    "niveau": "0",
+    "x_m": 271,
+    "y_m": -69,
+    "fauteuil": "no",
+    "osm_id": "node/2884062203"
+   },
+   {
+    "nom": "Cour de Rome",
+    "niveau": "0",
+    "x_m": -66,
+    "y_m": -69,
+    "fauteuil": "no",
+    "osm_id": "node/3404154453"
+   },
+   {
+    "nom": "Rue de Rome",
+    "niveau": "0",
+    "x_m": -104,
+    "y_m": -49,
+    "fauteuil": "no",
+    "osm_id": "node/3405089389"
+   },
+   {
+    "nom": "Cour de Rome - Rue Saint-Lazare",
+    "niveau": "0",
+    "x_m": -16,
+    "y_m": -64,
+    "fauteuil": "no",
+    "osm_id": "node/3406107258"
+   },
+   {
+    "nom": "Parking Saint-Lazare Paris",
+    "niveau": "0",
+    "x_m": 31,
+    "y_m": -43,
+    "fauteuil": "yes",
+    "osm_id": "node/3415716472"
+   },
+   {
+    "nom": "Cour de Rome - Rue Saint-Lazare",
+    "niveau": "0",
+    "x_m": -15,
+    "y_m": -58,
+    "fauteuil": "yes",
+    "osm_id": "node/4045895287"
+   },
+   {
+    "nom": "Cour du Havre - Rue Saint-Lazare",
+    "niveau": "0",
+    "x_m": 34,
+    "y_m": -49,
+    "fauteuil": "yes",
+    "osm_id": "node/4045895492"
+   },
+   {
+    "nom": "Cour du Havre",
+    "niveau": "0",
+    "x_m": 84,
+    "y_m": -42,
+    "fauteuil": "yes",
+    "osm_id": "node/4045895494"
+   },
+   {
+    "nom": "Rue d'Amsterdam",
+    "niveau": "1",
+    "x_m": 117,
+    "y_m": 60,
+    "fauteuil": "yes",
+    "osm_id": "node/4046087261"
+   },
+   {
+    "nom": "Parking Saint-Lazare",
+    "niveau": "-2",
+    "x_m": 57,
+    "y_m": -36,
+    "fauteuil": "yes",
+    "osm_id": "node/4053224239"
+   },
+   {
+    "nom": "Rue d'Amsterdam",
+    "niveau": "1",
+    "x_m": 114,
+    "y_m": 65,
+    "fauteuil": "yes",
+    "osm_id": "node/4097313863"
+   },
+   {
+    "nom": "Gare Saint-Lazare - Métro niveau -1",
+    "niveau": "-1",
+    "x_m": -59,
+    "y_m": -67,
+    "fauteuil": "yes",
+    "osm_id": "node/4097483190"
+   },
+   {
+    "nom": "Gare Saint-Lazare - Métro niveau -1",
+    "niveau": "-1",
+    "x_m": -54,
+    "y_m": -67,
+    "fauteuil": "yes",
+    "osm_id": "node/4097483191"
+   },
+   {
+    "nom": "Place Georges Berry",
+    "niveau": "0",
+    "x_m": 244,
+    "y_m": -186,
+    "fauteuil": "yes",
+    "osm_id": "node/4099981889"
+   },
+   {
+    "nom": "Gare Saint-Lazare",
+    "niveau": "-1",
+    "x_m": 71,
+    "y_m": -40,
+    "fauteuil": "yes",
+    "osm_id": "node/6423265523"
+   },
+   {
+    "nom": "Gare Saint-Lazare",
+    "niveau": "-1",
+    "x_m": 70,
+    "y_m": -40,
+    "fauteuil": "no",
+    "osm_id": "node/6423265524"
+   },
+   {
+    "nom": "Gare Saint-Lazare",
+    "niveau": "-1",
+    "x_m": 68,
+    "y_m": -41,
+    "fauteuil": "no",
+    "osm_id": "node/6423265525"
+   },
+   {
+    "nom": "Cour du Havre - Rue Saint-Lazare",
+    "niveau": "0",
+    "x_m": 57,
+    "y_m": -51,
+    "fauteuil": "no",
+    "osm_id": "node/6423656942"
+   },
+   {
+    "nom": "Gare Haussman Saint-Lazare",
+    "niveau": "0",
+    "x_m": 82,
+    "y_m": -89,
+    "fauteuil": "yes",
+    "osm_id": "node/6423659937"
+   },
+   {
+    "nom": "Rue de Rome",
+    "niveau": "1",
+    "x_m": -156,
+    "y_m": 103,
+    "fauteuil": "no",
+    "osm_id": "node/6801637853"
+   },
+   {
+    "nom": "Cour du Havre",
+    "niveau": "0",
+    "x_m": 79,
+    "y_m": -43,
+    "fauteuil": "yes",
+    "osm_id": "node/6801637880"
+   },
+   {
+    "nom": "Cour du Havre",
+    "niveau": "0",
+    "x_m": 94,
+    "y_m": -40,
+    "fauteuil": "yes",
+    "osm_id": "node/6801637881"
+   },
+   {
+    "nom": "Cour du Havre",
+    "niveau": "0",
+    "x_m": 89,
+    "y_m": -41,
+    "fauteuil": "yes",
+    "osm_id": "node/6801637882"
+   },
+   {
+    "nom": "Cour de Rome",
+    "niveau": "0",
+    "x_m": -56,
+    "y_m": -67,
+    "fauteuil": "no",
+    "osm_id": "node/6801637883"
+   },
+   {
+    "nom": "Cour de Rome",
+    "niveau": "0",
+    "x_m": -61,
+    "y_m": -68,
+    "fauteuil": "no",
+    "osm_id": "node/6801637884"
+   },
+   {
+    "nom": "Cour de Rome",
+    "niveau": "0",
+    "x_m": -76,
+    "y_m": -70,
+    "fauteuil": "no",
+    "osm_id": "node/6801658085"
+   },
+   {
+    "nom": "Cour de Rome",
+    "niveau": "0",
+    "x_m": -71,
+    "y_m": -70,
+    "fauteuil": "no",
+    "osm_id": "node/6801658086"
+   },
+   {
+    "nom": "",
+    "niveau": "-1",
+    "x_m": 44,
+    "y_m": -46,
+    "fauteuil": "",
+    "osm_id": "node/6830010314"
+   },
+   {
+    "nom": "",
+    "niveau": "-1",
+    "x_m": 42,
+    "y_m": -46,
+    "fauteuil": "",
+    "osm_id": "node/6830010315"
+   },
+   {
+    "nom": "",
+    "niveau": "-1",
+    "x_m": 40,
+    "y_m": -47,
+    "fauteuil": "",
+    "osm_id": "node/6830010316"
+   },
+   {
+    "nom": "",
+    "niveau": "-1",
+    "x_m": 37,
+    "y_m": -47,
+    "fauteuil": "",
+    "osm_id": "node/6830010317"
+   },
+   {
+    "nom": "Parking Saint-Lazare",
+    "niveau": "-3",
+    "x_m": 27,
+    "y_m": -41,
+    "fauteuil": "yes",
+    "osm_id": "node/10775839450"
+   },
+   {
+    "nom": "Parking Saint-Lazare",
+    "niveau": "-3",
+    "x_m": 58,
+    "y_m": -36,
+    "fauteuil": "yes",
+    "osm_id": "node/10775839451"
+   },
+   {
+    "nom": "Parking Saint-Lazare",
+    "niveau": "-2",
+    "x_m": 26,
+    "y_m": -41,
+    "fauteuil": "yes",
+    "osm_id": "node/10775839452"
+   },
+   {
+    "nom": "Rue d'Amsterdam",
+    "niveau": "1",
+    "x_m": 105,
+    "y_m": 65,
+    "fauteuil": "yes",
+    "osm_id": "node/10775845509"
+   },
+   {
+    "nom": "Gare Saint-Lazare - Métro niveau -1",
+    "niveau": "-1",
+    "x_m": -37,
+    "y_m": -69,
+    "fauteuil": "no",
+    "osm_id": "node/11410112265"
+   },
+   {
+    "nom": "Rue de Rome",
+    "niveau": "1",
+    "x_m": -149,
+    "y_m": 82,
+    "fauteuil": "yes",
+    "osm_id": "node/11412004327"
+   },
+   {
+    "nom": "Rue d'Amsterdam",
+    "niveau": "1",
+    "x_m": 110,
+    "y_m": 65,
+    "fauteuil": "yes",
+    "osm_id": "node/11412004348"
+   }
+  ],
+  "GARE_LYON": [
+   {
+    "nom": "Place Louis Armand",
+    "niveau": "1",
+    "x_m": -19,
+    "y_m": 55,
+    "fauteuil": "yes",
+    "osm_id": "node/1631589296"
+   },
+   {
+    "nom": "Rue de Bercy",
+    "niveau": "0",
+    "x_m": 58,
+    "y_m": -139,
+    "fauteuil": "yes",
+    "osm_id": "node/1656938759"
+   },
+   {
+    "nom": "Tour de l'Horloge",
+    "niveau": "1",
+    "x_m": -53,
+    "y_m": 15,
+    "fauteuil": "yes",
+    "osm_id": "node/1656945780"
+   },
+   {
+    "nom": "Centre Gamma",
+    "niveau": "1",
+    "x_m": -56,
+    "y_m": -47,
+    "fauteuil": "yes",
+    "osm_id": "node/1656945781"
+   },
+   {
+    "nom": "",
+    "niveau": "1",
+    "x_m": 41,
+    "y_m": 59,
+    "fauteuil": "yes",
+    "osm_id": "node/3599305114"
+   },
+   {
+    "nom": "",
+    "niveau": "1",
+    "x_m": 37,
+    "y_m": 62,
+    "fauteuil": "yes",
+    "osm_id": "node/3599305115"
+   },
+   {
+    "nom": "",
+    "niveau": "1",
+    "x_m": 143,
+    "y_m": 8,
+    "fauteuil": "yes",
+    "osm_id": "node/3671836338"
+   },
+   {
+    "nom": "",
+    "niveau": "1",
+    "x_m": 117,
+    "y_m": -6,
+    "fauteuil": "yes",
+    "osm_id": "node/3671855331"
+   },
+   {
+    "nom": "Place Henri Frenay",
+    "niveau": "1",
+    "x_m": 207,
+    "y_m": 0,
+    "fauteuil": "yes",
+    "osm_id": "node/3673015908"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": 225,
+    "y_m": -21,
+    "fauteuil": "yes",
+    "osm_id": "node/3690115006"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": 207,
+    "y_m": -16,
+    "fauteuil": "yes",
+    "osm_id": "node/3690115007"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": 196,
+    "y_m": -6,
+    "fauteuil": "yes",
+    "osm_id": "node/3690129409"
+   },
+   {
+    "nom": "Gare de Lyon - Rue de Bercy",
+    "niveau": "0",
+    "x_m": -52,
+    "y_m": -43,
+    "fauteuil": "yes",
+    "osm_id": "node/3700558583"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": 189,
+    "y_m": 15,
+    "fauteuil": "yes",
+    "osm_id": "node/3742555132"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": 181,
+    "y_m": 22,
+    "fauteuil": "yes",
+    "osm_id": "node/3742555133"
+   },
+   {
+    "nom": "Rue Van Gogh",
+    "niveau": "-2",
+    "x_m": -119,
+    "y_m": -25,
+    "fauteuil": "no",
+    "osm_id": "node/4086374102"
+   },
+   {
+    "nom": "Sortie vers rue du Charolais",
+    "niveau": "1",
+    "x_m": 204,
+    "y_m": -17,
+    "fauteuil": "yes",
+    "osm_id": "node/4121435527"
+   },
+   {
+    "nom": "",
+    "niveau": "1",
+    "x_m": 124,
+    "y_m": -12,
+    "fauteuil": "yes",
+    "osm_id": "node/6707806188"
+   },
+   {
+    "nom": "",
+    "niveau": "0",
+    "x_m": 169,
+    "y_m": 32,
+    "fauteuil": "yes",
+    "osm_id": "node/6808361181"
+   },
+   {
+    "nom": "Rue de Bercy",
+    "niveau": "0",
+    "x_m": 21,
+    "y_m": -104,
+    "fauteuil": "yes",
+    "osm_id": "node/11420699029"
+   },
+   {
+    "nom": "Cour Chalon",
+    "niveau": "0",
+    "x_m": 17,
+    "y_m": 71,
+    "fauteuil": "no",
+    "osm_id": "node/11420699334"
+   }
+  ],
+  "GARE_MONTPARNASSE": [
+   {
+    "nom": "Porte Océane",
+    "niveau": "0",
+    "x_m": 109,
+    "y_m": 139,
+    "fauteuil": "yes",
+    "osm_id": "node/937109136"
+   },
+   {
+    "nom": "Porte Mouchotte",
+    "niveau": "0",
+    "x_m": 161,
+    "y_m": -3,
+    "fauteuil": "no",
+    "osm_id": "node/3779334239"
+   },
+   {
+    "nom": "Hall 2 - Pasteur",
+    "niveau": "3",
+    "x_m": -131,
+    "y_m": -40,
+    "fauteuil": "no",
+    "osm_id": "node/4026096400"
+   },
+   {
+    "nom": "Porte Océane",
+    "niveau": "0",
+    "x_m": 131,
+    "y_m": 122,
+    "fauteuil": "yes",
+    "osm_id": "node/4034392520"
+   },
+   {
+    "nom": "Porte Océane",
+    "niveau": "0",
+    "x_m": 113,
+    "y_m": 136,
+    "fauteuil": "yes",
+    "osm_id": "node/4034392521"
+   },
+   {
+    "nom": "Porte Océane",
+    "niveau": "0",
+    "x_m": 104,
+    "y_m": 143,
+    "fauteuil": "yes",
+    "osm_id": "node/4034392522"
+   },
+   {
+    "nom": "Porte Océane",
+    "niveau": "0",
+    "x_m": 87,
+    "y_m": 158,
+    "fauteuil": "yes",
+    "osm_id": "node/4034392523"
+   },
+   {
+    "nom": "Hall 2 - Pasteur",
+    "niveau": "3",
+    "x_m": -42,
+    "y_m": -132,
+    "fauteuil": "yes",
+    "osm_id": "node/4061768976"
+   },
+   {
+    "nom": "Hall 2 - Pasteur",
+    "niveau": "3",
+    "x_m": -53,
+    "y_m": -123,
+    "fauteuil": "yes",
+    "osm_id": "node/4061768977"
+   },
+   {
+    "nom": "Hall 2 - Pasteur",
+    "niveau": "3",
+    "x_m": -104,
+    "y_m": -83,
+    "fauteuil": "yes",
+    "osm_id": "node/4061768978"
+   },
+   {
+    "nom": "Hall 2 - Pasteur",
+    "niveau": "3",
+    "x_m": -114,
+    "y_m": -75,
+    "fauteuil": "yes",
+    "osm_id": "node/4061768979"
+   },
+   {
+    "nom": "",
+    "niveau": "2",
+    "x_m": -28,
+    "y_m": 120,
+    "fauteuil": "",
+    "osm_id": "node/4116658783"
+   },
+   {
+    "nom": "Boulevard Pasteur",
+    "niveau": "4",
+    "x_m": -214,
+    "y_m": -158,
+    "fauteuil": "yes",
+    "osm_id": "node/4119243889"
+   },
+   {
+    "nom": "Boulevard Pasteur",
+    "niveau": "4",
+    "x_m": -217,
+    "y_m": -154,
+    "fauteuil": "yes",
+    "osm_id": "node/4119243890"
+   },
+   {
+    "nom": "Rue du Cotentin",
+    "niveau": "4",
+    "x_m": -222,
+    "y_m": -153,
+    "fauteuil": "yes",
+    "osm_id": "node/4119243891"
+   },
+   {
+    "nom": "Porte Vaugirard",
+    "niveau": "0",
+    "x_m": -20,
+    "y_m": 146,
+    "fauteuil": "no",
+    "osm_id": "node/6879043913"
+   },
+   {
+    "nom": "",
+    "niveau": "2",
+    "x_m": -55,
+    "y_m": 102,
+    "fauteuil": "",
+    "osm_id": "node/10776098787"
+   },
+   {
+    "nom": "",
+    "niveau": "4",
+    "x_m": -11,
+    "y_m": -155,
+    "fauteuil": "yes",
+    "osm_id": "node/10784778814"
+   }
+  ]
+ },
+ "source": "OpenStreetMap (railway=train_station_entrance)",
+ "licence": "© contributeurs OpenStreetMap, ODbL"
+}

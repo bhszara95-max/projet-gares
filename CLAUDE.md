@@ -35,6 +35,7 @@ python scripts/generer_donnees.py                    # régénérer les JSON (li
 python scripts/extraire_osm.py                       # re-télécharger les données OpenStreetMap (internet)
 python scripts/extraire_osm.py --seine-seule         # recalculer seine_carte.json, sans internet
 python scripts/extraire_osm.py --quais               # quais des gares -> gares/data/osm/quais.json (internet)
+python scripts/extraire_osm.py --entrees             # portes des gares -> gares/data/osm/entrees.json (internet)
 python scripts/extraire_opendata.py                  # SNCF / IDFM -> gares/data/opendata/ (lit data_brut/, sans internet)
 python scripts/preparer_web.py && python -m pygbag --ume_block 0 build/site   # version web en local (http://localhost:8000)
                                                      # publiée sur GitHub Pages par .github/workflows/web.yml à chaque push
@@ -58,7 +59,8 @@ gares/data/opendata/  frequentation.json, profils_horaires.json, lignes.json, ac
 data_brut/       fichiers SNCF / IDFM téléchargés à la main (NON versionné, liste dans le README)
 gares/data/osm/  extraits OpenStreetMap : distances.json (positions, distances à pied, règles appliquées),
                  gares.geojson, sources.geojson, seine.geojson, seine_carte.json (Seine prête pour la carte),
-                 quais.json (quais réels et leurs accès, extraire_osm.py --quais), journal_quais.json (quais / accès écartés)
+                 quais.json (quais réels et leurs accès, extraire_osm.py --quais), journal_quais.json (quais / accès écartés),
+                 entrees.json (portes réelles des gares, extraire_osm.py --entrees)
 scripts/         extraire_osm.py (osmnx/Overpass) — seul endroit qui touche au réseau ; extraire_opendata.py (hors ligne) ;
                  generer_donnees.py, valider.py, visualiser.py, preparer_web.py (dossier de la version web)
 assets/          polices (.ttf), pictos, carte de Paris
@@ -71,7 +73,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 
 ### Données
 - **Les JSON sont générés par `scripts/generer_donnees.py`.** Pour changer une donnée, modifie le script puis relance-le. Ne modifie jamais les JSON à la main. Ensuite, lance `python scripts/valider.py`, puis `python scripts/visualiser.py` pour régénérer les planches.
-- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 132 tests (dont `tests/test_plan.py` : quais réels, aucun accès inventé ; `tests/test_conventions.py` : formats, palette, vocabulaire banni ; `tests/test_evacuation.py` : conservation des personnes et fumée figée ; `tests/test_osm.py` : chargement OSM et repli ; `tests/test_opendata.py` : extraction SNCF / IDFM, chargement et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
+- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 151 tests (dont `tests/test_plan.py` : quais réels, aucun accès inventé, sorties réelles sourcées ; `tests/test_connaissance.py` : information locale / globale ; `tests/test_conventions.py` : formats, palette, vocabulaire banni ; `tests/test_evacuation.py` : conservation des personnes et fumée figée ; `tests/test_osm.py` : chargement OSM et repli ; `tests/test_opendata.py` : extraction SNCF / IDFM, chargement et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
 - Si tu changes un modèle (coût, flux, fumée), mets à jour `docs/RAPPORT_NOTES.md` et lance `python -m gares --captures`.
 - Le JSON des graphes internes **doit garder le format imposé** par la section 2.3 du sujet, avec ses clés en français : `noeuds`, `aretes`, `capacite_max`, `occupation`, `capteur_fumee`, `niveau_fumee`, `statut`, `sens`, `pmr`, `longueur`. Ne renomme jamais ces clés.
 - Les IDs sont en MAJUSCULES_AVEC_UNDERSCORE et doivent être uniques. Chaque gare a ses 4 sources.
@@ -114,6 +116,8 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 - Chaque page ne montre QUE les contrôles utiles à sa consigne. Pas de détails non pertinents.
 - **Une page = une seule idée.** Ce dont la page ne parle pas est caché ou très pâle ; les détails n'apparaissent qu'au survol (infobulle adaptée à la page) ; les réglages secondaires vont dans « Réglages avancés » (widget `Repli`, replié par défaut).
   - Plans de gare (phase 2, « signalétique ») : quais **réels** (OSM) en bandes parallèles numérotées, têtes alignées ; halls en grandes zones nommées ; commerces nommés ; accès métro / RER avec un logo générique ; couloirs des quais par un collecteur au pied des bandes, points d'accès réels marqués sur les bandes. Les noms des zones sont toujours visibles. Pas de quadrillage ni de chiffres permanents. Couleurs d'occupation **uniquement** sur Flux (`VueGare.neutre`) ; sur la vue de la gare et sur Incendie, le plan reste gris.
+  - **Sorties** : une sortie n'est ajoutée que si elle existe (porte OSM ou libellé de l'inventaire SNCF), avec sa source (`SORTIES_REELLES` dans `generer_donnees.py`, `tests/test_plan.py`), quel que soit son effet sur les résultats.
+  - **Information locale / globale** : les voyageurs ne se guident que sur l'état **connu** (détecté, ou découvert en butant : `Simulation.decouverts`), jamais l'état réel ; en locale, seulement leur zone et ses voisines (`tests/test_connaissance.py`).
   - **Accès des quais** : uniquement des accès réels et sourcés (OSM ou SNCF élévatique), jamais un accès ajouté pour réduire le nombre de bloqués (`tests/test_plan.py`). Raccordement accès → zone : `zone_cible` dans `generer_donnees.py`, règles dans `docs/CORRECTIONS.md`.
   - Chaque page : un titre-question (`App.question`), UNE consigne d'action, le résultat en une phrase avec unité et repère.
   - Flux : Lecture/Pause, curseur « Heure de la journée » (6 h – 23 h, profils réels), jour normal / chargé / exceptionnel (`config.JOURS`), chiffre clé « N voyageurs, X % de la capacité », timeline graduée en heures.

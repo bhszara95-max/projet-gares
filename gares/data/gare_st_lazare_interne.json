@@ -523,6 +523,132 @@
         "longueur": 37.9,
         "sens": -1
       }
+    },
+    {
+      "id": "LAZ_X1",
+      "type": "sortie",
+      "nom": "Sortie cour de Rome - rue Saint-Lazare",
+      "capacite_max": 400,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -84.0,
+      "y": -70.0,
+      "source": "OSM node/3406107258; OSM node/4045895287",
+      "sortie_reelle": true
+    },
+    {
+      "id": "LAZ_X2",
+      "type": "sortie",
+      "nom": "Sortie cour du Havre - rue Saint-Lazare",
+      "capacite_max": 400,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 162.0,
+      "y": -106.0,
+      "source": "OSM node/4045895492; OSM node/6423656942",
+      "sortie_reelle": true
+    },
+    {
+      "id": "LAZ_X3",
+      "type": "sortie",
+      "nom": "Sortie rue Saint-Lazare",
+      "capacite_max": 300,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 210.0,
+      "y": 74.0,
+      "source": "OSM node/2884062203",
+      "sortie_reelle": true
+    },
+    {
+      "id": "LAZ_X4",
+      "type": "sortie",
+      "nom": "Sortie place Georges-Berry",
+      "capacite_max": 300,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 210.0,
+      "y": 140.0,
+      "source": "OSM node/4099981889",
+      "sortie_reelle": true
+    },
+    {
+      "id": "LAZ_X5",
+      "type": "sortie",
+      "nom": "Sortie rue du Havre",
+      "capacite_max": 300,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 162.0,
+      "y": -172.0,
+      "source": "OSM node/841988595",
+      "sortie_reelle": true
+    },
+    {
+      "id": "LAZ_X6",
+      "type": "sortie",
+      "nom": "Sortie rue de Rome (niveau 0)",
+      "capacite_max": 300,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -84.0,
+      "y": -134.0,
+      "source": "OSM node/3405089389; SNCF élévatique : esc mec - EM 26 / EM 27 - sortie 34 rue de Rome : Souterrain / Sortie 34 Rue de Rome",
+      "sortie_reelle": true
+    },
+    {
+      "id": "LAZ_X7",
+      "type": "sortie",
+      "nom": "Sortie rue de Rome (niveau des quais)",
+      "capacite_max": 400,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -18.0,
+      "y": 190.0,
+      "source": "OSM node/6801637853; OSM node/11412004327; SNCF élévatique : esc mec - EM 1 - QT vers Rue 20 rue de Rome : Sortie 20 Rue de Rome / Hall Niveau Quais",
+      "sortie_reelle": true
+    },
+    {
+      "id": "LAZ_X8",
+      "type": "sortie",
+      "nom": "Sortie rue d'Amsterdam (niveau des quais)",
+      "capacite_max": 600,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 102.0,
+      "y": 226.0,
+      "source": "OSM node/4046087261; OSM node/4097313863; OSM node/10775845509; OSM node/11412004348",
+      "sortie_reelle": true
+    },
+    {
+      "id": "LAZ_X9",
+      "type": "sortie",
+      "nom": "Sortie rue de Londres (depuis la voie 27)",
+      "capacite_max": 500,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 222.0,
+      "y": 202.0,
+      "source": "OSM node/434307684; SNCF élévatique : esc mec - EM 28 / EM 29 - sortie Londres haut : Voie 27 / Sortie Rue de Londres; SNCF élévatique : Ascenseur - 11 Sortie Londres : Voie 27 / Sortie rue de Londres",
+      "sortie_reelle": true
     }
   ],
   "aretes": [
@@ -1874,6 +2000,127 @@
       "largeur": 5.0,
       "type_passage": "escalier",
       "temps_traversee": 41.7
+    },
+    {
+      "source": "LAZ_H2",
+      "cible": "LAZ_X1",
+      "capacite_max": 312,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 4.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "LAZ_H1",
+      "cible": "LAZ_X2",
+      "capacite_max": 312,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 4.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "LAZ_H1",
+      "cible": "LAZ_X3",
+      "capacite_max": 156,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 2.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "LAZ_H1",
+      "cible": "LAZ_X4",
+      "capacite_max": 156,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 2.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "LAZ_H1",
+      "cible": "LAZ_X5",
+      "capacite_max": 156,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 2.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "LAZ_H2",
+      "cible": "LAZ_X6",
+      "capacite_max": 156,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 2.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "LAZ_G2",
+      "cible": "LAZ_X7",
+      "capacite_max": 312,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 4.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "LAZ_G2",
+      "cible": "LAZ_X8",
+      "capacite_max": 624,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 8.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "LAZ_Q1",
+      "acces": [
+        {
+          "type": "escalator",
+          "part": 0.5,
+          "position_m": null,
+          "vers_niveau": null,
+          "sources": [
+            "OSM node/434307684",
+            "SNCF élévatique : esc mec - EM 28 / EM 29 - sortie Londres haut : Voie 27 / Sortie Rue de Londres",
+            "SNCF élévatique : Ascenseur - 11 Sortie Londres : Voie 27 / Sortie rue de Londres"
+          ]
+        }
+      ],
+      "cible": "LAZ_X9",
+      "capacite_max": 165,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 3.0,
+      "type_passage": "escalator",
+      "temps_traversee": 25.0
     }
   ]
 }

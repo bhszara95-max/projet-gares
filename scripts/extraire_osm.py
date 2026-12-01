@@ -11,7 +11,8 @@ téléchargés : la carte garde le contour de gares/data/carte/.)
 Résultat dans gares/data/osm/ :
   gares.geojson, sources.geojson, seine.geojson, seine_carte.json, distances.json
 Options : --seine-seule  recalcule seine_carte.json depuis seine.geojson, sans internet ;
-          --quais        télécharge seulement les quais (railway=platform) -> quais.json.
+          --quais        télécharge seulement les quais (railway=platform) -> quais.json ;
+          --entrees      entrées des gares (railway=train_station_entrance) -> entrees.json.
 L'application ne fait jamais d'appel réseau : elle relit seulement ces fichiers.
 
 Dépendances (uniquement pour ce script) : pip install osmnx geopandas shapely   (osmnx >= 2.0)
@@ -458,6 +459,39 @@ def ecrire_quais() -> None:
     print("écrit :", SORTIE / "quais.json")
 
 
+def entrees_gare(lat: float, lon: float) -> list[dict]:
+    """Entrées réelles d'une gare dans OSM : railway=train_station_entrance (nommées ou non), dans l'emprise
+    du bâtiment de la gare (+ 25 m). Les portes génériques (entrance=yes de commerces) sont écartées.
+    Pour chacune : nom, niveau, position (m, x vers l'est, y vers le nord, depuis la gare), fauteuil, id OSM."""
+    f = _features((lat, lon), {"railway": ["train_station_entrance"]}, 450)
+    if f.empty:
+        return []
+    f = f.to_crs(LAMBERT)
+    centre = gpd.GeoSeries([Point(lon, lat)], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
+    emprise = emprise_gare(lat, lon)
+    res = []
+    for (_, row), geom in zip(f.iterrows(), f.geometry):
+        if emprise is not None and geom.distance(emprise) > 25:
+            continue
+        c = geom.centroid
+        res.append({"nom": _tag(row, "name", "ref", "description"), "niveau": _tag(row, "level"),
+                    "x_m": round(c.x - centre.x), "y_m": round(c.y - centre.y),
+                    "fauteuil": _tag(row, "wheelchair"), "osm_id": _osm_id(row)})
+    return res
+
+
+def ecrire_entrees() -> None:
+    """--entrees : entrées réelles des gares (train_station_entrance) -> gares/data/osm/entrees.json."""
+    pos = {g: (v["lat"], v["lon"]) for g, v in
+           json.loads((SORTIE / "distances.json").read_text("utf-8"))["gares"].items()}
+    res = {gid: entrees_gare(lat, lon) for gid, (lat, lon) in pos.items()}
+    (SORTIE / "entrees.json").write_text(json.dumps(
+        {"gares": res, "source": "OpenStreetMap (railway=train_station_entrance)",
+         "licence": "© contributeurs OpenStreetMap, ODbL"}, ensure_ascii=False, indent=1), "utf-8")
+    for g, l in res.items():
+        print(g, len(l), "entrées")
+
+
 def ecrire_seine_carte() -> None:
     """(Re)génère seine_carte.json à partir de seine.geojson déjà téléchargé : aucun appel réseau."""
     carte = seine_pour_carte(gpd.read_file(SORTIE / "seine.geojson"))
@@ -541,5 +575,7 @@ if __name__ == "__main__":
         ecrire_seine_carte()
     elif "--quais" in sys.argv:       # avec internet : seulement les quais (railway=platform)
         ecrire_quais()
+    elif "--entrees" in sys.argv:     # avec internet : seulement les entrées des gares
+        ecrire_entrees()
     else:
         main()

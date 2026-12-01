@@ -467,6 +467,48 @@
         "longueur": 55.2,
         "sens": -1
       }
+    },
+    {
+      "id": "EST_X1",
+      "type": "sortie",
+      "nom": "Sortie rue du Faubourg-Saint-Martin",
+      "capacite_max": 500,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 147.0,
+      "y": -86.0,
+      "source": "OSM node/4050183033; OSM node/4050183045; OSM node/4050183066",
+      "sortie_reelle": true
+    },
+    {
+      "id": "EST_X2",
+      "type": "sortie",
+      "nom": "Sortie rue du Château-Landon",
+      "capacite_max": 300,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 75.0,
+      "y": -150.0,
+      "source": "OSM node/264775551; SNCF élévatique : esc mec - Château Landon : Métro Château Landon / Sortie rue Château Landon",
+      "sortie_reelle": true
+    },
+    {
+      "id": "EST_X3",
+      "type": "sortie",
+      "nom": "Porte sans nom (niveau 0, côté est)",
+      "capacite_max": 300,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 177.0,
+      "y": 122.0,
+      "source": "OSM node/4036879272",
+      "sortie_reelle": true
     }
   ],
   "aretes": [
@@ -1463,6 +1505,42 @@
       "largeur": 16.0,
       "type_passage": "couloir",
       "temps_traversee": 16.7
+    },
+    {
+      "source": "EST_H2",
+      "cible": "EST_X1",
+      "capacite_max": 468,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 6.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "EST_H2",
+      "cible": "EST_X2",
+      "capacite_max": 156,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 2.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "EST_H2",
+      "cible": "EST_X3",
+      "capacite_max": 156,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 2.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
     }
   ]
 }

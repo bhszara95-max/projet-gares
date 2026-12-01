@@ -89,3 +89,29 @@ def test_acces_sncf_rattache_au_bon_quai(tmp_path):
     res = gen.acces_sncf("GARE_NORD", quais, tmp_path)
     assert [a["type"] for a in res[0]] == ["escalator"] and res[0][0]["sources"][0].startswith("SNCF élévatique")
     assert 1 not in res   # le quai 5-6 a déjà son ascenseur dans OSM : rien n'est ajouté
+
+
+avec_entrees = pytest.mark.skipif(gen.charger_entrees() is None, reason="pas d'entrees.json (extraire_osm.py --entrees)")
+
+
+@avec_entrees
+@pytest.mark.parametrize("gid", GARES)
+def test_sorties_reelles_sourcees(gid):
+    """Toutes les sorties réelles ajoutées citent leurs sources (portes OSM, libellés SNCF), et elles le sont
+    toutes (aucune perdue en route)."""
+    g = charger_gare(gid)
+    ajoutees = [n for n in g.noeuds.values() if n.type == "sortie" and n.extra.get("sortie_reelle")]
+    assert len(ajoutees) == len(gen.SORTIES_REELLES[gid])
+    for n in ajoutees:
+        assert all(s.startswith(("OSM ", "SNCF élévatique")) for s in n.extra["source"].split("; "))
+
+
+@avec_entrees
+@pytest.mark.parametrize("gid", GARES)
+def test_pas_de_doublon_avec_les_sorties_du_modele(gid):
+    """Une porte OSM déjà représentée par une sortie du modèle (DEJA_MODELE) n'est pas ajoutée une 2e fois."""
+    deja = set(gen.DEJA_MODELE[gid])
+    for _, _, _, _, _, osm, _ in gen.SORTIES_REELLES[gid]:
+        for nom, niveau in osm:
+            assert nom not in deja or (nom == "" and gid in ("GARE_MONTPARNASSE", "GARE_LYON", "GARE_EST")) \
+                or (nom == "" and niveau == "0")

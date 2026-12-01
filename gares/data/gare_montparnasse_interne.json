@@ -537,6 +537,90 @@
         "longueur": 53.9,
         "sens": 1
       }
+    },
+    {
+      "id": "MONT_X1",
+      "type": "sortie",
+      "nom": "Sortie rue du Commandant-Mouchotte",
+      "capacite_max": 400,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 176.0,
+      "y": 61.0,
+      "source": "OSM node/3779334239; SNCF élévatique : Esc mec - AC 05 - Sortie rue du Commandant Mouchotte vers Hall 1; SNCF élévatique : Esc mec - AC 06 - Hall 1 sortie vers rue du Commandant Mouchotte",
+      "sortie_reelle": true
+    },
+    {
+      "id": "MONT_X2",
+      "type": "sortie",
+      "nom": "Sortie boulevard de Vaugirard",
+      "capacite_max": 400,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -166.0,
+      "y": 85.0,
+      "source": "OSM node/6879043913; SNCF élévatique : Esc mec - AC 14 - Hall 1 sortie bd de Vaugirard; SNCF élévatique : Esc mec - AC15 - Hall 1 sortie Bd de Vaugirard",
+      "sortie_reelle": true
+    },
+    {
+      "id": "MONT_X3",
+      "type": "sortie",
+      "nom": "Sortie boulevard Pasteur (niveau 4)",
+      "capacite_max": 400,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -184.0,
+      "y": 157.0,
+      "source": "OSM node/4119243889; OSM node/4119243890",
+      "sortie_reelle": true
+    },
+    {
+      "id": "MONT_X4",
+      "type": "sortie",
+      "nom": "Sortie rue du Cotentin (niveau 4)",
+      "capacite_max": 300,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": 158.0,
+      "y": 157.0,
+      "source": "OSM node/4119243891",
+      "sortie_reelle": true
+    },
+    {
+      "id": "MONT_X5",
+      "type": "sortie",
+      "nom": "Portes sans nom (niveau 2, têtes de quai)",
+      "capacite_max": 400,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -124.0,
+      "y": -77.0,
+      "source": "OSM node/4116658783; OSM node/10776098787",
+      "sortie_reelle": true
+    },
+    {
+      "id": "MONT_X6",
+      "type": "sortie",
+      "nom": "Porte sans nom (niveau 4)",
+      "capacite_max": 300,
+      "occupation": 0,
+      "capteur_fumee": true,
+      "niveau_fumee": 0,
+      "statut": "sortie",
+      "x": -232.0,
+      "y": 223.0,
+      "source": "OSM node/10784778814",
+      "sortie_reelle": true
     }
   ],
   "aretes": [
@@ -2432,6 +2516,78 @@
       "largeur": 40.0,
       "type_passage": "couloir",
       "temps_traversee": 16.7
+    },
+    {
+      "source": "MONT_C1",
+      "cible": "MONT_X1",
+      "capacite_max": 110,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.0,
+      "type_passage": "escalator",
+      "temps_traversee": 25.0
+    },
+    {
+      "source": "MONT_C1",
+      "cible": "MONT_X2",
+      "capacite_max": 110,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.0,
+      "type_passage": "escalator",
+      "temps_traversee": 25.0
+    },
+    {
+      "source": "MONT_H2",
+      "cible": "MONT_X3",
+      "capacite_max": 275,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 5.0,
+      "type_passage": "escalier",
+      "temps_traversee": 25.0
+    },
+    {
+      "source": "MONT_H2",
+      "cible": "MONT_X4",
+      "capacite_max": 138,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.5,
+      "type_passage": "escalier",
+      "temps_traversee": 25.0
+    },
+    {
+      "source": "MONT_C1",
+      "cible": "MONT_X5",
+      "capacite_max": 312,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": true,
+      "largeur": 4.0,
+      "type_passage": "couloir",
+      "temps_traversee": 12.5
+    },
+    {
+      "source": "MONT_H2",
+      "cible": "MONT_X6",
+      "capacite_max": 138,
+      "longueur": 15.0,
+      "statut": "libre",
+      "sens": "bidirectionnel",
+      "pmr": false,
+      "largeur": 2.5,
+      "type_passage": "escalier",
+      "temps_traversee": 25.0
     }
   ]
 }

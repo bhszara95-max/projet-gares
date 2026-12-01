@@ -25,6 +25,7 @@ DATA = Path(__file__).resolve().parent.parent / "gares" / "data"
 OSM = DATA / "osm" / "distances.json"
 OPENDATA = DATA / "opendata"   # produit par scripts/extraire_opendata.py (facultatif)
 QUAIS_OSM = DATA / "osm" / "quais.json"   # quais réels et leurs accès (scripts/extraire_osm.py --quais)
+ENTREES_OSM = DATA / "osm" / "entrees.json"   # entrées réelles des gares (scripts/extraire_osm.py --entrees)
 # liaisons GTFS : capacité (pers/min) par mode ; lignes de métro accessibles en fauteuil (les RER le sont)
 CAPACITE_MODE = {"RER": 800, "Métro": 500}
 METRO_PMR = {"Métro 14"}
@@ -420,7 +421,8 @@ def quais_reels(gid: str, spec: dict, osm: dict) -> tuple[dict, list[dict]]:
         types = [a["type"] for a in acc]
         pmr_possible = any(t in ("tete", "ascenseur") for t in types)
         principal = "tete" if "tete" in types else ("ascenseur" if set(types) == {"ascenseur"} else
-                                                     max(set(types) - {"ascenseur"}, key=types.count))
+                                                     max(dict.fromkeys(t for t in types if t != "ascenseur"), key=types.count))
+        # (à égalité : le premier dans l'ordre des données, pour une génération reproductible)
         typ, larg, lg = PASSAGE_ACCES[principal]
         largeur = 0.0
         for a in acc:
@@ -433,6 +435,167 @@ def quais_reels(gid: str, spec: dict, osm: dict) -> tuple[dict, list[dict]]:
         aretes.append((f"Q{k + 1}", z, typ, round(largeur, 1), "bidirectionnel", float(lg),
                        {"acces": detail, "source": "; ".join(s for a in acc for s in a["sources"])}))
     return dict(spec, noeuds=noeuds, aretes=aretes), journal
+
+
+# ---------------------------------------------------------------------------
+# Sorties réelles absentes du modèle (OSM railway=train_station_entrance + inventaire SNCF)
+# ---------------------------------------------------------------------------
+# Une ligne par sortie ajoutée : suffixe, nom, zone du modèle où elle mène (ou « QUAI:27 » pour un quai réel),
+# type de passage, nombre de passages (portes, escalators…), entrées OSM (nom, niveau) qui la composent,
+# libellés SNCF. Zone : même niveau et même côté de la gare (position OSM), ou celle que cite l'inventaire SNCF.
+# Les sorties DÉJÀ dans le modèle sont listées dans DEJA_MODELE (même lieu, autre nom).
+SORTIES_REELLES = {
+    "GARE_NORD": [
+        ("X1", "Sortie place Napoléon-III", "H1", "couloir", 7, [("Place Napoléon III", "0")], []),
+        ("X2", "Sortie rue de Maubeuge", "C1", "escalator", 2, [("Rue de Maubeuge", "0")],
+         ["Esc mec - Maubeuge Gauche", "Esc mec - Maubeuge Droit", "Sortie 9 - Rue de Maubeuge"]),
+        ("X3", "Sortie rue du Faubourg-Saint-Denis (niveau +1)", "H2", "escalier", 1,
+         [("Rue du Faubourg Saint-Denis", "1")], []),
+        ("X4", "Sorties 1 et 8 (niveau +1, dalle routière)", "C1", "ascenseur", 3, [],
+         ["Ascenseur - Triplex EOLE / AS1A, AS1B, AS1C : Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine"]),
+        ("X5", "Portes sans nom (niveau 0, côté ouest)", "H1", "couloir", 5, [("", "0")], []),
+    ],
+    "GARE_EST": [
+        ("X1", "Sortie rue du Faubourg-Saint-Martin", "H2", "couloir", 3, [("Rue du Faubourg Saint-Martin", "0")], []),
+        ("X2", "Sortie rue du Château-Landon", "H2", "couloir", 1, [("Gare de l'Est - Château-Landon", "0")],
+         ["esc mec - Château Landon : Métro Château Landon / Sortie rue Château Landon"]),
+        ("X3", "Porte sans nom (niveau 0, côté est)", "H2", "couloir", 1, [("", "0")], []),
+    ],
+    "GARE_ST_LAZARE": [
+        ("X1", "Sortie cour de Rome - rue Saint-Lazare", "H2", "couloir", 2, [("Cour de Rome - Rue Saint-Lazare", "0")], []),
+        ("X2", "Sortie cour du Havre - rue Saint-Lazare", "H1", "couloir", 2,
+         [("Cour du Havre - Rue Saint-Lazare", "0")], []),
+        ("X3", "Sortie rue Saint-Lazare", "H1", "couloir", 1, [("Rue Saint-Lazare", "0")], []),
+        ("X4", "Sortie place Georges-Berry", "H1", "couloir", 1, [("Place Georges Berry", "0")], []),
+        ("X5", "Sortie rue du Havre", "H1", "couloir", 1, [("Rue du Havre", "0")], []),
+        ("X6", "Sortie rue de Rome (niveau 0)", "H2", "couloir", 1, [("Rue de Rome", "0")],
+         ["esc mec - EM 26 / EM 27 - sortie 34 rue de Rome : Souterrain / Sortie 34 Rue de Rome"]),
+        ("X7", "Sortie rue de Rome (niveau des quais)", "G2", "couloir", 2, [("Rue de Rome", "1")],
+         ["esc mec - EM 1 - QT vers Rue 20 rue de Rome : Sortie 20 Rue de Rome / Hall Niveau Quais"]),
+        ("X8", "Sortie rue d'Amsterdam (niveau des quais)", "G2", "couloir", 4, [("Rue d'Amsterdam", "1")], []),
+        ("X9", "Sortie rue de Londres (depuis la voie 27)", "QUAI:27", "escalator", 3,
+         [("Gare Saint-Lazare - Rue de Londres", "2")],
+         ["esc mec - EM 28 / EM 29 - sortie Londres haut : Voie 27 / Sortie Rue de Londres",
+          "Ascenseur - 11 Sortie Londres : Voie 27 / Sortie rue de Londres"]),
+    ],
+    "GARE_LYON": [
+        ("X1", "Sortie tour de l'Horloge", "H1", "couloir", 1, [("Tour de l'Horloge", "1")], []),
+        ("X2", "Sortie Centre Gamma", "H1", "couloir", 1, [("Centre Gamma", "1")], []),
+        ("X3", "Sortie cour Chalon", "H1", "escalier", 1, [("Cour Chalon", "0")], []),
+        ("X4", "Sortie rue de Bercy", "H2", "escalier", 3, [("Rue de Bercy", "0"), ("Gare de Lyon - Rue de Bercy", "0")], []),
+        ("X5", "Sortie place Henri-Frenay", "H2", "couloir", 1, [("Place Henri Frenay", "1")], []),
+        ("X6", "Sortie rue du Charolais", "H2", "couloir", 1, [("Sortie vers rue du Charolais", "1")], []),
+        ("X7", "Sortie rue Van-Gogh (niveau -2)", "C1", "couloir", 1, [("Rue Van Gogh", "-2")], []),
+        ("X8", "Portes sans nom (niveau 0, côté est)", "H2", "escalier", 6, [("", "0")], []),
+        ("X9", "Portes sans nom (niveau 1, côté est)", "H2", "couloir", 5, [("", "1")], []),
+    ],
+    "GARE_MONTPARNASSE": [
+        ("X1", "Sortie rue du Commandant-Mouchotte", "C1", "escalator", 2, [("Porte Mouchotte", "0")],
+         ["Esc mec - AC 05 - Sortie rue du Commandant Mouchotte vers Hall 1",
+          "Esc mec - AC 06 - Hall 1 sortie vers rue du Commandant Mouchotte"]),
+        ("X2", "Sortie boulevard de Vaugirard", "C1", "escalator", 2, [("Porte Vaugirard", "0")],
+         ["Esc mec - AC 14 - Hall 1 sortie bd de Vaugirard", "Esc mec - AC15 - Hall 1 sortie Bd de Vaugirard"]),
+        ("X3", "Sortie boulevard Pasteur (niveau 4)", "H2", "escalier", 2, [("Boulevard Pasteur", "4")], []),
+        ("X4", "Sortie rue du Cotentin (niveau 4)", "H2", "escalier", 1, [("Rue du Cotentin", "4")], []),
+        ("X5", "Portes sans nom (niveau 2, têtes de quai)", "C1", "couloir", 2, [("", "2")], []),
+        ("X6", "Porte sans nom (niveau 4)", "H2", "escalier", 1, [("", "4")], []),
+    ],
+}
+# sorties réelles déjà présentes dans le modèle sous un autre nom (rien à ajouter)
+DEJA_MODELE = {
+    "GARE_NORD": {"Rue de Dunkerque": "E1 parvis", "Gare routière – Parking vélos": "E3 bus / taxis",
+                  "Gare du Nord": "E4 métro / RER", "": "E4 (niveaux -1, -2)"},
+    "GARE_EST": {"Place du 11 Novembre 1918": "E1 parvis", "Rue d'Alsace": "E2"},
+    "GARE_ST_LAZARE": {"Cour de Rome": "E2", "Cour du Havre": "E1", "Parking Saint-Lazare": "E3",
+                       "Parking Saint-Lazare Paris": "E3", "Gare Saint-Lazare": "E4 métro",
+                       "Gare Saint-Lazare - Métro niveau -1": "E4 métro", "Gare Haussman Saint-Lazare": "E4 (RER E)",
+                       "": "E4 (niveau -1)"},
+    "GARE_LYON": {"Place Louis Armand": "E1 parvis (bd Diderot)"},
+    "GARE_MONTPARNASSE": {"Porte Océane": "E1 place Raoul-Dautry", "Hall 2 - Pasteur": "E5 Pasteur / Vaugirard"},
+}
+# écartées, avec la raison (inventaire SNCF)
+SORTIES_ECARTEES = {"GARE_EST": [("Sortie Perchoir", "accès au bar-terrasse du toit, pas une sortie vers la rue")]}
+LARGEUR_PASSAGE = {"couloir": 2.0, "escalier": 2.5, "escalator": 1.0, "ascenseur": 1.0}
+
+
+def charger_entrees(chemin: Path = ENTREES_OSM) -> dict | None:
+    try:
+        return json.loads(chemin.read_text("utf-8"))["gares"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+# encombrement sur le plan, en unités du plan (≈ 1,5 px) : (demi-largeur, bas, haut). L'étiquette d'une sortie
+# est sous son badge (vers les y négatifs du plan) ; celle d'un commerce est à sa droite.
+BOITE = {"sortie": (60, 50, 12), "carrefour": (50, 20, 20), "magasin": (12, 10, 10), "sanitaire": (12, 10, 10)}
+
+
+def place_libre(zone: tuple[float, float], cote: int, noeuds: list, aretes: list) -> tuple[float, float]:
+    """Position d'une sortie ajoutée sur le plan (purement visuel, les longueurs des couloirs sont fixées à
+    part) : la place la plus proche de sa zone où son badge et son étiquette ne recouvrent ni une zone, ni
+    une étiquette, ni une bande de quai, ni un couloir. Du côté réel de la porte (cote : -1 ouest, +1 est)
+    de préférence. Recherche sur une grille de pas 6, case la plus proche d'abord : O(grille log grille + cases testées × (n + m))."""
+    boites, pos = [], {}
+    for n in noeuds:
+        x, y = n[3], n[4]
+        pos[n[0]] = (x, y)
+        plan = n[8].get("plan") if len(n) > 8 and isinstance(n[8], dict) else None
+        if plan:   # bande de quai et son numéro
+            boites.append((x - 9, y - plan["longueur"] / 2 - 12, x + 9, y + plan["longueur"] / 2 + 12))
+        else:
+            dx, bas, haut = BOITE.get(n[1], (14, 12, 12))
+            boites.append((x - dx if n[1] != "magasin" else x - 12, y - bas, x + dx if n[1] != "magasin" else x + 60, y + haut))
+    for ar in aretes:   # couloirs : quelques points le long du trait
+        if ar[0] in pos and ar[1] in pos:
+            (x1, y1), (x2, y2) = pos[ar[0]], pos[ar[1]]
+            for t in (.25, .5, .75):
+                x, y = x1 + t * (x2 - x1), y1 + t * (y2 - y1)
+                boites.append((x - 3, y - 3, x + 3, y + 3))
+    xs = [b[0] for b in boites] + [b[2] for b in boites]
+    ys = [b[1] for b in boites] + [b[3] for b in boites]
+    zx, zy = zone
+    dx, bas, haut = BOITE["sortie"]
+    cases = [(math.dist((gx, gy), zone) + (0 if (gx - zx) * cote >= 0 else 40), gx, gy)
+             for gx in range(int(min(xs)) - 60, int(max(xs)) + 61, 6)
+             for gy in range(int(min(ys)) - 50, int(max(ys)) + 51, 6)]
+    meilleur = (zx + cote * 80, zy)
+    for _, gx, gy in sorted(cases):   # la moins chère d'abord : la première libre est la bonne
+        if not any(gx - dx < b[2] and b[0] < gx + dx and gy - bas < b[3] and b[1] < gy + haut for b in boites):
+            meilleur = (gx, gy)
+            break
+    return float(meilleur[0]), float(meilleur[1])
+
+
+def sorties_reelles(gid: str, spec: dict, entrees: dict | None, quais_ids: dict[str, str]) -> dict:
+    """Ajoute au modèle les sorties réelles absentes (SORTIES_REELLES), chacune avec ses sources : ids OSM des
+    portes (entrees.json) et libellés SNCF. Placées sur le plan à côté de leur zone. Aucune entrée de voyageurs
+    (pas de source du macro-graphe) : ce sont des sorties en plus."""
+    lignes = SORTIES_REELLES.get(gid, [])
+    if not lignes or entrees is None:
+        return spec
+    portes = entrees.get(gid, [])
+    noeuds, aretes = list(spec["noeuds"]), list(spec["aretes"])
+    coords = {n[0]: (n[3], n[4]) for n in noeuds}
+    for suf, nom, zone, passage, nb, osm, sncf in lignes:
+        z = quais_ids.get(zone[5:]) if zone.startswith("QUAI:") else zone
+        if z is None or z not in coords:
+            continue
+        ids = [f"OSM {e['osm_id']}" for e in portes for (n_, niv) in osm if e["nom"] == n_ and e["niveau"] == niv]
+        sources = ids + [f"SNCF élévatique : {l}" for l in sncf]
+        if not sources:
+            continue   # jamais de sortie sans source
+        cote = -1 if any(e["x_m"] < 0 for e in portes for (n_, niv) in osm if e["nom"] == n_) else 1
+        x, y = place_libre(coords[z], cote, noeuds, aretes)
+        coords[suf] = (x, y)
+        noeuds.append((suf, "sortie", nom, x, y, 200 + 100 * nb, True, None,
+                       {"source": "; ".join(sources), "sortie_reelle": True}))
+        typ = passage
+        larg = LARGEUR_PASSAGE[typ] * nb
+        extra = {"source": "; ".join(sources)}
+        if zone.startswith("QUAI:"):   # couloir d'un quai : ses accès réels, comme tous les autres
+            extra["acces"] = [{"type": typ, "part": .5, "position_m": None, "vers_niveau": None, "sources": sources}]
+        aretes.append((z, suf, typ, round(larg, 1), "bidirectionnel", 15.0, extra))
+    return dict(spec, noeuds=noeuds, aretes=aretes)
 
 
 def construire_graphe_interne(gare_id: str, spec: dict, rng: random.Random) -> dict:
@@ -721,11 +884,19 @@ def main() -> None:
     rng = random.Random(42)
     capacites = {}
     quais_osm = charger_quais()
+    entrees_osm = charger_entrees()
+    print("Sorties réelles (OSM / SNCF) :", "ajoutées" if entrees_osm else "absentes -> sorties du modèle")
     print("Quais réels (OSM) :", "utilisés" if quais_osm else "absents -> quais du modèle")
     journaux = {}
     for gid, spec in GARES_INTERNES.items():
         if quais_osm and gid in quais_osm["gares"]:
             spec, journaux[gid] = quais_reels(gid, spec, quais_osm["gares"][gid])
+        quais_ids = {}
+        for n in spec["noeuds"]:   # quai réel -> suffixe (pour une sortie qui part d'un quai précis)
+            if n[1] == "quai" and len(n) > 8:
+                for v in n[8].get("voies", []):
+                    quais_ids[v] = n[0]
+        spec = sorties_reelles(gid, spec, entrees_osm, quais_ids)
         g = construire_graphe_interne(gid, spec, rng)
         capacites[gid] = sum(n["capacite_max"] for n in g["noeuds"] if n["type"] != "sortie")
         (DATA / f"{gid.lower()}_interne.json").write_text(json.dumps(g, ensure_ascii=False, indent=2), "utf-8")
