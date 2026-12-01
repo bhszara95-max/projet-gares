@@ -313,3 +313,9 @@ Quand un couloir de quai regroupait autant d'escaliers que d'escalators, son typ
 ## Attente dans le hall et nouveau facteur commun (01/12/2026)
 
 Une part des voyageurs qui vont vers un quai attend d'abord dans le hall principal (hypothèse : 40 %, 1 min en moyenne, `gares/config.py`). Le calibrage du générateur en tient compte : le facteur commun k passe de 0,50 (calé sur Montparnasse) à 0,41 (calé sur Lyon, 78 % de sa capacité à sa pointe). Seuls les débits du macro-graphe (`gares_paris.json`) changent ; les graphes internes sont identiques.
+
+## Longueur des couloirs des sorties ajoutées (01/12/2026)
+
+Les 32 sorties ajoutées avaient un couloir de 15 m, valeur fixée à la main (inventée). Il est maintenant mesuré avec la même méthode que celui des sorties d'origine : la distance sur le plan entre la zone et la sortie, au moins 5 m (`max(5, distance)`, comme dans `construire_graphe_interne`). La position de la sortie sur le plan est celle de `place_libre` : la place libre la plus proche de sa zone. Script : `sorties_reelles` dans `generer_donnees.py`.
+
+Attente dans le hall : nos quais (noms OSM « Quai voie 36 », « Quai voies 5 et 6 »…) ne disent pas s'ils sont grandes lignes ou banlieue. La règle reste donc appliquée à tous les voyageurs qui vont vers un quai, et reste notée comme hypothèse dans `RAPPORT_NOTES.md`.
