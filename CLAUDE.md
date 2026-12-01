@@ -73,7 +73,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 
 ### Données
 - **Les JSON sont générés par `scripts/generer_donnees.py`.** Pour changer une donnée, modifie le script puis relance-le. Ne modifie jamais les JSON à la main. Ensuite, lance `python scripts/valider.py`, puis `python scripts/visualiser.py` pour régénérer les planches.
-- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 151 tests (dont `tests/test_plan.py` : quais réels, aucun accès inventé, sorties réelles sourcées ; `tests/test_connaissance.py` : information locale / globale ; `tests/test_conventions.py` : formats, palette, vocabulaire banni ; `tests/test_evacuation.py` : conservation des personnes et fumée figée ; `tests/test_osm.py` : chargement OSM et repli ; `tests/test_opendata.py` : extraction SNCF / IDFM, chargement et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
+- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 171 tests (dont `tests/test_evacuation_regles.py` : règles d'évacuation réelles ; `tests/test_attente_hall.py` : attente dans le hall ; `tests/test_plan.py` : quais réels, aucun accès inventé, sorties réelles sourcées ; `tests/test_connaissance.py` : information locale / globale ; `tests/test_conventions.py` : formats, palette, vocabulaire banni ; `tests/test_evacuation.py` : conservation des personnes et fumée figée ; `tests/test_osm.py` : chargement OSM et repli ; `tests/test_opendata.py` : extraction SNCF / IDFM, chargement et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
 - Si tu changes un modèle (coût, flux, fumée), mets à jour `docs/RAPPORT_NOTES.md` et lance `python -m gares --captures`.
 - Le JSON des graphes internes **doit garder le format imposé** par la section 2.3 du sujet, avec ses clés en français : `noeuds`, `aretes`, `capacite_max`, `occupation`, `capteur_fumee`, `niveau_fumee`, `statut`, `sens`, `pmr`, `longueur`. Ne renomme jamais ces clés.
 - Les IDs sont en MAJUSCULES_AVEC_UNDERSCORE et doivent être uniques. Chaque gare a ses 4 sources.
@@ -88,6 +88,8 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 ### Algorithmes
 - `gares/core/` reste **pur** : aucun import de pygame. L'UI appelle le core, jamais l'inverse.
 - Les invariants `occupation ≤ capacite_max` (nœuds) et `flux ≤ capacite_max` (arêtes) doivent tenir à chaque pas de temps.
+- **Évacuation incendie** (règles réelles, `tests/test_evacuation_regles.py`) : pas d'ascenseur (`chemins.capacite_evacuation`, `pmr_evacuation`) ; un escalator compte comme un escalier de même largeur ; routage au coût « moins encombré » avec l'état connu, réparti entre les couloirs sans grand détour au prorata de leur capacité (`repartition_vers`, `TOLERANCE_DETOUR`) ; un voyageur en fauteuil sans sortie possible sans ascenseur est « en attente d'assistance » (`Simulation.attente_assistance`), jamais compté avec les bloqués.
+- **Attente dans le hall** : une part des voyageurs qui vont vers un quai attend d'abord dans le hall principal (`config.PART_ATTENTE_HALL`, `config.DUREE_ATTENTE_HALL`, `ReglesGare(hall=…)`). Hypothèses notées dans `RAPPORT_NOTES.md`.
 - Tout changement dans `gares/core/` → ajouter ou mettre à jour un test. **`pytest` doit passer avant chaque commit.**
 - Les algorithmes (Dijkstra, flux, diffusion, Tarjan, CFC) sont **codés à la main**. `networkx` est autorisé seulement dans les tests, pour vérifier nos résultats.
 - Code typé (type hints), dataclasses pour les nœuds et arêtes, docstrings en français avec la complexité des algorithmes.
@@ -122,7 +124,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
   - Chaque page : un titre-question (`App.question`), UNE consigne d'action, le résultat en une phrase avec unité et repère.
   - Flux : Lecture/Pause, curseur « Heure de la journée » (6 h – 23 h, profils réels), jour normal / chargé / exceptionnel (`config.JOURS`), chiffre clé « N voyageurs, X % de la capacité », timeline graduée en heures.
   - Incendie : avant le feu, 3 scénarios prêts à l'emploi (commerce, quai, hall principal « difficile ») et aucun compteur ; après, Recommencer, Évacués, Bloqués, puis le bilan en une phrase (`App.phrase_bilan`). Alarme automatique. Réglages en mots simples (propagation lente / moyenne / rapide = `config.PROPAGATION`, détecteurs oui / non, information locale / globale expliquée) ; α, θ1, θ2, δ restent dans `config.py`.
-  - Itinéraires : « Comment venir à la Gare X ? », les 4 autres gares en gros boutons de départ, l'arrivée = la gare ouverte ; les 3 critères comparés dans un encadré (écart avec le plus court, phrase si même itinéraire), puis les étapes (distance et durée de chaque marche).
+  - Itinéraires : « Comment venir à la Gare X ? », les 4 autres gares en gros boutons de départ, puis une 2e rangée « En partant de » : les 4 sources de la gare de départ (libellés `C.SOURCES` ; un 2e clic repart de la gare) ; l'arrivée = la gare ouverte ; les 3 critères comparés dans un encadré (écart avec le plus court, phrase si même itinéraire), puis les étapes (distance et durée de chaque marche).
   - Timeline : une barre fine (la position et les repères FEU / ALARME). Légende : une seule ligne, en haut à gauche du plan.
   - Itinéraires : couleur ET forme (`style.TRAITS_ITINERAIRE`) — plus court bleu foncé plein épais, moins encombré bleu clair en tirets, accessible violet fin avec un rond par étape ; reconnaissables en noir et blanc (`tests/test_conventions.py`).
   - Pages Chemin : seuls le chemin de la page, ses particules et ses pastilles ressortent. Seules les gares de départ et d'arrivée ont une étiquette (le nom seul), et seul le picto du départ est en grand. Fondu de `style.D_ITINERAIRE` (0,3 s) au changement de départ.
@@ -148,6 +150,8 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 | changer un mot, un format de nombre          | `gares/conventions.py` + `docs/CONVENTIONS.md`        |
 | modifier le comportement des voyageurs       | `gares/core/flux.py` (ReglesGare, ReglesMacro)        |
 | régler la fumée                              | `gares/core/fumee.py` + `gares/config.py`             |
+| régler l'attente dans le hall                | `PART_ATTENTE_HALL`, `DUREE_ATTENTE_HALL` dans `gares/config.py` (+ `RAPPORT_NOTES.md`) |
+| changer une règle d'évacuation               | `gares/core/chemins.py` (`capacite_evacuation`, `TOLERANCE_DETOUR`) + `tests/test_evacuation_regles.py` |
 | modifier une vue (carte, gare, incendie…)    | `gares/ui/`                                           |
 | changer un algo de chemin ou de flux         | `gares/core/` + `tests/`                              |
 

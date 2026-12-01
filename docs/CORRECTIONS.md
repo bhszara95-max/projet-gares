@@ -309,3 +309,7 @@ Placement sur le plan : chaque sortie ajoutée est posée à la place libre la p
 ## Génération reproductible (01/12/2026)
 
 Quand un couloir de quai regroupait autant d'escaliers que d'escalators, son type principal dépendait de l'ordre interne d'un `set` Python, qui change à chaque lancement. Exemple : à Nord, le couloir du quai 16 vers la mezzanine était tantôt un escalier, tantôt un escalator, ce qui faisait varier légèrement les résultats d'incendie (feu à la Presse : 49 à 100 voyageurs bloqués selon la génération). Correction : à égalité, on garde le premier type dans l'ordre des données OSM. Les JSON sont maintenant identiques d'une génération à l'autre (vérifié avec trois valeurs de `PYTHONHASHSEED`).
+
+## Attente dans le hall et nouveau facteur commun (01/12/2026)
+
+Une part des voyageurs qui vont vers un quai attend d'abord dans le hall principal (hypothèse : 40 %, 1 min en moyenne, `gares/config.py`). Le calibrage du générateur en tient compte : le facteur commun k passe de 0,50 (calé sur Montparnasse) à 0,41 (calé sur Lyon, 78 % de sa capacité à sa pointe). Seuls les débits du macro-graphe (`gares_paris.json`) changent ; les graphes internes sont identiques.

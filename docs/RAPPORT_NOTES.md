@@ -88,8 +88,28 @@ On peut les désactiver avec `echanges=False, deux_passes=False`.
 
 - **Profil horaire** : le débit d'entrée d'une gare à l'heure h vaut `flux_generation × affluence × profil[h] / moyenne(profil[6 h…23 h])`, où `profil` est la part des validations IDFM de l'heure (jour ouvré hors vacances, `JOHV`), ramenée à 1 pour l'heure la plus chargée. La moyenne sur la journée de service reste donc égale aux débits du modèle : l'heure de pointe les dépasse, le creux les réduit. Sans données, le facteur vaut 1. Côté macro-graphe, `ReglesMacro(facteurs_gare=…)` applique le facteur de chaque gare à ses propres sources (O(S·G) par pas).
 - **Fréquentation** : les débits des 4 sources d'une gare sont multipliés par un même facteur k_g = (D · F_g / ΣF) / D_g, où D est le débit total des 5 gares, F_g la fréquentation SNCF annuelle et D_g le débit actuel de la gare. La répartition entre sources et le débit total sont conservés : seul le **poids relatif** des gares change. On n'utilise pas les valeurs absolues, car nos graphes internes (quelques milliers de places) ne représentent pas toute la gare réelle.
-- **Mise à l'échelle commune** : après le calibrage, tous les débits sont multipliés par **un seul facteur k**, le même pour les 5 gares : les proportions et l'ordre de la fréquentation réelle sont donc conservés exactement. k est calé par simulation : chaque gare est simulée 1 h (360 pas) à son heure la plus chargée, et k est ajusté (k ← k × 0,8 / occupation maximale) jusqu'à ce que la gare la plus contrainte atteigne 80 % de sa capacité. Résultat : k = 0,52, calé sur Montparnasse ; Nord monte à 77 %. Un calage sur Nord seul (k = 0,65) mettait Lyon, Saint-Lazare et Montparnasse au-dessus de 100 % à 18 h, car leurs graphes internes sont petits par rapport à leur trafic.
+- **Mise à l'échelle commune** : après le calibrage, tous les débits sont multipliés par **un seul facteur k**, le même pour les 5 gares : les proportions et l'ordre de la fréquentation réelle sont donc conservés exactement. k est calé par simulation : chaque gare est simulée 1 h (360 pas) à son heure la plus chargée, et k est ajusté (k ← k × 0,8 / occupation maximale) jusqu'à ce que la gare la plus contrainte atteigne 80 % de sa capacité. Résultat (01/12/2026, avec l'attente dans le hall) : k = 0,41, calé sur Lyon (78 %) ; Nord monte à 70 %. Avant l'attente dans le hall, k valait 0,50 (calé sur Montparnasse) : les voyageurs qui attendent dans le hall restent plus longtemps dans la gare, donc la même cible de 80 % est atteinte avec des débits plus faibles. Un calage sur Nord seul (k = 0,65) mettait Lyon, Saint-Lazare et Montparnasse au-dessus de 100 % à 18 h, car leurs graphes internes sont petits par rapport à leur trafic.
 - **Liaisons entre gares** : toute paire de nos gares desservies par une même course est une liaison directe (sans correspondance), même si la course passe par une autre de nos gares (ex. métro 4 Nord → Montparnasse, via l'Est). Temps = médiane, sur toutes les courses du GTFS (30 jours), de (arrivée en B − départ de A). Tracé = plus court chemin (Dijkstra codé à la main) sur les polylignes de la ligne, simplifié par Douglas-Peucker (tolérance 15 m).
+
+### Hypothèses du groupe (valeurs, `gares/config.py`)
+
+Ces valeurs ne viennent d'aucune donnée : ce sont des choix de modélisation, à présenter comme tels.
+- **Type de jour** (page Flux, `JOURS`) : multiplicateur des entrées. Normal ×1, chargé ×1,3 (veille de vacances, intempéries), exceptionnel ×1,7 (grève, grand événement).
+- **Vitesse de propagation de la fumée** (page Incendie, `PROPAGATION`) : coefficient de diffusion α. Lente 0,03, moyenne 0,06 (valeur par défaut `ALPHA`), rapide 0,12.
+- **Attente dans le hall** (`PART_ATTENTE_HALL`, `DUREE_ATTENTE_HALL`) : 40 % des voyageurs qui vont prendre un train attendent d'abord dans le hall principal (`HALL_PRINCIPAL`) que leur voie s'affiche, en moyenne 1 min (6 pas de 10 s). À chaque pas, 1/6 de ceux qui attendent part vers un quai tiré au sort, pondéré par la place libre. Nos quais ne disent pas s'ils sont « grandes lignes » ou « banlieue » : la part s'applique à tous les voyageurs qui vont vers un quai. Avant, le hall principal affichait 0 voyageur à la pointe : on ne faisait qu'y passer.
+- **Tolérance de détour en évacuation** (`chemins.TOLERANCE_DETOUR`) : 50 % (voir « Évacuation : règles réelles »).
+
+### Occupation à 8 h et 18 h (jour normal, comme la page Flux)
+
+| Gare | Capacité | 8 h : voyageurs | 8 h : hall principal | 18 h : voyageurs | 18 h : hall principal | Zone la plus chargée (18 h) |
+|---|---|---|---|---|---|---|
+| Nord | 4 521 | 3 091 (68 %) | 152 | 3 008 (67 %) | 143 | Quai sans numéro (88 %) |
+| Est | 2 766 | 493 (18 %) | 27 | 711 (26 %) | 39 | Quai voies 13 et 14 (47 %) |
+| Saint-Lazare | 4 781 | 1 776 (37 %) | 79 | 2 317 (48 %) | 109 | Quai voies 12 et 13 (85 %) |
+| Lyon | 4 360 | 1 518 (35 %) | 79 | 1 947 (45 %) | 122 | Quai voie 5 (78 %) |
+| Montparnasse | 3 400 | 1 372 (40 %) | 60 | 1 899 (56 %) | 84 | Quai voies 16 et 17 (90 %) |
+
+Moyenne sur 10 min, après 10 min de mise en route. « Zone la plus chargée » : son taux d'occupation maximal sur ces 10 min.
 
 ## 3. Incendie — `gares/core/fumee.py`
 
@@ -111,44 +131,104 @@ On peut donc montrer l'intérêt des capteurs : des voyageurs peuvent être envo
 - Quand toutes les personnes qui peuvent sortir sont sorties (`t_fin_evacuation`), **la fumée cesse d'évoluer** : le scénario est terminé, l'état final est figé pour le bilan. Avant, la fumée continuait jusqu'à bloquer toute la gare, sorties comprises, alors que plus personne n'y était.
 - Bilan affiché : pourcentage évacué, durée (alarme → fin), nombre de personnes bloquées et la zone où elles sont le plus nombreuses.
 
-### Résultats d'incendie (8 h, après correction de l'information locale et ajout des sorties réelles)
+### Évacuation : règles réelles (01/12/2026)
 
-Tous les tableaux ont été refaits une seule fois, après deux changements : l'information locale corrigée (voir plus bas) et les 32 sorties réelles ajoutées (voir `docs/CORRECTIONS.md`). Scénarios à 8 h, la pointe du matin. **Règle de lecture** : une durée d'évacuation se lit toujours avec le nombre de voyageurs bloqués. Une évacuation plus courte peut seulement vouloir dire que plus de voyageurs sont restés bloqués : par exemple à Lyon, hall en feu, 3 min 20 sans détecteurs contre 4 min 20 avec, mais 623 bloqués au lieu de 391.
+Avec les 32 sorties réelles, le nombre de bloqués augmentait (Nord, hall en feu : 250 → 1 256). La faute venait de la simulation de l'évacuation, pas des sorties. Trois règles réelles ont été ajoutées, sans toucher aux sorties (tests : `tests/test_evacuation_regles.py`).
+- **a) Pas d'ascenseur pendant une évacuation incendie.** Un ascenseur est retiré (`chemins.capacite_evacuation` = 0). Dans un couloir de quai qui regroupe plusieurs accès, la largeur des ascenseurs est retirée de sa capacité. Un couloir n'est praticable en fauteuil que s'il l'est sans ascenseur (`pmr_evacuation`). Un voyageur en fauteuil qui ne peut sortir qu'en ascenseur reste sur place, **« en attente d'assistance »** (`Simulation.attente_assistance`), compté à part des bloqués : c'est le cas des quais RER souterrains de Nord (41 à 44) et de Lyon (1 à 4). Bilan : évacués + bloqués + en attente d'assistance = présents à l'alarme.
+- **b) Un escalator compte comme un escalier** de même largeur : 55 voyageurs par mètre et par minute. C'était déjà le cas dans les données (`capacite_arete`) ; la règle est maintenant aussi dans le cœur. Effet sur les résultats : nul.
+- **c) Routage au coût « moins encombré »**, le même que pour les itinéraires, avec l'état connu (en information locale, l'encombrement n'est connu que pour sa zone et ses voisines). Le coût seul ne suffisait pas : chaque zone n'avait qu'un prochain pas, donc toute sa foule basculait d'une sortie à l'autre à chaque pas. Exemple mesuré dans la cour du Havre : deux petites sorties (156 voyageurs par minute) prises tour à tour, la grande (1 092 par minute) jamais, et 204 voyageurs encore là quand la fumée est arrivée. Maintenant (`repartition_vers`), les voyageurs d'une zone se répartissent entre **tous les couloirs qui rapprochent d'une sortie sans allonger l'itinéraire de plus de 50 %**, au prorata de leur capacité. Chaque couloir retenu rapproche strictement d'une sortie : il n'y a pas de boucle.
+- **Correction liée** : le taux d'encombrement d'un couloir enfumé se mesure sur sa capacité réelle (divisée par 2). Sinon, un couloir enfumé saturé paraissait à moitié vide.
+
+**Bloqués sans les 32 sorties / avec** (mêmes données, mêmes règles ; « sans » = les 32 sorties et leurs couloirs retirés du graphe). La sortie « la plus utilisée » mise en feu n'est pas la même dans les deux cas.
+
+| Gare | Scénario | Sans les 32 sorties | Avec |
+|---|---|---|---|
+| Nord | feu dans un commerce | 1 | 13 |
+| Nord | feu sur le quai le plus chargé | 7 | 28 |
+| Est | feu dans un commerce | 0 | 0 |
+| Est | feu sur le quai le plus chargé | 0 | 0 |
+| Saint-Lazare | feu dans un commerce | 73 | 6 |
+| Saint-Lazare | feu sur le quai le plus chargé | 38 | 0 |
+| Lyon | feu dans un commerce | 34 | 34 |
+| Lyon | feu sur le quai le plus chargé | 104 | 2 |
+| Montparnasse | feu dans un commerce | 12 | 7 |
+| Montparnasse | feu sur le quai le plus chargé | 0 | 5 |
+| Nord | hall, détecteurs, globale | 247 | 190 |
+| Nord | hall, détecteurs, locale | 746 | 535 |
+| Nord | hall, sans détecteurs, globale | 828 | 989 |
+| Nord | hall, sans détecteurs, locale | 1128 | 1022 |
+| Est | hall, détecteurs, globale | 36 | 35 |
+| Est | hall, détecteurs, locale | 35 | 35 |
+| Est | hall, sans détecteurs, globale | 146 | 98 |
+| Est | hall, sans détecteurs, locale | 143 | 96 |
+| Saint-Lazare | hall, détecteurs, globale | 53 | 21 |
+| Saint-Lazare | hall, détecteurs, locale | 56 | 21 |
+| Saint-Lazare | hall, sans détecteurs, globale | 279 | 214 |
+| Saint-Lazare | hall, sans détecteurs, locale | 281 | 237 |
+| Lyon | hall, détecteurs, globale | 230 | 225 |
+| Lyon | hall, détecteurs, locale | 228 | 225 |
+| Lyon | hall, sans détecteurs, globale | 521 | 396 |
+| Lyon | hall, sans détecteurs, locale | 526 | 396 |
+| Montparnasse | hall, détecteurs, globale | 309 | 280 |
+| Montparnasse | hall, détecteurs, locale | 499 | 280 |
+| Montparnasse | hall, sans détecteurs, globale | 457 | 456 |
+| Montparnasse | hall, sans détecteurs, locale | 518 | 531 |
+| Nord | sortie la plus utilisée, globale | 22 | 3 |
+| Nord | sortie la plus utilisée, locale | 26 | 3 |
+| Est | sortie la plus utilisée, globale | 15 | 0 |
+| Est | sortie la plus utilisée, locale | 15 | 0 |
+| Saint-Lazare | sortie la plus utilisée, globale | 1 | 0 |
+| Saint-Lazare | sortie la plus utilisée, locale | 3 | 0 |
+| Lyon | sortie la plus utilisée, globale | 86 | 9 |
+| Lyon | sortie la plus utilisée, locale | 115 | 9 |
+| Montparnasse | sortie la plus utilisée, globale | 13 | 9 |
+| Montparnasse | sortie la plus utilisée, locale | 40 | 2 |
+
+**Où ajouter des sorties augmente encore les bloqués, et pourquoi** (sans rien forcer) :
+- *Nord, feu dans un commerce (1 → 13) et feu de quai (7 → 28)* : les bloqués en plus sont dans le hall grandes lignes (10) et la mezzanine RER (16). Les nouvelles sorties (place Napoléon-III, portes ouest, rue de Maubeuge) partent de ces zones, voisines du feu. Elles y attirent des voyageurs, et ces zones deviennent infranchissables pendant qu'ils les traversent.
+- *Nord, hall en feu, sans détecteurs (828 → 989)* : les bloqués en plus sont dans le hall Transilien (134 → 252) et sur les quais 33 à 35. Sans détecteurs, l'alarme part 90 s après le feu. Les sorties ajoutées au hall Transilien (rue du Faubourg-Saint-Denis : un escalier, 138 voyageurs par minute) et à la mezzanine (rue de Maubeuge : 2 escalators) ont un couloir de **15 m**, fixé à la main, alors que les couloirs des sorties du modèle mesurent 25 à 146 m sur le plan (75 m en médiane). Elles paraissent donc bien plus proches, et les grandes sorties d'origine dépassent la tolérance de détour tant que les petites ne sont pas saturées.
+- *Montparnasse, feu de quai (0 → 5) ; hall en feu, sans détecteurs, information locale (518 → 531)* : écarts faibles, même mécanisme (mezzanine et hall Pasteur, sorties à 15 m).
+- Partout ailleurs, les sorties ajoutées **diminuent** les bloqués (par exemple Lyon, hall en feu sans détecteurs : 521 → 396 ; Saint-Lazare, feu dans un commerce : 73 → 6).
+- Piste, non appliquée car elle touche aux sorties : donner aux couloirs des sorties ajoutées une longueur mesurée comme les autres (distance sur le plan, ou distance réelle de la porte OSM à la zone).
+
+### Résultats d'incendie (8 h, version finale du 01/12/2026)
+
+Réglages de l'appli : profils horaires réels, attente dans le hall, critère « moins encombré » (`CRITERE_DEFAUT`), règles d'évacuation ci-dessus. **Règle de lecture** : une durée d'évacuation se lit toujours avec le nombre de voyageurs bloqués.
 
 **Feu dans un commerce ou sur le quai le plus chargé** (détecteurs, information globale)
 
 | Gare | Présents | Commerce | Quai |
 |---|---|---|---|
-| Nord | 3 025 | Presse : 100 bloqués (3 %) en 8 min 10 | Quai voie 36 : 292 bloqués (10 %) en 4 min 40 |
-| Est | 516 | Presse : 0 bloqués (0 %) en 2 min | Quai voies 25 et 26 : 0 bloqués (0 %) en 2 min |
-| Saint-Lazare | 1 995 | Boutiques mode : 7 bloqués (1 %) en 4 min 50 | Quai voie 27 : 33 bloqués (2 %) en 4 min 50 |
-| Lyon | 1 611 | Restaurant (étage) : 156 bloqués (10 %) en 4 min 20 | Quai voies M et N : 1 bloqué (1 %) en 5 min 40 |
-| Montparnasse | 1 580 | Boutiques : 412 bloqués (26 %) en 8 min 10 | Quai voie 24 : 878 bloqués (56 %) en 5 min 20 |
+| Nord | 3 113 | Presse : 13 bloqués (1 %) en 8 min | Quai voie 36 : 28 bloqués (1 %) en 5 min |
+| Est | 500 | Presse : aucun bloqué en 2 min | Quai voies 25 et 26 : aucun bloqué en 2 min |
+| Saint-Lazare | 1 730 | Boutiques mode : 6 bloqués (1 %) en 4 min 50 | Quai voies 25 et 26 : aucun bloqué en 4 min 50 |
+| Lyon | 1 480 | Restaurant (étage) : 34 bloqués (2 %), 1 en attente d'assistance en 4 min 20 | Quai voies M et N : 2 bloqués (1 %) en 6 min 10 |
+| Montparnasse | 1 311 | Boutiques : 7 bloqués (1 %) en 4 min 30 | Quai voies 20 et 21 : 5 bloqués (1 %) en 7 min 20 |
 
 **Scénario difficile : feu dans le hall principal** (`config.HALL_PRINCIPAL`)
 
 | Gare | Hall | Présents | détecteurs, globale | détecteurs, locale | sans détecteurs, globale | sans détecteurs, locale |
 |---|---|---|---|---|---|---|
-| Nord | Hall grandes lignes | 3 032 | 1 256 bloqués (42 %) en 4 min 50 | 1 256 bloqués (42 %) en 4 min 50 | 1 654 bloqués (55 %) en 3 min 50 | 1 655 bloqués (55 %) en 3 min 50 |
-| Est | Hall départs | 502 | 37 bloqués (7 %) en 1 min 50 | 37 bloqués (7 %) en 1 min 50 | 75 bloqués (15 %) en 1 min 50 | 75 bloqués (15 %) en 1 min 50 |
-| Saint-Lazare | Salle des pas perdus | 2 012 | 29 bloqués (1 %) en 4 min 50 | 29 bloqués (1 %) en 4 min 50 | 188 bloqués (9 %) en 4 min 50 | 189 bloqués (9 %) en 4 min 50 |
-| Lyon | Hall 1 | 1 608 | 391 bloqués (24 %) en 4 min 20 | 391 bloqués (24 %) en 4 min 20 | 623 bloqués (39 %) en 3 min 20 | 627 bloqués (39 %) en 3 min 20 |
-| Montparnasse | Hall Maine (rez-de-chaussée) | 1 526 | 662 bloqués (42 %) en 4 min 40 | 662 bloqués (42 %) en 4 min 40 | 870 bloqués (57 %) en 3 min 40 | 870 bloqués (57 %) en 3 min 40 |
+| Nord | Hall grandes lignes | 3 113 | 190 bloqués (6 %) en 4 min 50 | 535 bloqués (17 %) en 5 min 10 | 989 bloqués (32 %) en 4 min 10 | 1 022 bloqués (33 %) en 4 min 10 |
+| Est | Hall départs | 500 | 35 bloqués (7 %) en 2 min 10 | 35 bloqués (7 %) en 2 min 10 | 98 bloqués (20 %) en 2 min | 96 bloqués (20 %) en 2 min |
+| Saint-Lazare | Salle des pas perdus | 1 730 | 21 bloqués (1 %) en 4 min 50 | 21 bloqués (1 %) en 4 min 50 | 214 bloqués (12 %) en 4 min 50 | 237 bloqués (14 %) en 4 min 50 |
+| Lyon | Hall 1 | 1 480 | 225 bloqués (15 %), 1 en attente d'assistance en 3 min 30 | 225 bloqués (15 %), 1 en attente d'assistance en 3 min 30 | 396 bloqués (27 %) en 3 min 40 | 396 bloqués (27 %) en 3 min 40 |
+| Montparnasse | Hall Maine (rez-de-chaussée) | 1 311 | 280 bloqués (21 %), 1 en attente d'assistance en 4 min | 280 bloqués (21 %), 1 en attente d'assistance en 3 min 50 | 456 bloqués (35 %) en 4 min | 531 bloqués (40 %) en 4 min 10 |
 
 **Feu sur la sortie la plus utilisée en évacuation** (avec détecteurs). « La plus utilisée » : celle que vise le plus de voyageurs, sans feu, au plus court.
 
 | Gare | Sortie en feu | Présents | Information globale | Information locale |
 |---|---|---|---|---|
-| Nord | Accès métro / RER | 3 025 | 104 bloqués (3 %) en 5 min 20 | 104 bloqués (3 %) en 5 min 20 |
-| Est | Sortie rue du Faubourg-Saint-Martin | 516 | 0 bloqués (0 %) en 2 min 30 | 0 bloqués (0 %) en 2 min 30 |
-| Saint-Lazare | Sortie rue de Rome (niveau des quais) | 1 995 | 0 bloqués (0 %) en 4 min 50 | 0 bloqués (0 %) en 4 min 50 |
-| Lyon | Sortie rue de Bercy | 1 611 | 64 bloqués (4 %) en 5 min 40 | 64 bloqués (4 %) en 5 min 40 |
-| Montparnasse | Sortie rue du Commandant-Mouchotte | 1 580 | 369 bloqués (23 %) en 5 min 20 | 369 bloqués (23 %) en 5 min 30 |
+| Nord | Accès métro / RER | 3 113 | 3 bloqués (1 %), 4 en attente d'assistance en 3 min 40 | 3 bloqués (1 %), 4 en attente d'assistance en 3 min 40 |
+| Est | Sortie rue du Faubourg-Saint-Martin | 500 | aucun bloqué en 2 min | aucun bloqué en 2 min |
+| Saint-Lazare | Sortie rue de Rome (niveau des quais) | 1 730 | aucun bloqué en 4 min 50 | aucun bloqué en 4 min 50 |
+| Lyon | Sortie rue de Bercy | 1 480 | 9 bloqués (1 %), 1 en attente d'assistance en 6 min 10 | 9 bloqués (1 %), 1 en attente d'assistance en 6 min 10 |
+| Montparnasse | Sortie rue du Commandant-Mouchotte | 1 311 | 9 bloqués (1 %) en 4 min 30 | 2 bloqués (1 %) en 4 min 30 |
 
 Ce qu'on en retient :
-- **Détecteurs** : sans eux, l'alarme part 1 min plus tard, et il y a 1,3 à 6 fois plus de voyageurs bloqués quand le hall principal brûle.
-- **Information locale ou globale** : très peu d'écart (Saint-Lazare 188 / 189, Lyon 623 / 627, Montparnasse 5 min 20 / 5 min 30). Le modèle est maintenant correct (tests dans `tests/test_connaissance.py`), mais nos graphes sont peu profonds : presque toutes les zones sont à un ou deux couloirs du feu, donc la connaissance locale suffit vite.
-- **Les sorties réelles ajoutées ont augmenté le nombre de bloqués** dans plusieurs scénarios. Par exemple, Nord, hall en feu : 250 → 1 256 ; Montparnasse, feu de quai : 0 → 878. Les bloqués sont surtout dans les **mezzanines** (Nord 239 à 300, Montparnasse 500). Les nouvelles sorties (rue de Maubeuge, sorties 1 et 8, rue du Commandant-Mouchotte, boulevard de Vaugirard) partent des mezzanines par des escalators ou des ascenseurs de faible débit (55 voyageurs par minute par escalator, 12 par ascenseur). Plus proches pour beaucoup de voyageurs, elles les attirent dans la mezzanine. Or la mezzanine est reliée à toutes les têtes de quai, donc la fumée l'atteint vite et y piège la file d'attente. C'est une limite du choix d'itinéraire (au pas suivant, sans anticiper la fumée ni la file) : on la garde telle quelle, sans retoucher les accès.
+- **Détecteurs** : sans eux, l'alarme part 1 min plus tard, et il y a 1,6 à 10 fois plus de voyageurs bloqués quand le hall principal brûle (Saint-Lazare 21 → 214, Nord 190 → 989).
+- **Information locale ou globale** : un écart net apparaît à Nord (hall en feu, détecteurs : 190 bloqués en globale, 535 en locale) et à Montparnasse sans détecteurs (456 / 531). En locale, les voyageurs ne voient ni l'encombrement ni l'état des zones lointaines : ils se répartissent moins bien. Ailleurs, l'écart reste faible, car nos graphes sont peu profonds.
+- **Voyageurs en attente d'assistance** : 1 à 4 selon le scénario (2 % de voyageurs en fauteuil, sur les quais desservis seulement par ascenseur).
 
 ### Points d'articulation des plans de gare (Tarjan, `points_articulation`)
 
@@ -169,6 +249,8 @@ Graphe interne non orienté, avec un nœud « extérieur » relié à toutes les
 | Montparnasse | Hall Maine (rez-de-chaussée) | Boutiques, Restauration |
 | Montparnasse | Hall Pasteur | Quai voies 25 et 26, Quai voies 27 et 28 |
 | Montparnasse | Mezzanine (niveau +1) | Presse, Sanitaires |
+
+Liste inchangée après l'attente dans le hall et les règles d'évacuation (le graphe ne change pas).
 
 - Le **hall Maine** reste un point d'articulation, mais seulement pour deux commerces du modèle (« Boutiques », « Restauration ») qui n'y ont qu'un couloir. Avec les sorties réelles, ce n'est plus un passage obligé : les sorties rue du Commandant-Mouchotte et boulevard de Vaugirard partent de la mezzanine (têtes de quai).
 - Points faibles venant des données réelles : quai 5-6 de l'Est (seule sa tête de quai le relie), quais RER de Lyon (seulement par la salle d'échanges), quais Vaugirard 25 à 28 de Montparnasse (seulement par le hall Pasteur).
