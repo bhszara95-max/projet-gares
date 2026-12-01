@@ -2984,109 +2984,109 @@
       "source": "LYON_H1",
       "cible": "LYON_X1",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 129.2,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 107.7
     },
     {
       "source": "LYON_H1",
       "cible": "LYON_X2",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 167.6,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 139.7
     },
     {
       "source": "LYON_H1",
       "cible": "LYON_X3",
       "capacite_max": 138,
-      "longueur": 15.0,
+      "longueur": 194.6,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 2.5,
       "type_passage": "escalier",
-      "temps_traversee": 25.0
+      "temps_traversee": 324.3
     },
     {
       "source": "LYON_H2",
       "cible": "LYON_X4",
       "capacite_max": 412,
-      "longueur": 15.0,
+      "longueur": 97.8,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 7.5,
       "type_passage": "escalier",
-      "temps_traversee": 25.0
+      "temps_traversee": 163.0
     },
     {
       "source": "LYON_H2",
       "cible": "LYON_X5",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 105.2,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 87.7
     },
     {
       "source": "LYON_H2",
       "cible": "LYON_X6",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 158.3,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 131.9
     },
     {
       "source": "LYON_C1",
       "cible": "LYON_X7",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 169.0,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 140.8
     },
     {
       "source": "LYON_H2",
       "cible": "LYON_X8",
       "capacite_max": 825,
-      "longueur": 15.0,
+      "longueur": 174.3,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 15.0,
       "type_passage": "escalier",
-      "temps_traversee": 25.0
+      "temps_traversee": 290.5
     },
     {
       "source": "LYON_H2",
       "cible": "LYON_X9",
       "capacite_max": 780,
-      "longueur": 15.0,
+      "longueur": 195.7,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 10.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 163.1
     }
   ]
 }

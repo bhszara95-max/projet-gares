@@ -2827,43 +2827,43 @@
       "source": "NORD_H1",
       "cible": "NORD_X1",
       "capacite_max": 1092,
-      "longueur": 15.0,
+      "longueur": 113.2,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 14.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 94.3
     },
     {
       "source": "NORD_C1",
       "cible": "NORD_X2",
       "capacite_max": 110,
-      "longueur": 15.0,
+      "longueur": 163.1,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 2.0,
       "type_passage": "escalator",
-      "temps_traversee": 25.0
+      "temps_traversee": 271.8
     },
     {
       "source": "NORD_H2",
       "cible": "NORD_X3",
       "capacite_max": 138,
-      "longueur": 15.0,
+      "longueur": 106.8,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 2.5,
       "type_passage": "escalier",
-      "temps_traversee": 25.0
+      "temps_traversee": 178.0
     },
     {
       "source": "NORD_C1",
       "cible": "NORD_X4",
       "capacite_max": 12,
-      "longueur": 15.0,
+      "longueur": 152.1,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
@@ -2875,13 +2875,13 @@
       "source": "NORD_H1",
       "cible": "NORD_X5",
       "capacite_max": 780,
-      "longueur": 15.0,
+      "longueur": 174.1,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 10.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 145.1
     }
   ]
 }

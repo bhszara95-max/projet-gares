@@ -594,7 +594,10 @@ def sorties_reelles(gid: str, spec: dict, entrees: dict | None, quais_ids: dict[
         extra = {"source": "; ".join(sources)}
         if zone.startswith("QUAI:"):   # couloir d'un quai : ses accès réels, comme tous les autres
             extra["acces"] = [{"type": typ, "part": .5, "position_m": None, "vers_niveau": None, "sources": sources}]
-        aretes.append((z, suf, typ, round(larg, 1), "bidirectionnel", 15.0, extra))
+        # longueur : distance sur le plan entre la zone et la sortie, même méthode que les sorties d'origine
+        # (construire_graphe_interne), au lieu d'une valeur fixe
+        lg = max(5.0, round(math.dist(coords[z], (x, y)), 1))
+        aretes.append((z, suf, typ, round(larg, 1), "bidirectionnel", lg, extra))
     return dict(spec, noeuds=noeuds, aretes=aretes)
 
 

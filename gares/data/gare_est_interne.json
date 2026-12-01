@@ -1510,37 +1510,37 @@
       "source": "EST_H2",
       "cible": "EST_X1",
       "capacite_max": 468,
-      "longueur": 15.0,
+      "longueur": 114.3,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 6.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 95.2
     },
     {
       "source": "EST_H2",
       "cible": "EST_X2",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 150.0,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 125.0
     },
     {
       "source": "EST_H2",
       "cible": "EST_X3",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 161.2,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 134.3
     }
   ]
 }

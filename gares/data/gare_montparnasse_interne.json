@@ -2521,73 +2521,73 @@
       "source": "MONT_C1",
       "cible": "MONT_X1",
       "capacite_max": 110,
-      "longueur": 15.0,
+      "longueur": 177.1,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 2.0,
       "type_passage": "escalator",
-      "temps_traversee": 25.0
+      "temps_traversee": 295.2
     },
     {
       "source": "MONT_C1",
       "cible": "MONT_X2",
       "capacite_max": 110,
-      "longueur": 15.0,
+      "longueur": 166.8,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 2.0,
       "type_passage": "escalator",
-      "temps_traversee": 25.0
+      "temps_traversee": 278.0
     },
     {
       "source": "MONT_H2",
       "cible": "MONT_X3",
       "capacite_max": 275,
-      "longueur": 15.0,
+      "longueur": 190.1,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 5.0,
       "type_passage": "escalier",
-      "temps_traversee": 25.0
+      "temps_traversee": 316.8
     },
     {
       "source": "MONT_H2",
       "cible": "MONT_X4",
       "capacite_max": 138,
-      "longueur": 15.0,
+      "longueur": 167.4,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 2.5,
       "type_passage": "escalier",
-      "temps_traversee": 25.0
+      "temps_traversee": 279.0
     },
     {
       "source": "MONT_C1",
       "cible": "MONT_X5",
       "capacite_max": 312,
-      "longueur": 15.0,
+      "longueur": 184.0,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 4.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 153.3
     },
     {
       "source": "MONT_H2",
       "cible": "MONT_X6",
       "capacite_max": 138,
-      "longueur": 15.0,
+      "longueur": 231.3,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 2.5,
       "type_passage": "escalier",
-      "temps_traversee": 25.0
+      "temps_traversee": 385.5
     }
   ]
 }

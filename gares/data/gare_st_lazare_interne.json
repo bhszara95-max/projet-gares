@@ -2005,97 +2005,97 @@
       "source": "LAZ_H2",
       "cible": "LAZ_X1",
       "capacite_max": 312,
-      "longueur": 15.0,
+      "longueur": 88.1,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 4.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 73.4
     },
     {
       "source": "LAZ_H1",
       "cible": "LAZ_X2",
       "capacite_max": 312,
-      "longueur": 15.0,
+      "longueur": 116.6,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 4.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 97.2
     },
     {
       "source": "LAZ_H1",
       "cible": "LAZ_X3",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 121.6,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 101.3
     },
     {
       "source": "LAZ_H1",
       "cible": "LAZ_X4",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 170.0,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 141.7
     },
     {
       "source": "LAZ_H1",
       "cible": "LAZ_X5",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 178.7,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 148.9
     },
     {
       "source": "LAZ_H2",
       "cible": "LAZ_X6",
       "capacite_max": 156,
-      "longueur": 15.0,
+      "longueur": 144.3,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 2.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 120.3
     },
     {
       "source": "LAZ_G2",
       "cible": "LAZ_X7",
       "capacite_max": 312,
-      "longueur": 15.0,
+      "longueur": 161.4,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 4.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 134.5
     },
     {
       "source": "LAZ_G2",
       "cible": "LAZ_X8",
       "capacite_max": 624,
-      "longueur": 15.0,
+      "longueur": 195.6,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": true,
       "largeur": 8.0,
       "type_passage": "couloir",
-      "temps_traversee": 12.5
+      "temps_traversee": 163.0
     },
     {
       "source": "LAZ_Q1",
@@ -2114,13 +2114,13 @@
       ],
       "cible": "LAZ_X9",
       "capacite_max": 165,
-      "longueur": 15.0,
+      "longueur": 113.5,
       "statut": "libre",
       "sens": "bidirectionnel",
       "pmr": false,
       "largeur": 3.0,
       "type_passage": "escalator",
-      "temps_traversee": 25.0
+      "temps_traversee": 189.2
     }
   ]
 }
