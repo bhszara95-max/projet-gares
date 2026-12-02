@@ -11,6 +11,7 @@ from .. import opendata, style
 from ..core import chemins
 from ..core.graphe import DATA
 from . import rendu as R
+from .camera import Camera, Gestes
 from .particules import Particules
 
 # placement des 4 sources en couronne autour de chaque gare (angles écran, degrés) — évite les chevauchements
@@ -69,10 +70,17 @@ class VueCarte:
         self.traces: dict[str, list[tuple[float, float]]] = {}    # tracé affiché
         self.mode = "accueil"  # accueil | itineraire | zone
         self.criteres_affiches: list[str] | None = None
+        self.camera = Camera()      # zoom + décalage (molette, glisser, double-clic, boutons)
+        self.gestes = Gestes(self)
 
     # -- géométrie ------------------------------------------------------------------
+    def camera_changee(self) -> None:
+        """Zoom ou déplacement : positions et fond recalculés ; pictos et textes gardent leur taille."""
+        self.preparer(self.rect)
+
     def preparer(self, rect: pygame.Rect) -> None:
         self.rect = rect
+        self.camera.cadrer(rect.x, rect.y, rect.w, rect.h)
         xs = [c[0] for f in self.arr["features"] for p in f["geometry"]["coordinates"] for r in p for c in r]
         ys = [c[1] for f in self.arr["features"] for p in f["geometry"]["coordinates"] for r in p for c in r]
         self.lon0, self.lat0 = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
@@ -118,7 +126,9 @@ class VueCarte:
         self.traces, self.anciens = {}, {}
 
     def proj(self, lon: float, lat: float) -> tuple[float, float]:
-        return (self.cx + (lon - self.lon0) * self.k * self.echelle, self.cy - (lat - self.lat0) * self.echelle)
+        """Longitude / latitude -> écran, à travers la caméra."""
+        return self.camera.vers_ecran((self.cx + (lon - self.lon0) * self.k * self.echelle,
+                                       self.cy - (lat - self.lat0) * self.echelle))
 
     def geometrie(self, i: int, sens: int):
         pts = self.geo[i]
@@ -126,7 +136,7 @@ class VueCarte:
 
     # -- fond (arrondissements, Seine), mis en cache ----------------------------------------
     def _fond(self, th) -> pygame.Surface:
-        cle = (th.nom, tuple(self.rect))
+        cle = (th.nom, tuple(self.rect), self.camera.etat)
         if self.fond is not None and self.cle_fond == cle:
             return self.fond
         s = pygame.Surface(self.rect.size)
@@ -455,10 +465,14 @@ class VueCarte:
         return None
 
     def evenement(self, e) -> bool:
+        geste = self.gestes.evenement(e)
         if e.type == pygame.MOUSEMOTION:
-            self.survol = self.element_sous(e.pos) if self.rect.collidepoint(e.pos) else None
-        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.rect.collidepoint(e.pos):
-            el = self.element_sous(e.pos)
+            self.survol = (self.element_sous(e.pos) if self.rect.collidepoint(e.pos) and not self.gestes.en_cours
+                           else None)
+        if geste is None or geste[0] != "clic":
+            return geste is not None
+        if self.rect.collidepoint(geste[1]):
+            el = self.element_sous(geste[1])
             g = self.app.macro.g
             if isinstance(el, str):
                 if self.mode == "itineraire":

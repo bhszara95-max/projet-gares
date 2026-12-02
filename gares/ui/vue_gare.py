@@ -10,6 +10,7 @@ from .. import conventions as C
 from .. import style
 from ..core.flux import SORTIE
 from . import rendu as R
+from .camera import Camera, Gestes
 from .particules import Particules
 
 PERSONNES_PAR_POINT = 6  # 1 particule ≈ 6 personnes (deux fois moins de particules qu'avant)
@@ -43,6 +44,8 @@ class VueGare:
         self.survol: str | int | None = None
         self.braises: list[list[float]] = []
         self.gare_id: str | None = None
+        self.camera = Camera()      # zoom + décalage (molette, glisser, double-clic, boutons)
+        self.gestes = Gestes(self)
 
     @property
     def sc(self):
@@ -61,8 +64,23 @@ class VueGare:
         return self.app.couleur_taux(taux)
 
     def preparer(self, rect: pygame.Rect, gare_id: str) -> None:
+        if gare_id != self.gare_id:   # autre gare : vue d'ensemble ; même gare (autre page) : on garde le zoom
+            self.camera.recentrer()
         self.rect, self.gare_id = rect, gare_id
+        self.camera.cadrer(rect.x, rect.y, rect.w, rect.h)
         self.survol = None  # le survol d'une autre gare n'a plus de sens (évite un KeyError)
+        self._mise_en_page()
+        self.particules.vider()
+        self.braises.clear()
+        self.pos_cle = (rect.topleft, rect.size)
+
+    def camera_changee(self) -> None:
+        """Zoom ou déplacement : positions recalculées, tailles des textes et des zones inchangées."""
+        self._mise_en_page()
+
+    def _mise_en_page(self) -> None:
+        """Positions écran de tout le plan, à travers la caméra. O(n + m) + placement des libellés."""
+        rect = self.rect
         g = self.sc.g
         xs = [n.x for n in g.noeuds.values()]
         # le cadrage tient compte de la longueur des bandes de quais, pas seulement de leur centre
@@ -71,8 +89,10 @@ class VueGare:
         zone = rect.inflate(-190, -130).move(0, 6)
         ech = min(zone.w / ((max(xs) - min(xs)) or 1), zone.h / ((max(ys) - min(ys)) or 1))
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-        self.pos = {v: (zone.centerx + (n.x - cx) * ech, zone.centery - (n.y - cy) * ech) for v, n in g.noeuds.items()}
-        self.ech = ech
+        cam = self.camera
+        self.pos = {v: cam.vers_ecran((zone.centerx + (n.x - cx) * ech, zone.centery - (n.y - cy) * ech))
+                    for v, n in g.noeuds.items()}
+        self.ech = ech * cam.z
         # largeur des bandes de quais : selon l'écart entre quais voisins
         xq = sorted(self.pos[v][0] for v, n in g.noeuds.items() if n.type == "quai")
         pas = min((b - a for a, b in zip(xq, xq[1:]) if b - a > 1), default=40)
@@ -123,9 +143,6 @@ class VueGare:
                 x, y = self.pos[v]
                 self.sens_sortie[v] = math.atan2(y - voisin[1], x - voisin[0]) if voisin else 0.0
         self._cache_textes: dict = {}
-        self.particules.vider()
-        self.braises.clear()
-        self.pos_cle = (rect.topleft, rect.size)
 
     def _placer_voies(self, bandes) -> dict:
         """Numéros de voies à la tête des quais, sans chevauchement : sur une ligne s'ils tiennent, sinon en
@@ -641,10 +658,14 @@ class VueGare:
         return None
 
     def evenement(self, e) -> bool:
+        geste = self.gestes.evenement(e)
         if e.type == pygame.MOUSEMOTION:
-            self.survol = self.element_sous(e.pos) if self.rect.collidepoint(e.pos) else None
-        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.rect.collidepoint(e.pos):
-            el = self.element_sous(e.pos)
+            self.survol = (self.element_sous(e.pos) if self.rect.collidepoint(e.pos) and not self.gestes.en_cours
+                           else None)
+        if geste is None or geste[0] != "clic":
+            return geste is not None
+        if self.rect.collidepoint(geste[1]):
+            el = self.element_sous(geste[1])
             if isinstance(el, str) and self.app.mode_feu:
                 self.sc.allumer(el, self.app.params_feu)
                 return True

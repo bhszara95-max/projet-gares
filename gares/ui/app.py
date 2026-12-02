@@ -25,6 +25,7 @@ from .reponses import carte_reponse
 from .scenario import scenario_gare, scenario_macro
 from .vue_carte import VueCarte
 from .vue_gare import VueGare, couper
+from .camera import PAS_BOUTON
 from .widgets import Bouton, Curseur, Repli, Segments
 
 W, H, BARRE, MENU = config.LARGEUR, config.HAUTEUR, config.BARRE, config.MENU
@@ -195,6 +196,7 @@ class App:
             self.contenu = pygame.Rect(0, BARRE, self.W, H - BARRE)
             self.carte.preparer(self.contenu)
             self.liste_gares = pygame.Rect(self.W - 330, BARRE + 24, 306, 0)
+            self._boutons_camera(self.contenu)
             return
         self.menu = pygame.Rect(0, BARRE, MENU, H - BARRE)
         self.contenu = pygame.Rect(MENU, BARRE, self.W - MENU, H - BARRE)
@@ -204,6 +206,7 @@ class App:
         if self.page == "gare":
             plan = pygame.Rect(self.corps.x, self.corps.y + 36, self.corps.w, self.corps.h - 36)
             self.vgare.preparer(plan, self.gare_active)
+            self._boutons_camera(plan)
             return
         if k > 0:
             self.widgets.append(Bouton(pygame.Rect(self.contenu.right - 262, BARRE + 30, 112, 34), "← Précédent",
@@ -221,6 +224,7 @@ class App:
                                          self._choisir_onglet))
             self.visuel = pygame.Rect(self.corps.x, self.corps.y + 48, self.visuel.w, self.corps.h - 48)
             self.carte_iti.preparer(self.visuel)
+            self._boutons_camera(self.visuel)
             # les 4 départs possibles : les autres gares, en gros boutons nommés
             autres = [v for v, n in self.macro.g.noeuds.items() if n.type == "gare" and v != self.gare_active]
             bw = (self.reponse.w - 44 - 10) / 2
@@ -244,10 +248,31 @@ class App:
         elif p in ("g_flux", "f_sim"):
             plan = pygame.Rect(self.corps.x, self.corps.y, self.corps.w - COLONNE - 16, self.corps.h - H_TIMELINE - 8)
             self.vgare.preparer(plan, self.gare_active)
+            self._boutons_camera(plan)
             self.timeline = pygame.Rect(self.corps.x, plan.bottom + 8, self.corps.w, H_TIMELINE)
             self.colonne = pygame.Rect(plan.right + 16, self.corps.y, COLONNE, plan.h)
             self._n_widgets_fixes = len(self.widgets)
             self._controles("flux" if p == "g_flux" else "incendie")
+
+    def _boutons_camera(self, r: pygame.Rect) -> None:
+        """Zoom − / + / Recentrer, en bas à gauche de la carte ou du plan : fixes (jamais zoomés)."""
+        x, y = r.x + 12, r.bottom - 46
+        self.widgets += [Bouton(pygame.Rect(x, y, 34, 34), "−", lambda: self._zoom_bouton(1 / PAS_BOUTON)),
+                         Bouton(pygame.Rect(x + 40, y, 34, 34), "+", lambda: self._zoom_bouton(PAS_BOUTON)),
+                         Bouton(pygame.Rect(x + 80, y, 96, 34), "Recentrer", self.recentrer)]
+
+    def _zoom_bouton(self, facteur: float) -> None:
+        vue = self.vue_active()
+        cam = getattr(vue, "camera", None)
+        if cam is not None and cam.zoomer(facteur, (cam.cx, cam.cy)):
+            vue.camera_changee()
+
+    def recentrer(self) -> None:
+        """Bouton « Recentrer » ou touche 0 : vue d'ensemble de la carte ou du plan."""
+        vue = self.vue_active()
+        cam = getattr(vue, "camera", None)
+        if cam is not None and cam.recentrer():
+            vue.camera_changee()
 
     def _controles(self, p: str) -> None:
         """Colonne de droite : l'action de la page, puis le chiffre clé ; le reste dans « Réglages » (replié)."""
@@ -1076,6 +1101,8 @@ class App:
                 self._basculer_theme()
             elif k == pygame.K_f:
                 self.basculer_plein_ecran()
+            elif k in (pygame.K_0, pygame.K_KP0):
+                self.recentrer()
             elif self.page != "accueil" and k in (pygame.K_DOWN, pygame.K_PAGEDOWN):
                 self.aller(ORDRE[min(len(ORDRE) - 1, ORDRE.index(self.page) + 1)])
             elif self.page != "accueil" and k in (pygame.K_UP, pygame.K_PAGEUP):
@@ -1338,7 +1365,25 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     app.accueil()
     anim(40)
     snap("09_accueil_nuit")
-    app.theme_idx = 1   # un plan par gare (thème jour)
+    app.theme_idx = 1   # zoom : plan et carte agrandis, textes à taille constante (plus de détails)
+    app.ouvrir_gare("GARE_NORD", app.carte.pos["GARE_NORD"])
+    app.aller("g_flux")
+    anim(40)
+    app.vgare.camera.zoomer(2.5, app.vgare.pos["NORD_H1"])
+    app.vgare.camera_changee()
+    anim(20)
+    snap("10_zoom_plan")
+    app.vgare.camera.recentrer()
+    app.vgare.camera_changee()
+    app.accueil()
+    anim(30)
+    app.carte.camera.zoomer(2.5, app.carte.pos["GARE_NORD"])
+    app.carte.camera_changee()
+    anim(20)
+    snap("11_zoom_carte")
+    app.carte.camera.recentrer()
+    app.carte.camera_changee()
+    # un plan par gare (thème jour)
     for gid in ("GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"):
         app.ouvrir_gare(gid, app.carte.pos[gid])
         anim(50)

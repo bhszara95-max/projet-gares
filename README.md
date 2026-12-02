@@ -14,7 +14,7 @@ uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
 python -m gares               # l'application
-pytest                        # 186 tests unitaires
+pytest                        # 203 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
 python -m gares --planches    # chaque page (jour / nuit) + planche_jour.png et planche_nuit.png (docs/captures/pages/)
 ```
@@ -65,6 +65,8 @@ Les quais (e) viennent d'OpenStreetMap : `python scripts/extraire_osm.py --quais
 Le site ne montre que ce qu'on manipule. Les justifications (fonctions de coût, complexités, seuils, JSON, section 4) sont dans le **rapport papier** : voir `docs/RAPPORT_NOTES.md`.
 
 **Raccourcis** : `↑` `↓` page précédente / suivante · `Échap` retour à Paris · `Espace` lecture · `←` `→` pas · `T` thème · `F` plein écran.
+
+**Zoom** (carte et plans) : molette ou pincement = zoom centré sur la souris (× 1 à × 6) · glisser = déplacer · double-clic sur le fond = zoomer · boutons − / + / Recentrer en bas à gauche · `0` recentrer. Les textes gardent leur taille : au zoom, plus de détails apparaissent.
 
 | | |
 |---|---|
