@@ -691,7 +691,7 @@
     {
       "id": "NORD_X5",
       "type": "sortie",
-      "nom": "Portes sans nom (niveau 0, côté ouest)",
+      "nom": "Accès côté ouest (niveau 0)",
       "capacite_max": 700,
       "occupation": 0,
       "capteur_fumee": true,

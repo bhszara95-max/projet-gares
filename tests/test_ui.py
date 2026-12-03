@@ -73,7 +73,7 @@ def test_noms_des_commerces_non_barres(appli, gid):
     appli.ouvrir_gare(gid)
     v = appli.vgare
     segments = [(u, w) for t in v.trace.values() for u, w in zip(t, t[1:])]
-    for _, (_, _, lr, _) in v.noms_commerces.items():
+    for _, (_, _, lr, _, _) in v.noms_commerces.items():
         assert not any(lr.clipline(a, b) for a, b in segments)
 
 
@@ -95,3 +95,21 @@ def test_chiffres_du_bilan_coherents(appli):
     assert set(chiffres) == {"évacués", "bloqués", "en attente d'assistance"}
     assert sum(chiffres.values()) == round(sim.compteurs.presents_alarme)
     appli.dessiner()   # le bilan (plan estompé, zones bloquées mises en avant) se dessine sans erreur
+
+
+@pytest.mark.parametrize("gid", GARES)
+def test_numeros_de_voies_ne_recouvrent_aucune_zone(appli, gid):
+    """Saint-Lazare : le WC ne passe plus sous « 16–17 ». Aucun numéro visible ne recouvre une zone."""
+    appli.ouvrir_gare(gid)
+    v = appli.vgare
+    h = A.R.taille_texte("0", 12, A.style.CHIFFRES_GRAS)[1]
+    zones = [r for f, r in v.formes.values() if f != "quai"]
+    for d in v.voies.values():
+        if d["visible"] and d["mode"] != "biais":
+            r = pygame.Rect(0, 0, A.R.taille_texte(d["lab"], 12, A.style.CHIFFRES_GRAS)[0] + 10, h + 2)
+            setattr(r, "midbottom" if d["sens"] > 0 else "midtop", (d["x"], d["y"]))
+            assert r.collidelist(zones) == -1, (gid, d["lab"])
+
+
+def test_quai_sans_numero():
+    assert C.numero_quai([]) == "sans n°" and C.numero_quai(["5", "6"]) == "5–6"

@@ -453,13 +453,13 @@ SORTIES_REELLES = {
          [("Rue du Faubourg Saint-Denis", "1")], []),
         ("X4", "Sorties 1 et 8 (niveau +1, dalle routière)", "C1", "ascenseur", 3, [],
          ["Ascenseur - Triplex EOLE / AS1A, AS1B, AS1C : Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine"]),
-        ("X5", "Portes sans nom (niveau 0, côté ouest)", "H1", "couloir", 5, [("", "0")], []),
+        ("X5", "Accès côté ouest (niveau 0)", "H1", "couloir", 5, [("", "0")], []),
     ],
     "GARE_EST": [
         ("X1", "Sortie rue du Faubourg-Saint-Martin", "H2", "couloir", 3, [("Rue du Faubourg Saint-Martin", "0")], []),
         ("X2", "Sortie rue du Château-Landon", "H2", "couloir", 1, [("Gare de l'Est - Château-Landon", "0")],
          ["esc mec - Château Landon : Métro Château Landon / Sortie rue Château Landon"]),
-        ("X3", "Porte sans nom (niveau 0, côté est)", "H2", "couloir", 1, [("", "0")], []),
+        ("X3", "Accès côté est (niveau 0)", "H2", "couloir", 1, [("", "0")], []),
     ],
     "GARE_ST_LAZARE": [
         ("X1", "Sortie cour de Rome - rue Saint-Lazare", "H2", "couloir", 2, [("Cour de Rome - Rue Saint-Lazare", "0")], []),
@@ -486,8 +486,8 @@ SORTIES_REELLES = {
         ("X5", "Sortie place Henri-Frenay", "H2", "couloir", 1, [("Place Henri Frenay", "1")], []),
         ("X6", "Sortie rue du Charolais", "H2", "couloir", 1, [("Sortie vers rue du Charolais", "1")], []),
         ("X7", "Sortie rue Van-Gogh (niveau -2)", "C1", "couloir", 1, [("Rue Van Gogh", "-2")], []),
-        ("X8", "Portes sans nom (niveau 0, côté est)", "H2", "escalier", 6, [("", "0")], []),
-        ("X9", "Portes sans nom (niveau 1, côté est)", "H2", "couloir", 5, [("", "1")], []),
+        ("X8", "Accès côté est (niveau 0)", "H2", "escalier", 6, [("", "0")], []),
+        ("X9", "Accès côté est (niveau 1)", "H2", "couloir", 5, [("", "1")], []),
     ],
     "GARE_MONTPARNASSE": [
         ("X1", "Sortie rue du Commandant-Mouchotte", "C1", "escalator", 2, [("Porte Mouchotte", "0")],
@@ -497,8 +497,8 @@ SORTIES_REELLES = {
          ["Esc mec - AC 14 - Hall 1 sortie bd de Vaugirard", "Esc mec - AC15 - Hall 1 sortie Bd de Vaugirard"]),
         ("X3", "Sortie boulevard Pasteur (niveau 4)", "H2", "escalier", 2, [("Boulevard Pasteur", "4")], []),
         ("X4", "Sortie rue du Cotentin (niveau 4)", "H2", "escalier", 1, [("Rue du Cotentin", "4")], []),
-        ("X5", "Portes sans nom (niveau 2, têtes de quai)", "C1", "couloir", 2, [("", "2")], []),
-        ("X6", "Porte sans nom (niveau 4)", "H2", "escalier", 1, [("", "4")], []),
+        ("X5", "Accès têtes de quai (niveau 2)", "C1", "couloir", 2, [("", "2")], []),
+        ("X6", "Accès dalle (niveau 4)", "H2", "escalier", 1, [("", "4")], []),
     ],
 }
 # sorties réelles déjà présentes dans le modèle sous un autre nom (rien à ajouter)

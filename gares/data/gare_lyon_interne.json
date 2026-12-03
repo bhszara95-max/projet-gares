@@ -689,7 +689,7 @@
     {
       "id": "LYON_X8",
       "type": "sortie",
-      "nom": "Portes sans nom (niveau 0, côté est)",
+      "nom": "Accès côté est (niveau 0)",
       "capacite_max": 800,
       "occupation": 0,
       "capteur_fumee": true,
@@ -704,7 +704,7 @@
     {
       "id": "LYON_X9",
       "type": "sortie",
-      "nom": "Portes sans nom (niveau 1, côté est)",
+      "nom": "Accès côté est (niveau 1)",
       "capacite_max": 700,
       "occupation": 0,
       "capteur_fumee": true,

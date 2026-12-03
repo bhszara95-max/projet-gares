@@ -601,7 +601,7 @@
     {
       "id": "MONT_X5",
       "type": "sortie",
-      "nom": "Portes sans nom (niveau 2, têtes de quai)",
+      "nom": "Accès têtes de quai (niveau 2)",
       "capacite_max": 400,
       "occupation": 0,
       "capteur_fumee": true,
@@ -616,7 +616,7 @@
     {
       "id": "MONT_X6",
       "type": "sortie",
-      "nom": "Porte sans nom (niveau 4)",
+      "nom": "Accès dalle (niveau 4)",
       "capacite_max": 300,
       "occupation": 0,
       "capteur_fumee": true,

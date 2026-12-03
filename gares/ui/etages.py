@@ -15,10 +15,16 @@ from __future__ import annotations
 NIVEAUX_ZONES: dict[str, dict[str, tuple[float, bool]]] = {
     "GARE_EST": {"H1": (0, False), "H2": (0, False),   # halls : même niveau que les têtes de quai (accès OSM)
                  "C1": (-1, False)},                    # couloir métro : 12 accès souterrains OSM vers -1
+    "GARE_MONTPARNASSE": {"H1": (0, False),   # hall Maine : rez-de-chaussée (nom), 13 accès OSM vers 0
+                          "A1": (0, False),   # batterie d'ascenseurs : au pied des ascenseurs, dans le hall Maine
+                          "C1": (1, False),   # mezzanine : niveau +1 (nom), 31 accès OSM vers 1
+                          "H2": (3, False),   # hall Pasteur : niveau 3 (règle du générateur, accès OSM vers 3)
+                          "C2": (-1, True)},  # couloir métro : niveau SUPPOSÉ (descend vers Montparnasse-Bienvenüe)
 }
 # nom lisible de chaque plateau (numérotation OSM de la gare)
 PLATEAUX: dict[str, dict[float, str]] = {
     "GARE_EST": {0: "rue · quais", -1: "métro"},
+    "GARE_MONTPARNASSE": {3: "hall Pasteur", 2: "quais", 1: "mezzanine", 0: "rue · hall Maine", -1: "métro"},
 }
 
 

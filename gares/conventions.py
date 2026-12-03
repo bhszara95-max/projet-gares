@@ -144,6 +144,24 @@ def phrase_bilan(sim) -> str:
             f"{'bloqué' if n_bl == 1 else 'bloqués'} dans « {nom} » (la fumée a coupé {raison}){assistance}.")
 
 
+def arrondir_plus_fort_reste(valeurs: dict, total: int | None = None) -> dict:
+    """Entiers dont la somme vaut exactement `total` (par défaut, la somme arrondie) : chaque valeur garde sa
+    partie entière, puis les unités qui manquent vont aux plus forts restes (méthode du plus fort reste).
+    Sert aux pastilles « N bloqués » du bilan : leur somme est le nombre de bloqués de la phrase. O(k log k)."""
+    if total is None:
+        total = round(sum(valeurs.values()))
+    base = {k: int(v // 1) for k, v in valeurs.items()}
+    manque = total - sum(base.values())
+    for k in sorted(valeurs, key=lambda k: (-(valeurs[k] - base[k]), str(k)))[:max(0, manque)]:
+        base[k] += 1
+    return base
+
+
+def numero_quai(voies: list) -> str:
+    """Numéro écrit à la tête d'un quai : « 5–6 », ou « sans n° » si OSM ne donne pas ses voies."""
+    return "–".join(voies) if voies else "sans n°"
+
+
 def nom_sortie(nom: str) -> str:
     """Nom écrit sous le picto de sortie : le lieu seul (« Sortie rue de Maubeuge » -> « Rue de Maubeuge »),
     le picto disant déjà « sortie ». Un nom qui commence ensuite par un chiffre est gardé en entier."""

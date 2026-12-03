@@ -103,3 +103,81 @@ def test_ascenseurs_hachures_en_evacuation(appli, monkeypatch):
     monkeypatch.setattr(A.R, "hachures", lambda *a, **k: appels.append(a))
     appli.dessiner()
     assert appels   # au moins les ascenseurs (pas utilisés pendant une évacuation)
+
+
+# --- étiquettes, faisceaux, pastilles (corrections du 03/12/2026) -------------------------------------------
+@pytest.mark.parametrize("gid", ["GARE_EST", "GARE_MONTPARNASSE"])
+@pytest.mark.parametrize("rotation", [0, 1, 2, 3])
+def test_etiquettes_sans_chevauchement_en_vue_etages(appli, gid, rotation):
+    """Même règle que pour les numéros de voies : aucune étiquette visible n'en touche une autre, ni une zone
+    (sauf la sienne), ni ne sort du plan utile (légende et boutons exclus)."""
+    appli.ouvrir_gare(gid)
+    appli._regler_etages(True)
+    v = appli.vgare
+    v.rotation = rotation
+    v.camera.recentrer()
+    v.camera_changee()
+    etiq = v.etiquettes
+    assert etiq
+    for i, (_, a, _) in enumerate(etiq):
+        assert v.zone_utile().contains(a)
+        for _, b, _ in etiq[i + 1:]:
+            assert not a.colliderect(b)
+    for genre, r, zone in etiq:
+        for w, (forme, rr) in v.formes.items():
+            if forme != "quai_iso" and w != zone:
+                assert not r.colliderect(rr), (genre, zone, w)
+    v.rotation = 0
+    appli.ouvrir_gare("GARE_EST")
+
+
+def test_faisceau_des_acces_des_quais(appli):
+    appli.ouvrir_gare("GARE_EST")
+    appli._regler_etages(True)
+    v = appli.vgare
+    v.camera.recentrer()
+    v.camera_changee()
+    f = max(v.faisceaux, key=lambda f: f["n"])
+    assert f["n"] >= 12 and f["noms"] == ("quais", "EST_C1")
+    for i in f["aretes"]:                                 # particules et flèches suivent le faisceau
+        assert set(map(tuple, v.trace[i])) == {f["haut"], f["bas"]}
+    k = v.faisceaux.index(f)
+    a = v.sc.g.aretes[f["aretes"][0]]
+    assert v.etat_faisceau(k)[1] is False
+    a.statut = "bloqué"                                    # une liaison bloquée : tout le faisceau est hachuré
+    assert v.etat_faisceau(k)[1] is True
+    a.statut = "libre"
+    v.camera.zoomer(3, v.rect.center)                      # au zoom : les liaisons séparées
+    v.camera_changee()
+    assert v.faisceaux == []
+    v.camera.recentrer()
+    v.camera_changee()
+
+
+def test_plus_fort_reste():
+    from gares import conventions as C
+    assert C.arrondir_plus_fort_reste({"a": 1.4, "b": 1.4, "c": 1.2}) == {"a": 2, "b": 1, "c": 1}   # somme 4
+    vals = {"h": 253.6, "b": 7.3, "r": 10.6, "x": .4}
+    r = C.arrondir_plus_fort_reste(vals)
+    assert sum(r.values()) == round(sum(vals.values())) and r["h"] == 254 and r["x"] == 0
+
+
+@pytest.mark.parametrize("etages", [False, True])
+def test_pastilles_du_bilan(appli, etages):
+    """Somme des pastilles = nombre de bloqués du bilan ; pastilles sans chevauchement."""
+    appli.ouvrir_gare("GARE_MONTPARNASSE")
+    appli.aller("f_sim")
+    appli._regler_etages(etages)
+    appli.lancer_scenario("hall")
+    sc = appli.scenario_page
+    while sc.sim.compteurs.t_fin_evacuation is None:
+        sc.avancer()
+    v = appli.vgare
+    pastilles = v.pastilles_bilan()
+    bloques = dict(appli.chiffres_bilan(sc.sim))["bloqués"]
+    assert bloques > 0 and sum(n for _, n, _, _, _ in pastilles) == bloques
+    rects = [b for _, _, _, b, _ in pastilles]
+    for i, a in enumerate(rects):
+        assert all(not a.colliderect(b) for b in rects[i + 1:])
+    appli._regler_etages(False)
+    appli.ouvrir_gare("GARE_EST")

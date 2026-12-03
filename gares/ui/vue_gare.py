@@ -20,6 +20,9 @@ PERSONNES_PAR_POINT = 6  # 1 particule ≈ 6 personnes (deux fois moins de parti
 LARGEUR_NOM = 26  # caractères par ligne pour les noms de sorties (au-delà : retour à la ligne)
 T_VOIE = 12       # taille des numéros de voies
 T_COMMERCE = 10   # taille des noms de commerces
+BANDE_LEGENDE, BANDE_BOUTONS = 38, 54   # vue Étages : bandes réservées à la légende et aux boutons
+APLATI = .38         # vue Étages : facteur vertical de la perspective (0,5 = isométrie exacte)
+ZOOM_DETAIL = 2.5   # vue Étages : à partir de ce zoom, les faisceaux s'ouvrent en liaisons séparées
 MARGE_PLAQUE = 6  # marge intérieure des plaques des noms de commerces
 MARGE_COLLECTEUR = 48   # écart entre les têtes de quais et le collecteur des couloirs (place des numéros)
 
@@ -92,7 +95,8 @@ class VueGare:
         if self.etages:
             self._mise_en_page_etages()
             return
-        self.plateaux, self.poly_quai = [], {}
+        self.plateaux, self.poly_quai, self.faisceaux, self.dans_faisceau = [], {}, [], {}
+        self.etiquettes, self.noms_sorties, self.mentions_supposees = [], {}, {}
         rect = self.rect
         g = self.sc.g
         xs = [n.x for n in g.noeuds.values()]
@@ -185,7 +189,7 @@ class VueGare:
         tous = list(monde.values()) + [p for t in bouts.values() for p in t]
         mx = (min(p[0] for p in tous) + max(p[0] for p in tous)) / 2
         my = (min(p[1] for p in tous) + max(p[1] for p in tous)) / 2
-        c30, s30 = math.cos(math.radians(30)), math.sin(math.radians(30))
+        c30, s30 = math.cos(math.radians(30)), APLATI   # perspective un peu plus plongeante que l'isométrie
 
         def tourner(p):
             x, y = p[0] - mx, p[1] - my
@@ -193,9 +197,9 @@ class VueGare:
                 x, y = -y, x
             return x, y
 
-        def iso(p, z, ecart):   # coordonnées isométriques à l'échelle 1 (avant cadrage)
+        def iso0(p):   # coordonnées isométriques à l'échelle 1, sans l'élévation du niveau
             x, y = tourner(p)
-            return ((x - y) * c30, (x + y) * s30 - rang[z] * ecart)
+            return ((x - y) * c30, (x + y) * s30)
         # emprise de chaque plateau (zones du niveau + bandes de quais), avec une marge
         emprise: dict = {}
         for v, (z, _) in niv.items():
@@ -205,33 +209,41 @@ class VueGare:
         marge = 18
         larg_max = max(e[2] - e[0] for e in emprise.values())
         prof_max = max(e[3] - e[1] for e in emprise.values())
-        for e in emprise.values():
-            for i0, i1, mini in ((0, 2, .45 * larg_max), (1, 3, .45 * prof_max)):
+        for e in emprise.values():   # un niveau de deux zones reste un vrai plateau, avec la place de son nom
+            for i0, i1, mini in ((0, 2, .3 * larg_max), (1, 3, .3 * prof_max)):
                 if e[i1] - e[i0] < mini:
                     c = (e[i0] + e[i1]) / 2
                     e[i0], e[i1] = c - mini / 2, c + mini / 2
         coins = {z: [(e[0] - marge, e[1] - marge), (e[2] + marge, e[1] - marge), (e[2] + marge, e[3] + marge),
                      (e[0] - marge, e[3] + marge)] for z, e in emprise.items()}
-        prof = [(x + y) * s30 for z in coins for x, y in map(tourner, coins[z])]
-        prof_tot = max(prof) - min(prof)
-        # écart vertical entre deux plateaux voisins : le haut du plateau inférieur passe sous le bas du plateau
-        # supérieur (ils ne se recouvrent pas), sans dépasser 90 % de la profondeur (sinon tout rapetisse)
-        bas = {z: max((x + y) * s30 for x, y in map(tourner, coins[z])) for z in zs}
-        haut = {z: min((x + y) * s30 for x, y in map(tourner, coins[z])) for z in zs}
-        ecart = 0.0
-        if len(zs) > 1:
-            besoin = max(bas[zs[k + 1]] - haut[zs[k]] for k in range(len(zs) - 1)) + .08 * prof_tot
-            ecart = min(.9 * prof_tot, max(.35 * prof_tot, besoin))
-        pts_iso = [iso(p, z, ecart) for z in coins for p in coins[z]]
+        # élévation de chaque niveau : juste assez pour qu'il passe au-dessus de chaque niveau inférieur qu'il
+        # recouvrirait (mêmes abscisses écran), et au moins un petit écart pour lire l'empilement. Les niveaux
+        # déjà séparés sur le plan restent donc proches : la pile reste compacte. O(p²).
+        poly0 = {z: [iso0(c) for c in coins[z]] for z in zs}
+        u_de = {z: (min(u for u, _ in poly0[z]), max(u for u, _ in poly0[z])) for z in zs}
+        bas = {z: max(w for _, w in poly0[z]) for z in zs}
+        haut = {z: min(w for _, w in poly0[z]) for z in zs}
+        prof_tot = max(bas.values()) - min(haut.values())
+        ecart_min, jeu = .12 * prof_tot, .03 * prof_tot
+        elev = {zs[0]: 0.0}
+        for k in range(1, len(zs)):
+            z = zs[k]
+            e = elev[zs[k - 1]] + ecart_min
+            for j in range(k):
+                zj = zs[j]
+                if u_de[z][0] < u_de[zj][1] and u_de[zj][0] < u_de[z][1]:   # ils se superposeraient à l'écran
+                    e = max(e, elev[zj] + bas[z] - haut[zj] + jeu)
+            elev[z] = e
+        pts_iso = [(u, w - elev[z]) for z in zs for u, w in poly0[z]]
         u0, u1 = min(p[0] for p in pts_iso), max(p[0] for p in pts_iso)
         v0, v1 = min(p[1] for p in pts_iso), max(p[1] for p in pts_iso)
-        zone = rect.inflate(-150, -110).move(0, 10)
+        zone = self.zone_utile().inflate(-150, -24)
         ech = min(zone.w / ((u1 - u0) or 1), zone.h / ((v1 - v0) or 1))
         uc, vc = (u0 + u1) / 2, (v0 + v1) / 2
 
         def ecran(p, z):
-            u, w = iso(p, z, ecart)
-            return cam.vers_ecran((zone.centerx + (u - uc) * ech, zone.centery + (w - vc) * ech))
+            u, w = iso0(p)
+            return cam.vers_ecran((zone.centerx + (u - uc) * ech, zone.centery + (w - elev[z] - vc) * ech))
         self.ech = ech * cam.z
         self.plateaux = [(z, [ecran(p, z) for p in coins[z]]) for z in zs]
         self.pos = {v: ecran(monde[v], niv[v][0]) for v in g.noeuds}
@@ -257,6 +269,7 @@ class VueGare:
                 self.formes[v] = self._forme(v, n)
         # couloirs : tout droit ; sur un quai, au point réel de ses accès (0 = tête)
         self.ancres, self.ancre_paire, self.trace, self.index_paire = {}, {}, {}, {}
+        self.dans_faisceau: dict[int, int] = {}
         for i, a in enumerate(g.aretes):
             for v in (a.source, a.cible):
                 if v in self.bouts_quai:
@@ -271,19 +284,185 @@ class VueGare:
             self.ancre_paire[(a.cible, a.source)] = (self.trace[i][-1], self.trace[i][0])
             self.index_paire[(a.source, a.cible)] = (i, 0)
             self.index_paire[(a.cible, a.source)] = (i, 1)
-        # numéros de voies à la tête de chaque quai
-        self.voies, places = {}, [r for f, r in self.formes.values() if f != "quai_iso"]
-        h = R.taille_texte("0", T_VOIE, style.CHIFFRES_GRAS)[1]
-        for v, (t, _) in sorted(self.bouts_quai.items(), key=lambda kv: (kv[1][0][1], kv[1][0][0])):
-            lab = "–".join(g.noeuds[v].extra.get("voies", [])) or "?"
-            lr = pygame.Rect(0, 0, R.taille_texte(lab, T_VOIE, style.CHIFFRES_GRAS)[0] + 10, h + 2)
-            lr.midbottom = (round(t[0]), round(t[1] - 4))
-            libre = lr.collidelist(places) == -1
-            if libre:
-                places.append(lr)
-            self.voies[v] = {"lab": lab, "x": t[0], "y": t[1] - 4, "sens": 1, "mode": "ligne", "visible": libre}
-        self.noms_commerces = self._placer_noms_commerces()
+        self._faisceaux(niv)
+        self._etiquettes_etages()
         self._sens_sorties()
+
+    def _faisceaux(self, niv) -> None:
+        """Vue Étages : les liaisons verticales qui relient les mêmes zones de deux plateaux (les quais d'un
+        niveau comptent comme une seule zone) forment UN faisceau : un trait épais, avec le nombre d'accès écrit
+        dessus. Particules et flèches d'évacuation le suivent. Au zoom (× 2,5 et plus), plus de faisceau : chaque
+        liaison est dessinée. O(m)."""
+        g = self.sc.g
+        self.faisceaux, self.trace_detail = [], {}
+        if self.camera.z >= ZOOM_DETAIL:
+            return
+        groupes: dict = {}
+        for i, a in enumerate(g.aretes):
+            zs, zc = niv[a.source][0], niv[a.cible][0]
+            if zs == zc:
+                continue
+            bas, haut = (a.source, a.cible) if zs < zc else (a.cible, a.source)
+            classe = lambda v: ("quais", niv[v][0]) if g.noeuds[v].type == "quai" else (v, niv[v][0])  # noqa: E731
+            groupes.setdefault((classe(bas), classe(haut)), []).append((i, bas, haut))
+        for (cb, ch), membres in groupes.items():
+            if len(membres) < 2:
+                continue
+            p_bas = [self.ancres[(i, b)] for i, b, _ in membres]
+            p_haut = [self.ancres[(i, h)] for i, _, h in membres]
+            bas = (sum(x for x, _ in p_bas) / len(p_bas), sum(y for _, y in p_bas) / len(p_bas))
+            haut = (sum(x for x, _ in p_haut) / len(p_haut), sum(y for _, y in p_haut) / len(p_haut))
+            k = len(self.faisceaux)
+            n_acces = sum(max(1, len(g.aretes[i].extra.get("acces") or [])) for i, _, _ in membres)
+            self.faisceaux.append({"aretes": [i for i, _, _ in membres], "bas": bas, "haut": haut, "n": n_acces,
+                                   "z": min(niv[b][0] for _, b, _ in membres),
+                                   "noms": (ch[0] if ch[0] != "quais" else "quais", cb[0] if cb[0] != "quais" else "quais")})
+            for i, b, h in membres:   # la liaison suit le faisceau ; son vrai tracé reste pour le survol
+                self.trace_detail[i] = self.trace[i]
+                a = g.aretes[i]
+                self.trace[i] = [bas, haut] if a.source == b else [haut, bas]
+                self.ancre_paire[(a.source, a.cible)] = (self.trace[i][0], self.trace[i][-1])
+                self.ancre_paire[(a.cible, a.source)] = (self.trace[i][-1], self.trace[i][0])
+                self.dans_faisceau[i] = k
+
+    def zone_utile(self) -> pygame.Rect:
+        """Le plan sans la bande de la légende (en haut) ni celle des boutons (en bas)."""
+        return pygame.Rect(self.rect.x + 4, self.rect.y + BANDE_LEGENDE, self.rect.w - 8,
+                           self.rect.h - BANDE_LEGENDE - BANDE_BOUTONS)
+
+    def _etiquettes_etages(self) -> None:
+        """Vue Étages : TOUTES les étiquettes sans chevauchement, entre elles et avec les zones (et les bandes de
+        quais) : noms des plateaux, nombre d'accès des faisceaux, numéros de voies, noms des sorties (avec le
+        niveau de leur porte), « niveau supposé », noms des commerces. Chacune essaie quelques places ; sans
+        place libre, elle n'est écrite qu'au survol (ou au zoom, quand la place grandit). O(e · (n + e))."""
+        g = self.sc.g
+        self.etiquettes: list[tuple[str, pygame.Rect, str | None]] = []   # visibles : (genre, cadre, zone)
+        zones = {v: r for v, (f, r) in self.formes.items() if f != "quai_iso"}
+        quais = list(self.bouts_quai.values())
+
+        utile = self.zone_utile()
+
+        def libre(r: pygame.Rect, sauf=None) -> bool:
+            if not utile.contains(r):
+                return False
+            if any(r.colliderect(z) for v, z in zones.items() if v != sauf):
+                return False
+            if any(r.clipline(a, b) for a, b in quais):
+                return False
+            return r.inflate(4, 4).collidelist([e for _, e, _ in self.etiquettes]) == -1
+
+        def poser(genre, r, zone=None):
+            self.etiquettes.append((genre, r, zone))
+            return r
+        h_voie = R.taille_texte("0", T_VOIE, style.CHIFFRES_GRAS)[1]
+        # noms des plateaux (toujours écrits) : près d'un coin, à l'intérieur du cadre
+        self.noms_plateaux = {}
+        for z, poly in self.plateaux:
+            nom = E.nom_plateau(self.gare_id, z)
+            titre = nom.upper() if nom else E.numero_plateau(z)
+            tw, th_ = R.taille_texte(titre, 15, style.TITRE)
+            bloc = pygame.Rect(0, 0, tw + 10, th_ + 16)
+            cands = []
+            for c in sorted(poly, key=lambda q: (q[0], q[1])):
+                for ancre, dx, dy in (("bottomleft", 14, -6), ("topleft", 14, 6), ("bottomright", -14, -6),
+                                      ("topright", -14, 6)):
+                    r = bloc.copy()
+                    setattr(r, ancre, (round(c[0] + dx), round(c[1] + dy)))
+                    cands.append(r)
+            choix = next((r for r in cands if libre(r)), None)
+            if choix is None:
+                choix = cands[0].clamp(utile)
+            self.noms_plateaux[z] = (titre, nom, poser("plateau", choix))
+        # nombre d'accès des faisceaux : sur le trait
+        self.etiq_faisceaux = {}
+        for k, f in enumerate(self.faisceaux):
+            s_ = f"{C.nombre(f['n'])} accès"
+            tw, th_ = R.taille_texte(s_, 11, style.CHIFFRES_GRAS)
+            choix = None
+            for t in (.5, .4, .6, .3, .7, .2, .8):
+                r = pygame.Rect(0, 0, tw + 12, th_ + 4)
+                r.center = (round(f["bas"][0] + (f["haut"][0] - f["bas"][0]) * t),
+                            round(f["bas"][1] + (f["haut"][1] - f["bas"][1]) * t))
+                if libre(r):
+                    choix = poser("faisceau", r)
+                    break
+            self.etiq_faisceaux[k] = (s_, choix)
+        # numéros de voies à la tête de chaque quai
+        self.voies = {}
+        for v, (t, _) in sorted(self.bouts_quai.items(), key=lambda kv: (kv[1][0][1], kv[1][0][0])):
+            lab = C.numero_quai(g.noeuds[v].extra.get("voies", []))
+            r = pygame.Rect(0, 0, R.taille_texte(lab, T_VOIE, style.CHIFFRES_GRAS)[0] + 10, h_voie + 2)
+            r.midbottom = (round(t[0]), round(t[1] - 4))
+            ok = libre(r)
+            if ok:
+                poser("voie", r, v)
+            self.voies[v] = {"lab": lab, "x": t[0], "y": t[1] - 4, "sens": 1, "mode": "ligne", "visible": ok}
+        # noms des sorties (et niveau de leur porte quand elle est à un autre niveau)
+        self.noms_sorties = {}
+        for v, n in g.noeuds.items():
+            if n.type != "sortie":
+                continue
+            lignes = couper(C.nom_sortie(n.nom), LARGEUR_NOM)
+            porte, z = n.extra.get("niveau_porte"), self.niveau(v)
+            if porte is not None and z is not None and porte != z:
+                lignes = lignes + [f"porte : {E.numero_plateau(porte)}"]
+            w = max(R.taille_texte(l, 11)[0] for l in lignes) + 10
+            bloc = pygame.Rect(0, 0, w, 16 * len(lignes))
+            r0 = self.formes[v][1]
+            cands = []
+            for e in (0, 10, 22):
+                for ancre, p in (("midtop", (r0.centerx, r0.bottom + 5 + e)), ("midbottom", (r0.centerx, r0.y - 5 - e)),
+                                 ("midleft", (r0.right + 6 + e, r0.centery)), ("midright", (r0.x - 6 - e, r0.centery))):
+                    r = bloc.copy()
+                    setattr(r, ancre, p)
+                    cands.append(r)
+            choix = next((r for r in cands if libre(r, sauf=v)), None)
+            if choix is not None:
+                poser("sortie", choix, v)
+            self.noms_sorties[v] = (lignes, choix or cands[0], choix is not None)
+        # « niveau supposé » sous une zone dont le niveau n'a pas de source
+        self.mentions_supposees = {}
+        for v, (z, sup) in (self.niveaux or {}).items():
+            if sup and g.noeuds[v].type == "carrefour":
+                r0 = self.formes[v][1]
+                tw, th_ = R.taille_texte("niveau supposé", 9, style.CHIFFRES)
+                cands = []
+                for ancre, p in (("midtop", (r0.centerx, r0.bottom + 8)), ("midbottom", (r0.centerx, r0.y - 8)),
+                                 ("midleft", (r0.right + 8, r0.centery)), ("midright", (r0.x - 8, r0.centery))):
+                    r = pygame.Rect(0, 0, tw + 10, th_ + 2)
+                    setattr(r, ancre, p)
+                    cands.append(r)
+                choix = next((r for r in cands if libre(r, sauf=v)), None)
+                if choix is not None:
+                    poser("suppose", choix, v)
+                self.mentions_supposees[v] = (choix or cands[0], choix is not None)
+        # noms des commerces
+        self.noms_commerces = {}
+        for v, n in g.noeuds.items():
+            if n.type != "magasin":
+                continue
+            r0 = self.formes[v][1]
+            mots = n.nom.split()
+            coupes = [[n.nom]] + ([couper(n.nom, max(len(n.nom) // 2, max(len(m) for m in mots)))] if len(mots) > 1 else [])
+            choix, premier = None, None
+            for lignes in coupes:
+                tw = max(R.taille_texte(l, T_COMMERCE, style.TEXTE)[0] for l in lignes)
+                th_ = R.taille_texte(n.nom, T_COMMERCE, style.TEXTE)[1]
+                for e in (0, 14, 28):
+                    for ancre, (x, y), (dx, dy) in (
+                            ("midleft", (r0.right + 2, r0.centery), (1, 0)), ("midright", (r0.x - 2, r0.centery), (-1, 0)),
+                            ("midtop", (r0.centerx, r0.bottom + 3), (0, 1)), ("midbottom", (r0.centerx, r0.y - 3), (0, -1))):
+                        r = pygame.Rect(0, 0, tw + MARGE_PLAQUE, (th_ + 2) * len(lignes))
+                        setattr(r, ancre, (x + dx * e, y + dy * e))
+                        premier = premier or (ancre, (x + dx * e, y + dy * e), r, lignes)
+                        if libre(r, sauf=v):
+                            choix = (ancre, (x + dx * e, y + dy * e), poser("commerce", r, v), lignes)
+                            break
+                    if choix:
+                        break
+                if choix:
+                    break
+            self.noms_commerces[v] = (choix or premier) + (choix is not None,)
 
     def _ecarter(self, niv) -> None:
         """Vue Étages : deux zones d'un même plateau dont les cadres (nom des sorties compris) se recouvrent à
@@ -333,7 +512,7 @@ class VueGare:
         occupe = self._rects_occupes()   # zones, noms des sorties, puis numéros déjà placés (autres groupes)
         for vs in sorted(groupes.values(), key=len, reverse=True):
             vs.sort(key=lambda w: bandes[w][0].centerx)
-            labs = {w: "–".join(g.noeuds[w].extra.get("voies", [])) or "?" for w in vs}
+            labs = {w: C.numero_quai(g.noeuds[w].extra.get("voies", [])) for w in vs}
             larg = {w: R.taille_texte(labs[w], T_VOIE, style.CHIFFRES_GRAS)[0] for w in vs}
             xs = [bandes[w][0].centerx for w in vs]
             ecart = min((b - a for a, b in zip(xs, xs[1:])), default=10 ** 6)
@@ -385,7 +564,10 @@ class VueGare:
                 if res[w]["visible"]:
                     lr = pygame.Rect(0, 0, larg[w] + 10, h + 2)
                     setattr(lr, "midbottom" if sens > 0 else "midtop", (r.centerx, res[w]["y"]))
-                    occupe.append(lr)
+                    if lr.collidelist(occupe) != -1:
+                        res[w]["visible"] = False   # il recouvrirait une zone ou un nom : au survol seulement
+                    else:
+                        occupe.append(lr)
         return res
 
     def _rects_occupes(self) -> list[pygame.Rect]:
@@ -449,7 +631,7 @@ class VueGare:
                         break
                 if meilleur[0] == 0:
                     break
-            res[v] = meilleur[1:]
+            res[v] = meilleur[1:] + (True,)
             poses.append(meilleur[3])
         return res
 
@@ -564,6 +746,8 @@ class VueGare:
         if not self.etages:
             for v, n in g.noeuds.items():
                 self._noeud(surf, v, n)
+        else:
+            self._etiquettes_finales(surf)
         self._noms_commerces(surf)
         self._feu(surf)
         if self.app.page == "f_sim" and sim.compteurs.t_fin_evacuation is not None:
@@ -578,7 +762,9 @@ class VueGare:
             if d["visible"] or self.survol == v:
                 self._texte_voie(surf, d, th.texte)
         coul = R.melange(th.texte_doux, th.texte, .3)
-        for v, (ancre, p, cadre, lignes) in self.noms_commerces.items():
+        for v, (ancre, p, cadre, lignes, visible) in self.noms_commerces.items():
+            if not visible and self.survol != v:
+                continue
             hl = cadre.h / len(lignes)
             for k, l in enumerate(lignes):
                 R.etiquette(surf, l, (cadre.centerx, cadre.y + k * hl), T_COMMERCE, coul, th.fond, style.TEXTE,
@@ -595,11 +781,50 @@ class VueGare:
                 if z_de[a.source] == z_de[a.cible] == z:
                     self._arete(surf, i, a)
             for i, a in enumerate(g.aretes):   # liaisons verticales dont le bas est sur ce plateau (sous ses zones)
-                if z_de[a.source] != z_de[a.cible] and min(z_de[a.source], z_de[a.cible]) == z:
+                if z_de[a.source] != z_de[a.cible] and min(z_de[a.source], z_de[a.cible]) == z \
+                        and i not in self.dans_faisceau:
                     self._arete(surf, i, a)
+            for k, f in enumerate(self.faisceaux):
+                if f["z"] == z:
+                    self._faisceau(surf, k, f)
             for v, n in g.noeuds.items():
                 if z_de[v] == z:
                     self._noeud(surf, v, n)
+
+    def _faisceau(self, surf, k: int, f: dict) -> None:
+        """Un faisceau de liaisons verticales : trait épais ; en Flux, couleur de l'occupation globale de ses
+        liaisons ; en Incendie, hachuré dès qu'une liaison est bloquée ; détail des liaisons au survol."""
+        th, app = self.app.theme, self.app
+        taux, bloque = self.etat_faisceau(k)
+        ep = 6 + 2.2 * math.sqrt(f["n"])
+        base = th.couloir if th.sombre else R.melange(th.couloir, th.fond, .1)
+        survol = self.survol == ("faisceau", k) or self.app.selection == ("faisceau", k)
+        if survol:   # le détail : chaque liaison, fine
+            for i in f["aretes"]:
+                t = self.trace_detail.get(i, self.trace[i])
+                R.ligne(surf, R.melange(base, th.fond, .3), t[0], t[-1], 2)
+        R.ligne(surf, base, f["haut"], f["bas"], ep)
+        if not self.neutre:   # Flux : couleur de l'occupation globale de ses liaisons
+            R.ligne(surf, R.melange(base, app.couleur_taux(taux), .85), f["haut"], f["bas"], ep * .45)
+        if bloque:   # Incendie : hachures rouges en travers du faisceau dès qu'une liaison est bloquée
+            (x0, y0), (x1, y1) = f["haut"], f["bas"]
+            L = math.hypot(x1 - x0, y1 - y0) or 1
+            ux, uy, nx, ny = (x1 - x0) / L, (y1 - y0) / L, -(y1 - y0) / L, (x1 - x0) / L
+            for d in range(4, int(L) - 4, 8):
+                cx, cy = x0 + ux * d, y0 + uy * d
+                R.ligne(surf, th.haut, (cx - nx * ep * .6 - ux * 3, cy - ny * ep * .6 - uy * 3),
+                        (cx + nx * ep * .6 + ux * 3, cy + ny * ep * .6 + uy * 3), 2)
+        if survol:
+            R.ligne(surf, th.texte, f["haut"], f["bas"], 2)
+
+    def etat_faisceau(self, k: int) -> tuple[float, bool]:
+        """(occupation globale, bloqué) d'un faisceau : flux total / capacité totale de ses liaisons pendant le
+        pas ; bloqué dès qu'une de ses liaisons l'est."""
+        g = self.sc.g
+        aretes = [g.aretes[i] for i in self.faisceaux[k]["aretes"]]
+        cap = sum(a.capacite_max for a in aretes) * self.sc.sim.dt
+        taux = sum(a.flux for a in aretes) / cap if cap else 0.0
+        return taux, any(a.statut == "bloqué" for a in aretes)
 
     def _plateau(self, surf, z: float, poly) -> None:
         """Un niveau : un plateau semi-transparent, son nom lisible (« quais », « rue », « métro ») bien visible
@@ -612,15 +837,34 @@ class VueGare:
         pygame.draw.polygon(couche, fond, pts)
         surf.blit(couche, self.rect.topleft)
         R.polygone(surf, None, poly, 1.5, th.panneau_bord if th.sombre else R.melange(th.texte_doux, th.fond, .3))
-        gauche = min(poly, key=lambda q: (q[0], q[1]))
-        nom = E.nom_plateau(self.gare_id, z)
-        titre = nom.upper() if nom else E.numero_plateau(z)
-        tw, th_ = R.taille_texte(titre, 15, style.TITRE)
-        x = max(self.rect.x + 8, min(gauche[0] + 14, self.rect.right - tw - 8))
-        y = max(self.rect.y + th_ + 8, gauche[1] - 6)
-        r = R.etiquette(surf, titre, (x, y), 15, th.texte, th.fond, style.TITRE, "bottomleft", alpha=210)
-        if nom:
-            R.texte(surf, E.numero_plateau(z), (r.x + 5, r.bottom + 1), 10, th.texte_doux, style.CHIFFRES)
+        # nom du plateau : dessiné en dernier (_etiquettes_finales)
+
+    def _etiquettes_finales(self, surf) -> None:
+        """Vue Étages : noms des plateaux, nombre d'accès des faisceaux, noms des sorties, « niveau supposé »,
+        par-dessus tout (aucun plateau ni faisceau dessiné après ne les recouvre). Placés sans chevauchement
+        par _etiquettes_etages ; ceux qui n'ont pas trouvé de place n'apparaissent qu'au survol."""
+        th = self.app.theme
+        for z, (titre, nom, bloc) in self.noms_plateaux.items():
+            r = R.etiquette(surf, titre, bloc.topleft, 15, th.texte, th.fond, style.TITRE, "topleft", alpha=225)
+            if nom:
+                R.texte(surf, E.numero_plateau(z), (r.x + 5, r.bottom + 1), 10, th.texte_doux, style.CHIFFRES)
+        for k, f in enumerate(self.faisceaux):
+            s_, r = self.etiq_faisceaux.get(k, ("", None))
+            if r is None and self.survol == ("faisceau", k):
+                tw, th_ = R.taille_texte(s_, 11, style.CHIFFRES_GRAS)
+                r = pygame.Rect(0, 0, tw + 12, th_ + 4)
+                r.center = ((f["haut"][0] + f["bas"][0]) / 2, (f["haut"][1] + f["bas"][1]) / 2)
+            if r is not None:
+                R.etiquette(surf, s_, r.center, 11, th.texte, th.fond, style.CHIFFRES_GRAS, "center", alpha=235)
+        for v, (lignes, bloc, visible) in self.noms_sorties.items():
+            if visible or self.survol == v:
+                for k, ligne in enumerate(lignes):
+                    R.etiquette(surf, ligne, (bloc.centerx, bloc.y + 16 * k), 11,
+                                th.texte if not ligne.startswith("porte") else th.texte_doux, th.fond, style.TEXTE)
+        for v, (bloc, visible) in self.mentions_supposees.items():
+            if visible or self.survol == v:
+                R.etiquette(surf, "niveau supposé", bloc.center, 9, th.texte_doux, th.fond, style.CHIFFRES,
+                            "center", alpha=225)
 
     def restes_bloques(self) -> dict[str, float]:
         """Voyageurs encore bloqués par zone (dans la zone, ou piégés dans un couloir qui y mène)."""
@@ -639,21 +883,48 @@ class VueGare:
         for v, n in g.noeuds.items():
             if n.statut == "bloqué":
                 R.hachures(surf, pale, self.formes[v][1].inflate(6, 6), 7, 1)
-        for v, q in sorted(self.restes_bloques().items(), key=lambda t: t[1]):
-            if q < .5:
-                continue
-            _, r = self.formes[v]
+        for v, n_, cadre, b, s in self.pastilles_bilan():
             self._noeud(surf, v, g.noeuds[v])
-            cadre = r.inflate(12, 12)
             if th.lueur:
                 R.lueur(surf, th.haut, cadre.center, max(cadre.size) * .7, .45)
             R.rect_arrondi(surf, None, cadre, 9, 3, th.haut)
-            s = f"{C.nombre(q)} {'bloqué' if round(q) == 1 else 'bloqués'}"
-            tw, h = R.taille_texte(s, 12, style.CHIFFRES_GRAS)
-            b = pygame.Rect(0, 0, tw + 16, h + 6)
-            b.midbottom = (cadre.centerx, cadre.y - 4)
+        for v, n_, cadre, b, s in self.pastilles_bilan():
+            if not b.inflate(14, 14).colliderect(cadre):
+                bord = (min(max(b.centerx, cadre.x), cadre.right), min(max(b.centery, cadre.y), cadre.bottom))
+                R.ligne(surf, th.haut, b.center, bord, 2)   # la pastille est loin de sa zone : on les relie
             R.rect_arrondi(surf, th.haut, b, b.h // 2)
             R.texte(surf, s, b.center, 12, (255, 255, 255), style.CHIFFRES_GRAS, "center")
+
+    def pastilles_bilan(self) -> list:
+        """Pastilles « N bloqués » du bilan : (zone, N, cadre de la zone, pastille, texte). Les N sont arrondis
+        au plus fort reste (leur somme = le nombre de bloqués du bilan) ; chaque pastille se place au-dessus de
+        sa zone, sinon dessous, à droite ou à gauche, là où elle ne touche ni une autre pastille ni une zone
+        mise en avant. O(k²) pour k zones avec des bloqués."""
+        restes = self.restes_bloques()
+        entiers = C.arrondir_plus_fort_reste(restes, round(sum(restes.values())))
+        zones = [(v, n_) for v, n_ in sorted(entiers.items(), key=lambda t: (-t[1], t[0])) if n_ >= 1]
+        cadres = {v: self.formes[v][1].inflate(12, 12) for v, _ in zones}
+        poses, res = list(cadres.values()), []
+        for v, n_ in zones:
+            cadre = cadres[v]
+            s = f"{C.nombre(n_)} {'bloqué' if n_ == 1 else 'bloqués'}"
+            tw, h = R.taille_texte(s, 12, style.CHIFFRES_GRAS)
+            b = pygame.Rect(0, 0, tw + 16, h + 6)
+            choix = None
+            for ancre, p in (("midbottom", (cadre.centerx, cadre.y - 4)), ("midtop", (cadre.centerx, cadre.bottom + 4)),
+                             ("midleft", (cadre.right + 4, cadre.centery)), ("midright", (cadre.x - 4, cadre.centery))):
+                for e in range(0, 5):   # puis un peu plus loin, par pas de la hauteur d'une pastille
+                    dx, dy = {"midbottom": (0, -1), "midtop": (0, 1), "midleft": (1, 0), "midright": (-1, 0)}[ancre]
+                    setattr(b, ancre, (p[0] + dx * e * (h + 8), p[1] + dy * e * (h + 8)))
+                    if b.inflate(4, 4).collidelist([q for q in poses if q is not cadre]) == -1:
+                        choix = b.copy()
+                        break
+                if choix:
+                    break
+            choix = choix or b.copy()
+            poses.append(choix)
+            res.append((v, n_, cadre, choix, s))
+        return res
 
     def _arete(self, surf, i, a) -> None:
         th, app = self.app.theme, self.app
@@ -750,16 +1021,16 @@ class VueGare:
                 R.chevron(surf, sur, (cx + dx * 4, cy + dy * 4), ang, 4.5, 2.2)
             if bloque:
                 R.hachures(surf, th.haut, r, 6, 2)
-            self._label(surf, C.nom_sortie(n.nom), (r.centerx, r.bottom + 5), sortie=True)
-            porte, z = n.extra.get("niveau_porte"), self.niveau(v)
-            if self.etages and porte is not None and z is not None and porte != z:
-                # porte à un autre niveau : petite liaison verticale et mention du niveau
-                sens = -1 if porte > z else 1
-                bout = (r.centerx, (r.top if sens < 0 else r.bottom) + sens * 16)
-                R.ligne(surf, th.texte_doux, (r.centerx, r.top if sens < 0 else r.bottom), bout, 2)
-                R.chevron(surf, th.texte_doux, bout, -math.pi / 2 if sens < 0 else math.pi / 2, 4, 2)
-                R.etiquette(surf, E.numero_plateau(porte), (bout[0] + 6, bout[1]), 9, th.texte_doux, th.fond,
-                            style.CHIFFRES, "midleft", alpha=225)
+            if not self.etages:
+                self._label(surf, C.nom_sortie(n.nom), (r.centerx, r.bottom + 5), sortie=True)
+            else:   # nom : dessiné en dernier (_etiquettes_finales)
+                porte, z = n.extra.get("niveau_porte"), self.niveau(v)
+                if porte is not None and z is not None and porte != z:
+                    # porte à un autre niveau : petite liaison verticale (le niveau est écrit avec le nom)
+                    sens = -1 if porte > z else 1
+                    x0 = r.right + 4
+                    R.ligne(surf, th.texte_doux, (x0, r.centery - sens * 8), (x0, r.centery + sens * 8), 2)
+                    R.chevron(surf, th.texte_doux, (x0, r.centery + sens * 8), math.pi / 2 * sens, 3.5, 2)
             if self.survol == v:
                 R.rect_arrondi(surf, None, r.inflate(8, 8), 9, 2, th.texte)
             return
@@ -787,10 +1058,8 @@ class VueGare:
             R.rect_arrondi(surf, R.melange(fond, c, .55 if not self.neutre else .35), r, 10, 1 if th.sombre else 2, encre)
             for k, l in enumerate(couper(n.nom, 20)):
                 R.texte(surf, l, (r.centerx, r.y + 11 + 15 * k), 12, th.texte, style.TITRE, "midtop")
-            if self.etages and self.niveaux and self.niveaux.get(v, (0, False))[1]:   # niveau sans source
+            if self.etages and v in self.mentions_supposees:   # niveau sans source (mention : en dernier)
                 self._contour_pointille(surf, r.inflate(10, 10), th.texte_doux)
-                R.etiquette(surf, "niveau supposé", (r.centerx, r.bottom + 7), 9, th.texte_doux, th.fond,
-                            style.CHIFFRES, "midtop", alpha=225)
         elif forme == "commerce":
             R.rect_arrondi(surf, c, r, 4, 1 if th.sombre else 2, encre)   # nom : dessiné après toutes les zones
         else:   # sanitaires
@@ -918,6 +1187,10 @@ class VueGare:
     def element_sous(self, pos):
         g = self.sc.g
         from .vue_carte import _dist_segment
+        for k, f in enumerate(getattr(self, "faisceaux", [])):
+            if _dist_segment(pos, f["haut"], f["bas"]) < 6 + math.sqrt(f["n"]):
+                if not any(r.collidepoint(pos) for _, r in self.formes.values()):
+                    return ("faisceau", k)
         for v, (forme, r) in self.formes.items():
             if forme == "quai_iso":
                 if _dist_segment(pos, *self.bouts_quai[v]) < 7:
@@ -952,6 +1225,19 @@ class VueGare:
         if el is None:
             return None
         page = self.app.page
+        if isinstance(el, tuple):   # faisceau de liaisons verticales
+            f = self.faisceaux[el[1]]
+            nom = lambda x: "quais" if x == "quais" else g.noeuds[x].nom  # noqa: E731
+            aretes = [g.aretes[i] for i in f["aretes"]]
+            titre = f"{C.nombre(f['n'])} accès : {nom(f['noms'][0])} ↔ {nom(f['noms'][1])}"
+            if page == "g_flux":
+                return [titre, f"{C.debit(sum(a.flux for a in aretes) / self.sc.sim.dt)} sur "
+                               f"{C.debit(sum(a.capacite_max for a in aretes))} possibles"]
+            if page == "f_sim":
+                n_bl = sum(1 for a in aretes if a.statut == "bloqué")
+                return [titre, f"{n_bl} liaison{'s' if n_bl > 1 else ''} bloquée{'s' if n_bl > 1 else ''}" if n_bl
+                        else "aucune liaison bloquée"]
+            return [titre, f"{len(aretes)} liaisons ({', '.join(sorted({a.type_passage for a in aretes}))})"]
         if isinstance(el, int):  # couloir : seulement ce qui concerne la page
             a = g.aretes[el]
             passage = "couloir" if a.type_passage == "couloir" else a.type_passage.replace("_", " ")

@@ -859,9 +859,12 @@ class App:
         largeur = sum(t + (8 if sym == "texte" else 38 if str(sym).startswith("iti_") else 30)
                       for (sym, _), t in zip(items, tailles)) + 10
         boite = pygame.Rect(r.x + 4, r.y + 4, largeur, 26)
+        # tout le coin de la légende prend la couleur du fond : le plan (même zoomé) n'y apparaît jamais
+        surf.fill(th.fond, pygame.Rect(r.x, r.y, boite.right + 4 - r.x, boite.bottom + 4 - r.y).clip(r))
         plaque = pygame.Surface(boite.size, pygame.SRCALPHA)
-        pygame.draw.rect(plaque, (*th.fond[:3], 220), plaque.get_rect(), border_radius=13)
+        pygame.draw.rect(plaque, (*th.fond[:3], 255), plaque.get_rect(), border_radius=13)   # opaque
         surf.blit(plaque, boite)
+        R.rect_arrondi(surf, None, boite, 13, 1, th.panneau_bord if th.sombre else R.melange(th.texte_doux, th.fond, .5))
         x, y = boite.x + 12, boite.centery
         for (sym, lab), tw in zip(items, tailles):
             if sym == "texte":
@@ -1423,6 +1426,22 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
         sc.avancer()
     anim(10)
     snap("14_etages_incendie_bilan")
+    app._regler_etages(False)
+    # vue Étages de Montparnasse (5 niveaux) : plan, Flux, bilan d'incendie
+    app.ouvrir_gare("GARE_MONTPARNASSE", app.carte.pos["GARE_MONTPARNASSE"])
+    app._regler_etages(True)
+    anim(40)
+    snap("15_etages_montparnasse_plan")
+    app.aller("g_flux")
+    anim(60)
+    snap("16_etages_montparnasse_flux")
+    app.aller("f_sim")
+    app.lancer_scenario("hall")
+    sc = app.scenario_page
+    while sc.sim.compteurs.t_fin_evacuation is None:
+        sc.avancer()
+    anim(10)
+    snap("17_etages_montparnasse_bilan")
     app._regler_etages(False)
     # un plan par gare (thème jour)
     for gid in ("GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"):

@@ -501,7 +501,7 @@
     {
       "id": "EST_X3",
       "type": "sortie",
-      "nom": "Porte sans nom (niveau 0, côté est)",
+      "nom": "Accès côté est (niveau 0)",
       "capacite_max": 300,
       "occupation": 0,
       "capteur_fumee": true,

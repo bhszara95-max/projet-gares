@@ -245,7 +245,7 @@ Toute sortie de l'inventaire SNCF ou d'OSM (`railway=train_station_entrance`) ab
 | Sortie rue de Maubeuge | Mezzanine RER (niveaux -1 et -2) | escalator ×2 | 1 porte OSM ; SNCF : Esc mec - Maubeuge Gauche ; Esc mec - Maubeuge Droit ; Sortie 9 - Rue de Maubeuge |
 | Sortie rue du Faubourg-Saint-Denis (niveau +1) | Hall Transilien | escalier ×1 | 1 porte OSM |
 | Sorties 1 et 8 (niveau +1, dalle routière) | Mezzanine RER (niveaux -1 et -2) | ascenseur ×3 | SNCF : Ascenseur - Triplex EOLE / AS1A, AS1B, AS1C : Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine |
-| Portes sans nom (niveau 0, côté ouest) | Hall grandes lignes | couloir ×5 | 5 portes OSM |
+| Accès côté ouest (niveau 0) | Hall grandes lignes | couloir ×5 | 5 portes OSM |
 
 Déjà dans le modèle : « Rue de Dunkerque » = E1 parvis ; « Gare routière – Parking vélos » = E3 bus / taxis ; « Gare du Nord » = E4 métro / RER ; « portes sans nom » = E4 (niveaux -1, -2).
 
@@ -255,7 +255,7 @@ Déjà dans le modèle : « Rue de Dunkerque » = E1 parvis ; « Gare routière 
 |---|---|---|---|
 | Sortie rue du Faubourg-Saint-Martin | Hall arrivées | couloir ×3 | 3 portes OSM |
 | Sortie rue du Château-Landon | Hall arrivées | couloir ×1 | 1 porte OSM ; SNCF : esc mec - Château Landon : Métro Château Landon / Sortie rue Château Landon |
-| Porte sans nom (niveau 0, côté est) | Hall arrivées | couloir ×1 | 1 porte OSM |
+| Accès côté est (niveau 0) | Hall arrivées | couloir ×1 | 1 porte OSM |
 
 Déjà dans le modèle : « Place du 11 Novembre 1918 » = E1 parvis ; « Rue d'Alsace » = E2.
 Écartée : « Sortie Perchoir » (accès au bar-terrasse du toit, pas une sortie vers la rue).
@@ -287,8 +287,8 @@ Déjà dans le modèle : « Cour de Rome » = E2 ; « Cour du Havre » = E1 ; «
 | Sortie place Henri-Frenay | Hall 2 | couloir ×1 | 1 porte OSM |
 | Sortie rue du Charolais | Hall 2 | couloir ×1 | 1 porte OSM |
 | Sortie rue Van-Gogh (niveau -2) | Salle d'échanges RER / métro (niveaux -1 et -2) | couloir ×1 | 1 porte OSM |
-| Portes sans nom (niveau 0, côté est) | Hall 2 | escalier ×6 | 6 portes OSM |
-| Portes sans nom (niveau 1, côté est) | Hall 2 | couloir ×5 | 5 portes OSM |
+| Accès côté est (niveau 0) | Hall 2 | escalier ×6 | 6 portes OSM |
+| Accès côté est (niveau 1) | Hall 2 | couloir ×5 | 5 portes OSM |
 
 Déjà dans le modèle : « Place Louis Armand » = E1 parvis (bd Diderot).
 
@@ -300,8 +300,8 @@ Déjà dans le modèle : « Place Louis Armand » = E1 parvis (bd Diderot).
 | Sortie boulevard de Vaugirard | Mezzanine (niveau +1) | escalator ×2 | 1 porte OSM ; SNCF : Esc mec - AC 14 - Hall 1 sortie bd de Vaugirard ; Esc mec - AC15 - Hall 1 sortie Bd de Vaugirard |
 | Sortie boulevard Pasteur (niveau 4) | Hall Pasteur | escalier ×2 | 2 portes OSM |
 | Sortie rue du Cotentin (niveau 4) | Hall Pasteur | escalier ×1 | 1 porte OSM |
-| Portes sans nom (niveau 2, têtes de quai) | Mezzanine (niveau +1) | couloir ×2 | 2 portes OSM |
-| Porte sans nom (niveau 4) | Hall Pasteur | escalier ×1 | 1 porte OSM |
+| Accès têtes de quai (niveau 2) | Mezzanine (niveau +1) | couloir ×2 | 2 portes OSM |
+| Accès dalle (niveau 4) | Hall Pasteur | escalier ×1 | 1 porte OSM |
 
 Déjà dans le modèle : « Porte Océane » = E1 place Raoul-Dautry ; « Hall 2 - Pasteur » = E5 Pasteur / Vaugirard.
 Placement sur le plan : chaque sortie ajoutée est posée à la place libre la plus proche de sa zone, sans recouvrir une zone, une étiquette, un quai ou un couloir (`place_libre`). C'est purement visuel : la longueur de son couloir est fixée à 15 m.
@@ -327,3 +327,7 @@ Inventaire des niveaux fait pour la vue en étages (validé par le groupe) :
 - **Lyon** : « Salle d'échanges RER / métro (niveau -1) » devient « **Salle d'échanges RER / métro (niveaux -1 et -2)** ». Sources : accès OSM des quais vers -1 (18) et vers -2 (23), sortie rue Van-Gogh au niveau -2 (porte OSM).
 - Les noms gardent le tiret « - » des autres noms du modèle (« niveau -2 », « niveau +1 »).
 - Chaque sortie ajoutée garde le niveau de sa porte (`niveau_porte`) : celui de ses entrées OSM (tag `level`), sinon celui que cite son nom (« Sorties 1 et 8 (niveau +1) », inventaire SNCF « Niv+1 »). Script : `niveau_porte` dans `generer_donnees.py`.
+
+## Noms lisibles des sorties sans nom (03/12/2026)
+
+Les portes OSM sans nom (« Porte(s) sans nom ») prennent un nom tiré de leur position, sans rien changer d'autre : Nord « Accès côté ouest (niveau 0) » ; Est « Accès côté est (niveau 0) » ; Lyon « Accès côté est (niveau 0) » et « Accès côté est (niveau 1) » ; Montparnasse « Accès têtes de quai (niveau 2) » et « Accès dalle (niveau 4) » (la dalle du jardin Atlantique). Le côté vient de la position OSM de la porte, le niveau de son tag `level`.
