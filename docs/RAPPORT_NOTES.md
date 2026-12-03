@@ -240,14 +240,14 @@ Graphe interne non orienté, avec un nœud « extérieur » relié à toutes les
 |---|---|---|
 | Nord | Hall Transilien | Boutique |
 | Nord | Hall grandes lignes | Presse, Boulangerie, Espace restauration, Sanitaires hall |
-| Nord | Mezzanine RER (niveau -1) | Sanitaires RER |
+| Nord | Mezzanine RER (niveaux -1 et -2) | Sanitaires RER |
 | Est | Hall arrivées | Café |
 | Est | Hall départs | Presse, Boutique quais, Sanitaires, Quai voies 5 et 6 |
 | Saint-Lazare | Galerie commerciale (niveau -1) | Boutiques mode, Restauration, Supermarché |
 | Saint-Lazare | Salle des pas perdus | Sanitaires |
 | Lyon | Hall 1 | Restaurant (étage), Boutiques, Sanitaires hall 1 |
 | Lyon | Hall 2 | Presse |
-| Lyon | Salle d'échanges RER / métro (niveau -1) | Sanitaires RER, Quai voies 1 et 3, Quai voies 2 et 4 |
+| Lyon | Salle d'échanges RER / métro (niveaux -1 et -2) | Sanitaires RER, Quai voies 1 et 3, Quai voies 2 et 4 |
 | Montparnasse | Hall Maine (rez-de-chaussée) | Boutiques, Restauration |
 | Montparnasse | Hall Pasteur | Quai voies 25 et 26, Quai voies 27 et 28 |
 | Montparnasse | Mezzanine (niveau +1) | Presse, Sanitaires |
@@ -275,6 +275,16 @@ Liste inchangée après l'attente dans le hall, les règles d'évacuation et la 
 - **Connaissance globale ou locale ?** Les deux sont implémentées, avec un sélecteur dans l'interface.
   - *Globale* : les occupants connaissent tous les statuts détectés (annonces, signalétique dynamique).
   - *Locale* : un occupant ne connaît que l'état de son nœud et de ses voisins ; ailleurs, il suppose que tout est libre. Il peut donc s'engager vers une zone bloquée et devoir rebrousser chemin. On compare les durées d'évacuation et le nombre de personnes piégées entre les deux modes.
+
+### Vue en étages (2,5D) — `gares/ui/etages.py`, `VueGare._mise_en_page_etages`
+
+- **Un plateau par niveau**, en perspective isométrique (projection : u = (x − y)·cos 30°, v = (x + y)·sin 30° − rang·écart), empilés du plus bas au plus haut, avec un écart vertical calculé pour que deux plateaux voisins ne se recouvrent pas. Rotation par quarts de tour, pas de 3D libre ; tout est dessiné en pygame (polygones), sans bibliothèque 3D.
+- **Niveaux** : quais d'après le tag OSM `level` ; halls, mezzanines et couloirs d'après les accès OSM des quais ou le nom de la zone (`NIVEAUX_ZONES`) ; commerces, WC et sorties sur le plateau de la zone à laquelle ils sont reliés (hypothèse). La numérotation OSM est propre à chaque gare : sur chaque plateau, le nom lisible (« quais », « rue », « métro ») est plus visible que le numéro.
+- **Liaisons verticales** : les couloirs qui relient deux niveaux (escaliers, escalators, ascenseurs, accès des quais). En évacuation, les ascenseurs sont hachurés (ils ne sont pas utilisés).
+- **Sorties dont la porte est à un autre niveau** : au bord du plateau de leur zone, avec la mention du niveau et une petite liaison verticale (pas de plateau qui ne contiendrait que des sorties).
+- **Niveaux réunis** : Nord et Lyon ont un seul plateau « −1 / −2 » (une seule zone dans les données ; noms corrigés, voir `docs/CORRECTIONS.md`).
+- **Hypothèses de niveau (sans source)** : le restaurant de Lyon sur un petit plateau « étage » au-dessus du hall 1 (relié par un escalier, aucun numéro de niveau) ; l'accès au parking souterrain de Lyon au niveau −1 (relié par ascenseur, niveau inconnu) ; le couloir métro de Montparnasse au niveau −1 (il descend vers Montparnasse-Bienvenüe, niveau inconnu). Le parking et le couloir métro sont dessinés avec un contour en pointillés et la mention « niveau supposé ».
+- État : la gare de l'Est est faite (2 niveaux : « rue · quais » au niveau 0, « métro » au niveau −1). Les quatre autres gares suivent, après validation.
 
 ## 4. Graphe des propriétés — `gares/core/proprietes.py`
 

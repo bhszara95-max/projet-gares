@@ -34,7 +34,7 @@
     {
       "id": "NORD_C1",
       "type": "carrefour",
-      "nom": "Mezzanine RER (niveau -1)",
+      "nom": "Mezzanine RER (niveaux -1 et -2)",
       "capacite_max": 300,
       "occupation": 180,
       "capteur_fumee": true,
@@ -640,7 +640,8 @@
       "x": -84.0,
       "y": -92.0,
       "source": "OSM node/4086451419; OSM node/4086451420; OSM node/4086451421; OSM node/4086451422; OSM node/4086451423; OSM node/4086451424; OSM node/4086451425",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "NORD_X2",
@@ -654,7 +655,8 @@
       "x": -54.0,
       "y": -176.0,
       "source": "OSM node/4036641166; SNCF élévatique : Esc mec - Maubeuge Gauche; SNCF élévatique : Esc mec - Maubeuge Droit; SNCF élévatique : Sortie 9 - Rue de Maubeuge",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "NORD_X3",
@@ -668,7 +670,8 @@
       "x": 156.0,
       "y": -84.0,
       "source": "OSM node/4104584498",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 1.0
     },
     {
       "id": "NORD_X4",
@@ -682,7 +685,8 @@
       "x": 108.0,
       "y": -174.0,
       "source": "SNCF élévatique : Ascenseur - Triplex EOLE / AS1A, AS1B, AS1C : Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 1.0
     },
     {
       "id": "NORD_X5",
@@ -696,7 +700,8 @@
       "x": -192.0,
       "y": -6.0,
       "source": "OSM node/4086595176; OSM node/4086595177; OSM node/4086595183; OSM node/4086595184; OSM node/4099144386",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     }
   ],
   "aretes": [

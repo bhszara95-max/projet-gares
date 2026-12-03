@@ -207,6 +207,7 @@ class App:
             plan = pygame.Rect(self.corps.x, self.corps.y + 36, self.corps.w, self.corps.h - 36)
             self.vgare.preparer(plan, self.gare_active)
             self._boutons_camera(plan)
+            self._boutons_etages(plan)
             return
         if k > 0:
             self.widgets.append(Bouton(pygame.Rect(self.contenu.right - 262, BARRE + 30, 112, 34), "← Précédent",
@@ -249,6 +250,7 @@ class App:
             plan = pygame.Rect(self.corps.x, self.corps.y, self.corps.w - COLONNE - 16, self.corps.h - H_TIMELINE - 8)
             self.vgare.preparer(plan, self.gare_active)
             self._boutons_camera(plan)
+            self._boutons_etages(plan)
             self.timeline = pygame.Rect(self.corps.x, plan.bottom + 8, self.corps.w, H_TIMELINE)
             self.colonne = pygame.Rect(plan.right + 16, self.corps.y, COLONNE, plan.h)
             self._n_widgets_fixes = len(self.widgets)
@@ -260,6 +262,29 @@ class App:
         self.widgets += [Bouton(pygame.Rect(x, y, 34, 34), "−", lambda: self._zoom_bouton(1 / PAS_BOUTON)),
                          Bouton(pygame.Rect(x + 40, y, 34, 34), "+", lambda: self._zoom_bouton(PAS_BOUTON)),
                          Bouton(pygame.Rect(x + 80, y, 96, 34), "Recentrer", self.recentrer)]
+
+    def _boutons_etages(self, r: pygame.Rect) -> None:
+        """« Plan / Étages » en haut à droite du plan (seulement pour une gare dont les niveaux sont connus) ;
+        en vue Étages, rotation par quarts de tour."""
+        if self.vgare.niveaux is None:
+            return
+        seg = pygame.Rect(r.right - 196, r.bottom - 42, 184, 30)   # en bas à droite : la légende garde le haut
+        self.widgets.append(Segments(seg, [(False, "Plan"), (True, "Étages")], lambda: self.vgare.etages,
+                                     self._regler_etages))
+        if self.vgare.etages:
+            self.widgets += [Bouton(pygame.Rect(seg.x - 84, seg.y, 36, 30), "◀", lambda: self._tourner(-1)),
+                             Bouton(pygame.Rect(seg.x - 42, seg.y, 36, 30), "▶", lambda: self._tourner(1))]
+
+    def _regler_etages(self, v: bool) -> None:
+        if v != self.vgare.etages:
+            self.vgare.etages = v
+            self.vgare.camera.recentrer()
+            self.construire()
+
+    def _tourner(self, d: int) -> None:
+        """Vue Étages : un quart de tour (pas de 3D libre)."""
+        self.vgare.rotation = (self.vgare.rotation + d) % 4
+        self.vgare.camera_changee()
 
     def _zoom_bouton(self, facteur: float) -> None:
         vue = self.vue_active()
@@ -1383,6 +1408,22 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     snap("11_zoom_carte")
     app.carte.camera.recentrer()
     app.carte.camera_changee()
+    # vue Étages (gare de l'Est) : plan, Flux, Incendie (bilan)
+    app.ouvrir_gare("GARE_EST", app.carte.pos["GARE_EST"])
+    app._regler_etages(True)
+    anim(40)
+    snap("12_etages_plan")
+    app.aller("g_flux")
+    anim(60)
+    snap("13_etages_flux")
+    app.aller("f_sim")
+    app.lancer_scenario("hall")
+    sc = app.scenario_page
+    while sc.sim.compteurs.t_fin_evacuation is None:
+        sc.avancer()
+    anim(10)
+    snap("14_etages_incendie_bilan")
+    app._regler_etages(False)
     # un plan par gare (thème jour)
     for gid in ("GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"):
         app.ouvrir_gare(gid, app.carte.pos[gid])

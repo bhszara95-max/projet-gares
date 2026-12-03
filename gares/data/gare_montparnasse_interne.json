@@ -550,7 +550,8 @@
       "x": 176.0,
       "y": 61.0,
       "source": "OSM node/3779334239; SNCF élévatique : Esc mec - AC 05 - Sortie rue du Commandant Mouchotte vers Hall 1; SNCF élévatique : Esc mec - AC 06 - Hall 1 sortie vers rue du Commandant Mouchotte",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "MONT_X2",
@@ -564,7 +565,8 @@
       "x": -166.0,
       "y": 85.0,
       "source": "OSM node/6879043913; SNCF élévatique : Esc mec - AC 14 - Hall 1 sortie bd de Vaugirard; SNCF élévatique : Esc mec - AC15 - Hall 1 sortie Bd de Vaugirard",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "MONT_X3",
@@ -578,7 +580,8 @@
       "x": -184.0,
       "y": 157.0,
       "source": "OSM node/4119243889; OSM node/4119243890",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 4.0
     },
     {
       "id": "MONT_X4",
@@ -592,7 +595,8 @@
       "x": 158.0,
       "y": 157.0,
       "source": "OSM node/4119243891",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 4.0
     },
     {
       "id": "MONT_X5",
@@ -606,7 +610,8 @@
       "x": -124.0,
       "y": -77.0,
       "source": "OSM node/4116658783; OSM node/10776098787",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 2.0
     },
     {
       "id": "MONT_X6",
@@ -620,7 +625,8 @@
       "x": -232.0,
       "y": 223.0,
       "source": "OSM node/10784778814",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 4.0
     }
   ],
   "aretes": [

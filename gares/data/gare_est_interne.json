@@ -480,7 +480,8 @@
       "x": 147.0,
       "y": -86.0,
       "source": "OSM node/4050183033; OSM node/4050183045; OSM node/4050183066",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "EST_X2",
@@ -494,7 +495,8 @@
       "x": 75.0,
       "y": -150.0,
       "source": "OSM node/264775551; SNCF élévatique : esc mec - Château Landon : Métro Château Landon / Sortie rue Château Landon",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "EST_X3",
@@ -508,7 +510,8 @@
       "x": 177.0,
       "y": 122.0,
       "source": "OSM node/4036879272",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     }
   ],
   "aretes": [

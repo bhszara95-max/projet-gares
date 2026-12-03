@@ -242,9 +242,9 @@ Toute sortie de l'inventaire SNCF ou d'OSM (`railway=train_station_entrance`) ab
 | Sortie ajoutée | Mène à | Passage | Sources |
 |---|---|---|---|
 | Sortie place Napoléon-III | Hall grandes lignes | couloir ×7 | 7 portes OSM |
-| Sortie rue de Maubeuge | Mezzanine RER (niveau -1) | escalator ×2 | 1 porte OSM ; SNCF : Esc mec - Maubeuge Gauche ; Esc mec - Maubeuge Droit ; Sortie 9 - Rue de Maubeuge |
+| Sortie rue de Maubeuge | Mezzanine RER (niveaux -1 et -2) | escalator ×2 | 1 porte OSM ; SNCF : Esc mec - Maubeuge Gauche ; Esc mec - Maubeuge Droit ; Sortie 9 - Rue de Maubeuge |
 | Sortie rue du Faubourg-Saint-Denis (niveau +1) | Hall Transilien | escalier ×1 | 1 porte OSM |
-| Sorties 1 et 8 (niveau +1, dalle routière) | Mezzanine RER (niveau -1) | ascenseur ×3 | SNCF : Ascenseur - Triplex EOLE / AS1A, AS1B, AS1C : Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine |
+| Sorties 1 et 8 (niveau +1, dalle routière) | Mezzanine RER (niveaux -1 et -2) | ascenseur ×3 | SNCF : Ascenseur - Triplex EOLE / AS1A, AS1B, AS1C : Niv+1 - Sorties 1 et 8 / Hall 4 - Niv-2 - Mezzanine |
 | Portes sans nom (niveau 0, côté ouest) | Hall grandes lignes | couloir ×5 | 5 portes OSM |
 
 Déjà dans le modèle : « Rue de Dunkerque » = E1 parvis ; « Gare routière – Parking vélos » = E3 bus / taxis ; « Gare du Nord » = E4 métro / RER ; « portes sans nom » = E4 (niveaux -1, -2).
@@ -286,7 +286,7 @@ Déjà dans le modèle : « Cour de Rome » = E2 ; « Cour du Havre » = E1 ; «
 | Sortie rue de Bercy | Hall 2 | escalier ×3 | 3 portes OSM |
 | Sortie place Henri-Frenay | Hall 2 | couloir ×1 | 1 porte OSM |
 | Sortie rue du Charolais | Hall 2 | couloir ×1 | 1 porte OSM |
-| Sortie rue Van-Gogh (niveau -2) | Salle d'échanges RER / métro (niveau -1) | couloir ×1 | 1 porte OSM |
+| Sortie rue Van-Gogh (niveau -2) | Salle d'échanges RER / métro (niveaux -1 et -2) | couloir ×1 | 1 porte OSM |
 | Portes sans nom (niveau 0, côté est) | Hall 2 | escalier ×6 | 6 portes OSM |
 | Portes sans nom (niveau 1, côté est) | Hall 2 | couloir ×5 | 5 portes OSM |
 
@@ -319,3 +319,11 @@ Une part des voyageurs qui vont vers un quai attend d'abord dans le hall princip
 Les 32 sorties ajoutées avaient un couloir de 15 m, valeur fixée à la main (inventée). Il est maintenant mesuré avec la même méthode que celui des sorties d'origine : la distance sur le plan entre la zone et la sortie, au moins 5 m (`max(5, distance)`, comme dans `construire_graphe_interne`). La position de la sortie sur le plan est celle de `place_libre` : la place libre la plus proche de sa zone. Script : `sorties_reelles` dans `generer_donnees.py`.
 
 Attente dans le hall : nos quais (noms OSM « Quai voie 36 », « Quai voies 5 et 6 »…) ne disent pas s'ils sont grandes lignes ou banlieue. La règle reste donc appliquée à tous les voyageurs qui vont vers un quai, et reste notée comme hypothèse dans `RAPPORT_NOTES.md`.
+
+## Niveaux : noms de zones corrigés et niveau des portes (03/12/2026)
+
+Inventaire des niveaux fait pour la vue en étages (validé par le groupe) :
+- **Nord** : « Mezzanine RER (niveau -1) » devient « **Mezzanine RER (niveaux -1 et -2)** ». Sources : l'inventaire SNCF nomme cette zone « Hall 4 - Niv-2 - Mezzanine », et les accès OSM des quais y arrivent à la fois au niveau -1 (18) et au niveau -2 (47). Le modèle n'a qu'une zone pour ces deux niveaux : on ne la coupe pas (pas de zone inventée), on corrige son nom.
+- **Lyon** : « Salle d'échanges RER / métro (niveau -1) » devient « **Salle d'échanges RER / métro (niveaux -1 et -2)** ». Sources : accès OSM des quais vers -1 (18) et vers -2 (23), sortie rue Van-Gogh au niveau -2 (porte OSM).
+- Les noms gardent le tiret « - » des autres noms du modèle (« niveau -2 », « niveau +1 »).
+- Chaque sortie ajoutée garde le niveau de sa porte (`niveau_porte`) : celui de ses entrées OSM (tag `level`), sinon celui que cite son nom (« Sorties 1 et 8 (niveau +1) », inventaire SNCF « Niv+1 »). Script : `niveau_porte` dans `generer_donnees.py`.

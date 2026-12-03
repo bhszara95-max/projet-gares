@@ -73,7 +73,7 @@ GARES_INTERNES = {
         "noeuds": [
             ("H1", "carrefour", "Hall grandes lignes", 0, 0, 600, True, None),
             ("H2", "carrefour", "Hall Transilien", 60, 0, 400, True, None),
-            ("C1", "carrefour", "Mezzanine RER (niveau -1)", 30, -40, 300, True, None),
+            ("C1", "carrefour", "Mezzanine RER (niveaux -1 et -2)", 30, -40, 300, True, None),
             ("Q1", "quai", "Quais grandes lignes / Eurostar", 0, 80, 1200, True, None),
             ("Q2", "quai", "Quais banlieue", 60, 80, 900, True, None),
             ("Q3", "quai", "Quais RER B / D (niveau -2)", -15, -80, 800, True, None),
@@ -157,7 +157,7 @@ GARES_INTERNES = {
         "noeuds": [
             ("H1", "carrefour", "Hall 1", 0, 0, 700, True, None),
             ("H2", "carrefour", "Hall 2", 80, 20, 500, True, None),
-            ("C1", "carrefour", "Salle d'échanges RER / métro (niveau -1)", 40, -50, 900, True, None),
+            ("C1", "carrefour", "Salle d'échanges RER / métro (niveaux -1 et -2)", 40, -50, 900, True, None),
             ("Q1", "quai", "Quais hall 1", 0, 90, 1200, True, None),
             ("Q2", "quai", "Quais hall 2", 80, 90, 800, True, None),
             ("M1", "magasin", "Restaurant (étage)", -45, 60, 100, True, None),
@@ -566,6 +566,16 @@ def place_libre(zone: tuple[float, float], cote: int, noeuds: list, aretes: list
     return float(meilleur[0]), float(meilleur[1])
 
 
+def niveau_porte(nom: str, osm: list) -> float | None:
+    """Niveau de la porte d'une sortie ajoutée : celui de ses entrées OSM (tag level), sinon celui que cite
+    son nom (« Sorties 1 et 8 (niveau +1, …) », d'après l'inventaire SNCF « Niv+1 »), sinon inconnu."""
+    niveaux = {float(niv) for _, niv in osm if niv not in ("", None)}
+    if len(niveaux) == 1:
+        return niveaux.pop()
+    m = re.search(r"niveau ([+-]?\d+)", nom)
+    return float(m.group(1)) if m else None
+
+
 def sorties_reelles(gid: str, spec: dict, entrees: dict | None, quais_ids: dict[str, str]) -> dict:
     """Ajoute au modèle les sorties réelles absentes (SORTIES_REELLES), chacune avec ses sources : ids OSM des
     portes (entrees.json) et libellés SNCF. Placées sur le plan à côté de leur zone. Aucune entrée de voyageurs
@@ -588,7 +598,7 @@ def sorties_reelles(gid: str, spec: dict, entrees: dict | None, quais_ids: dict[
         x, y = place_libre(coords[z], cote, noeuds, aretes)
         coords[suf] = (x, y)
         noeuds.append((suf, "sortie", nom, x, y, 200 + 100 * nb, True, None,
-                       {"source": "; ".join(sources), "sortie_reelle": True}))
+                       {"source": "; ".join(sources), "sortie_reelle": True, "niveau_porte": niveau_porte(nom, osm)}))
         typ = passage
         larg = LARGEUR_PASSAGE[typ] * nb
         extra = {"source": "; ".join(sources)}

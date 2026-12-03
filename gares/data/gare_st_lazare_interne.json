@@ -536,7 +536,8 @@
       "x": -84.0,
       "y": -70.0,
       "source": "OSM node/3406107258; OSM node/4045895287",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "LAZ_X2",
@@ -550,7 +551,8 @@
       "x": 162.0,
       "y": -106.0,
       "source": "OSM node/4045895492; OSM node/6423656942",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "LAZ_X3",
@@ -564,7 +566,8 @@
       "x": 210.0,
       "y": 74.0,
       "source": "OSM node/2884062203",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "LAZ_X4",
@@ -578,7 +581,8 @@
       "x": 210.0,
       "y": 140.0,
       "source": "OSM node/4099981889",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "LAZ_X5",
@@ -592,7 +596,8 @@
       "x": 162.0,
       "y": -172.0,
       "source": "OSM node/841988595",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "LAZ_X6",
@@ -606,7 +611,8 @@
       "x": -84.0,
       "y": -134.0,
       "source": "OSM node/3405089389; SNCF élévatique : esc mec - EM 26 / EM 27 - sortie 34 rue de Rome : Souterrain / Sortie 34 Rue de Rome",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "LAZ_X7",
@@ -620,7 +626,8 @@
       "x": -18.0,
       "y": 190.0,
       "source": "OSM node/6801637853; OSM node/11412004327; SNCF élévatique : esc mec - EM 1 - QT vers Rue 20 rue de Rome : Sortie 20 Rue de Rome / Hall Niveau Quais",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 1.0
     },
     {
       "id": "LAZ_X8",
@@ -634,7 +641,8 @@
       "x": 102.0,
       "y": 226.0,
       "source": "OSM node/4046087261; OSM node/4097313863; OSM node/10775845509; OSM node/11412004348",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 1.0
     },
     {
       "id": "LAZ_X9",
@@ -648,7 +656,8 @@
       "x": 222.0,
       "y": 202.0,
       "source": "OSM node/434307684; SNCF élévatique : esc mec - EM 28 / EM 29 - sortie Londres haut : Voie 27 / Sortie Rue de Londres; SNCF élévatique : Ascenseur - 11 Sortie Londres : Voie 27 / Sortie rue de Londres",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 2.0
     }
   ],
   "aretes": [

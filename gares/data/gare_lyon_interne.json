@@ -34,7 +34,7 @@
     {
       "id": "LYON_C1",
       "type": "carrefour",
-      "nom": "Salle d'échanges RER / métro (niveau -1)",
+      "nom": "Salle d'échanges RER / métro (niveaux -1 et -2)",
       "capacite_max": 900,
       "occupation": 225,
       "capteur_fumee": true,
@@ -593,7 +593,8 @@
       "x": -70.0,
       "y": -119.0,
       "source": "OSM node/1656945780",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 1.0
     },
     {
       "id": "LYON_X2",
@@ -607,7 +608,8 @@
       "x": -178.0,
       "y": 55.0,
       "source": "OSM node/1656945781",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 1.0
     },
     {
       "id": "LYON_X3",
@@ -621,7 +623,8 @@
       "x": 98.0,
       "y": -155.0,
       "source": "OSM node/11420699334",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "LYON_X4",
@@ -635,7 +638,8 @@
       "x": 176.0,
       "y": -63.0,
       "source": "OSM node/1656938759; OSM node/3700558583; OSM node/11420699029",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "LYON_X5",
@@ -649,7 +653,8 @@
       "x": 200.0,
       "y": 93.0,
       "source": "OSM node/3673015908",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 1.0
     },
     {
       "id": "LYON_X6",
@@ -663,7 +668,8 @@
       "x": 200.0,
       "y": 159.0,
       "source": "OSM node/4121435527",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 1.0
     },
     {
       "id": "LYON_X7",
@@ -677,7 +683,8 @@
       "x": 50.0,
       "y": -219.0,
       "source": "OSM node/4086374102",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": -2.0
     },
     {
       "id": "LYON_X8",
@@ -691,7 +698,8 @@
       "x": 218.0,
       "y": -127.0,
       "source": "OSM node/3690115006; OSM node/3690115007; OSM node/3690129409; OSM node/3742555132; OSM node/3742555133; OSM node/6808361181",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 0.0
     },
     {
       "id": "LYON_X9",
@@ -705,7 +713,8 @@
       "x": 320.0,
       "y": 17.0,
       "source": "OSM node/3599305114; OSM node/3599305115; OSM node/3671836338; OSM node/3671855331; OSM node/6707806188",
-      "sortie_reelle": true
+      "sortie_reelle": true,
+      "niveau_porte": 1.0
     }
   ],
   "aretes": [
