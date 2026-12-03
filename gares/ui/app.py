@@ -100,6 +100,12 @@ class App:
         self.macro.sim.regles.facteurs_gare = self.facteurs_horaires()  # (self.macro n'existait pas encore)
         self.sc_flux: dict = {}
         self.sc_feu: dict = {}
+        if WEB:   # diagnostic du pavé tactile dans le navigateur : ajouter « #gestes » à l'adresse de la page
+            try:
+                if "gestes" in str(__import__("platform").window.location.hash):
+                    os.environ["GARES_GESTES"] = "1"
+            except Exception:
+                pass
         self.carte = VueCarte(self)
         self.carte_iti = VueCarte(self)
         self.carte_iti.mode = "itineraire"
@@ -1186,6 +1192,9 @@ class App:
 
     # -- boucle --------------------------------------------------------------------------------------------
     def maj(self, dt: float) -> None:
+        gestes = getattr(self.vue_active(), "gestes", None)
+        if gestes is not None:
+            gestes.appliquer()   # zoom / déplacement de l'image : une seule mise en page
         self.accu += dt * self.pas_par_seconde if self.lecture else 0
         n = 0
         while self.accu >= 1 and n < 4:

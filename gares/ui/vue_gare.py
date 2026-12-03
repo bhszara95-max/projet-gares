@@ -1211,13 +1211,18 @@ class VueGare:
         if geste is None or geste[0] != "clic":
             return geste is not None
         if self.rect.collidepoint(geste[1]):
-            el = self.element_sous(geste[1])
-            if isinstance(el, str) and self.app.mode_feu:
-                self.sc.allumer(el, self.app.params_feu)
-                return True
-            if el is not None:
-                self.app.selection = el
-                return True
+            return self.activer(self.element_sous(geste[1]))
+        return False
+
+    def activer(self, el) -> bool:
+        """Clic (ou Entrée au clavier) sur un élément : sur la page Incendie, une zone prend feu ; ailleurs,
+        l'élément est sélectionné."""
+        if isinstance(el, str) and self.app.mode_feu:
+            self.sc.allumer(el, self.app.params_feu)
+            return True
+        if el is not None:
+            self.app.selection = el
+            return True
         return False
 
     def info_survol(self) -> list[str] | None:

@@ -472,17 +472,22 @@ class VueCarte:
         if geste is None or geste[0] != "clic":
             return geste is not None
         if self.rect.collidepoint(geste[1]):
-            el = self.element_sous(geste[1])
-            g = self.app.macro.g
-            if isinstance(el, str):
-                if self.mode == "itineraire":
-                    if el != self.arrivee:
-                        self.depart = el
-                        self.calculer_itineraires()
-                    return True
-                if g.noeuds[el].type == "gare":
-                    self.app.ouvrir_gare(el, self.pos[el])
-                    return True
+            return self.activer(self.element_sous(geste[1]))
+        return False
+
+    def activer(self, el) -> bool:
+        """Clic (ou Entrée au clavier) : sur l'accueil, une gare s'ouvre ; sur Itinéraires, un point devient le
+        départ."""
+        g = self.app.macro.g
+        if isinstance(el, str):
+            if self.mode == "itineraire":
+                if el != self.arrivee:
+                    self.depart = el
+                    self.calculer_itineraires()
+                return True
+            if g.noeuds[el].type == "gare":
+                self.app.ouvrir_gare(el, self.pos[el])
+                return True
         return False
 
     def calculer_itineraires(self) -> None:

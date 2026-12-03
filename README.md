@@ -14,8 +14,9 @@ uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
 python -m gares               # l'application
-pytest                        # 239 tests unitaires
+pytest                        # 250 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
+python -m gares --gestes      # journal des gestes du pavé tactile (diagnostic)
 python -m gares --planches    # chaque page (jour / nuit) + planche_jour.png et planche_nuit.png (docs/captures/pages/)
 ```
 
@@ -66,7 +67,7 @@ Le site ne montre que ce qu'on manipule. Les justifications (fonctions de coût,
 
 **Raccourcis** : `↑` `↓` page précédente / suivante · `Échap` retour à Paris · `Espace` lecture · `←` `→` pas · `T` thème · `F` plein écran.
 
-**Zoom** (carte et plans) : molette ou pincement = zoom centré sur la souris (× 1 à × 6) · glisser = déplacer · double-clic sur le fond = zoomer · boutons − / + / Recentrer en bas à gauche · `0` recentrer. Les textes gardent leur taille : au zoom, plus de détails apparaissent.
+**Zoom** (carte et plans), comme Google Maps : glisser à deux doigts sur le pavé tactile = déplacer · pincer = zoom sous le curseur (× 1 à × 6) · molette de souris = zoom · cliquer-glisser = déplacer · double-clic sur le fond = zoomer · boutons − / + / Recentrer en bas à gauche · `0` recentrer. Les textes gardent leur taille : au zoom, plus de détails apparaissent.
 
 | | |
 |---|---|

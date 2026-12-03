@@ -13,12 +13,32 @@ toujours le cadre visible : on ne peut pas perdre le plan hors de l'écran (à z
 from __future__ import annotations
 
 import math
+import os
 import time
 
 ZOOM_MIN, ZOOM_MAX = 1.0, 6.0
 PAS_MOLETTE = 1.2      # facteur de zoom par cran de molette
 ZOOM_DOUBLE_CLIC = 2.0
 PAS_BOUTON = 1.5       # facteur des boutons + / −
+PIXELS_PAR_UNITE = 40  # glisser à deux doigts : px de déplacement par unité de défilement (precise_x / y)
+PAS_MAX = 80           # px au plus par événement (certaines versions web de SDL envoient le défilement
+                       # horizontal en pixels bruts : sans limite, la vue sauterait)
+
+
+def interpreter_molette(px: float, py: float, ctrl: bool) -> tuple:
+    """Que veut dire un événement MOUSEWHEEL ? (comme sur Google Maps)
+    - pincement du pavé tactile : arrive comme une molette avec Ctrl enfoncé -> (« zoom », facteur) ;
+    - molette de souris : des crans ENTIERS et verticaux (precise_x = 0, precise_y = ±1, ±2…) -> zoom ;
+    - glisser à deux doigts : de petites valeurs fines, souvent avec une composante horizontale ->
+      (« deplacer », dx, dy) en pixels : la vue suit le défilement, dans toutes les directions.
+    px > 0 : défilement vers la droite ; py > 0 : vers le haut. Fonction pure, testée seule."""
+    if ctrl:
+        return ("zoom", PAS_MOLETTE ** max(-3.0, min(3.0, py * 2)))   # pincement : de petits pas, plus sensibles
+    cran_entier = abs(px) < 1e-6 and abs(py) >= 1 - 1e-6 and abs(py - round(py)) < 1e-6
+    if cran_entier:
+        return ("zoom", PAS_MOLETTE ** max(-3.0, min(3.0, py)))
+    borne = lambda d: max(-PAS_MAX, min(PAS_MAX, d))  # noqa: E731
+    return ("deplacer", borne(-px * PIXELS_PAR_UNITE), borne(py * PIXELS_PAR_UNITE))
 
 
 class Camera:
@@ -91,6 +111,8 @@ class Gestes:
         self.prec: tuple[float, float] = (0.0, 0.0)
         self.glisse = False
         self.dernier: tuple[float, tuple[float, float]] = (-1.0, (0.0, 0.0))
+        self.sale = False     # la caméra a bougé : mise en page à refaire (une fois par image, pas par événement)
+        self.journal = bool(os.environ.get("GARES_GESTES"))   # python -m gares --gestes : diagnostic
 
     @property
     def en_cours(self) -> bool:
@@ -98,6 +120,13 @@ class Gestes:
 
     def _changer(self, ok: bool) -> None:
         if ok:
+            self.sale = True
+
+    def appliquer(self) -> None:
+        """Refait la mise en page si la caméra a bougé (appelé à chaque image, et avant un clic) : beaucoup
+        de petits événements de défilement ne coûtent qu'une mise en page par image, d'où un mouvement fluide."""
+        if self.sale:
+            self.sale = False
             self.vue.camera_changee()
 
     def evenement(self, e) -> tuple[str, tuple[float, float]] | None:
@@ -108,8 +137,15 @@ class Gestes:
             pos = v.app.souris
             if not v.rect.collidepoint(pos):
                 return None
-            crans = getattr(e, "precise_y", e.y)
-            self._changer(cam.zoomer(PAS_MOLETTE ** max(-3.0, min(3.0, crans)), pos))
+            px, py = getattr(e, "precise_x", float(e.x)), getattr(e, "precise_y", float(e.y))
+            ctrl = bool(pygame.key.get_mods() & pygame.KMOD_CTRL)
+            sens = interpreter_molette(px, py, ctrl)
+            if self.journal:
+                print(f"molette x={px:+.3f} y={py:+.3f} ctrl={ctrl} flipped={getattr(e, 'flipped', '?')} -> {sens}")
+            if sens[0] == "zoom":
+                self._changer(cam.zoomer(sens[1], pos))
+            else:
+                self._changer(cam.deplacer(sens[1], sens[2]))
             return ("consomme", pos)
         if e.type == getattr(pygame, "MULTIGESTURE", -1) and abs(getattr(e, "pinched", 0.0)) > 1e-4:
             pos = v.app.souris
@@ -118,6 +154,7 @@ class Gestes:
                 return ("consomme", pos)
             return None
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and v.rect.collidepoint(e.pos):
+            self.appliquer()   # un clic vise ce qui est à l'écran : la mise en page doit être à jour
             t = time.monotonic()
             t0, p0 = self.dernier
             if t - t0 < self.DOUBLE_CLIC and math.dist(e.pos, p0) < 8 and v.element_sous(e.pos) is None:
@@ -136,6 +173,7 @@ class Gestes:
                 return ("consomme", e.pos)
             return None
         if e.type == pygame.MOUSEBUTTONUP and e.button == 1 and self.appui is not None:
+            self.appliquer()
             clic = not self.glisse
             self.appui, self.glisse = None, False
             return ("clic", e.pos) if clic else ("consomme", e.pos)
