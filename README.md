@@ -1,7 +1,7 @@
 # Gares de Paris : flux, évacuation et graphes
 
 **Site : https://bhszara95-max.github.io/projet-gares/** (rien à installer ; premier chargement d'environ 20 s).
-Il s'ouvre dans la fenêtre du navigateur ; bouton « Plein écran » (ou touche F) pour tout l'écran.
+Il occupe toute la fenêtre du navigateur dès l'ouverture ; bouton « Plein écran » (ou touche F) pour tout l'écran.
 
 Projet de théorie des graphes (CY Tech). Le sujet demande de modéliser et simuler une « zone commerciale »
 composée de centres. Notre zone : **les 5 grandes gares de Paris** (Nord, Est, Saint-Lazare, Lyon,

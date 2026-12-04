@@ -147,8 +147,8 @@ config = {
     xtermjs : "{{cookiecutter.xtermjs}}" ,
     _sdl2 : "canvas",
     user_canvas : 0,
-    user_canvas_managed : 0,
-    gui_divider : 2,
+    user_canvas_managed : 1,   // Gares de Paris : le canevas remplit toute la fenêtre (CSS ci-dessous)
+    gui_divider : 1,
     ume_block : {{cookiecutter.ume_block}},
     can_close : {{cookiecutter.can_close}},
     archive : "{{cookiecutter.archive}}",
@@ -240,7 +240,20 @@ function show_infobox() {
             font-family: arial;
             margin: 0;
             padding: none;
-            background-color:powderblue;
+            background-color: #EEF2F5;
+        }
+
+        /* Gares de Paris : l'appli occupe TOUTE la fenêtre du navigateur, sans marges, bandes ni barres de
+           défilement. Python dessine au format de la fenêtre (hauteur 900, largeur selon le format) : le
+           navigateur l'étire donc sans déformation. object-fit : seulement une fenêtre très étroite (moins de
+           1280 × 900) garde des marges, de la couleur du fond. */
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+        canvas#canvas {
+            position: fixed !important;
+            left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important;
+            width: 100vw !important; height: 100vh !important;
+            margin: 0 !important;
+            object-fit: contain;
         }
 
         .topright{

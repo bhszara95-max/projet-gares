@@ -183,6 +183,9 @@ def test_modele_web_plein_ecran_synchrone():
     assert "requestFullscreen()" in modele and "webkitRequestFullscreen" in modele
     assert "window.garesModele = true" in modele and "window.garesBouton" in modele
     assert "premier" not in modele   # aucun plein écran automatique : seulement le bouton ou F
+    # l'appli occupe toute la fenêtre dès l'ouverture : canevas 100vw × 100vh, géré par nous, sans défilement
+    assert "user_canvas_managed : 1" in modele and "gui_divider : 1" in modele
+    assert "width: 100vw !important; height: 100vh !important;" in modele and "overflow: hidden" in modele
     for ev in ("mousedown", "touchend", "keydown"):
         assert f'"{ev}"' in modele
     assert "--template web/modele_pygbag.tmpl" in (racine / ".github" / "workflows" / "web.yml").read_text("utf-8")

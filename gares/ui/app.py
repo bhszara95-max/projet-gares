@@ -1629,6 +1629,13 @@ class App:
             win.window_resize()  # pygbag recalcule la taille d'affichage du canevas avec le nouveau format
         if self.modele_web:
             self._publier_bouton(win)
+            fond = "#%02X%02X%02X" % self.theme.fond   # marges éventuelles (fenêtre très étroite) : couleur du fond
+            if fond != getattr(self, "_fond_publie", None):
+                self._fond_publie = fond
+                try:
+                    win.eval(f"document.body.style.backgroundColor = '{fond}';")
+                except Exception:
+                    pass
 
     def cadre_bouton_plein_ecran(self) -> tuple[float, float, float, float] | None:
         """Cadre du bouton « Plein écran » en fractions de la fenêtre (0 à 1), pour le modèle de page web."""
