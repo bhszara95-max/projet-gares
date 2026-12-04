@@ -1452,6 +1452,14 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     anim(10)
     snap("17_etages_montparnasse_bilan")
     app._regler_etages(False)
+    # vue Étages (Flux) de Nord, Lyon et Saint-Lazare
+    for k, gid in enumerate(("GARE_NORD", "GARE_LYON", "GARE_ST_LAZARE")):
+        app.ouvrir_gare(gid, app.carte.pos[gid])
+        app.aller("g_flux")
+        app._regler_etages(True)
+        anim(60)
+        snap(f"{18 + k}_etages_{gid[5:].lower()}_flux")
+        app._regler_etages(False)
     # un plan par gare (thème jour)
     for gid in ("GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"):
         app.ouvrir_gare(gid, app.carte.pos[gid])
