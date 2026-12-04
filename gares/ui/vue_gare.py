@@ -773,6 +773,7 @@ class VueGare:
                                      th.lueur and not self.neutre, th)
         self._fumee(surf)
         self._evacuation(surf)
+        self._chemin_guide(surf)
         if not self.etages:
             for v, n in g.noeuds.items():
                 self._noeud(surf, v, n)
@@ -782,6 +783,7 @@ class VueGare:
         self._feu(surf)
         if self.app.page == "f_sim" and sim.compteurs.t_fin_evacuation is not None:
             self._bilan(surf)
+        self._epingle(surf)
         surf.set_clip(clip)
 
     def _noms_commerces(self, surf) -> None:
@@ -1215,6 +1217,120 @@ class VueGare:
                             R.lueur(surf, coul, c, 10, .5)
                         R.chevron(surf, coul, c, ang, 6, 2.6)
 
+    # -- « Où suis-je ? » : épingle, chemin vers la sortie, voyageur qui marche ------------------------------
+    def polyligne_guide(self) -> list[tuple[float, float]]:
+        """Le chemin du voyageur à l'écran : du point où il est (sur son couloir) jusqu'à la sortie, en suivant
+        le tracé des couloirs (plan : collecteurs des quais ; Étages : liaisons entre plateaux)."""
+        gd = self.app.guide
+        if gd is None or not gd.chemin:
+            return []
+        pts: list[tuple[float, float]] = []
+        if gd.en_route:
+            u, v, f = gd.en_route
+            arc = self._trace_paire(u, v)
+            pts += arc[self._indice_arc(arc, f)[0]:] if arc else []
+            pts[:0] = [self._point_arc(arc, f)] if arc else []
+        for u, v in zip(gd.chemin, gd.chemin[1:]):
+            pts += self._trace_paire(u, v)
+        return pts or [self.pos[gd.chemin[0]]]
+
+    def _trace_paire(self, u: str, v: str) -> list[tuple[float, float]]:
+        i, sens = self.index_paire.get((u, v), (None, 0))
+        return list(self.geometrie(i, sens)) if i is not None else [self.pos[u], self.pos[v]]
+
+    @staticmethod
+    def _indice_arc(arc, f: float) -> tuple[int, float]:
+        """Segment de la polyligne `arc` où tombe la fraction f de sa longueur, et la fraction dans ce segment."""
+        longs = [math.dist(a, b) for a, b in zip(arc, arc[1:])]
+        cible = f * sum(longs)
+        for k, L in enumerate(longs):
+            if cible <= L or k == len(longs) - 1:
+                return k + 1, (cible / L if L else 0.0)
+            cible -= L
+        return len(arc), 0.0
+
+    def _point_arc(self, arc, f: float) -> tuple[float, float]:
+        if len(arc) < 2:
+            return arc[0]
+        k, t = self._indice_arc(arc, f)
+        a, b = arc[k - 1], arc[k]
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+    def position_marcheur(self) -> tuple[float, float] | None:
+        """Où dessiner le voyageur qui marche (« Suivre ») ; None s'il ne marche pas."""
+        gd = self.app.guide
+        if gd is None or not gd.suivre:
+            return None
+        if gd.en_route:
+            u, v, f = gd.en_route
+            return self._point_arc(self._trace_paire(u, v), f)
+        return self.pos.get(gd.zone)
+
+    def point_epingle(self, v: str) -> tuple[float, float]:
+        """Pointe de l'épingle : le coin haut-gauche d'une zone dessinée en boîte (son nom reste lisible),
+        sinon le centre de la zone."""
+        forme, r = self.formes.get(v, ("", None))
+        if r is not None and forme in ("hall", "pilule"):
+            return (r.x + 10, r.y + 3)
+        return self.pos[v]
+
+    def couleur_guide(self):
+        gd = self.app.guide
+        return style.PMR if gd is not None and gd.fauteuil else self.app.theme.itineraire
+
+    def _chemin_guide(self, surf) -> None:
+        """Trait épais (bleu foncé ; violet en fauteuil) et flèches blanches qui défilent vers la sortie."""
+        pts = self.polyligne_guide()
+        if len(pts) < 2:
+            return
+        th = self.app.theme
+        coul = self.couleur_guide()
+        R.polyligne(surf, th.fond, pts, 13)
+        R.polyligne(surf, coul, pts, 8)
+        pas, vitesse = 26.0, 52.0
+        decal = (self.t * vitesse) % pas
+        for p, q in zip(pts, pts[1:]):
+            L = math.dist(p, q)
+            if L < 1:
+                continue
+            ang = math.atan2(q[1] - p[1], q[0] - p[0])
+            s_ = decal
+            while s_ < L:
+                c = (p[0] + (q[0] - p[0]) * s_ / L, p[1] + (q[1] - p[1]) * s_ / L)
+                R.chevron(surf, th.fond if th.sombre else (255, 255, 255), c, ang, 4, 2)
+                s_ += pas
+            decal = (s_ - L) % pas
+        fin = pts[-1]   # la sortie visée : un anneau
+        R.cercle(surf, coul, fin, 15, 3)
+
+    def _epingle(self, surf) -> None:
+        """Épingle « Vous êtes ici » sur la zone choisie, et le voyageur qui marche (« Suivre »)."""
+        gd = self.app.guide
+        if gd is None:
+            return
+        th = self.app.theme
+        encre = th.texte if not th.sombre else th.fond
+        x, y = self.point_epingle(gd.depart)
+        tete = (x, y - 24)
+        R.polygone(surf, th.accent, [(x - 8, y - 21), (x + 8, y - 21), (x, y)], 2, encre)
+        R.disque(surf, th.accent, tete, 11)
+        R.cercle(surf, encre, tete, 11, 2)
+        R.disque(surf, encre, tete, 4)
+        R.etiquette(surf, "Vous êtes ici", (x - 15, y - 33), 12, th.texte, th.fond, style.TITRE, "midright")
+        p = self.position_marcheur()
+        if p is None:
+            return
+        px, py = p
+        ombre = pygame.Surface((22, 8), pygame.SRCALPHA)
+        pygame.draw.ellipse(ombre, (0, 0, 0, 60), ombre.get_rect())
+        surf.blit(ombre, (px - 11, py - 3))
+        coul = self.couleur_guide()
+        corps = pygame.Rect(0, 0, 12, 16)
+        corps.midbottom = (round(px), round(py))
+        R.rect_arrondi(surf, coul, corps, 5, 2, encre)
+        R.disque(surf, coul, (px, py - 21), 6)
+        R.cercle(surf, encre, (px, py - 21), 6, 2)
+
     # -- interactions ----------------------------------------------------------------------------
     def element_sous(self, pos):
         g = self.sc.g
@@ -1247,10 +1363,11 @@ class VueGare:
         return False
 
     def activer(self, el) -> bool:
-        """Clic (ou Entrée au clavier) sur un élément : sur la page Incendie, une zone prend feu ; ailleurs,
-        l'élément est sélectionné."""
-        if isinstance(el, str) and self.app.mode_feu:
-            self.sc.allumer(el, self.app.params_feu)
+        """Clic (ou Entrée au clavier) sur un élément : sur la vue de la gare et la page Incendie, une zone
+        reçoit l'épingle « Vous êtes ici » (le feu se choisit parmi les scénarios) ; ailleurs, l'élément est
+        sélectionné."""
+        if isinstance(el, str) and self.app.page in ("gare", "f_sim"):
+            self.app.poser_epingle(el)
             return True
         if el is not None:
             self.app.selection = el

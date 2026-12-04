@@ -105,6 +105,18 @@ Changements faits pour respecter cette règle :
 - Le **survol** est un anneau encre, et non plus bleu.
 - Le **mode daltonien** est retiré pour l'instant. Sa palette (Okabe-Ito) reste dans `style.DALTONIEN`.
 
+### « Où suis-je ? » (épingle et itinéraire vers la sortie)
+
+- **Épingle** « Vous êtes ici » : jaune d'interface (`accent`, c'est une sélection) cerclée d'encre, posée au
+  coin de la zone pour ne pas cacher son nom.
+- **Itinéraire vers la sortie** : bleu foncé (`itineraire`), trait épais avec des flèches blanches qui défilent ;
+  **violet** (`style.PMR`) quand la case « en fauteuil » est cochée. Jamais le vert des chevrons d'évacuation de
+  la foule, qui garde son sens. La sortie visée a un anneau de la même couleur.
+- Le voyageur qui marche (« Suivre ») est de la couleur de son itinéraire.
+- Phrases : « Itinéraire modifié : *zone* enfumée, nouveau chemin par *zone* » ; « Aucune sortie accessible :
+  restez dans *zone* et attendez les secours » ; en fauteuil, « … en attente d'assistance ». Distances et
+  durées avec `C.distance` et `C.duree`.
+
 ### Palette 3D (visite à la première personne, `style.VISITE3D`)
 
 Une couleur par **type d'élément**, pour comprendre ce qu'on voit. Le sens des couleurs du site est gardé :

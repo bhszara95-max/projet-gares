@@ -13,14 +13,16 @@ uv venv --python 3.12 C:\venvs\gares            # environnement HORS de OneDrive
 uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
-python -m gares               # l'application
-pytest                        # 343 tests unitaires
+python -m gares               # l'application, en plein écran (--fenetre : dans une fenêtre)
+pytest                        # 368 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
 python -m gares --gestes      # journal des gestes du pavé tactile (diagnostic)
 python -m gares --planches    # chaque page (jour / nuit) + planche_jour.png et planche_nuit.png (docs/captures/pages/)
 ```
 
-### Visite 3D (PC seulement, optionnelle)
+### Visite 3D (PC seulement, optionnelle, en bonus)
+
+Figée dans son état « J2 » : elle n'évolue plus (pas de mode Flux ni Incendie en 3D, pas de version web).
 
 Une visite à la première personne des 5 gares, construite à partir des mêmes données : niveaux, quais
 réels OpenStreetMap, halls, escaliers, sorties avec le nom du lieu. L'ambiance est un décor qui ne change
@@ -99,6 +101,22 @@ Les quais (e) viennent d'OpenStreetMap : `python scripts/extraire_osm.py --quais
 | Itinéraires | Chemin le plus court · Chemin le moins encombré · Chemin accessible PMR |
 
 Le site ne montre que ce qu'on manipule. Les justifications (fonctions de coût, complexités, seuils, JSON, section 4) sont dans le **rapport papier** : voir `docs/RAPPORT_NOTES.md`.
+
+**Où suis-je ?** Sur la vue de la gare et sur la page Incendie, cliquez une zone : une épingle « Vous êtes ici »
+apparaît, avec l'itinéraire vers la sortie (trait épais à flèches, en Plan comme en Étages). À droite : la sortie,
+la distance et le temps de marche, les étapes numérotées. Case « en fauteuil » : itinéraire accessible, sans
+escalier. « Suivre » : un petit personnage marche jusqu'à la sortie et la caméra l'accompagne (Pause / Reprendre).
+Pendant un incendie, l'itinéraire est recalculé à chaque pas avec ce que le voyageur sait (information locale ou
+globale) ; chaque changement est expliqué (« Itinéraire modifié : Cour de Rome enfumée, nouveau chemin par
+Quai 27 ») et gardé dans l'historique. Sans sortie possible : « restez dans … et attendez les secours ».
+
+| Épingle et itinéraire | En étages | Suivre (Plan) |
+|---|---|---|
+| ![](docs/captures/28_ou_suis_je_plan.png) | ![](docs/captures/29_ou_suis_je_etages.png) | ![](docs/captures/30_ou_suis_je_suivre_plan.png) |
+
+| Suivre (Étages, changement de niveau) | Itinéraire modifié par la fumée | Même chose en étages |
+|---|---|---|
+| ![](docs/captures/31_ou_suis_je_suivre_etages.png) | ![](docs/captures/32_ou_suis_je_fumee_plan.png) | ![](docs/captures/33_ou_suis_je_fumee_etages.png) |
 
 **Raccourcis** : `↑` `↓` page précédente / suivante · `Échap` retour à Paris · `Espace` lecture · `←` `→` pas · `T` thème · `F` plein écran.
 

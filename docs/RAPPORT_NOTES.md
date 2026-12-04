@@ -309,7 +309,26 @@ Très différents entre deux positions OSM (les plus sûrs) :
 |---|---|---|---|---|
 | ST_LAZARE | Quai voie 27 ↔ Sortie rue de Londres (depuis la voie 27) | 114 m | 44 m | × 0.4 |
 
-### Visite 3D (PC, décor seulement) — `gares/visite3d/`
+### « Où suis-je ? » — `gares/ui/guide.py` (aucun algorithme nouveau)
+
+- Le voyageur de l'épingle suit le même cœur que les voyageurs de la simulation : `prochains_pas_vers` (un
+  Dijkstra multi-source sur le graphe transposé, O((n + m) log n)) vers les sorties.
+- Sans feu : la sortie la plus proche au critère « court » (en fauteuil : « pmr », seulement des couloirs
+  accessibles, jamais d'escalier ni d'escalator ; l'ascenseur reste permis hors évacuation).
+- Pendant le feu : l'état CONNU (`Simulation.statut_connu` : détecté, ou découvert en butant), jamais l'état
+  réel ; en information locale, seulement la zone où se trouve le voyageur et ses voisines (comme
+  `Simulation._tables`). Après l'alarme, règles d'évacuation (pas d'ascenseur). Les sorties connues comme
+  bloquées ne sont pas visées.
+- Hypothèse : le voyageur de l'épingle prend le critère « court » même pendant l'évacuation (la foule, elle,
+  prend « fluide ») : son itinéraire ne change que pour une raison qu'on peut expliquer (zone enfumée ×3 ou
+  bloquée), pas à chaque variation d'encombrement.
+- Recalcul à chaque pas de la simulation et à chaque zone atteinte ; si la zone vers laquelle il marche devient
+  connue comme bloquée, il fait demi-tour. Sans chemin : il reste sur place (« attendez les secours » ; en
+  fauteuil, « en attente d'assistance »).
+- « Suivre » : vitesse de marche = temps de traversée de chaque couloir (le même que celui de la simulation),
+  en temps simulé (Δt = 10 s par pas).
+
+### Visite 3D (PC, décor seulement, bonus figé à J2) — `gares/visite3d/`
 
 - Même graphe, autre dessin : chaque zone devient un sol à la hauteur de son niveau (6 m par niveau), chaque
   quai OSM un quai en relief, chaque arête qui change de niveau un escalier (pente au plus 32°, marches de
