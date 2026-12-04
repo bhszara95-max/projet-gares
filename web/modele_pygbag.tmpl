@@ -435,13 +435,13 @@ frameborder="1"
     </script>
 
     <!-- Gares de Paris : plein écran demandé DANS le gestionnaire du geste (synchrone), seule façon acceptée
-         par les navigateurs. Premier clic / toucher / touche : plein écran. Bouton « Plein écran » de l'appli
-         et touche F : bascule. Python publie le cadre du bouton (window.garesBouton, en fractions du canevas). -->
+         par les navigateurs. Le site s'ouvre dans la fenêtre du navigateur (pas de plein écran automatique) ;
+         bouton « Plein écran » de l'appli et touche F : bascule. Python publie le cadre du bouton (window.garesBouton, en fractions du canevas). -->
     <script type="application/javascript">
     window.garesModele = true;
     window.garesBouton = null;
     (function () {
-        let premier = true, dernier = -1e9;
+        let dernier = -1e9;
         const actif = () => document.fullscreenElement || document.webkitFullscreenElement;
         function entrer() {
             const el = document.documentElement;
@@ -473,10 +473,9 @@ frameborder="1"
             const touche = e.type === "keydown";
             if (touche && (e.key === "Escape" || e.ctrlKey || e.metaKey || e.altKey)) return;
             const basculer = touche ? (e.key === "f" || e.key === "F") : surBouton(e);
-            if (!basculer && !premier) return;
+            if (!basculer) return;
             dernier = performance.now();
-            premier = false;
-            if (basculer && actif()) sortir(); else if (!actif()) entrer();
+            if (actif()) sortir(); else entrer();
         }
         for (const type of ["mousedown", "pointerup", "touchend", "keydown"])
             window.addEventListener(type, geste, {capture: true, passive: true});

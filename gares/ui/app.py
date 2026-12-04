@@ -88,7 +88,7 @@ class App:
         self.W = largeur_logique(*self.fenetre.get_size())
         self.ecran = pygame.Surface((self.W, H))
         self.plein_ecran, self.taille_fenetree = False, self.fenetre.get_size()
-        self.plein_ecran_auto = True   # navigateur : plein écran demandé au premier clic (geste obligatoire)
+        self.plein_ecran_auto = False  # navigateur : le site s'ouvre dans la fenêtre (décision du groupe, 04/12/2026)
         # navigateur : le modèle de page (web/modele_pygbag.tmpl) demande lui-même le plein écran, de façon
         # synchrone dans le gestionnaire du clic ; Python lui donne seulement le cadre du bouton
         self.modele_web = WEB and modele_web()

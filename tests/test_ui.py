@@ -182,6 +182,7 @@ def test_modele_web_plein_ecran_synchrone():
     modele = (racine / "web" / "modele_pygbag.tmpl").read_text("utf-8")
     assert "requestFullscreen()" in modele and "webkitRequestFullscreen" in modele
     assert "window.garesModele = true" in modele and "window.garesBouton" in modele
+    assert "premier" not in modele   # aucun plein écran automatique : seulement le bouton ou F
     for ev in ("mousedown", "touchend", "keydown"):
         assert f'"{ev}"' in modele
     assert "--template web/modele_pygbag.tmpl" in (racine / ".github" / "workflows" / "web.yml").read_text("utf-8")
@@ -196,3 +197,4 @@ def test_cadre_bouton_plein_ecran(appli):
     b = next(w for w in appli.widgets if getattr(w, "libelle", None) == "Plein écran")
     assert b.rect.collidepoint(int((x0 + x1) / 2 * fw), int((y0 + y1) / 2 * fh))
     assert not appli.modele_web   # hors navigateur : le PC garde son plein écran pygame
+    assert not appli.plein_ecran_auto   # navigateur : pas de plein écran automatique au premier clic
