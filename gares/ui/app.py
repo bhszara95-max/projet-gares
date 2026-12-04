@@ -24,6 +24,7 @@ from ..core.chemins import longueur_chemin
 from ..core.fumee import ParametresIncendie
 from . import rendu as R
 from .reponses import carte_reponse
+from . import liens as L
 from . import scenario as S
 from .scenario import scenario_gare, scenario_macro
 from .vue_carte import VueCarte
@@ -224,6 +225,74 @@ class App:
             self.guide = None            # l'épingle appartient à sa page (vue de la gare ou Incendie)
             self.depart_choisi = False   # Itinéraires : « En partant de » seulement après le choix d'une gare
             self.construire()
+
+    # -- liens directs : l'adresse suit la page (gares/ui/liens.py) -----------------------------------------
+    def adresse(self) -> str:
+        return L.adresse(self.page, self.gare_active)
+
+    def aller_adresse(self, fragment: str) -> bool:
+        """Va à la page d'une adresse (#nord/flux…). Faux si l'adresse ne désigne aucune page."""
+        cible = L.lire(fragment)
+        if cible is None:
+            return False
+        page, gid = cible
+        if page == "accueil":
+            if self.page != "accueil":
+                self.accueil()
+            return True
+        if self.sources_ouvert:
+            self.sources_ouvert = False
+        if gid != self.gare_active or self.page == "accueil":
+            self.ouvrir_gare(gid, self.carte.pos.get(gid) if self.page == "accueil" else None)
+        if page != self.page:
+            self.aller(page)
+        return True
+
+    def installer_adresse(self) -> None:
+        """Navigateur : au démarrage, la page de l'adresse ; puis Précédent / Suivant et adresse tapée à la
+        main (événements popstate / hashchange, notés par un petit écouteur JavaScript)."""
+        if not WEB:
+            return
+        try:
+            win = __import__("platform").window
+            win.eval("window.garesNav = null; const garesNote = () => { window.garesNav = location.hash || '#'; };"
+                     " window.addEventListener('popstate', garesNote); window.addEventListener('hashchange', garesNote);")
+            self.aller_adresse(str(win.location.hash))
+        except Exception:
+            pass
+        self._adresse_publiee = None
+        self._publier_adresse(remplacer=True)
+
+    def _publier_adresse(self, remplacer: bool = False) -> None:
+        """Navigateur : met l'adresse à jour quand la page change (une entrée d'historique par page)."""
+        a = self.adresse()
+        if a == getattr(self, "_adresse_publiee", None):
+            return
+        self._adresse_publiee = a
+        try:
+            fn = "replaceState" if remplacer else "pushState"
+            cible = repr(a) if a else "location.pathname + location.search"
+            __import__("platform").window.eval(f"history.{fn}(null, '', {cible});")
+        except Exception:
+            pass
+
+    def _suivre_adresse(self) -> None:
+        """Navigateur, à chaque image : Précédent / Suivant ou adresse tapée → la page ; page changée → adresse."""
+        try:
+            win = __import__("platform").window
+            nav = win.garesNav
+        except Exception:
+            return
+        if nav is not None and str(nav) not in ("", "None", "null", "undefined"):
+            try:
+                win.eval("window.garesNav = null;")
+            except Exception:
+                pass
+            self.aller_adresse(str(nav))
+            self._adresse_publiee = None       # l'entrée d'historique existe déjà : on la remplace (forme normale)
+            self._publier_adresse(remplacer=True)
+            return
+        self._publier_adresse()
 
     # -- états de départ (mise en route des gares) ---------------------------------------------------------
     def _cle_depart(self, gid: str) -> tuple:
@@ -1796,6 +1865,7 @@ class App:
                 self.robot = None
         t_debut = time.perf_counter()
         if WEB:
+            self._suivre_adresse()
             self.t_navigateur = getattr(self, "t_navigateur", 0) + dt
             if self.t_navigateur > .25:
                 self.t_navigateur = 0
@@ -1887,6 +1957,8 @@ async def principal() -> None:
         app.plein_ecran, app.taille_fenetree = True, taille_fenetre()
     if demande_mesure():   # diagnostic : python -m gares --mesure, ou « #mesure » dans l'adresse du site
         lancer_mesure(app, t_ouverture)
+    else:
+        app.installer_adresse()   # navigateur : lien direct (#nord/flux…), Précédent / Suivant
     while app.en_cours:
         app.frame()
         await asyncio.sleep(0)
