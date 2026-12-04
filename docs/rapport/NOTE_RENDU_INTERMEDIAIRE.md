@@ -13,7 +13,7 @@
 | `scripts/generer_donnees.py` | Génère tous les JSON (source unique des données) |
 | `scripts/valider.py` | Contrôle de cohérence et résumé |
 | `tests/test_donnees.py` | 20 tests unitaires (`pytest`) |
-| `docs/CORRECTIONS.md` | Corrections apportées à notre brouillon |
+| `docs/rapport/CORRECTIONS.md` | Corrections apportées à notre brouillon |
 
 ```bash
 pip install -r requirements.txt

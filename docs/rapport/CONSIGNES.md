@@ -2,7 +2,7 @@
 
 Chaque exigence du sujet (*Projet : modélisation et simulation d'une zone commerciale*), avec l'endroit où
 elle est remplie : **site** (l'application, en ligne : https://bhszara95-max.github.io/projet-gares/),
-**rapport** (`docs/RAPPORT_NOTES.md`, base du rapport papier), **tests** (`pytest`, dossier `tests/`).
+**rapport** (`docs/rapport/RAPPORT_NOTES.md`, base du rapport papier), **tests** (`pytest`, dossier `tests/`).
 Notre adaptation : la « zone commerciale » = les 5 grandes gares de Paris ; un « centre » = une gare.
 
 Légende : ✅ rempli · ⚠️ rempli en partie ou par une interprétation à assumer dans le rapport · ❌ rempli nulle part.
@@ -17,7 +17,7 @@ Légende : ✅ rempli · ⚠️ rempli en partie ou par une interprétation à a
 | Arêtes = zones de connexion, avec capacité, longueur, accessibilité | Carte de Paris (liaisons), infobulles | § 1 (arêtes : capacité, longueur, PMR, temps) | `test_donnees.py` | ✅ (nos connexions sont des liaisons métro / RER / bus et la marche Nord ↔ Est : adaptation à justifier) |
 | Régions = nœuds source (quartiers, parkings, stations) d'où partent les flux | Pictos des 4 sources de chaque gare sur la carte ; page Itinéraires (« En partant de ») | § 1 (20 nœuds sources) | `test_donnees.py`, `test_osm.py` | ✅ |
 | Modèle mathématique du flux entre les centres | Carte de Paris animée (particules, `ReglesMacro`) | § 2 « Simulation de flux » | `test_core.py` (`test_macro_simulation_tourne`) | ✅ |
-| 1.1 Palette graduelle des arêtes selon l'occupation, seuils justifiés | Carte de Paris et page Flux (vert / ambre / rouge), légende unique | § 1 « Palette d'occupation » (Fruin) ; `docs/CONVENTIONS.md` | `test_conventions.py` | ✅ |
+| 1.1 Palette graduelle des arêtes selon l'occupation, seuils justifiés | Carte de Paris et page Flux (vert / ambre / rouge), légende unique | § 1 « Palette d'occupation » (Fruin) ; `docs/rapport/CONVENTIONS.md` | `test_conventions.py` | ✅ |
 | 1.2 Itinéraire optimal région → centre : plus court, moins encombré, accessible PMR | Page Itinéraires (les 3 critères comparés dans l'encadré) | § 1 « Itinéraires » : fonction de coût de chaque critère | `test_core.py` (`test_dijkstra_egale_networkx`, `test_macro_pmr_evite_les_metros_non_accessibles`, `test_fluide_evite_le_noeud_sature`) | ✅ |
 | 1.2 Complexité de l'algorithme pour chaque critère | — (le site ne montre que l'interactif) | § 1 : Dijkstra avec tas, O((n + m) log n) | — | ✅ |
 
@@ -66,13 +66,13 @@ Décision du groupe : la section 4 est dans le **rapport papier**, pas sur le si
 | Livrable | Où | État |
 |---|---|---|
 | Modélisation du graphe (JSON, format de la section 2) **à partir d'un plan de bâtiment dessiné par le groupe** | `gares/data/*.json` (générés par `scripts/generer_donnees.py`), planches `docs/rendu_intermediaire/` | ⚠️ nos plans viennent d'OpenStreetMap, de la SNCF et des choix du groupe, puis sont dessinés par le programme : **mettre dans le rapport les plans dessinés à la main par le groupe** (les esquisses de départ ne sont que dans `docs/ref/`, non publié) |
-| Implémentation des algorithmes (plus court chemin, flux, diffusion de fumée…) avec tests unitaires | `gares/core/` (codés à la main), 373 tests (`pytest`) | ✅ |
+| Implémentation des algorithmes (plus court chemin, flux, diffusion de fumée…) avec tests unitaires | `gares/core/` (codés à la main), 320 tests (`pytest`) | ✅ |
 | Simulation pas à pas, état du graphe visible (occupation, enfumage, blocage) | Site : pages Flux et Incendie (Plan et Étages), timeline | ✅ |
-| Lien git vers le code, le rapport et les ressources | Dépôt GitHub + site en ligne (README) | ⚠️ le **rapport final** n'est pas encore dans le dépôt : seulement ses notes (`docs/RAPPORT_NOTES.md`) |
+| Lien git vers le code, le rapport et les ressources | Dépôt GitHub + site en ligne (README) | ⚠️ le **rapport final** n'est pas encore dans le dépôt : seulement ses notes (`docs/rapport/RAPPORT_NOTES.md`) |
 
 ## Ce qui n'est rempli nulle part (ou pas encore)
 
 Aucune exigence n'est ❌. Points à régler pour le rendu final :
-1. **Rapport final** : à rédiger à partir de `docs/RAPPORT_NOTES.md`, puis à ajouter au dépôt (ou à lier dans le README).
+1. **Rapport final** : à rédiger à partir de `docs/rapport/RAPPORT_NOTES.md`, puis à ajouter au dépôt (ou à lier dans le README).
 2. **Plan dessiné par le groupe** : à inclure dans le rapport (livrable « à partir d'un plan de bâtiment dessiné par le groupe »).
 3. **Interprétations à écrire dans le rapport** : type « quai » ajouté (2.1) ; fumée des arêtes = moyenne de leurs extrémités (3.2) ; t = 0 = instant du feu dans une gare déjà en service (3.1).

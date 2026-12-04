@@ -33,7 +33,7 @@ OCCUPATION_MAX_POINTE = 0.8   # mise à l'échelle : à son heure de pointe, auc
 DUREE_TEST_POINTE = 360       # pas simulés (1 h à Δt = 10 s) pour mesurer l'occupation de pointe
 
 # ---------------------------------------------------------------------------
-# Constantes de modélisation (justifiées dans docs/NOTE_RENDU_INTERMEDIAIRE.md)
+# Constantes de modélisation (justifiées dans docs/rapport/NOTE_RENDU_INTERMEDIAIRE.md)
 # ---------------------------------------------------------------------------
 DEBIT_COULOIR = 78   # pers / (m · min) : ~1,3 pers/(m·s), débit piéton max (Fruin)
 DEBIT_ESCALIER = 55  # pers / (m · min) : ~0,9 pers/(m·s) dans un escalier
@@ -249,7 +249,7 @@ def nom_quai(ref: str) -> str:
 def zone_cible(gid: str, q: dict, a: dict, cote: str) -> str | None:
     """Zone du MODÈLE à laquelle mène un accès RÉEL (suffixe du nœud), ou None si le modèle n'a pas de
     zone à ce niveau (l'accès reste listé dans les données, non relié). Règles et raisons :
-    docs/CORRECTIONS.md (phase 2). cote : « ouest » / « est » (position du quai dans la gare)."""
+    docs/rapport/CORRECTIONS.md (phase 2). cote : « ouest » / « est » (position du quai dans la gare)."""
     typ, vers, part, niv = a["type"], a.get("vers_niveau"), a.get("part", .5), q["niveau"]
     descend = vers is None or vers < niv
     if typ == "passage":

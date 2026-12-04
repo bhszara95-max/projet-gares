@@ -1,7 +1,7 @@
 """Écran de test des conventions : la palette (une couleur = un sens), la légende unique, les formats.
 
     python -m gares --palette   ->  docs/captures/palette_signaletique.png, palette_nuit.png
-Pas une page de l'appli : un contrôle visuel pour le groupe (docs/CONVENTIONS.md).
+Pas une page de l'appli : un contrôle visuel pour le groupe (docs/rapport/CONVENTIONS.md).
 """
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ def dessiner_palette(app, surf: pygame.Surface) -> None:
     for k, (lab, val) in enumerate(formats):
         R.texte(surf, lab, (x0, yy + 24 + k * 22), 13, th.texte_doux)
         R.texte(surf, val, (x0 + 150, yy + 24 + k * 22), 13, th.texte, style.CHIFFRES_GRAS)
-    R.texte(surf, "Glossaire complet et règles : docs/CONVENTIONS.md", (50, H - 40), 12, th.texte_doux)
+    R.texte(surf, "Glossaire complet et règles : docs/rapport/CONVENTIONS.md", (50, H - 40), 12, th.texte_doux)
 
 
 def capturer_palette(dossier: str = "docs/captures") -> list[Path]:

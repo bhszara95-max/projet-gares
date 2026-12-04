@@ -1692,16 +1692,13 @@ def lancer() -> None:
     asyncio.run(principal())
 
 
-# --- captures d'écran (README, rapport) -----------------------------------------------------------
+# --- captures d'écran (README, rapport) : une capture par page, puis le plan de chaque gare ------------
 def capturer(dossier: str = "docs/captures") -> list[Path]:
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     pygame.init()
     app = App(pygame.display.set_mode((1600, H)))  # captures au format 16:9
     out = Path(dossier)
     out.mkdir(parents=True, exist_ok=True)
-    for f in out.glob("*.png"):
-        if "visite3d" not in f.name:   # les captures de la visite 3D (Ursina) ne sont pas refaites ici
-            f.unlink()
     fichiers = []
 
     def anim(n=40, dt=1 / 30):
@@ -1720,134 +1717,18 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     app.carte.survol = "GARE_ST_LAZARE"
     app.souris = tuple(map(int, app.carte.pos["GARE_ST_LAZARE"]))
     anim(60)
-    snap("00_accueil")
+    snap("1_accueil")
     app.carte.survol = None
     app.souris = (0, 0)
     app.ouvrir_gare("GARE_ST_LAZARE", app.carte.pos["GARE_ST_LAZARE"])
     anim(40)
-    snap("01_gare")
+    snap("2_gare")
     app.aller("g_flux")
     anim(40)
-    snap("02_g_flux")
-    app.aller("f_sim")
-    anim(40)
-    snap("03_f_avant_feu")
-    sc = app.scenario_page
-    sc.allumer("LAZ_M2", app.params_feu)
-    while not sc.sim.evacuation:
-        sc.avancer()
-    for _ in range(4):
-        sc.avancer()
-    app.pas_par_seconde = 1
-    anim(30)
-    snap("04_f_sim")
-    app.pas_par_seconde = config.PAS_PAR_SECONDE
-    app.aller("itin")
-    app._choisir_depart(DEPART_DEFAUT[app.gare_active])
-    for k, (crit, _, _) in enumerate(ONGLETS_ITINERAIRE):
-        app._choisir_onglet(crit)
-        anim(40)
-        snap(f"{k + 5:02d}_itineraire_{crit}")
-    app.theme_idx = 0
+    snap("3_flux")
+    # Incendie : deux foyers allumés au clic (sujet 3.1), puis Lecture
     app.aller("f_sim")
     anim(20)
-    snap("08_incendie_nuit")
-    app.accueil()
-    anim(40)
-    snap("09_accueil_nuit")
-    app.theme_idx = 1   # zoom : plan et carte agrandis, textes à taille constante (plus de détails)
-    app.ouvrir_gare("GARE_NORD", app.carte.pos["GARE_NORD"])
-    app.aller("g_flux")
-    anim(40)
-    app.vgare.camera.zoomer(2.5, app.vgare.pos["NORD_H1"])
-    app.vgare.camera_changee()
-    anim(20)
-    snap("10_zoom_plan")
-    app.vgare.camera.recentrer()
-    app.vgare.camera_changee()
-    app.accueil()
-    anim(30)
-    app.carte.camera.zoomer(2.5, app.carte.pos["GARE_NORD"])
-    app.carte.camera_changee()
-    anim(20)
-    snap("11_zoom_carte")
-    app.carte.camera.recentrer()
-    app.carte.camera_changee()
-    # vue Étages (gare de l'Est) : plan, Flux, Incendie (bilan)
-    app.ouvrir_gare("GARE_EST", app.carte.pos["GARE_EST"])
-    app._regler_etages(True)
-    anim(40)
-    snap("12_etages_plan")
-    app.aller("g_flux")
-    anim(60)
-    snap("13_etages_flux")
-    app.aller("f_sim")
-    app.lancer_scenario("hall")
-    sc = app.scenario_page
-    while sc.sim.compteurs.t_fin_evacuation is None:
-        sc.avancer()
-    anim(10)
-    snap("14_etages_incendie_bilan")
-    app._regler_etages(False)
-    # vue Étages de Montparnasse (5 niveaux) : plan, Flux, bilan d'incendie
-    app.ouvrir_gare("GARE_MONTPARNASSE", app.carte.pos["GARE_MONTPARNASSE"])
-    app._regler_etages(True)
-    anim(40)
-    snap("15_etages_montparnasse_plan")
-    app.aller("g_flux")
-    anim(60)
-    snap("16_etages_montparnasse_flux")
-    app.aller("f_sim")
-    app.lancer_scenario("hall")
-    sc = app.scenario_page
-    while sc.sim.compteurs.t_fin_evacuation is None:
-        sc.avancer()
-    anim(10)
-    snap("17_etages_montparnasse_bilan")
-    app._regler_etages(False)
-    # vue Étages (Flux) de Nord, Lyon et Saint-Lazare
-    for k, gid in enumerate(("GARE_NORD", "GARE_LYON", "GARE_ST_LAZARE")):
-        app.ouvrir_gare(gid, app.carte.pos[gid])
-        app.aller("g_flux")
-        app._regler_etages(True)
-        anim(60)
-        snap(f"{18 + k}_etages_{gid[5:].lower()}_flux")
-        app._regler_etages(False)
-    # « Où suis-je ? » (Saint-Lazare) : épingle + chemin, Suivre, chemin modifié par la fumée ; Plan et Étages
-    app.ouvrir_gare("GARE_ST_LAZARE", app.carte.pos["GARE_ST_LAZARE"])
-    anim(40)
-    app.poser_epingle("LAZ_G2")
-    anim(20)
-    snap("28_ou_suis_je_plan")
-    app._regler_mode("etages")
-    anim(20)
-    snap("29_ou_suis_je_etages")
-    app.poser_epingle("LAZ_G1")   # galerie (niveau -1) -> couloir métro (niveau -2) : il change de plateau
-    app._basculer_suivre()
-    while not (app.guide.en_route and app.guide.en_route[2] > .5):
-        anim(1)
-    snap("31_ou_suis_je_suivre_etages")
-    app._regler_mode("plan")
-    app.poser_epingle("LAZ_G2")
-    app._basculer_suivre()
-    for _ in range(25):
-        anim(1)
-    snap("30_ou_suis_je_suivre_plan")
-    app.aller("f_sim")
-    anim(10)
-    app.poser_epingle("LAZ_G2")
-    app.lancer_scenario("commerce")
-    while not app.guide.historique:
-        app.maj(1 / 30)
-    anim(10)
-    snap("32_ou_suis_je_fumee_plan")
-    app._regler_mode("etages")
-    anim(10)
-    snap("33_ou_suis_je_fumee_etages")
-    app._regler_mode("plan")
-    # outil « Allumer un feu » : deux foyers simultanés (sujet 3.1), puis Lecture
-    app.reinitialiser()
-    app.retirer_epingle()
     app._choisir_outil("feu")
     app.vgare.activer("LAZ_M1")
     app.vgare.activer("LAZ_Q5")
@@ -1856,7 +1737,30 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
         app.maj(1 / 30)
     app.notif = None
     anim(5)
-    snap("34_incendie_deux_foyers")
+    snap("4_incendie")
+    app.aller("itin")
+    app._choisir_depart(DEPART_DEFAUT[app.gare_active])
+    app._choisir_onglet(ONGLETS_ITINERAIRE[0][0])
+    anim(40)
+    snap("5_itineraires")
+    # vue Étages (Montparnasse, 5 niveaux), page Flux
+    app.ouvrir_gare("GARE_MONTPARNASSE", app.carte.pos["GARE_MONTPARNASSE"])
+    app.aller("g_flux")
+    app._regler_etages(True)
+    anim(60)
+    snap("6_etages")
+    app._regler_etages(False)
+    # « Où suis-je ? » : itinéraire vers la sortie modifié par la fumée (Saint-Lazare)
+    app.ouvrir_gare("GARE_ST_LAZARE", app.carte.pos["GARE_ST_LAZARE"])
+    app.aller("f_sim")
+    anim(10)
+    app.poser_epingle("LAZ_G2")
+    app.lancer_scenario("commerce")
+    while not app.guide.historique:
+        app.maj(1 / 30)
+    anim(10)
+    snap("7_ou_suis_je")
+    app.retirer_epingle()
     # un plan par gare (thème jour)
     for gid in ("GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"):
         app.ouvrir_gare(gid, app.carte.pos[gid])
@@ -1870,15 +1774,15 @@ PLANCHE = ["1_accueil", "2_plan", "3_flux", "4_incendie_avant", "5_incendie_bila
            "6_itineraire_court", "6_itineraire_fluide", "6_itineraire_pmr"]
 
 
-def capturer_planches(dossier: str = "docs/captures/pages", gare: str = "GARE_ST_LAZARE") -> list[Path]:
-    """Une capture de chaque page (thèmes jour et nuit), puis planche_jour.png et planche_nuit.png :
-    4 × 2 vignettes de 800 × 450, dans l'ordre de PLANCHE."""
+def capturer_planches(dossier: str = "docs/captures", gare: str = "GARE_ST_LAZARE") -> list[Path]:
+    """planche_jour.png et planche_nuit.png : chaque page (thèmes jour et nuit) en 4 × 2 vignettes de
+    800 × 450, dans l'ordre de PLANCHE. Les captures de chaque page restent dans un dossier temporaire."""
+    import tempfile
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     pygame.init()
-    out = Path(dossier)
-    out.mkdir(parents=True, exist_ok=True)
-    for f in out.glob("*.png"):
-        f.unlink()
+    Path(dossier).mkdir(parents=True, exist_ok=True)
+    tmp = tempfile.TemporaryDirectory()
+    out = Path(tmp.name)
     fichiers: list[Path] = []
     for theme_idx, theme in ((1, "jour"), (0, "nuit")):
         app = App(pygame.display.set_mode((1600, H)))
@@ -1894,7 +1798,6 @@ def capturer_planches(dossier: str = "docs/captures/pages", gare: str = "GARE_ST
             anim(1)
             f = out / f"{nom}_{theme}.png"
             pygame.image.save(app.ecran, str(f))
-            fichiers.append(f)
 
         anim(60)
         snap("1_accueil")
@@ -1932,7 +1835,8 @@ def capturer_planches(dossier: str = "docs/captures/pages", gare: str = "GARE_ST
         for k, nom in enumerate(PLANCHE):
             img = pygame.image.load(str(out / f"{nom}_{theme}.png"))
             planche.blit(pygame.transform.smoothscale(img, (800, 450)), ((k % 4) * 800, (k // 4) * 450))
-        f = out / f"planche_{theme}.png"
+        f = Path(dossier) / f"planche_{theme}.png"
         pygame.image.save(planche, str(f))
         fichiers.append(f)
+    tmp.cleanup()
     return fichiers

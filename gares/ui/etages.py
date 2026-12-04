@@ -1,6 +1,6 @@
 """Vue en étages (2,5D) : niveau de chaque zone d'une gare et nom lisible de chaque plateau (sans pygame).
 
-Sources (inventaire validé par le groupe, voir docs/RAPPORT_NOTES.md « Vue en étages ») :
+Sources (inventaire validé par le groupe, voir docs/rapport/RAPPORT_NOTES.md « Vue en étages ») :
 - quais : tag OSM `level` (n.extra["niveau"]) ;
 - zones du modèle (halls, mezzanines, couloirs) : NIVEAUX_ZONES ci-dessous, déduites des accès OSM des quais
   ou du nom de la zone ; `suppose=True` quand le niveau est une hypothèse sans source ;
@@ -33,7 +33,7 @@ NIVEAUX_ZONES: dict[str, dict[str, tuple[float, bool]]] = {
                        "G1": (-1, False),               # galerie commerciale : niveau -1 (nom, portes OSM à -1)
                        "C1": (-2, False)},              # couloir métro / RER E : niveau -2 (nom, portes OSM à -2)
 }
-# vue Étages : orientation fixe de chaque gare (quarts de tour), la plus lisible (scripts/orientation_etages.py)
+# vue Étages : orientation fixe de chaque gare (quarts de tour), la plus lisible (calculée une fois : le moins d’étiquettes cachées)
 ROTATION: dict[str, int] = {"GARE_EST": 0, "GARE_MONTPARNASSE": 0, "GARE_NORD": 3, "GARE_LYON": 0, "GARE_ST_LAZARE": 0}
 
 # nom lisible de chaque plateau (numérotation OSM de la gare)

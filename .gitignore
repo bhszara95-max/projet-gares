@@ -36,3 +36,6 @@ docs/ref/
 
 # fichiers open data téléchargés à la main (lus par scripts/extraire_opendata.py)
 data_brut/
+
+# Instructions locales pour Claude Code (gardées sur le PC, pas sur GitHub)
+CLAUDE.md

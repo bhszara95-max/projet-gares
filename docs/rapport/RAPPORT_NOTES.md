@@ -20,7 +20,7 @@ Ce document reprend les choix de modélisation **tels qu'ils sont implémentés 
 
 - Ces seuils correspondent à peu près aux niveaux de service piéton de Fruin (fluide → contraint → saturé).
 - Ils sont centralisés dans `gares/config.py`.
-- Dans l'interface, les libellés sont « moins de 40 % », « 40 à 80 % », « 80 % et plus » (le mot « occupation » remplace τ) ; le vert, l'ambre et le rouge gardent le même sens sur toutes les pages (voir `docs/CONVENTIONS.md`). Le mode daltonien (Okabe-Ito) est retiré pour l'instant.
+- Dans l'interface, les libellés sont « moins de 40 % », « 40 à 80 % », « 80 % et plus » (le mot « occupation » remplace τ) ; le vert, l'ambre et le rouge gardent le même sens sur toutes les pages (voir `docs/rapport/CONVENTIONS.md`). Le mode daltonien (Okabe-Ito) est retiré pour l'instant.
 
 ### Itinéraires (question 1.2) — `gares/core/chemins.py`
 
@@ -50,7 +50,7 @@ Pour l'évacuation, on fait **un seul Dijkstra sur le graphe transposé**, en pa
 
 ### Quais et accès réels (phase 2)
 
-Le graphe interne de chaque gare garde les zones de notre modèle (halls, commerces, sanitaires, sorties), mais ses **quais sont les quais réels d'OpenStreetMap** : 13 à 19 par gare, avec leurs numéros de voies. Les arêtes qui touchent un quai sont ses **accès réels** : têtes de quai (butoirs), escaliers, escalators, ascenseurs, souterrains et passerelles d'OSM, complétés par les équipements SNCF qui nomment un quai. Chaque accès cite sa source, et aucun n'est inventé. Une règle par gare, documentée dans `docs/CORRECTIONS.md`, rattache chaque accès à la zone du modèle de même niveau. Un accès vers un niveau absent du modèle n'est pas relié.
+Le graphe interne de chaque gare garde les zones de notre modèle (halls, commerces, sanitaires, sorties), mais ses **quais sont les quais réels d'OpenStreetMap** : 13 à 19 par gare, avec leurs numéros de voies. Les arêtes qui touchent un quai sont ses **accès réels** : têtes de quai (butoirs), escaliers, escalators, ascenseurs, souterrains et passerelles d'OSM, complétés par les équipements SNCF qui nomment un quai. Chaque accès cite sa source, et aucun n'est inventé. Une règle par gare, documentée dans `docs/rapport/CORRECTIONS.md`, rattache chaque accès à la zone du modèle de même niveau. Un accès vers un niveau absent du modèle n'est pas relié.
 
 Conséquence mesurée : un feu sur un quai bloquait 20 à 30 % des voyageurs quand les quais formaient un seul bloc avec un seul couloir. Il n'en bloque plus que 0 à 1 %, puisque la fumée ne coupe plus qu'un quai parmi 13 à 19. (Mesure de la phase 2, avant l'ajout des sorties réelles. Résultats actuels : « Résultats d'incendie » plus bas.)
 
@@ -282,12 +282,12 @@ Liste inchangée après l'attente dans le hall, les règles d'évacuation et la 
 - **Niveaux** : quais d'après le tag OSM `level` ; halls, mezzanines et couloirs d'après les accès OSM des quais ou le nom de la zone (`NIVEAUX_ZONES`) ; commerces, WC et sorties sur le plateau de la zone à laquelle ils sont reliés (hypothèse). La numérotation OSM est propre à chaque gare : sur chaque plateau, le nom lisible (« quais », « rue », « métro ») est plus visible que le numéro.
 - **Liaisons verticales** : les couloirs qui relient deux niveaux (escaliers, escalators, ascenseurs, accès des quais). Celles qui relient les mêmes zones de deux plateaux (les quais d'un niveau comptant pour une zone) forment un **faisceau** : un trait épais avec le nombre d'accès (« 13 accès » à l'Est), coloré par l'occupation globale de ses liaisons (flux total / capacité totale) en Flux, hachuré dès qu'une de ses liaisons est bloquée en Incendie ; le détail apparaît au survol ou au zoom. En évacuation, les ascenseurs sont hachurés (ils ne sont pas utilisés).
 - **Sorties dont la porte est à un autre niveau** : au bord du plateau de leur zone, avec la mention du niveau et une petite liaison verticale (pas de plateau qui ne contiendrait que des sorties).
-- **Niveaux réunis** : Nord et Lyon ont un seul plateau « −1 / −2 » (une seule zone dans les données ; noms corrigés, voir `docs/CORRECTIONS.md`).
+- **Niveaux réunis** : Nord et Lyon ont un seul plateau « −1 / −2 » (une seule zone dans les données ; noms corrigés, voir `docs/rapport/CORRECTIONS.md`).
 - **Hypothèses de niveau (sans source)** : le restaurant de Lyon sur un petit plateau « étage » au-dessus du hall 1 (relié par un escalier, aucun numéro de niveau) ; l'accès au parking souterrain de Lyon au niveau −1 (relié par ascenseur, niveau inconnu) ; le couloir métro de Montparnasse au niveau −1 (il descend vers Montparnasse-Bienvenüe, niveau inconnu). Le parking et le couloir métro sont dessinés avec un contour en pointillés et la mention « niveau supposé ».
 - **Empilement** : l'élévation de chaque niveau est calculée pour qu'il passe juste au-dessus de chaque niveau inférieur qu'il recouvrirait à l'écran (mêmes abscisses), avec un petit écart minimal : des niveaux déjà séparés sur le plan restent proches, la pile reste compacte. Perspective un peu plus plongeante que l'isométrie (facteur vertical 0,38 au lieu de 0,5) pour gagner de la hauteur.
 - **Étiquettes** : placées une seule fois, sans chevauchement entre elles ni avec les zones (noms des plateaux, nombre d'accès, numéros de voies, noms des sorties, « niveau supposé », commerces), dessinées par-dessus tout. Sans place libre, une étiquette n'apparaît qu'au survol ou au zoom.
 - **Bilan** : les pastilles « N bloqués » sont arrondies par la méthode du plus fort reste : leur somme est exactement le nombre de bloqués de la phrase ; une pastille éloignée de sa zone y est reliée par un trait.
-- État : l'Est (2 niveaux) et Montparnasse (5 niveaux : « métro » −1 supposé, « rue · hall Maine » 0, « mezzanine » +1, « quais » +2, « hall Pasteur » +3 ; la dalle, niveau 4, n'a pas de plateau : ses portes sont au bord du hall Pasteur avec « porte : niveau +4 »). Nord (3 plateaux : « rue · quais » 0, « mezzanine RER » −1 et −2 réunis, « quais RER B / D » −3), Lyon (5 plateaux : « étage » du restaurant, « quais · halls » 1, « parking » −1 supposé, « salle d'échanges » −1 et −2 réunis, « quais RER A / D » −3) et Saint-Lazare (4 plateaux : « quais · pas perdus » 1, « rue · cours » 0, « galerie » −1, « métro · RER E » −2). La vue Étages garde les positions du plan schématique, avec une orientation fixe par gare (la plus lisible : le moins d'étiquettes cachées, `scripts/orientation_etages.py`).
+- État : l'Est (2 niveaux) et Montparnasse (5 niveaux : « métro » −1 supposé, « rue · hall Maine » 0, « mezzanine » +1, « quais » +2, « hall Pasteur » +3 ; la dalle, niveau 4, n'a pas de plateau : ses portes sont au bord du hall Pasteur avec « porte : niveau +4 »). Nord (3 plateaux : « rue · quais » 0, « mezzanine RER » −1 et −2 réunis, « quais RER B / D » −3), Lyon (5 plateaux : « étage » du restaurant, « quais · halls » 1, « parking » −1 supposé, « salle d'échanges » −1 et −2 réunis, « quais RER A / D » −3) et Saint-Lazare (4 plateaux : « quais · pas perdus » 1, « rue · cours » 0, « galerie » −1, « métro · RER E » −2). La vue Étages garde les positions du plan schématique, avec une orientation fixe par gare (la plus lisible : le moins d'étiquettes cachées, calculée une fois pour chacune des 4 orientations, `ROTATION` dans `etages.py`).
 
 ### Rendu réaliste OpenStreetMap (couche visuelle seulement)
 
@@ -336,21 +336,6 @@ Très différents entre deux positions OSM (les plus sûrs) :
 - « Suivre » : vitesse de marche = temps de traversée de chaque couloir (le même que celui de la simulation),
   en temps simulé (Δt = 10 s par pas).
 
-### Visite 3D (PC, décor seulement, bonus figé à J2) — `gares/visite3d/`
-
-- Même graphe, autre dessin : chaque zone devient un sol à la hauteur de son niveau (6 m par niveau), chaque
-  quai OSM un quai en relief, chaque arête qui change de niveau un escalier (pente au plus 32°, marches de
-  18 cm environ). On marche sur une rampe invisible qui passe par le milieu des marches.
-- Décor, sans effet sur aucun résultat : verrière (arche tous les 12 m, piliers sur l'axe des quais, au moins
-  28 m entre deux) et murs suivant le contour OSM du bâtiment (`building=train_station`), ouverts partout où
-  un sol les traverse ; trains garés seulement sur une voie libre ; bancs et tableau des départs seulement
-  sur un sol plein, loin des escaliers et des points d'arrivée.
-- Hypothèses : les halls, commerces et WC n'ont pas de position OSM (positions estimées) ; un quai OSM large
-  est limité à 9 m ; les ascenseurs sont des colonnes de décor (on ne les prend pas).
-- Correction (04/12/2026) : deux escaliers qui partaient du même bord (Nord, hall 2 vers les quais 18 et 19)
-  se superposaient ; le second part maintenant à côté. Aucun sol ne passe plus au-dessus d'un escalier dans
-  les 5 gares (test).
-
 ## 4. Graphe des propriétés — `gares/core/proprietes.py`
 
 Les données sont fictives (`gares/data/proprietaires.json`). Tous les algorithmes sont codés à la main et vérifiés contre networkx dans les tests.
@@ -382,7 +367,7 @@ Les données sont fictives (`gares/data/proprietaires.json`). Tous les algorithm
 - **Données ouvertes** : la fréquentation SNCF compte les voyageurs annuels de toute la gare (RER compris), alors que notre graphe interne n'en représente qu'une partie : on l'utilise pour les proportions entre gares, pas en valeur absolue. Les profils IDFM portent sur les validations (entrées), pas sur les sorties ni les correspondances internes.
 
 - Les flux de voyageurs sont des estimations du groupe, et les plans intérieurs sont simplifiés.
-- **Données OpenStreetMap** (`scripts/extraire_osm.py`, détail dans `docs/CORRECTIONS.md`). Les positions des gares et des sources, les longueurs source → gare, la marche Nord ↔ Est (0,65 km) et le tracé de la Seine viennent d'OSM. Ces données ont leurs propres limites :
+- **Données OpenStreetMap** (`scripts/extraire_osm.py`, détail dans `docs/rapport/CORRECTIONS.md`). Les positions des gares et des sources, les longueurs source → gare, la marche Nord ↔ Est (0,65 km) et le tracé de la Seine viennent d'OSM. Ces données ont leurs propres limites :
   - **Une seule source par type** : le point OSM le plus proche de la gare. Une vraie gare a plusieurs parkings, arrêts et bouches de métro, et on les agrège en un seul point.
   - **Le réseau piéton OSM ne connaît pas l'intérieur des gares**. Si une source est à moins de 150 m à vol d'oiseau et que la marche dépasse 3 fois cette distance, on prend vol d'oiseau × 1,3 (cas de la Gare de Lyon, RER : 62 m au lieu de 351 m). On impose aussi un minimum de 50 m (parking sous Montparnasse : 0 m dans OSM).
   - **Le point « quartier »** est le centre du quartier OSM le plus proche, hors du bâtiment de la gare. Il peut donc être loin : 827 m pour la Gare de l'Est, 936 m pour Saint-Lazare. À Montparnasse, OSM n'a aucun point de quartier à moins de 900 m : on prend l'entrée « Porte Océane », côté place Raoul-Dautry.

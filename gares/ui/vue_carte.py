@@ -393,7 +393,7 @@ class VueCarte:
         w, h = R.taille_texte(lab, 11, style.CHIFFRES_GRAS)
         r = pygame.Rect(0, 0, w + 14, h + 6)
         r.center = (round(p[0]), round(p[1]))
-        # pastille neutre : la couleur ne porte pas de sens ici (une couleur = un sens, docs/CONVENTIONS.md)
+        # pastille neutre : la couleur ne porte pas de sens ici (une couleur = un sens, docs/rapport/CONVENTIONS.md)
         if a.type_passage == "marche":
             R.rect_arrondi(surf, th.fond, r, 9, 1, th.texte_doux)
             R.texte(surf, lab, r.center, 11, th.texte_doux, style.CHIFFRES_GRAS, "center")

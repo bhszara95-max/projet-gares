@@ -10,7 +10,7 @@ from gares import conventions as C
 from gares import style
 
 UI = Path(__file__).resolve().parent.parent / "gares" / "ui"
-# mots qui ne doivent plus apparaître dans un texte affiché (docs/CONVENTIONS.md, glossaire)
+# mots qui ne doivent plus apparaître dans un texte affiché (docs/rapport/CONVENTIONS.md, glossaire)
 BANNIS = [re.compile(m) for m in (r"personnes", r"τ", r"capteur", r"pers/min", r"Trajet", r"Chemin le",
                                    r"taux d'occupation", r"\bLAZ\b", r"\bMONT\b")]
 IDENTIFIANT = re.compile(r"^[A-Z0-9_]+$")   # GARE_ST_LAZARE, LAZ_M2… : identifiants, pas des textes affichés
@@ -94,4 +94,4 @@ def _textes_affiches(fichier: Path) -> list[tuple[int, str]]:
 @pytest.mark.parametrize("fichier", sorted(UI.glob("*.py")), ids=lambda f: f.name)
 def test_vocabulaire_banni_absent_de_l_interface(fichier):
     trouves = [(l, s) for l, s in _textes_affiches(fichier) for m in BANNIS if m.search(s)]
-    assert not trouves, f"mots bannis (voir docs/CONVENTIONS.md) : {trouves}"
+    assert not trouves, f"mots bannis (voir docs/rapport/CONVENTIONS.md) : {trouves}"

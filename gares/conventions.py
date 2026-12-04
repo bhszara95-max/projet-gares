@@ -1,7 +1,7 @@
 """Conventions de l'interface : glossaire, noms, formats des nombres. Sans pygame (testable).
 
 Règle : tout texte montré à l'écran passe par ces noms et ces fonctions. Le détail et les raisons
-sont dans docs/CONVENTIONS.md (glossaire, formats, palette, légende).
+sont dans docs/rapport/CONVENTIONS.md (glossaire, formats, palette, légende).
 """
 from __future__ import annotations
 
