@@ -3,7 +3,8 @@
 **Site : https://bhszara95-max.github.io/projet-gares/** (rien à installer ; premier chargement d'environ 20 s).
 Il occupe toute la fenêtre du navigateur dès l'ouverture ; bouton « Plein écran » (ou touche F) pour tout l'écran.
 Chaque page a son adresse, à partager ou à mettre en favori : [#saint-lazare/incendie](https://bhszara95-max.github.io/projet-gares/#saint-lazare/incendie),
-`#nord/flux`, `#lyon/itineraires`, `#montparnasse`… (Précédent / Suivant du navigateur fonctionnent).
+`#nord/flux`, `#lyon/itineraires`, `#montparnasse`… (Précédent / Suivant du navigateur fonctionnent). Le bouton « ? », en haut à droite, explique chaque page :
+gestes, couleurs, ce qu'on peut cliquer.
 
 Projet de théorie des graphes (CY Tech). Le sujet demande de modéliser et simuler une « zone commerciale »
 composée de centres. Notre zone : **les 5 grandes gares de Paris** (Nord, Est, Saint-Lazare, Lyon,
@@ -76,7 +77,7 @@ Justifications, complexités et réponses aux questions du sujet : [`docs/rappor
 
 ## Tests
 
-`pytest` lance 348 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
+`pytest` lance 355 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
 fumée et évacuation, format JSON imposé (section 2.3), données réelles, interface (pages, caméra, « Où suis-je ? »).
 
 ## Groupe

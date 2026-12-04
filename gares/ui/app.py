@@ -146,6 +146,7 @@ class App:
         self.selection = None
         self.avance_ouvert = False          # section « Réglages avancés » repliée par défaut
         self.sources_ouvert = False         # écran « Sources » (données et licences)
+        self.aide_ouverte = False           # bouton « ? » : gestes, couleurs, ce qu'on peut cliquer
         self.titres_avances: list[tuple[int, str]] = []
         self.accu, self.en_cours, self.glisse_timeline = 0.0, True, False
         self.transition = None
@@ -379,6 +380,8 @@ class App:
         self.widgets = [
             Bouton(pygame.Rect(self.W - 146, 12, 130, 34), "Plein écran", self.basculer_plein_ecran,
                    actif=lambda: self.plein_ecran),
+            Bouton(pygame.Rect(self.W - 190, 12, 34, 34), "?", self._basculer_aide,
+                   actif=lambda: self.aide_ouverte),   # aide discrète, à côté de Plein écran
         ]
         self.timeline = None
         if self.page == "accueil":
@@ -1310,6 +1313,45 @@ class App:
         """Légende des 3 classes d'occupation (seuils de config, libellés de conventions)."""
         return [("texte", "occupation")] + [(("taux", t), lab) for t, lab in C.seuils_occupation()]
 
+    def _symbole(self, surf, sym, cx: float, y: float) -> int:
+        """Symbole de la légende (et de l'aide) centré en (cx, y) ; renvoie la place en plus qu'il prend."""
+        th = self.theme
+        if isinstance(sym, tuple):  # pastille d'occupation
+            R.rect_arrondi(surf, self.couleur_taux(sym[1]), pygame.Rect(cx - 7, y - 4, 14, 8), 3)
+        elif sym == "feu":
+            R.disque(surf, th.feu, (cx, y), 5)
+        elif sym == "fumee":
+            R.disque(surf, th.fumee, (cx, y), 6)
+        elif sym == "bloque":
+            for s in (-1, 1):
+                R.ligne(surf, th.haut, (cx - 5, y - 5 * s), (cx + 5, y + 5 * s), 2.4)
+        elif sym in ("evac", "evac_pmr"):
+            R.chevron(surf, th.evacuation if sym == "evac" else style.PMR, (cx, y), 0, 5, 2.4)
+        elif sym in ("itineraire", "itineraire_pmr"):
+            R.ligne(surf, th.itineraire if sym == "itineraire" else style.PMR, (cx - 7, y), (cx + 7, y), 4)
+        elif sym.startswith("iti_"):   # forme du trait de l'itinéraire, à côté de sa couleur
+            from .vue_carte import tracer_itineraire
+            crit = sym[4:]
+            tracer_itineraire(surf, th, crit, [(cx - 12, y), (cx + 12, y)],
+                              [(cx - 12, y), (cx + 12, y)] if crit == "pmr" else ())
+            return 8
+        elif sym == "depart":
+            R.disque(surf, R.melange(th.fond, th.texte, .45), (cx, y), 4)
+        elif sym == "acces":   # un bout de bande de quai et le point d'un accès (escalier, ascenseur…)
+            encre = th.texte if th.sombre else th.arrondissement_bord
+            R.rect_arrondi(surf, R.melange(th.fond, th.texte, .42 if th.sombre else .5),
+                           pygame.Rect(cx - 4, y - 8, 8, 16), 2, 0 if th.sombre else 1, encre)
+            R.disque(surf, encre, (cx, y), 2.6)
+        elif sym == "accent":   # gares cliquables, sélection
+            R.disque(surf, th.accent, (cx, y), 6)
+            R.cercle(surf, th.texte, (cx, y), 6, 1.5)
+        elif sym == "neutre":   # plan gris : pas de couleur d'occupation sur cette page
+            R.rect_arrondi(surf, R.melange(th.fond, th.texte, .35), pygame.Rect(cx - 7, y - 4, 14, 8), 3)
+        elif sym == "sortie":   # picto des sorties : une flèche qui sort
+            R.rect_arrondi(surf, th.texte, pygame.Rect(cx - 6, y - 6, 12, 12), 3)
+            R.chevron(surf, th.fond, (cx, y), 0, 3.5, 1.8)
+        return 0
+
     def _legende(self, surf, items, r: pygame.Rect | None = None) -> None:
         """LA légende de l'appli : une seule ligne, en haut à gauche du visuel de la page (plan ou carte).
         items : (symbole, libellé). Symboles : texte, (taux, t), feu, fumee, bloque, evac, evac_pmr,
@@ -1332,33 +1374,7 @@ class App:
                 R.texte(surf, lab, (x, y), 11, th.texte_doux, style.TEXTE, "midleft")
                 x += tw + 14
                 continue
-            cx = x + 6
-            if isinstance(sym, tuple):  # pastille d'occupation
-                R.rect_arrondi(surf, self.couleur_taux(sym[1]), pygame.Rect(cx - 7, y - 4, 14, 8), 3)
-            elif sym == "feu":
-                R.disque(surf, th.feu, (cx, y), 5)
-            elif sym == "fumee":
-                R.disque(surf, th.fumee, (cx, y), 6)
-            elif sym == "bloque":
-                for s in (-1, 1):
-                    R.ligne(surf, th.haut, (cx - 5, y - 5 * s), (cx + 5, y + 5 * s), 2.4)
-            elif sym in ("evac", "evac_pmr"):
-                R.chevron(surf, th.evacuation if sym == "evac" else style.PMR, (cx, y), 0, 5, 2.4)
-            elif sym in ("itineraire", "itineraire_pmr"):
-                R.ligne(surf, th.itineraire if sym == "itineraire" else style.PMR, (cx - 7, y), (cx + 7, y), 4)
-            elif sym.startswith("iti_"):   # forme du trait de l'itinéraire, à côté de sa couleur
-                from .vue_carte import tracer_itineraire
-                crit = sym[4:]
-                tracer_itineraire(surf, th, crit, [(cx - 12, y), (cx + 12, y)],
-                                  [(cx - 12, y), (cx + 12, y)] if crit == "pmr" else ())
-                cx += 8
-            elif sym == "depart":
-                R.disque(surf, R.melange(th.fond, th.texte, .45), (cx, y), 4)
-            elif sym == "acces":   # un bout de bande de quai et le point d'un accès (escalier, ascenseur…)
-                encre = th.texte if th.sombre else th.arrondissement_bord
-                R.rect_arrondi(surf, R.melange(th.fond, th.texte, .42 if th.sombre else .5),
-                               pygame.Rect(cx - 4, y - 8, 8, 16), 2, 0 if th.sombre else 1, encre)
-                R.disque(surf, encre, (cx, y), 2.6)
+            cx = x + 6 + self._symbole(surf, sym, x + 6, y)
             R.texte(surf, lab, (cx + 12, y), 11, th.texte, style.TEXTE, "midleft")
             x = cx + 12 + tw + 18
 
@@ -1546,6 +1562,91 @@ class App:
             R.texte(surf, s, r.center, 13, self.theme.fond, ancre="center", alpha=int(255 * min(1, t * 2)))
         if self.sources_ouvert:
             self._dessiner_sources(surf)
+        if self.aide_ouverte:
+            self._dessiner_aide(surf)
+
+    # -- aide (« ? ») -------------------------------------------------------------------------------------
+    def _basculer_aide(self) -> None:
+        self.aide_ouverte = not self.aide_ouverte
+
+    def contenu_aide(self) -> dict:
+        """Ce que l'aide montre sur la page courante : gestes, couleurs (symboles de la légende), clics."""
+        p = self.page
+        occupation = [((0, .2), "moins de 40 % d'occupation : fluide"), ((0, .6), "40 à 80 % : chargé"),
+                      ((0, .9), "80 % et plus : saturé")]
+        couleurs = {
+            "accueil": occupation + [("accent", "une gare : cliquez-la pour ouvrir son plan")],
+            "gare": [("neutre", "plan en gris : l'occupation se voit sur la page Flux"),
+                     ACCES_QUAI, ("sortie", "une sortie de la gare"),
+                     ("itineraire", "itinéraire vers la sortie (après un clic sur une zone)"),
+                     ("itineraire_pmr", "le même, en fauteuil (sans escalier)")],
+            "g_flux": occupation + [ACCES_QUAI, ("sortie", "une sortie de la gare")],
+            "f_sim": [("feu", "feu"), ("fumee", "fumée"), ("bloque", "zone bloquée (trop de fumée)"),
+                      ("evac", "sens de l'évacuation"), ("evac_pmr", "évacuation accessible en fauteuil"),
+                      ("itineraire", "« Où suis-je ? » : itinéraire vers la sortie")],
+            "itin": [("iti_court", "le plus court (trait plein)"), ("iti_fluide", "le moins encombré (tirets)"),
+                     ("iti_pmr", "accessible en fauteuil (un rond par étape)"), ("depart", "un départ possible")],
+        }[p]
+        clics = {
+            "accueil": ["Une gare (sur la carte ou dans la liste) : son plan et ses pages",
+                        "« Sources » et « Mode nuit », sous la liste des gares"],
+            "gare": ["Le menu de gauche : Flux, Incendie, Itinéraires, ou une autre gare",
+                     "Une zone du plan : « Où suis-je ? », l'itinéraire vers la sortie",
+                     "« Plan / Étages », en bas à droite : la gare niveau par niveau"],
+            "g_flux": ["« Heure de la journée » et le jour, à droite",
+                       "Lecture / Pause, et la barre de temps pour revenir en arrière",
+                       "Survolez une zone : son nombre de voyageurs et son occupation"],
+            "f_sim": ["« Allumer un feu » : cliquez une ou plusieurs zones, puis Lecture",
+                      "Ou un scénario prêt, à droite (commerce, quai, hall principal)",
+                      "« Où suis-je ? » : cliquez une zone pour suivre un voyageur jusqu'à la sortie",
+                      "« Réglages » : propagation, détecteurs, information locale ou globale"],
+            "itin": ["Une gare de départ, à droite, puis d'où vous partez",
+                     "Une ligne de l'encadré : affiche cet itinéraire et ses étapes"],
+        }[p]
+        gestes = [("Pincer, ou molette", "zoomer"), ("Glisser (deux doigts, ou clic maintenu)", "se déplacer"),
+                  ("Double-clic sur le fond", "zoomer"), ("« Recentrer », ou touche 0", "vue d'ensemble")]
+        touches = "Espace : lecture / pause · Échap : retour à la carte · F : plein écran · T : mode nuit"
+        return {"gestes": gestes, "couleurs": couleurs, "clics": clics, "touches": touches}
+
+    def _dessiner_aide(self, surf) -> None:
+        """Aide de la page : gestes, couleurs, ce qu'on peut cliquer. Un clic ou une touche la ferme."""
+        th = self.theme
+        voile = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
+        voile.fill((*th.fond[:3], 200))
+        surf.blit(voile, (0, 0))
+        a = self.contenu_aide()
+        hauteur = 120 + 28 * max(len(a["gestes"]) + 1 + len(a["clics"]) + 1, len(a["couleurs"])) + 40
+        r = pygame.Rect(0, 0, 900, hauteur)
+        r.center = (self.W // 2, H // 2)
+        R.rect_arrondi(surf, th.panneau if th.sombre else (255, 255, 255), r, 16, 1 if th.sombre else 2,
+                       th.panneau_bord if th.sombre else th.texte)
+        titre = "Comment utiliser la carte" if self.page == "accueil" else f"Comment utiliser : {TITRES[self.page]}"
+        R.texte(surf, titre, (r.x + 32, r.y + 26), style.T_TITRE, th.texte, style.TITRE)
+        R.texte(surf, "clic ou touche pour fermer", (r.right - 32, r.y + 32), style.T_PETIT, th.texte_doux,
+                ancre="topright")
+        g, d = r.x + 32, r.x + 490
+        y = r.y + 84
+        R.texte(surf, "SE DÉPLACER", (g, y), style.T_MINI + 1, th.texte_doux, style.CHIFFRES_GRAS)
+        y += 24
+        for geste, effet in a["gestes"]:
+            R.texte(surf, geste, (g, y), style.T_PETIT + 1, th.texte)
+            R.texte(surf, effet, (g + 430 - 36, y), style.T_PETIT + 1, th.texte_doux, ancre="topright")
+            y += 28
+        y += 10
+        R.texte(surf, "CE QU'ON PEUT CLIQUER", (g, y), style.T_MINI + 1, th.texte_doux, style.CHIFFRES_GRAS)
+        y += 24
+        for c in a["clics"]:
+            R.disque(surf, th.accent, (g + 4, y + 9), 3.5)
+            R.texte(surf, c, (g + 16, y), style.T_PETIT + 1, th.texte)
+            y += 28
+        y = r.y + 84
+        R.texte(surf, "COULEURS ET SYMBOLES", (d, y), style.T_MINI + 1, th.texte_doux, style.CHIFFRES_GRAS)
+        y += 24
+        for sym, lab in a["couleurs"]:
+            dx = self._symbole(surf, sym, d + 14, y + 9)
+            R.texte(surf, lab, (d + 34 + dx, y), style.T_PETIT + 1, th.texte)
+            y += 28
+        R.texte(surf, a["touches"], (r.x + 32, r.bottom - 34), style.T_PETIT, th.texte_doux)
 
     def _indicateur_preparation(self, surf) -> None:
         """Petit indicateur, en haut du plan, tant que la gare affichée se met en route (seulement s'il reste
@@ -1623,6 +1724,15 @@ class App:
     def evenement(self, e) -> None:
         if e.type == pygame.QUIT:
             self.en_cours = False
+            return
+        if self.aide_ouverte:   # aide au premier plan : un clic (n'importe où) ou une touche la ferme
+            if (e.type == pygame.MOUSEBUTTONDOWN and e.button == 1) or e.type == pygame.KEYDOWN:
+                self.aide_ouverte = False
+            if e.type == pygame.MOUSEMOTION:
+                self.souris = e.pos
+            return
+        if e.type == pygame.KEYDOWN and getattr(e, "unicode", "") == "?":
+            self._basculer_aide()
             return
         if self.sources_ouvert:  # écran « Sources » au premier plan : un clic ou Échap le ferme
             if (e.type == pygame.MOUSEBUTTONDOWN and e.button == 1) or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):

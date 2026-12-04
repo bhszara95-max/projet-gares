@@ -201,3 +201,33 @@ def test_cadre_bouton_plein_ecran(appli):
     assert b.rect.collidepoint(int((x0 + x1) / 2 * fw), int((y0 + y1) / 2 * fh))
     assert not appli.modele_web   # hors navigateur : le PC garde son plein écran pygame
     assert not appli.plein_ecran_auto   # navigateur : pas de plein écran automatique au premier clic
+
+
+# --- bouton « ? » : aide de chaque page ----------------------------------------------------------------
+@pytest.mark.parametrize("page", ["accueil", "gare", "g_flux", "f_sim", "itin"])
+def test_aide_de_chaque_page(appli, page):
+    """Chaque page a son aide : gestes, couleurs et symboles, ce qu'on peut cliquer ; elle se dessine."""
+    if page == "accueil":
+        appli.accueil()
+    else:
+        appli.ouvrir_gare("GARE_NORD")
+        appli.aller(page)
+    assert "?" in _libelles(appli)
+    a = appli.contenu_aide()
+    assert a["gestes"] and a["couleurs"] and a["clics"]
+    appli._basculer_aide()
+    appli.dessiner()
+    appli._basculer_aide()
+
+
+def test_aide_se_ferme_d_un_clic(appli):
+    appli.accueil()
+    appli._basculer_aide()
+    assert appli.aide_ouverte
+    page = appli.page
+    appli.evenement(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=tuple(map(int, appli.carte.pos["GARE_NORD"]))))
+    assert not appli.aide_ouverte and appli.page == page   # le clic ferme l'aide, il n'ouvre pas la gare
+    appli.evenement(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SLASH, unicode="?", mod=0))
+    assert appli.aide_ouverte
+    appli.evenement(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE, unicode="", mod=0))
+    assert not appli.aide_ouverte
