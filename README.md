@@ -14,7 +14,7 @@ uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
 python -m gares               # l'application
-pytest                        # 279 tests unitaires
+pytest                        # 290 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
 python -m gares --gestes      # journal des gestes du pavé tactile (diagnostic)
 python -m gares --planches    # chaque page (jour / nuit) + planche_jour.png et planche_nuit.png (docs/captures/pages/)
@@ -70,7 +70,7 @@ Le site ne montre que ce qu'on manipule. Les justifications (fonctions de coût,
 
 **Raccourcis** : `↑` `↓` page précédente / suivante · `Échap` retour à Paris · `Espace` lecture · `←` `→` pas · `T` thème · `F` plein écran.
 
-**Zoom** (carte et plans), comme Google Maps : glisser à deux doigts sur le pavé tactile = déplacer · pincer = zoom sous le curseur (× 1 à × 6) · molette de souris = zoom · cliquer-glisser = déplacer · double-clic sur le fond = zoomer · boutons − / + / Recentrer en bas à gauche · `0` recentrer. Les textes gardent leur taille : au zoom, plus de détails apparaissent.
+**Zoom** (carte et plans), comme Google Maps : glisser à deux doigts sur le pavé tactile = déplacer · pincer = zoom sous le curseur (écarter les doigts = zoomer, rapprocher = dézoomer, × 1 à × 6) · molette de souris = zoom · cliquer-glisser = déplacer · double-clic sur le fond = zoomer · « Recentrer » en bas à gauche après un zoom · `0` recentrer. Les textes gardent leur taille : au zoom, plus de détails apparaissent.
 
 | | |
 |---|---|
@@ -109,6 +109,6 @@ python -m pygbag --ume_block 0 build/site   # puis ouvrir http://localhost:8000 
 - **Données OpenStreetMap** : © contributeurs OpenStreetMap, sous licence [ODbL](https://opendatacommons.org/licenses/odbl/). Ces données donnent la position des gares et de leurs sources, les distances à pied (réseau piéton OSM) et le tracé de la Seine. Elles sont extraites une fois par `scripts/extraire_osm.py` dans `gares/data/osm/`, et la mention est visible sur la carte de l'application. Le détail (ce qui vient d'OSM, ce qui reste estimé) est dans [`docs/CORRECTIONS.md`](docs/CORRECTIONS.md). Sans ce dossier, l'application utilise des valeurs estimées et un tracé de la Seine fait à la main.
 - **Données SNCF** (fréquentation, équipements, gares de voyageurs, NeTEx accessibilité) : SNCF Gares & Connexions, sous licence [ODbL](https://data.sncf.com/pages/licence).
 - **Données Île-de-France Mobilités** : profils horaires et accessibilité en gare sous [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) ; GTFS sous [Licence Mobilités (IDFM)](https://cloud.fabmob.io/s/eYWWJBdM3fQiFNm) ; tracés des lignes sous ODbL.
-- Toutes les sources, avec leur licence et leur présence ou non, sont listées dans l'écran **« Sources »** de l'appli (bouton en haut à droite).
+- Toutes les sources, avec leur licence et leur présence ou non, sont listées dans l'écran **« Sources »** de l'appli (petit lien en bas du menu).
 - **Polices** : Space Grotesk et JetBrains Mono, sous licence OFL (voir `assets/polices`).
 - Les propriétaires de la section 4 sont **fictifs**.

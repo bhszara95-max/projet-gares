@@ -13,6 +13,10 @@ class Widget:
     def __init__(self, rect: pygame.Rect) -> None:
         self.rect = pygame.Rect(rect)
         self.survol = 0.0  # 0 → 1, animé
+        self.visible: Callable[[], bool] | None = None   # None : toujours visible
+
+    def est_visible(self) -> bool:
+        return self.visible is None or self.visible()
 
     def maj(self, dt: float, souris: tuple[int, int]) -> None:
         cible = 1.0 if self.rect.collidepoint(souris) else 0.0
@@ -26,9 +30,11 @@ class Widget:
 
 class Bouton(Widget):
     def __init__(self, rect, libelle: str, action: Callable[[], None], principal: bool = False,
-                 actif: Callable[[], bool] | None = None, icone: str | None = None) -> None:
+                 actif: Callable[[], bool] | None = None, icone: str | None = None,
+                 visible: Callable[[], bool] | None = None) -> None:
         super().__init__(rect)
         self.libelle, self.action, self.principal, self.actif, self.icone = libelle, action, principal, actif, icone
+        self.visible = visible
 
     def evenement(self, e) -> bool:
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.rect.collidepoint(e.pos):

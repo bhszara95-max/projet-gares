@@ -8,7 +8,8 @@ import pygame  # noqa: E402
 import pytest  # noqa: E402
 
 from gares.ui import app as A  # noqa: E402
-from gares.ui.camera import PIXELS_PAR_UNITE, interpreter_molette  # noqa: E402
+from gares.ui import camera as K  # noqa: E402
+from gares.ui.camera import PIXELS_PAR_UNITE, PINCEMENT_MAX, interpreter_molette  # noqa: E402
 
 
 def test_pincement_avec_ctrl_zoome():
@@ -16,6 +17,57 @@ def test_pincement_avec_ctrl_zoome():
     assert sens == "zoom" and f > 1
     sens, f = interpreter_molette(0.0, -0.25, True)
     assert sens == "zoom" and f < 1
+
+
+@pytest.mark.parametrize("web", [False, True])
+def test_ecarter_les_doigts_zoome(web):
+    """Écarter les doigts = ZOOMER (comme Google Maps). Windows : « molette vers le haut + Ctrl » (y > 0) ;
+    navigateur : wheel avec ctrlKey et deltaY < 0, transmis par SDL en y = −deltaY / 100 > 0."""
+    y = 0.25 if not web else -(-6) / 100      # Windows : 0,25 cran ; navigateur : deltaY = −6 px
+    sens, f = interpreter_molette(0.0, y, True, web=web)
+    assert sens == "zoom" and f > 1
+
+
+@pytest.mark.parametrize("web", [False, True])
+def test_rapprocher_les_doigts_dezoome(web):
+    """Rapprocher les doigts = DÉZOOMER."""
+    y = -0.25 if not web else -(6) / 100      # navigateur : deltaY = +6 px
+    sens, f = interpreter_molette(0.0, y, True, web=web)
+    assert sens == "zoom" and f < 1
+
+
+@pytest.mark.parametrize("web", [False, True])
+def test_pincement_continu_sans_grand_saut(web):
+    """Le zoom suit les doigts de façon continue : facteur proportionnel au mouvement (deux petits
+    mouvements = un grand), très proche de 1 pour un tout petit mouvement, jamais plus de PINCEMENT_MAX."""
+    f = lambda y: interpreter_molette(0.0, y, True, web=web)[1]  # noqa: E731
+    assert f(.02) * f(.03) == pytest.approx(f(.05))
+    assert f(-.02) * f(-.03) == pytest.approx(f(-.05))
+    assert 1 < f(.01) < 1.02 and 0.98 < f(-.01) < 1
+    for y in (.5, 2, 10, -.5, -2, -10):
+        assert 1 / PINCEMENT_MAX - 1e-9 <= f(y) <= PINCEMENT_MAX + 1e-9
+    zoom = 1.0
+    for _ in range(30):                        # un geste réel : une rafale de petits événements
+        zoom *= f(.04 if not web else .03)
+    assert 1.2 < zoom < 6                      # progressif, et on atteint un vrai zoom
+
+
+def test_pincement_reconnu_dans_le_navigateur(monkeypatch):
+    """Navigateur : SDL ne transmet pas le Ctrl d'un pincement ; on le lit dans l'événement wheel (ctrlKey)."""
+    pygame.init()
+    a = A.App(pygame.display.set_mode((1600, A.H)))
+    a.accueil()
+    c = a.carte
+    c.camera.recentrer()
+    a.souris = c.rect.center
+    monkeypatch.setattr(K, "pincement_navigateur", lambda: True)
+    monkeypatch.setattr(K, "WEB", True)
+    monkeypatch.setattr(K.interpreter_molette, "__defaults__", (True,))
+    a.evenement(pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=0, precise_x=0.0, precise_y=.04, flipped=False))
+    assert c.camera.z > 1                      # un zoom, pas un déplacement
+    a.evenement(pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=0, precise_x=0.0, precise_y=-.04, flipped=False))
+    assert c.camera.z == pytest.approx(1.0)
+    c.camera.recentrer()
 
 
 def test_molette_par_crans_zoome():

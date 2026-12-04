@@ -25,7 +25,7 @@ from .reponses import carte_reponse
 from .scenario import scenario_gare, scenario_macro
 from .vue_carte import VueCarte
 from .vue_gare import VueGare, couper
-from .camera import PAS_BOUTON
+from .camera import installer_pincement_navigateur
 from .widgets import Bouton, Curseur, Repli, Segments
 
 W, H, BARRE, MENU = config.LARGEUR, config.HAUTEUR, config.BARRE, config.MENU
@@ -54,6 +54,7 @@ TITRES = {p[0]: p[1] for p in PAGES}
 TITRES_COURTS = {"gare": "La gare", "g_flux": "Flux", "f_sim": "Incendie", "itin": "Itinéraires"}  # fenêtre étroite
 ORDRE = [p[0] for p in PAGES]
 COLONNE_REPONSE = 350
+AIDE_GESTES = "Pincez ou utilisez la molette pour zoomer, glissez pour vous déplacer"
 ACCES_QUAI = ("acces", "accès au quai (escalier, escalator, ascenseur)")   # point sur une bande de quai
 TYPES_SOURCE = ("parking", "quartier", "gare_RER", "gare_routiere")   # 2e rangée des pages Itinéraire
 Y_SOURCES = 144   # haut de la rangée « En partant de » dans la colonne des pages Itinéraire
@@ -95,12 +96,17 @@ class App:
         self._feu_affiche = False
         self.params_feu = ParametresIncendie(config.ALPHA, config.THETA1, config.THETA2, config.DELTA, config.SOURCE_FEU)
         self.page, self.gare_active = "accueil", None
-        self.crit_iti = "court"               # onglet de la page Itinéraires
+        self.crit_iti = "court"               # itinéraire choisi (ligne de l'encadré) de la page Itinéraires
+        self.depart_choisi = False            # Itinéraires : une gare de départ a été cliquée
+        self.liens_discrets: list = []        # « Sources », « Mode nuit » : petits liens en bas du menu
+        self.bouton_temps: pygame.Rect | None = None   # Lecture / Pause, au début de la barre de temps
+        self._curseur_main = False
         self.macro = scenario_macro(self)
         self.macro.sim.regles.facteurs_gare = self.facteurs_horaires()  # (self.macro n'existait pas encore)
         self.sc_flux: dict = {}
         self.sc_feu: dict = {}
         if WEB:   # diagnostic du pavé tactile dans le navigateur : ajouter « #gestes » à l'adresse de la page
+            installer_pincement_navigateur()
             try:
                 if "gestes" in str(__import__("platform").window.location.hash):
                     os.environ["GARES_GESTES"] = "1"
@@ -180,6 +186,7 @@ class App:
         if page != self.page:
             self._transition(None, 0)
             self.page = page
+            self.depart_choisi = False   # Itinéraires : « En partant de » seulement après le choix d'une gare
             self.construire()
 
     def _transition(self, pos, zoom: int) -> None:
@@ -189,49 +196,37 @@ class App:
     # -- mise en page -----------------------------------------------------------------------------
     def construire(self) -> None:
         """Calcule les zones de la page courante et crée ses contrôles."""
-        bx = self.W - 116
         # mode daltonien retiré de l'interface pour l'instant (palette gardée dans style.DALTONIEN)
+        # Sources et Nuit : petits liens en bas du menu (_liens_discrets) ; en haut, seulement Plein écran
         self.widgets = [
-            Bouton(pygame.Rect(bx - 240, 12, 90, 34), "Sources", lambda: setattr(self, "sources_ouvert", True)),
-            Bouton(pygame.Rect(bx - 140, 12, 130, 34), "Plein écran", self.basculer_plein_ecran,
+            Bouton(pygame.Rect(self.W - 146, 12, 130, 34), "Plein écran", self.basculer_plein_ecran,
                    actif=lambda: self.plein_ecran),
-            Bouton(pygame.Rect(bx, 12, 100, 34), "Jour" if self.theme.sombre else "Nuit", self._basculer_theme),
         ]
         self.timeline = None
         if self.page == "accueil":
             self.contenu = pygame.Rect(0, BARRE, self.W, H - BARRE)
             self.carte.preparer(self.contenu)
             self.liste_gares = pygame.Rect(self.W - 330, BARRE + 24, 306, 0)
-            self._boutons_camera(self.contenu)
+            self._boutons_camera(self.contenu, self.carte)
             return
         self.menu = pygame.Rect(0, BARRE, MENU, H - BARRE)
         self.contenu = pygame.Rect(MENU, BARRE, self.W - MENU, H - BARRE)
         self.corps = pygame.Rect(MENU + 28, BARRE + 96, self.W - MENU - 56, H - BARRE - 110)
         # précédent / suivant
-        k = ORDRE.index(self.page)
         if self.page == "gare":
             plan = pygame.Rect(self.corps.x, self.corps.y + 36, self.corps.w, self.corps.h - 36)
             self.vgare.preparer(plan, self.gare_active)
-            self._boutons_camera(plan)
+            self._boutons_camera(plan, self.vgare)
             self._boutons_etages(plan)
             return
-        if k > 0:
-            self.widgets.append(Bouton(pygame.Rect(self.contenu.right - 262, BARRE + 30, 112, 34), "← Précédent",
-                                       lambda: self.aller(ORDRE[k - 1])))
-        if k < len(ORDRE) - 1:
-            self.widgets.append(Bouton(pygame.Rect(self.contenu.right - 140, BARRE + 30, 112, 34), "Suivant →",
-                                       lambda: self.aller(ORDRE[k + 1])))
+        # plus de Précédent / Suivant : le menu de gauche mène à chaque page
         self.visuel = pygame.Rect(self.corps.x, self.corps.y, self.corps.w - COLONNE_REPONSE - 20, self.corps.h)
         self.reponse = pygame.Rect(self.visuel.right + 20, self.corps.y, COLONNE_REPONSE, self.corps.h)
         p = self.page
         if p == "itin":
-            # trois onglets au-dessus de la carte : ils choisissent le tracé affiché et les étapes
-            self.widgets.append(Segments(pygame.Rect(self.visuel.x, self.corps.y, min(560, self.visuel.w), 36),
-                                         [(c, lab) for c, lab, _ in ONGLETS_ITINERAIRE], lambda: self.crit_iti,
-                                         self._choisir_onglet))
-            self.visuel = pygame.Rect(self.corps.x, self.corps.y + 48, self.visuel.w, self.corps.h - 48)
+            # plus d'onglets : cliquer une ligne de l'encadré (à droite) choisit l'itinéraire affiché
             self.carte_iti.preparer(self.visuel)
-            self._boutons_camera(self.visuel)
+            self._boutons_camera(self.visuel, self.carte_iti)
             # les 4 départs possibles : les autres gares, en gros boutons nommés
             autres = [v for v, n in self.macro.g.noeuds.items() if n.type == "gare" and v != self.gare_active]
             bw = (self.reponse.w - 44 - 10) / 2
@@ -239,9 +234,10 @@ class App:
                 r = pygame.Rect(self.reponse.x + 22 + (k % 2) * (bw + 10), self.reponse.y + 46 + (k // 2) * 46, bw, 38)
                 self.widgets.append(Bouton(r, C.nom_gare(gid), lambda g_=gid: self._choisir_depart(g_),
                                            actif=lambda g_=gid: self.gare_de_depart() == g_))
-            # 2e rangée : d'où l'on part, autour de la gare de départ choisie (ses 4 sources)
+            # 2e rangée : d'où l'on part, autour de la gare de départ (ses 4 sources) ; seulement après le
+            # choix d'une gare de départ
             sw = (self.reponse.w - 44 - 10) / 2
-            for k, ts in enumerate(TYPES_SOURCE):
+            for k, ts in enumerate(TYPES_SOURCE if self.depart_choisi else ()):
                 r = pygame.Rect(self.reponse.x + 22 + (k % 2) * (sw + 10),
                                 self.reponse.y + Y_SOURCES + 22 + (k // 2) * 38, sw, 30)
                 self.widgets.append(Bouton(r, C.SOURCES[ts], lambda t_=ts: self._choisir_source(t_),
@@ -255,19 +251,29 @@ class App:
         elif p in ("g_flux", "f_sim"):
             plan = pygame.Rect(self.corps.x, self.corps.y, self.corps.w - COLONNE - 16, self.corps.h - H_TIMELINE - 8)
             self.vgare.preparer(plan, self.gare_active)
-            self._boutons_camera(plan)
+            self._boutons_camera(plan, self.vgare)
             self._boutons_etages(plan)
             self.timeline = pygame.Rect(self.corps.x, plan.bottom + 8, self.corps.w, H_TIMELINE)
             self.colonne = pygame.Rect(plan.right + 16, self.corps.y, COLONNE, plan.h)
             self._n_widgets_fixes = len(self.widgets)
             self._controles("flux" if p == "g_flux" else "incendie")
 
-    def _boutons_camera(self, r: pygame.Rect) -> None:
-        """Zoom − / + / Recentrer, en bas à gauche de la carte ou du plan : fixes (jamais zoomés)."""
-        x, y = r.x + 12, r.bottom - 46
-        self.widgets += [Bouton(pygame.Rect(x, y, 34, 34), "−", lambda: self._zoom_bouton(1 / PAS_BOUTON)),
-                         Bouton(pygame.Rect(x + 40, y, 34, 34), "+", lambda: self._zoom_bouton(PAS_BOUTON)),
-                         Bouton(pygame.Rect(x + 80, y, 96, 34), "Recentrer", self.recentrer)]
+    def _boutons_camera(self, r: pygame.Rect, vue) -> None:
+        """En bas à gauche de la carte ou du plan (jamais zoomé) : « Recentrer », seulement quand on a zoomé ou
+        déplacé ; avant le premier geste, une indication discrète (« Pincez… glissez… », _aide_gestes)."""
+        self.zone_aide = (pygame.Rect(r.x + 12, r.bottom - 46, 110, 34), vue)
+        self.widgets.append(Bouton(self.zone_aide[0], "Recentrer", self.recentrer,
+                                   visible=lambda: not vue.camera.identite))
+
+    def _aide_gestes(self, surf) -> None:
+        """Indication discrète, la première fois qu'on ouvre une carte ou un plan ; elle disparaît après le
+        premier zoom ou déplacement (Gestes.deja_bouge)."""
+        zone = getattr(self, "zone_aide", None)
+        if zone is None or self.transition or zone[1].gestes.deja_bouge or not zone[1].camera.identite:
+            return
+        th = self.theme
+        R.etiquette(surf, AIDE_GESTES, (zone[0].x, zone[0].centery), 12, th.texte_doux, th.fond, style.TEXTE,
+                    "midleft", alpha=225)
 
     def _boutons_etages(self, r: pygame.Rect) -> None:
         """« Plan / Étages » en bas à droite du plan, seulement pour une gare dont les niveaux sont connus.
@@ -291,12 +297,6 @@ class App:
     def _regler_etages(self, v: bool) -> None:
         self._regler_mode("etages" if v else "plan")
 
-    def _zoom_bouton(self, facteur: float) -> None:
-        vue = self.vue_active()
-        cam = getattr(vue, "camera", None)
-        if cam is not None and cam.zoomer(facteur, (cam.cx, cam.cy)):
-            vue.camera_changee()
-
     def recentrer(self) -> None:
         """Bouton « Recentrer » ou touche 0 : vue d'ensemble de la carte ou du plan."""
         vue = self.vue_active()
@@ -308,22 +308,18 @@ class App:
         """Colonne de droite : l'action de la page, puis le chiffre clé ; le reste dans « Réglages » (replié)."""
         c = self.colonne
         x, w, y = c.x + 20, c.w - 40, c.y + 20
-        hw = (w - 16) / 2
         self.titres_avances = []
         self.textes_avances: list[tuple[int, str]] = []
         sc = self.scenario_page
-        if p == "flux":  # visibles : Lecture/Pause, heure, jour, puis le chiffre clé
-            self.bouton_lecture = Bouton(pygame.Rect(x, y, w, 40), "Pause" if self.lecture else "Lecture",
-                                         self._basculer_lecture, principal=True)
+        if p == "flux":  # visibles : l'heure (action principale), le jour, puis le chiffre clé
             self.horloge_t0 = sc.sim.t if sc else 0
-            self.widgets += [self.bouton_lecture,
-                             Curseur(pygame.Rect(x, y + 64, w, 30), "Heure de la journée", 6, 23, lambda: self.heure,
+            self.widgets += [Curseur(pygame.Rect(x, y + 4, w, 34), "Heure de la journée", 6, 23, lambda: self.heure,
                                      self._regler_heure, "{:.0f} h", 1),
-                             Segments(pygame.Rect(x, y + 124, w, 32), [(k, k) for k in config.JOURS],
+                             Segments(pygame.Rect(x, y + 76, w, 32), [(k, k) for k in config.JOURS],
                                       lambda: self.type_jour, self._regler_jour)]
-            self.titres_avances = [(y + 108, "Jour")]
-            self.y_chiffres = y + 180
-            y_repli = y + 300
+            self.titres_avances = [(y + 60, "Jour")]
+            self.y_chiffres = y + 132
+            y_repli = y + 252
         else:
             self._feu_affiche = bool(sc and sc.sim.incendie)
             if not self._feu_affiche:   # avant le feu : choisir un scénario (les compteurs sont cachés)
@@ -352,18 +348,14 @@ class App:
                 vitesse(pygame.Rect(x, y, w, 30)),
                 Segments(pygame.Rect(x, y + 68, w, 34), [("court", "le plus court"), ("fluide", "le moins encombré")],
                          lambda: self.critere, lambda v: (setattr(self, "critere", v), self.appliquer())),
-                Bouton(pygame.Rect(x, y + 118, w, 36), "Recommencer", self.reinitialiser),
             ]
-        else:
-            self.bouton_lecture = Bouton(pygame.Rect(x, y - 4, hw, 34), "Pause" if self.lecture else "Lecture",
-                                         self._basculer_lecture)
+        else:   # Lecture / Pause : dans la barre de temps
             self.titres_avances += [(y + 44, "Propagation de la fumée"), (y + 100, "Détecteurs de fumée"),
                                     (y + 156, "Information des voyageurs")]
             self.textes_avances += [(y + 212, "locale : chacun ne voit que les zones voisines ;"),
                                     (y + 226, "globale : tout le monde connaît les zones bloquées.")]
             self.widgets += [
-                self.bouton_lecture,
-                vitesse(pygame.Rect(x + hw + 16, y, hw, 30)),
+                vitesse(pygame.Rect(x, y, w, 30)),
                 Segments(pygame.Rect(x, y + 60, w, 30), [(k, k) for k in config.PROPAGATION],
                          lambda: self.propagation, self._regler_propagation),
                 Segments(pygame.Rect(x, y + 116, w, 30), [(True, "oui"), (False, "non")],
@@ -489,6 +481,10 @@ class App:
     def _choisir_depart(self, gid: str) -> None:
         self.carte_iti.depart = gid
         self.carte_iti.calculer_itineraires()
+        if not self.depart_choisi:   # la rangée « En partant de » apparaît après le choix d'une gare
+            self.depart_choisi = True
+            if self.page == "itin":
+                self.construire()
 
     def gare_de_depart(self) -> str | None:
         """La gare de départ choisie (celle de la source, si l'on part d'une source)."""
@@ -545,10 +541,11 @@ class App:
         fond_carte(surf, th, r)
         x, w = r.x + 22, r.w - 44
         R.texte(surf, "DÉPART", (x, r.y + 22), 10, th.texte_doux, style.CHIFFRES_GRAS)
-        R.texte(surf, f"EN PARTANT DE ({C.nom_gare(self.gare_de_depart()).upper()})", (x, r.y + Y_SOURCES), 10,
-                th.texte_doux, style.CHIFFRES_GRAS)
+        if self.depart_choisi:
+            R.texte(surf, f"EN PARTANT DE ({C.nom_gare(self.gare_de_depart()).upper()})", (x, r.y + Y_SOURCES), 10,
+                    th.texte_doux, style.CHIFFRES_GRAS)
         res = self.resume_itineraires()
-        y = r.y + Y_SOURCES + 22 + 2 * 38 + 14
+        y = r.y + Y_SOURCES + (22 + 2 * 38 + 14 if self.depart_choisi else 4)
         R.texte(surf, f"ARRIVÉE : {C.nom_gare(self.gare_active, long=True).upper()}", (x, y), 10, th.texte_doux,
                 style.CHIFFRES_GRAS)
         y += 24
@@ -556,11 +553,15 @@ class App:
         noms = {c: lab for c, lab, _ in ONGLETS_ITINERAIRE}
         self.lignes_comparaison = []
         ref = res.get("court")
+        fond = th.panneau if th.sombre else (255, 255, 255)
         for crit in ("court", "fluide", "pmr"):
             ligne = pygame.Rect(x - 8, y - 6, w + 16, 44)
-            self.lignes_comparaison.append((ligne, crit))   # cliquer une ligne = choisir son onglet
-            if crit == page:
-                R.rect_arrondi(surf, R.melange(th.panneau if th.sombre else (255, 255, 255), th.accent, .25), ligne, 8)
+            self.lignes_comparaison.append((ligne, crit))   # cliquer une ligne = choisir cet itinéraire
+            if crit == page:   # la ligne choisie : fond marqué + barre d'accent à gauche
+                R.rect_arrondi(surf, R.melange(fond, th.accent, .35), ligne, 8, 2, th.accent)
+                R.rect_arrondi(surf, th.accent, pygame.Rect(ligne.x, ligne.y + 6, 4, ligne.h - 12), 2)
+            elif ligne.collidepoint(self.souris):   # survol : surbrillance légère (curseur main)
+                R.rect_arrondi(surf, R.melange(fond, th.texte, .07), ligne, 8, 1, th.panneau_bord)
             tracer_itineraire(surf, th, crit, [(x, y + 8), (x + 26, y + 8)],
                               [(x, y + 8), (x + 26, y + 8)] if crit == "pmr" else ())
             R.texte(surf, noms[crit], (x + 36, y), 13, th.texte, style.TITRE if crit == page else style.TEXTE)
@@ -701,6 +702,42 @@ class App:
                 self.liens_menu.append((item, lambda c=cle: self.aller(c)))
                 y += 29
             y += 6
+        self._liens_discrets(surf, x, r.bottom - 34)
+
+    def _liens_discrets(self, surf, x: int, y: int) -> None:
+        """« Sources » et « Mode nuit » (ou « Mode jour ») : deux petits liens texte, soulignés au survol."""
+        th = self.theme
+        self.liens_discrets = []
+        for lab, action in (("Sources", lambda: setattr(self, "sources_ouvert", True)),
+                            ("Mode jour" if th.sombre else "Mode nuit", self._basculer_theme)):
+            rr = R.texte(surf, lab, (x, y), 12, th.texte_doux, style.TEXTE)
+            if rr.collidepoint(self.souris):
+                pygame.draw.line(surf, th.texte_doux, (rr.x, rr.bottom + 1), (rr.right, rr.bottom + 1), 1)
+            self.liens_discrets.append((rr.inflate(8, 10), action))
+            x = rr.right + 22
+
+    def _maj_curseur(self) -> None:
+        """Curseur main au-dessus de ce qui se clique (contrôles, liens, lignes de l'encadré des itinéraires)."""
+        p = self.souris
+        cliquables = [w.rect for w in self.widgets if w.est_visible()]
+        cliquables += [r for r, a in getattr(self, "miettes", []) if a] + [r for r, _ in self.liens_discrets]
+        if self.page != "accueil":
+            cliquables += [r for r, _ in getattr(self, "liens_menu", [])]
+        if self.page == "itin":
+            cliquables += [r for r, _ in getattr(self, "lignes_comparaison", [])]
+        if self.page == "gare":
+            cliquables += [r for r, _ in getattr(self, "liens_cartes", [])]
+        if self.page == "accueil":
+            cliquables += [r for r, _ in getattr(self, "liens_gares", [])]
+        if self.timeline and self.bouton_temps:
+            cliquables.append(self.bouton_temps)
+        main = not self.sources_ouvert and any(r.collidepoint(p) for r in cliquables)
+        if main != self._curseur_main:
+            self._curseur_main = main
+            try:
+                pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND if main else pygame.SYSTEM_CURSOR_ARROW)
+            except (pygame.error, AttributeError):   # pas de curseur système (fenêtre factice, navigateur)
+                pass
 
     def _changer_gare(self, gid: str) -> None:
         page = self.page
@@ -911,8 +948,20 @@ class App:
         th = self.theme
         r = self.timeline
         sc = self.scenario_page
-        zone = pygame.Rect(r.x + 8, r.y + 22, r.w - 16, 3)
+        zone = pygame.Rect(r.x + 44, r.y + 22, r.w - 52, 3)
         self.zone_timeline = zone
+        # Lecture / Pause, au début de la barre
+        b = pygame.Rect(0, 0, 30, 30)
+        b.center = (r.x + 16, zone.centery)
+        self.bouton_temps = b
+        survol = b.collidepoint(self.souris)
+        R.disque(surf, R.melange(th.accent, (255, 255, 255), .2 if survol else 0), b.center, 15)
+        cx, cy = b.center
+        if self.lecture:   # pause : deux barres
+            for dx in (-4, 4):
+                R.rect_arrondi(surf, th.sur_accent, pygame.Rect(cx + dx - 2, cy - 6, 4, 12), 1)
+        else:              # lecture : triangle
+            R.polygone(surf, th.sur_accent, [(cx - 4, cy - 7), (cx - 4, cy + 7), (cx + 7, cy)])
         R.rect_arrondi(surf, R.melange(th.fond, th.texte, .14 if th.sombre else .2), zone, 2)
         n = len(sc.series)
         for t, lab in sc.evenements:
@@ -1050,9 +1099,14 @@ class App:
         info = self.vue_active().info_survol()
         if info and not self.transition:
             self._infobulle(surf, [l for l in info if l])
+        self._aide_gestes(surf)
+        if self.page == "accueil":   # Sources / Mode nuit sous la liste des gares
+            self._liens_discrets(surf, self.liste_gares.x + 20, self.liste_gares.bottom + 14)
         self.dessiner_barre(surf)
         for w in self.widgets:
-            w.dessiner(surf, self.theme)
+            if w.est_visible():
+                w.dessiner(surf, self.theme)
+        self._maj_curseur()
         if self.notif:
             s, t = self.notif
             wt, _ = R.taille_texte(s, 13)
@@ -1150,6 +1204,13 @@ class App:
                 self.scenario_page.aller_a(self.scenario_page.index - 1)
             return
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            for r, action in self.liens_discrets:
+                if r.collidepoint(e.pos):
+                    action()
+                    return
+            if self.timeline and self.bouton_temps and self.bouton_temps.collidepoint(e.pos):
+                self._basculer_lecture()
+                return
             for r, action in getattr(self, "miettes", []):
                 if action and r.collidepoint(e.pos):
                     action()
@@ -1185,7 +1246,7 @@ class App:
             sc.aller_a(round((e.pos[0] - z.x) / z.w * (len(sc.historique) - 1)))
             return
         for w in self.widgets:
-            if w.evenement(e):
+            if w.est_visible() and w.evenement(e):
                 return
         self.vue_active().evenement(e)
 
@@ -1390,6 +1451,7 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     snap("04_f_sim")
     app.pas_par_seconde = config.PAS_PAR_SECONDE
     app.aller("itin")
+    app._choisir_depart(DEPART_DEFAUT[app.gare_active])
     for k, (crit, _, _) in enumerate(ONGLETS_ITINERAIRE):
         app._choisir_onglet(crit)
         anim(40)
@@ -1524,6 +1586,7 @@ def capturer_planches(dossier: str = "docs/captures/pages", gare: str = "GARE_ST
         snap("5_incendie_bilan")
         app.pas_par_seconde = config.PAS_PAR_SECONDE
         app.aller("itin")
+        app._choisir_depart(DEPART_DEFAUT[app.gare_active])
         for crit, _, _ in ONGLETS_ITINERAIRE:
             app._choisir_onglet(crit)
             anim(50)

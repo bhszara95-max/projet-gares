@@ -14,31 +14,68 @@ from __future__ import annotations
 
 import math
 import os
+import sys
 import time
 
 ZOOM_MIN, ZOOM_MAX = 1.0, 6.0
 PAS_MOLETTE = 1.2      # facteur de zoom par cran de molette
 ZOOM_DOUBLE_CLIC = 2.0
-PAS_BOUTON = 1.5       # facteur des boutons + / −
 PIXELS_PAR_UNITE = 40  # glisser à deux doigts : px de déplacement par unité de défilement (precise_x / y)
 PAS_MAX = 80           # px au plus par événement (certaines versions web de SDL envoient le défilement
                        # horizontal en pixels bruts : sans limite, la vue sauterait)
+WEB = sys.platform == "emscripten"
+# Pincement : zoom CONTINU, facteur = exp(K · y), proportionnel au mouvement des doigts (comme Google Maps).
+# Écarter les doigts = zoomer : Windows envoie alors « molette vers le haut + Ctrl » (y > 0, en crans de 120) ;
+# le navigateur envoie un événement wheel avec ctrlKey et deltaY < 0 (en pixels), que SDL transmet en
+# y = −deltaY / 100 > 0. Même signe, échelles différentes : d'où deux constantes.
+K_PINCEMENT_PC = 2 * math.log(PAS_MOLETTE)   # 0,36 par cran : comme avant, mais sans grands sauts
+K_PINCEMENT_WEB = 1.0                         # 1 % de zoom par pixel de deltaY (comme le zoom du navigateur)
+PINCEMENT_MAX = 1.25   # facteur au plus par événement : jamais de grand saut
 
 
-def interpreter_molette(px: float, py: float, ctrl: bool) -> tuple:
+def interpreter_molette(px: float, py: float, ctrl: bool, web: bool = WEB) -> tuple:
     """Que veut dire un événement MOUSEWHEEL ? (comme sur Google Maps)
     - pincement du pavé tactile : arrive comme une molette avec Ctrl enfoncé -> (« zoom », facteur) ;
     - molette de souris : des crans ENTIERS et verticaux (precise_x = 0, precise_y = ±1, ±2…) -> zoom ;
     - glisser à deux doigts : de petites valeurs fines, souvent avec une composante horizontale ->
       (« deplacer », dx, dy) en pixels : la vue suit le défilement, dans toutes les directions.
-    px > 0 : défilement vers la droite ; py > 0 : vers le haut. Fonction pure, testée seule."""
+    px > 0 : défilement vers la droite ; py > 0 : vers le haut. Pincement : écarter les doigts (py > 0) =
+    zoomer, rapprocher = dézoomer, facteur exp(K · py) borné à PINCEMENT_MAX par événement. Fonction pure."""
     if ctrl:
-        return ("zoom", PAS_MOLETTE ** max(-3.0, min(3.0, py * 2)))   # pincement : de petits pas, plus sensibles
+        k = K_PINCEMENT_WEB if web else K_PINCEMENT_PC
+        f = math.exp(k * py)
+        return ("zoom", max(1 / PINCEMENT_MAX, min(PINCEMENT_MAX, f)))
     cran_entier = abs(px) < 1e-6 and abs(py) >= 1 - 1e-6 and abs(py - round(py)) < 1e-6
     if cran_entier:
         return ("zoom", PAS_MOLETTE ** max(-3.0, min(3.0, py)))
     borne = lambda d: max(-PAS_MAX, min(PAS_MAX, d))  # noqa: E731
     return ("deplacer", borne(-px * PIXELS_PAR_UNITE), borne(py * PIXELS_PAR_UNITE))
+
+
+def installer_pincement_navigateur() -> None:
+    """Navigateur : un pincement du pavé tactile arrive comme un événement wheel avec ctrlKey, mais SDL ne
+    transmet pas ce Ctrl (aucune touche n'est enfoncée) : sans cela, le pincement serait pris pour un petit
+    déplacement. On note l'instant du dernier wheel avec ctrlKey (et on empêche le zoom de la page)."""
+    if not WEB:
+        return
+    try:
+        __import__("platform").window.eval(
+            "window.garesPince = -1e9; window.addEventListener('wheel', function (e) {"
+            " if (e.ctrlKey) { window.garesPince = performance.now(); e.preventDefault(); } },"
+            " {passive: false, capture: true});")
+    except Exception:
+        pass
+
+
+def pincement_navigateur() -> bool:
+    """Navigateur : l'événement de molette en cours vient-il d'un pincement (wheel avec ctrlKey) ?"""
+    if not WEB:
+        return False
+    try:
+        w = __import__("platform").window
+        return float(w.performance.now()) - float(w.garesPince) < 100
+    except Exception:
+        return False
 
 
 class Camera:
@@ -113,6 +150,7 @@ class Gestes:
         self.glisse = False
         self.dernier: tuple[float, tuple[float, float]] = (-1.0, (0.0, 0.0))
         self.t_geste = -1.0   # instant du dernier défilement / pincement
+        self.deja_bouge = False  # premier zoom ou déplacement fait : plus d'indication des gestes
         self.sale = False     # la caméra a bougé : mise en page à refaire (une fois par image, pas par événement)
         self.journal = bool(os.environ.get("GARES_GESTES"))   # python -m gares --gestes : diagnostic
 
@@ -128,6 +166,7 @@ class Gestes:
     def _changer(self, ok: bool) -> None:
         if ok:
             self.sale = True
+            self.deja_bouge = True   # l'indication « Pincez… glissez… » disparaît
 
     def appliquer(self) -> None:
         """Refait la mise en page si la caméra a bougé (appelé à chaque image, et avant un clic) : beaucoup
@@ -145,7 +184,7 @@ class Gestes:
             if not v.rect.collidepoint(pos):
                 return None
             px, py = getattr(e, "precise_x", float(e.x)), getattr(e, "precise_y", float(e.y))
-            ctrl = bool(pygame.key.get_mods() & pygame.KMOD_CTRL)
+            ctrl = bool(pygame.key.get_mods() & pygame.KMOD_CTRL) or pincement_navigateur()
             sens = interpreter_molette(px, py, ctrl)
             self.t_geste = time.monotonic()
             if self.journal:

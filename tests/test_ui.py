@@ -23,14 +23,71 @@ def test_une_seule_page_itineraires():
     assert [c for c, _, _ in A.ONGLETS_ITINERAIRE] == ["court", "fluide", "pmr"]
 
 
-def test_precedent_suivant(appli):
+def _libelles(appli):
+    return [w.libelle for w in appli.widgets if hasattr(w, "libelle") and w.est_visible()]
+
+
+def test_moins_de_boutons(appli):
+    """Ni Précédent / Suivant, ni − / +, ni Sources / Nuit en haut (petits liens en bas du menu), ni onglets."""
     appli.ouvrir_gare("GARE_EST")
-    appli.aller("f_sim")
-    libelles = [w.libelle for w in appli.widgets if hasattr(w, "libelle")]
-    assert "Suivant →" in libelles
+    for page in ("gare", "g_flux", "f_sim", "itin"):
+        appli.aller(page)
+        lib = _libelles(appli)
+        for absent in ("Suivant →", "← Précédent", "−", "+", "Sources", "Nuit", "Jour", "Lecture", "Pause"):
+            assert absent not in lib, (page, absent)
+        assert not any(type(w).__name__ == "Segments" and len(w.options) == 3 and w.options[0][0] == "court"
+                       for w in appli.widgets)
+    appli.dessiner()
+    assert len(appli.liens_discrets) == 2
+
+
+def test_recentrer_seulement_apres_un_zoom(appli):
+    appli.ouvrir_gare("GARE_EST")
+    appli.aller("g_flux")
+    v = appli.vgare
+    v.camera.recentrer()
+    v.camera_changee()
+    assert "Recentrer" not in _libelles(appli)
+    v.camera.zoomer(2, v.rect.center)
+    assert "Recentrer" in _libelles(appli)
+    appli.recentrer()
+    assert "Recentrer" not in _libelles(appli)
+
+
+def test_indication_des_gestes_jusqu_au_premier_geste(appli):
+    appli.accueil()
+    c = appli.carte
+    c.gestes.deja_bouge = False
+    c.camera.recentrer()
+    appli.souris = c.rect.center
+    appli.evenement(pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=1, precise_x=0.0, precise_y=1.0, flipped=False))
+    assert c.gestes.deja_bouge             # premier zoom : l'indication ne revient plus
+    appli.recentrer()
+
+
+def test_lecture_pause_dans_la_barre_de_temps(appli):
+    appli.ouvrir_gare("GARE_EST")
+    appli.aller("g_flux")
+    appli.dessiner()
+    avant = appli.lecture
+    p = appli.bouton_temps.center
+    appli.evenement(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=p))
+    assert appli.lecture != avant
+    appli.evenement(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=p))
+    appli._basculer_lecture()
+
+
+def test_en_partant_de_apres_le_choix_d_une_gare(appli):
+    appli.ouvrir_gare("GARE_EST")
     appli.aller("itin")
-    libelles = [w.libelle for w in appli.widgets if hasattr(w, "libelle")]
-    assert "← Précédent" in libelles and "Suivant →" not in libelles   # dernière page
+    assert "Parking" not in _libelles(appli) and not appli.depart_choisi
+    appli._choisir_depart("GARE_NORD")
+    assert appli.depart_choisi and any(l in _libelles(appli) for l in ("Parking", "parking"))
+    appli.dessiner()
+    for r, crit in appli.lignes_comparaison:   # les lignes de l'encadré se cliquent
+        appli.evenement(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=r.center))
+        assert appli.crit_iti == crit
+        appli.dessiner()
 
 
 def test_les_onglets_choisissent_le_trace_et_les_etapes(appli):
