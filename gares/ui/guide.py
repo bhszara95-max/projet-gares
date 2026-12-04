@@ -185,7 +185,7 @@ class Guide:
                         "enfumé" if a.statut == "enfumé" else "bloqué")
                     break
         neuf = next((v for v in nouveau[1:] if v not in ancien), None)
-        suite = f"nouveau chemin par {nom_zone(self.g, neuf)}" if neuf else \
+        suite = f"nouvel itinéraire par {nom_zone(self.g, neuf)}" if neuf else \
             f"sortie par {nom_zone(self.g, nouveau[-1])}"
         return f"Itinéraire modifié : {raison}, {suite}" if raison else f"Itinéraire modifié : {suite}"
 

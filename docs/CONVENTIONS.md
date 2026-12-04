@@ -113,7 +113,7 @@ Changements faits pour respecter cette règle :
   **violet** (`style.PMR`) quand la case « en fauteuil » est cochée. Jamais le vert des chevrons d'évacuation de
   la foule, qui garde son sens. La sortie visée a un anneau de la même couleur.
 - Le voyageur qui marche (« Suivre ») est de la couleur de son itinéraire.
-- Phrases : « Itinéraire modifié : *zone* enfumée, nouveau chemin par *zone* » ; « Aucune sortie accessible :
+- Phrases : « Itinéraire modifié : *zone* enfumée, nouvel itinéraire par *zone* » ; « Aucune sortie accessible :
   restez dans *zone* et attendez les secours » ; en fauteuil, « … en attente d'assistance ». Distances et
   durées avec `C.distance` et `C.duree`.
 

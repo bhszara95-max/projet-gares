@@ -319,9 +319,17 @@ Très différents entre deux positions OSM (les plus sûrs) :
   réel ; en information locale, seulement la zone où se trouve le voyageur et ses voisines (comme
   `Simulation._tables`). Après l'alarme, règles d'évacuation (pas d'ascenseur). Les sorties connues comme
   bloquées ne sont pas visées.
-- Hypothèse : le voyageur de l'épingle prend le critère « court » même pendant l'évacuation (la foule, elle,
-  prend « fluide ») : son itinéraire ne change que pour une raison qu'on peut expliquer (zone enfumée ×3 ou
-  bloquée), pas à chaque variation d'encombrement.
+- **Choix validé par le groupe (04/12/2026) : le voyageur de l'épingle suit le plus court** (critère
+  « court », « pmr » en fauteuil), même pendant l'évacuation, alors que la foule de la simulation prend le
+  « moins encombré ». Justification :
+  1. c'est un seul voyageur, qui ne pèse pas sur l'encombrement : il n'a pas à se répartir entre les couloirs
+     comme la foule (`repartition_vers`) ;
+  2. son itinéraire ne change alors que pour une raison qu'on peut lui expliquer en une phrase (une zone de
+     son itinéraire devient enfumée, coût × 3, ou bloquée, retirée) ; avec « fluide », il changerait à chaque
+     variation de l'encombrement, sans raison visible, et l'historique des changements deviendrait illisible ;
+  3. c'est la consigne réelle donnée aux voyageurs : rejoindre la sortie la plus proche qui n'est pas enfumée ;
+  4. le reste du calcul est exactement celui de la foule : même état connu, même information locale ou
+     globale, mêmes règles d'évacuation (pas d'ascenseur après l'alarme).
 - Recalcul à chaque pas de la simulation et à chaque zone atteinte ; si la zone vers laquelle il marche devient
   connue comme bloquée, il fait demi-tour. Sans chemin : il reste sur place (« attendez les secours » ; en
   fauteuil, « en attente d'assistance »).

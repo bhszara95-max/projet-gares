@@ -14,7 +14,7 @@ uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
 python -m gares               # l'application, en plein écran (--fenetre : dans une fenêtre)
-pytest                        # 368 tests unitaires
+pytest                        # 373 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
 python -m gares --gestes      # journal des gestes du pavé tactile (diagnostic)
 python -m gares --planches    # chaque page (jour / nuit) + planche_jour.png et planche_nuit.png (docs/captures/pages/)
@@ -102,12 +102,19 @@ Les quais (e) viennent d'OpenStreetMap : `python scripts/extraire_osm.py --quais
 
 Le site ne montre que ce qu'on manipule. Les justifications (fonctions de coût, complexités, seuils, JSON, section 4) sont dans le **rapport papier** : voir `docs/RAPPORT_NOTES.md`.
 
-**Où suis-je ?** Sur la vue de la gare et sur la page Incendie, cliquez une zone : une épingle « Vous êtes ici »
+**Incendie** : un sélecteur en haut à droite choisit ce que fait un clic sur le plan. « Allumer un feu » : chaque clic
+ajoute un foyer (un nouveau clic le retire), puis Lecture lance l'incendie ; les 3 scénarios restent. « Où suis-je ? » :
+l'épingle ci-dessous.
+
+![](docs/captures/34_incendie_deux_foyers.png)
+
+**Où suis-je ?** Sur la vue de la gare et sur la page Incendie (outil « Où suis-je ? »), cliquez une zone : une épingle « Vous êtes ici »
 apparaît, avec l'itinéraire vers la sortie (trait épais à flèches, en Plan comme en Étages). À droite : la sortie,
 la distance et le temps de marche, les étapes numérotées. Case « en fauteuil » : itinéraire accessible, sans
-escalier. « Suivre » : un petit personnage marche jusqu'à la sortie et la caméra l'accompagne (Pause / Reprendre).
+escalier. « Suivre » : un petit personnage marche jusqu'à la sortie et la caméra l'accompagne (Pause / Reprendre) ; 10 s
+réelles pour 1 min simulée, réglable × 0,5 / × 1 / × 2 (la simulation suit cette vitesse).
 Pendant un incendie, l'itinéraire est recalculé à chaque pas avec ce que le voyageur sait (information locale ou
-globale) ; chaque changement est expliqué (« Itinéraire modifié : Cour de Rome enfumée, nouveau chemin par
+globale) ; chaque changement est expliqué (« Itinéraire modifié : Cour de Rome enfumée, nouvel itinéraire par
 Quai 27 ») et gardé dans l'historique. Sans sortie possible : « restez dans … et attendez les secours ».
 
 | Épingle et itinéraire | En étages | Suivre (Plan) |

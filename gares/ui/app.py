@@ -57,6 +57,9 @@ TITRES_COURTS = {"gare": "La gare", "g_flux": "Flux", "f_sim": "Incendie", "itin
 ORDRE = [p[0] for p in PAGES]
 COLONNE_REPONSE = 350
 Z_SUIVI = 2.4     # « Suivre » : zoom de la caméra qui accompagne le voyageur
+PPS_SUIVI = 0.1 / config.DT   # « Suivre » : 10 s réelles pour 1 min simulée (0,6 pas par seconde) à « × 1 »
+VITESSES_SUIVI = [(0.5, "× 0,5"), (1.0, "× 1"), (2.0, "× 2")]
+OUTILS_INCENDIE = [("feu", "Allumer un feu"), ("ici", "Où suis-je ?")]
 AIDE_GESTES = "Pincez ou utilisez la molette pour zoomer, glissez pour vous déplacer"
 ACCES_QUAI = ("acces", "accès au quai (escalier, escalator, ascenseur)")   # point sur une bande de quai
 TYPES_SOURCE = ("parking", "quartier", "gare_RER", "gare_routiere")   # 2e rangée des pages Itinéraire
@@ -102,6 +105,8 @@ class App:
         self.page, self.gare_active = "accueil", None
         self.guide: Guide | None = None     # « Où suis-je ? » : l'épingle « Vous êtes ici » et son chemin
         self.fauteuil = False               # case « en fauteuil » (chemin accessible, sans escalier)
+        self.vitesse_suivi = 1.0            # « Suivre » : × 0,5 / × 1 / × 2 (PPS_SUIVI)
+        self.outil_incendie = "feu"         # page Incendie : un clic allume / éteint un foyer, ou pose l'épingle
         self._cle_guide = None              # dernier état de la simulation vu par le guide
         self.crit_iti = "court"               # itinéraire choisi (ligne de l'encadré) de la page Itinéraires
         self.depart_choisi = False            # Itinéraires : une gare de départ a été cliquée
@@ -337,6 +342,9 @@ class App:
             self.y_chiffres = y + 132
             y_repli = y + 252
         else:
+            self.widgets.append(Segments(pygame.Rect(x, y, w, 32), OUTILS_INCENDIE, lambda: self.outil_incendie,
+                                         self._choisir_outil))
+            y += 52
             self._feu_affiche = bool(sc and sc.sim.incendie)
             if not self._feu_affiche:   # avant le feu : choisir un scénario (les compteurs sont cachés)
                 self.titres_avances = [(y, "Choisir un scénario")]
@@ -383,6 +391,52 @@ class App:
                 Segments(pygame.Rect(x, y + 172, w, 30), [("globale", "globale"), ("locale", "locale")],
                          lambda: self.connaissance, lambda v: (setattr(self, "connaissance", v), self.appliquer())),
             ]
+
+    # -- page Incendie : un ou plusieurs foyers -----------------------------------------------------------
+    def _choisir_outil(self, outil: str) -> None:
+        self.outil_incendie = outil
+        self.construire()
+
+    def basculer_foyer(self, v: str) -> None:
+        """Outil « Allumer un feu » : un clic ajoute un foyer, un nouveau clic sur un foyer le retire (sujet,
+        section 3.1 : feu sur un ou plusieurs nœuds). Au premier foyer, la simulation se met en pause : on peut
+        en ajouter d'autres, puis Lecture lance l'incendie."""
+        sc = self.scenario_page
+        if sc is None:
+            return
+        if not sc.au_present:
+            sc.aller_a(len(sc.historique) - 1)
+        inc = sc.sim.incendie
+        if inc is not None and v in inc.foyers:
+            inc.foyers.discard(v)
+            if not inc.foyers and inc.t == 0:   # rien n'a encore brûlé : plus de feu du tout
+                sc.sim.incendie = None
+                sc.evenements = [e for e in sc.evenements if e[1] != "feu"]
+            sc.historique[-1] = sc.sim.instantane()
+            self.notifier(f"Foyer retiré : {nom_zone(sc.g, v)}")
+        else:
+            if inc is None:
+                sc.allumer(v, self.params_feu)
+                self.lecture = False
+            else:
+                inc.allumer(v)
+                sc.historique[-1] = sc.sim.instantane()
+            n = len(sc.sim.incendie.foyers)
+            self.notifier(f"{n} foyer{'s' if n > 1 else ''} : cliquez d'autres zones, puis Lecture"
+                          if not self.lecture else f"Foyer ajouté : {nom_zone(sc.g, v)}")
+        self._cle_guide = None
+        self.construire()
+
+    @property
+    def suivi_actif(self) -> bool:
+        gd = self.guide
+        return bool(gd and gd.suivre and not gd.pause and not gd.arrive)
+
+    @property
+    def pps_effectif(self) -> float:
+        """Pas de simulation par seconde réelle : pendant « Suivre », la vitesse du voyageur (PPS_SUIVI × 0,5 /
+        1 / 2), que la simulation (et l'incendie) suit ; sinon la vitesse de lecture."""
+        return PPS_SUIVI * self.vitesse_suivi if self.suivi_actif else self.pas_par_seconde
 
     # -- « Où suis-je ? » -------------------------------------------------------------------------------
     def poser_epingle(self, v: str) -> None:
@@ -464,7 +518,9 @@ class App:
         bw = (w - 10) * .58
         self.bouton_suivre = Bouton(pygame.Rect(x, y + 90, bw, 36), "Suivre", self._basculer_suivre, principal=True)
         self.widgets += [self.bouton_suivre,
-                         Bouton(pygame.Rect(x + bw + 10, y + 90, w - bw - 10, 36), "Retirer", self.retirer_epingle)]
+                         Bouton(pygame.Rect(x + bw + 10, y + 90, w - bw - 10, 36), "Retirer", self.retirer_epingle),
+                         Segments(pygame.Rect(x + 70, y + 136, w - 70, 28), VITESSES_SUIVI,
+                                  lambda: self.vitesse_suivi, lambda v: setattr(self, "vitesse_suivi", v))]
 
     def _dessiner_guide(self, surf) -> None:
         """« Vous êtes ici » : la zone, la sortie, la distance et le temps de marche, les étapes numérotées,
@@ -481,7 +537,8 @@ class App:
         lignes_lieu = couper(nom_zone(gd.g, gd.depart), 30)[:2]
         for k, l in enumerate(lignes_lieu):
             R.texte(surf, l, (x, y + 16 + 20 * k), 17, th.texte, style.TITRE)
-        y += 140 + 20 * (len(lignes_lieu) - 1)
+        R.texte(surf, "Vitesse", (x, y + 150 + 20 * (len(lignes_lieu) - 1)), 12, th.texte_doux, ancre="midleft")
+        y += 182 + 20 * (len(lignes_lieu) - 1)
         coul = self.vgare.couleur_guide()
         if not gd.chemin:
             for k, l in enumerate(couper(gd.message_sans_chemin(), 36)):
@@ -950,7 +1007,7 @@ class App:
                     "Choisissez l'heure et le jour : chaque zone prend la couleur de son occupation.")
         if self.page == "f_sim":
             return ("Que se passe-t-il en cas d'incendie ?",
-                    "Choisissez un feu à droite ; cliquez une zone du plan pour savoir comment en sortir.")
+                    "Allumez un ou plusieurs feux (clic sur une zone, ou un scénario à droite), puis Lecture.")
         if self.page == "itin":
             return (f"Comment venir à la {nom} ?", "Choisissez votre gare de départ à droite, puis d'où vous en partez.")
         cle, titre, grp, etiquette, desc = next(p for p in PAGES if p[0] == self.page)
@@ -1034,7 +1091,8 @@ class App:
                 R.texte(surf, v, (x + w, yy), 20, th.texte,  # pendant l'incendie, rouge = feu ou zone bloquée seulement
                         style.CHIFFRES_GRAS, "topright")
             if not sim.incendie and not self.guide:  # avant le feu : une seule phrase, au centre du plan
-                self._phrase_centrale(surf, "Choisissez un feu à droite, ou cliquez une zone : vous êtes ici")
+                self._phrase_centrale(surf, "Cliquez une ou plusieurs zones pour allumer un feu, puis Lecture"
+                                      if self.outil_incendie == "feu" else "Cliquez une zone : vous êtes ici")
             else:
                 self._legende(surf, [("feu", "feu"), ("fumee", "fumée"), ("bloque", "zone bloquée"),
                                      ("evac", "évacuation"), ("evac_pmr", "évacuation accessible"), ACCES_QUAI])
@@ -1479,7 +1537,7 @@ class App:
         gestes = getattr(self.vue_active(), "gestes", None)
         if gestes is not None:
             gestes.appliquer()   # zoom / déplacement de l'image : une seule mise en page
-        self.accu += dt * self.pas_par_seconde if self.lecture else 0
+        self.accu += dt * self.pps_effectif if self.lecture else 0
         n = 0
         while self.accu >= 1 and n < 4:
             self.accu -= 1
@@ -1506,7 +1564,7 @@ class App:
             if self.guide and sc:   # « Où suis-je ? » : recalcul à chaque pas, marche en temps simulé
                 self._maj_guide()
                 if self.lecture:
-                    self.guide.avancer(dt * self.pas_par_seconde * config.DT)
+                    self.guide.avancer(dt * self.pps_effectif * config.DT)
                 self._suivre_camera(dt)
             if self.page == "g_flux" and int(self.heure_courante()) != self._h_applique:
                 self.appliquer()
@@ -1787,6 +1845,18 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     anim(10)
     snap("33_ou_suis_je_fumee_etages")
     app._regler_mode("plan")
+    # outil « Allumer un feu » : deux foyers simultanés (sujet 3.1), puis Lecture
+    app.reinitialiser()
+    app.retirer_epingle()
+    app._choisir_outil("feu")
+    app.vgare.activer("LAZ_M1")
+    app.vgare.activer("LAZ_Q5")
+    app._basculer_lecture()
+    for _ in range(60):
+        app.maj(1 / 30)
+    app.notif = None
+    anim(5)
+    snap("34_incendie_deux_foyers")
     # un plan par gare (thème jour)
     for gid in ("GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"):
         app.ouvrir_gare(gid, app.carte.pos[gid])

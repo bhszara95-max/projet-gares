@@ -736,7 +736,7 @@ class VueGare:
     # -- mise à jour -----------------------------------------------------------------------
     def maj(self, dt: float) -> None:
         self.t += dt
-        pps = self.app.pas_par_seconde if self.app.lecture else 0
+        pps = self.app.pps_effectif if self.app.lecture else 0
         debits = {}
         for i, a in enumerate(self.sc.g.aretes):
             for sens, cle in ((0, "flux_av"), (1, "flux_ar")):
@@ -774,6 +774,9 @@ class VueGare:
         self._fumee(surf)
         self._evacuation(surf)
         self._chemin_guide(surf)
+        if self.etages:   # Étages : les zones du plateau sont dessinées avant le trait ; leurs noms repassent dessus
+            for v in self._zones_sous_guide():
+                self._noeud(surf, v, g.noeuds[v])
         if not self.etages:
             for v, n in g.noeuds.items():
                 self._noeud(surf, v, n)
@@ -1266,6 +1269,19 @@ class VueGare:
             return self._point_arc(self._trace_paire(u, v), f)
         return self.pos.get(gd.zone)
 
+    def _zones_sous_guide(self) -> list[str]:
+        """Zones nommées (halls, commerces, sorties…) que le trait de l'itinéraire traverse à l'écran."""
+        pts = self.polyligne_guide()
+        if len(pts) < 2:
+            return []
+        res = []
+        for v, (forme, r) in self.formes.items():
+            if forme in ("quai", "quai_iso"):
+                continue
+            if any(r.clipline(a, b) for a, b in zip(pts, pts[1:])):
+                res.append(v)
+        return res
+
     def point_epingle(self, v: str) -> tuple[float, float]:
         """Pointe de l'épingle : le coin haut-gauche d'une zone dessinée en boîte (son nom reste lisible),
         sinon le centre de la zone."""
@@ -1366,6 +1382,9 @@ class VueGare:
         """Clic (ou Entrée au clavier) sur un élément : sur la vue de la gare et la page Incendie, une zone
         reçoit l'épingle « Vous êtes ici » (le feu se choisit parmi les scénarios) ; ailleurs, l'élément est
         sélectionné."""
+        if isinstance(el, str) and self.app.page == "f_sim" and self.app.outil_incendie == "feu":
+            self.app.basculer_foyer(el)
+            return True
         if isinstance(el, str) and self.app.page in ("gare", "f_sim"):
             self.app.poser_epingle(el)
             return True

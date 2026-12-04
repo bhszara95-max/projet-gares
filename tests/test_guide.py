@@ -105,6 +105,7 @@ def test_recalcul_quand_une_zone_devient_bloquee(gid):
     phrase = gd.calculer(sim, "globale", "1 min après le départ du feu")
     assert gd.chemin and milieu not in gd.chemin and gd.chemin != avant
     assert phrase and phrase.startswith("Itinéraire modifié : ")
+    assert "chemin" not in phrase and ("nouvel itinéraire par" in phrase or "sortie par" in phrase)
     assert accord(nom_zone(g, milieu), "bloqué") in phrase
     assert gd.historique[-1].phrase == phrase and gd.historique[-1].instant == "1 min après le départ du feu"
     assert gd.calculer(sim, "globale") is None   # rien n'a changé : pas de nouvelle ligne
@@ -230,6 +231,8 @@ def test_interface_epingle_et_suivre():
     app.ouvrir_gare("GARE_ST_LAZARE")
     for page in ("gare", "f_sim"):
         app.aller(page)
+        if page == "f_sim":
+            app._choisir_outil("ici")   # sélecteur d'outil : « Où suis-je ? »
         assert app.vgare.activer("LAZ_G1")
         assert app.guide is not None and app.guide.depart == "LAZ_G1" and app.guide.chemin
         assert app.scenario_page.sim.incendie is None
@@ -248,3 +251,70 @@ def test_interface_epingle_et_suivre():
         app._regler_mode("plan")
         app.retirer_epingle()
         assert app.guide is None
+
+
+def _appli():
+    import pygame
+    from gares.ui import app as A
+    pygame.init()
+    return A, A.App(pygame.display.set_mode((1600, A.H)))
+
+
+def test_deux_foyers_simultanes():
+    """Sujet 3.1 : feu sur un ou plusieurs nœuds. Outil « Allumer un feu » : chaque clic ajoute un foyer, un
+    nouveau clic le retire ; au premier foyer la simulation attend Lecture ; les deux foyers brûlent ensemble."""
+    A, app = _appli()
+    app.ouvrir_gare("GARE_ST_LAZARE")
+    app.aller("f_sim")
+    assert app.outil_incendie == "feu"
+    assert [o for o, _ in A.OUTILS_INCENDIE] == ["feu", "ici"]
+    a, b, c = "LAZ_M1", "LAZ_Q5", "LAZ_H1"
+    for v in (a, b, c):
+        assert app.vgare.activer(v)
+    sim = app.scenario_page.sim
+    assert sim.incendie.foyers == {a, b, c} and not app.lecture and app.guide is None
+    app.vgare.activer(c)   # re-clic : retiré
+    assert sim.incendie.foyers == {a, b}
+    t0 = sim.t
+    for _ in range(10):
+        app.maj(1 / 30)
+    assert sim.t == t0      # en pause : rien ne brûle avant Lecture
+    app._basculer_lecture()
+    assert app.lecture
+    while sim.t < t0 + 5:
+        app.maj(1 / 30)
+    assert sim.incendie.foyers == {a, b}
+    assert sim.g.noeuds[a].niveau_fumee > 0 and sim.g.noeuds[b].niveau_fumee > 0
+    assert [lab for _, lab in app.scenario_page.evenements].count("feu") == 1
+    app.dessiner()
+
+
+def test_un_seul_foyer_retire_plus_de_feu():
+    A, app = _appli()
+    app.ouvrir_gare("GARE_EST")
+    app.aller("f_sim")
+    app.vgare.activer("EST_H1")
+    app.vgare.activer("EST_H1")
+    assert app.scenario_page.sim.incendie is None
+    assert "feu" not in [lab for _, lab in app.scenario_page.evenements]
+
+
+@pytest.mark.parametrize("facteur", [0.5, 1.0, 2.0])
+def test_vitesse_suivre(facteur):
+    """« Suivre » : environ 10 s réelles pour 1 min simulée à × 1 (× 0,5 : deux fois plus lent) ; la
+    simulation suit cette vitesse pendant le Suivre, puis reprend sa vitesse de lecture."""
+    A, app = _appli()
+    app.ouvrir_gare("GARE_ST_LAZARE")
+    app.poser_epingle("LAZ_G2")
+    app.vitesse_suivi = facteur
+    app._basculer_suivre()
+    assert app.pps_effectif == pytest.approx(0.6 * facteur)
+    sim = app.scenario_page.sim
+    t0 = sim.t
+    for _ in range(round(10 / facteur * 30)):   # 10 s réelles à × 1 (20 s à × 0,5, 5 s à × 2)
+        app.maj(1 / 30)
+        if app.guide.arrive:
+            break
+    assert (sim.t - t0) * A.config.DT == pytest.approx(1.0, abs=.2)
+    app.guide.pause = True
+    assert app.pps_effectif == app.pas_par_seconde
