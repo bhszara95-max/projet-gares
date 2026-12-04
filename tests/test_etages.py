@@ -22,6 +22,22 @@ def test_niveaux_de_la_gare_de_l_est():
     assert {z for z, _ in niv.values()} == set(E.PLATEAUX["GARE_EST"])   # un nom lisible par plateau
 
 
+@pytest.mark.parametrize("gid", ["GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"])
+def test_chaque_gare_a_ses_niveaux(gid):
+    g = charger_gare(gid)
+    niv = E.niveaux(g, gid)
+    assert set(niv) == set(g.noeuds)
+    assert {z for z, _ in niv.values()} == set(E.PLATEAUX[gid])   # un nom lisible pour chaque plateau
+    assert all(niv[v][0] == float(n.extra["niveau"]) for v, n in g.noeuds.items() if n.type == "quai")
+
+
+def test_niveaux_supposes_et_reunis():
+    lyon = E.niveaux(charger_gare("GARE_LYON"), "GARE_LYON")
+    assert lyon["LYON_E3"] == (-1.0, True) and lyon["LYON_M1"][0] == 2.0       # parking supposé ; restaurant « étage »
+    assert E.niveaux(charger_gare("GARE_MONTPARNASSE"), "GARE_MONTPARNASSE")["MONT_C2"] == (-1.0, True)
+    assert E.numero_plateau(-1.5) == "niveaux -1 et -2"                         # Nord et Lyon : un seul plateau
+
+
 def test_gare_sans_niveaux_pas_de_vue_etages():
     for gid in ("GARE_NORD", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"):
         if gid not in E.gares_en_etages():
@@ -106,7 +122,7 @@ def test_ascenseurs_hachures_en_evacuation(appli, monkeypatch):
 
 
 # --- étiquettes, faisceaux, pastilles (corrections du 03/12/2026) -------------------------------------------
-@pytest.mark.parametrize("gid", ["GARE_EST", "GARE_MONTPARNASSE"])
+@pytest.mark.parametrize("gid", ["GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"])
 @pytest.mark.parametrize("rotation", [0, 1, 2, 3])
 def test_etiquettes_sans_chevauchement_en_vue_etages(appli, gid, rotation):
     """Même règle que pour les numéros de voies : aucune étiquette visible n'en touche une autre, ni une zone

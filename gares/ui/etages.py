@@ -20,11 +20,26 @@ NIVEAUX_ZONES: dict[str, dict[str, tuple[float, bool]]] = {
                           "C1": (1, False),   # mezzanine : niveau +1 (nom), 31 accès OSM vers 1
                           "H2": (3, False),   # hall Pasteur : niveau 3 (règle du générateur, accès OSM vers 3)
                           "C2": (-1, True)},  # couloir métro : niveau SUPPOSÉ (descend vers Montparnasse-Bienvenüe)
+    "GARE_NORD": {"H1": (0, False), "H2": (0, False),   # halls : niveau des têtes de quai (accès OSM vers 0)
+                  "C1": (-1.5, False)},                 # mezzanine : niveaux -1 ET -2 réunis (SNCF « Niv-2 »,
+                                                        # accès OSM vers -1 et -2) : un seul plateau
+    "GARE_LYON": {"H1": (1, False), "H2": (1, False),   # halls : niveau des quais (accès de tête OSM vers 1)
+                  "C1": (-1.5, False),                  # salle d'échanges : niveaux -1 et -2 réunis
+                  "M1": (2, False),                     # restaurant (étage) : plateau « étage » au-dessus du hall 1
+                                                        # (hypothèse du groupe : relié par un escalier, sans numéro)
+                  "E3": (-1, True)},                    # accès au parking souterrain : niveau SUPPOSÉ
+    "GARE_ST_LAZARE": {"G2": (1, False),               # salle des pas perdus : niveau des quais (accès de tête)
+                       "H1": (0, False), "H2": (0, False),   # cours du Havre et de Rome : niveau de la rue
+                       "G1": (-1, False),               # galerie commerciale : niveau -1 (nom, portes OSM à -1)
+                       "C1": (-2, False)},              # couloir métro / RER E : niveau -2 (nom, portes OSM à -2)
 }
 # nom lisible de chaque plateau (numérotation OSM de la gare)
 PLATEAUX: dict[str, dict[float, str]] = {
     "GARE_EST": {0: "rue · quais", -1: "métro"},
     "GARE_MONTPARNASSE": {3: "hall Pasteur", 2: "quais", 1: "mezzanine", 0: "rue · hall Maine", -1: "métro"},
+    "GARE_NORD": {0: "rue · quais", -1.5: "mezzanine RER", -3: "quais RER B / D"},
+    "GARE_LYON": {2: "étage", 1: "quais · halls", -1: "parking", -1.5: "salle d'échanges", -3: "quais RER A / D"},
+    "GARE_ST_LAZARE": {1: "quais · pas perdus", 0: "rue · cours", -1: "galerie", -2: "métro · RER E"},
 }
 
 
@@ -63,4 +78,6 @@ def nom_plateau(gid: str, z: float) -> str:
 
 def numero_plateau(z: float) -> str:
     """« niveau 0 », « niveau -1 » (numérotation OSM de la gare)."""
+    if z == -1.5:   # deux niveaux réunis dans une seule zone des données
+        return "niveaux -1 et -2"
     return f"niveau {z:+g}" if z else "niveau 0"
