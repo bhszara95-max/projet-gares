@@ -73,8 +73,9 @@ def test_noms_des_commerces_non_barres(appli, gid):
     appli.ouvrir_gare(gid)
     v = appli.vgare
     segments = [(u, w) for t in v.trace.values() for u, w in zip(t, t[1:])]
-    for _, (_, _, lr, _, _) in v.noms_commerces.items():
-        assert not any(lr.clipline(a, b) for a, b in segments)
+    for _, (_, _, lr, _, visible) in v.noms_commerces.items():
+        if visible:   # un nom sans place libre n'est écrit qu'au survol
+            assert not any(lr.clipline(a, b) for a, b in segments)
 
 
 def test_nom_sous_le_picto_de_sortie():
@@ -103,7 +104,7 @@ def test_numeros_de_voies_ne_recouvrent_aucune_zone(appli, gid):
     appli.ouvrir_gare(gid)
     v = appli.vgare
     h = A.R.taille_texte("0", 12, A.style.CHIFFRES_GRAS)[1]
-    zones = [r for f, r in v.formes.values() if f != "quai"]
+    zones = [r for f, r in v.formes.values() if f not in ("quai", "quai_iso")]   # un quai : sa bande, pas son cadre
     for d in v.voies.values():
         if d["visible"] and d["mode"] != "biais":
             r = pygame.Rect(0, 0, A.R.taille_texte(d["lab"], 12, A.style.CHIFFRES_GRAS)[0] + 10, h + 2)

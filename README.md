@@ -14,7 +14,7 @@ uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
 python -m gares               # l'application
-pytest                        # 250 tests unitaires
+pytest                        # 278 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
 python -m gares --gestes      # journal des gestes du pavé tactile (diagnostic)
 python -m gares --planches    # chaque page (jour / nuit) + planche_jour.png et planche_nuit.png (docs/captures/pages/)
@@ -30,6 +30,9 @@ python scripts/extraire_osm.py             # re-télécharge OpenStreetMap (inte
 python scripts/extraire_osm.py --seine-seule   # recalcule le tracé de la Seine, SANS internet
 python scripts/extraire_osm.py --quais         # quais des gares (railway=platform), internet
 python scripts/extraire_osm.py --entrees       # portes des gares (railway=train_station_entrance), internet
+python scripts/extraire_osm.py --fond-carte    # fond réaliste de Paris (rues, voies ferrées, parcs), internet
+python scripts/extraire_osm.py --plans         # fond réaliste des gares (bâtiment, quais, voies, rues), internet
+python scripts/positions_reelles.py --comparer # position réelle des zones (couche visuelle) + tableau des longueurs
 python scripts/extraire_opendata.py            # données SNCF / IDFM, SANS internet (lit data_brut/)
 ```
 

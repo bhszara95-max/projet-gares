@@ -287,7 +287,27 @@ Liste inchangée après l'attente dans le hall, les règles d'évacuation et la 
 - **Empilement** : l'élévation de chaque niveau est calculée pour qu'il passe juste au-dessus de chaque niveau inférieur qu'il recouvrirait à l'écran (mêmes abscisses), avec un petit écart minimal : des niveaux déjà séparés sur le plan restent proches, la pile reste compacte. Perspective un peu plus plongeante que l'isométrie (facteur vertical 0,38 au lieu de 0,5) pour gagner de la hauteur.
 - **Étiquettes** : placées une seule fois, sans chevauchement entre elles ni avec les zones (noms des plateaux, nombre d'accès, numéros de voies, noms des sorties, « niveau supposé », commerces), dessinées par-dessus tout. Sans place libre, une étiquette n'apparaît qu'au survol ou au zoom.
 - **Bilan** : les pastilles « N bloqués » sont arrondies par la méthode du plus fort reste : leur somme est exactement le nombre de bloqués de la phrase ; une pastille éloignée de sa zone y est reliée par un trait.
-- État : l'Est (2 niveaux) et Montparnasse (5 niveaux : « métro » −1 supposé, « rue · hall Maine » 0, « mezzanine » +1, « quais » +2, « hall Pasteur » +3 ; la dalle, niveau 4, n'a pas de plateau : ses portes sont au bord du hall Pasteur avec « porte : niveau +4 »). Nord, Lyon et Saint-Lazare suivent, après validation.
+- État : l'Est (2 niveaux) et Montparnasse (5 niveaux : « métro » −1 supposé, « rue · hall Maine » 0, « mezzanine » +1, « quais » +2, « hall Pasteur » +3 ; la dalle, niveau 4, n'a pas de plateau : ses portes sont au bord du hall Pasteur avec « porte : niveau +4 »). Nord (3 plateaux : « rue · quais » 0, « mezzanine RER » −1 et −2 réunis, « quais RER B / D » −3), Lyon (5 plateaux : « étage » du restaurant, « quais · halls » 1, « parking » −1 supposé, « salle d'échanges » −1 et −2 réunis, « quais RER A / D » −3) et Saint-Lazare (4 plateaux : « quais · pas perdus » 1, « rue · cours » 0, « galerie » −1, « métro · RER E » −2). La vue Étages garde les positions du plan schématique ; le fond OSM sert au plan (vue de dessus).
+
+### Rendu réaliste OpenStreetMap (couche visuelle seulement)
+
+- **Ce qui est dessiné** : sur la carte de Paris, les rues principales, les rues secondaires autour des gares (au zoom × 2), les voies ferrées qui arrivent dans les gares et les parcs ; sur le plan de chaque gare, le contour du bâtiment, la forme réelle des quais, les voies et les rues autour. Données extraites une fois (`extraire_osm.py --fond-carte`, `--plans`), simplifiées par Douglas-Peucker (8 m pour la carte, 3 m pour les rues locales, 1,5 m pour les plans). L'appli ne fait aucun appel réseau ; sans ces fichiers, rendu schématique.
+- **Le graphe par-dessus** (`positions_reelles.py`, `positions.json`) : chaque quai sur son quai OSM, chaque sortie à ses portes OSM (moyenne si plusieurs), les sorties d'origine à la porte que le générateur leur associe. **Hypothèses** : halls, mezzanines, couloirs, commerces et WC n'ont pas de position dans OSM ; ils sont **estimés** (un peu au-delà des têtes de leurs quais, ou au milieu de leurs accès le long des voies, ou près de leurs zones voisines), puis ramenés dans le contour du bâtiment. Ces positions ne servent qu'au dessin.
+- **Aucune donnée du graphe ne change** : zones, couloirs, longueurs et capacités sont les mêmes, donc aucun résultat ne bouge (`tests/test_reel.py`).
+- **Longueurs** : comparaison entre la longueur de chaque couloir dans le modèle et la distance entre ses deux bouts réels (sur un quai : son point d'accès réel). Presque tous les grands écarts touchent une position estimée (un hall ou une mezzanine) : ils disent surtout que nos estimations sont approximatives. Un seul grand écart se trouve entre deux positions OSM sûres. On ne change rien pour l'instant (décision du groupe à prendre).
+
+| Gare | Couloirs | très différents (× 2 ou ÷ 2) | dont entre deux positions OSM | rapport médian réel / modèle |
+|---|---|---|---|---|
+| NORD | 57 | 28 | 0 | × 1.7 |
+| EST | 40 | 16 | 0 | × 1.5 |
+| ST_LAZARE | 53 | 22 | 1 | × 1.6 |
+| LYON | 55 | 24 | 0 | × 1.8 |
+| MONTPARNASSE | 55 | 40 | 0 | × 3.8 |
+
+Très différents entre deux positions OSM (les plus sûrs) :
+| Gare | Couloir | Modèle | Réel | Rapport |
+|---|---|---|---|---|
+| ST_LAZARE | Quai voie 27 ↔ Sortie rue de Londres (depuis la voie 27) | 114 m | 44 m | × 0.4 |
 
 ## 4. Graphe des propriétés — `gares/core/proprietes.py`
 

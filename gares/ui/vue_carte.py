@@ -7,6 +7,7 @@ import math
 import pygame
 
 from .. import conventions as C
+from .. import fond as F
 from .. import opendata, style
 from ..core import chemins
 from ..core.graphe import DATA
@@ -154,6 +155,7 @@ class VueCarte:
         for nom, pts in polys:
             fill = th.arrondissement if NUMEROS.get(nom, 0) % 2 else th.arrondissement_2
             R.polygone(s, fill, pts)
+        self._fond_reel(s, th, ox, oy)
         # Seine
         seine = [(x - ox, y - oy) for x, y in (self.proj(*c) for c in self.seine["seine"])]
         if th.sombre:
@@ -176,6 +178,37 @@ class VueCarte:
             s.blit(v, (0, 0))
         self.fond, self.cle_fond = s, cle
         return s
+
+    def _fond_reel(self, s, th, ox: int, oy: int) -> None:
+        """Fond OSM discret (couche visuelle) : parcs, rues principales, rues secondaires au zoom (× 2 et plus),
+        voies ferrées qui arrivent dans les gares. Rien si carte_fond.json manque (repli)."""
+        d = F.carte()
+        if d is None:
+            return
+        larg, haut = s.get_size()
+
+        def pts(ligne):
+            return [(x - ox, y - oy) for x, y in (self.proj(lon, lat) for lon, lat in ligne)]
+
+        def visible(p):
+            xs, ys = [x for x, _ in p], [y for _, y in p]
+            return max(xs) >= 0 and min(xs) <= larg and max(ys) >= 0 and min(ys) <= haut
+        for poly in d.get("parcs", []):
+            p = pts(poly)
+            if len(p) > 2 and visible(p):
+                R.polygone(s, th.parc, p)
+        couches = [("rues", th.rue, 2)] + ([("rues_locales", th.rue, 1)] if self.camera.z >= 2 else [])
+        for cle, coul, ep in couches:
+            for ligne in d.get(cle, []):
+                p = pts(ligne)
+                if len(p) > 1 and visible(p):
+                    pygame.draw.aalines(s, coul, False, p)
+                    if ep > 1:
+                        pygame.draw.aalines(s, coul, False, [(x + .7, y + .7) for x, y in p])
+        for ligne in d.get("rail", []):
+            p = pts(ligne)
+            if len(p) > 1 and visible(p):
+                pygame.draw.aalines(s, th.voie_ferree, False, p)
 
     # -- mise à jour ----------------------------------------------------------------------
     def maj(self, dt: float) -> None:

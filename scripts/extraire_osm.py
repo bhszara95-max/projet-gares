@@ -21,6 +21,7 @@ Données © contributeurs OpenStreetMap, licence ODbL.
 from __future__ import annotations
 
 import json
+import sys
 import re
 import time
 from pathlib import Path
@@ -569,6 +570,153 @@ def main() -> None:
     print("\nDonnées OSM écrites dans", SORTIE)
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Fond réaliste (couche visuelle UNIQUEMENT : ne change aucune donnée du graphe)
+# ---------------------------------------------------------------------------------------------------------
+TOL_CARTE = 8          # m : Douglas-Peucker pour la carte de Paris (rues principales, voies ferrées)
+TOL_LOCALE = 3         # m : rues secondaires autour des gares (visibles au zoom)
+TOL_PLAN = 1.5         # m : plans de gare (bâtiment, quais, voies, rues)
+PARC_MIN_M2 = 15_000   # m² : parcs plus petits ignorés (illisibles sur la carte)
+RAYON_RAIL = 2500      # m : voies ferrées qui arrivent dans chaque gare
+RAYON_LOCAL = 700      # m : rues secondaires autour de chaque gare
+RAYON_PLAN = 450       # m : rues autour du bâtiment, sur le plan de la gare
+
+
+def _lignes(geoms, tol: float, long_min: float = 0.0) -> list:
+    """Lignes simplifiées (Douglas-Peucker, tolérance tol en m), en Lambert-93 ; morceaux trop courts écartés."""
+    res = []
+    for g in geoms:
+        for ligne in getattr(g, "geoms", [g]):
+            if ligne.geom_type == "Polygon":
+                ligne = ligne.exterior
+            if ligne.geom_type not in ("LineString", "LinearRing") or ligne.length < long_min:
+                continue
+            res.append(ligne.simplify(tol))
+    return res
+
+
+def _polygones(geoms, tol: float, aire_min: float = 0.0) -> list:
+    res = []
+    for g in geoms:
+        for poly in getattr(g, "geoms", [g]):
+            if poly.geom_type == "Polygon" and poly.area >= aire_min:
+                res.append(poly.exterior.simplify(tol))
+    return res
+
+
+def _en_lonlat(lignes) -> list:
+    """Lambert-93 -> [[lon, lat], ...] arrondis à 5 décimales (~1 m)."""
+    if not lignes:
+        return []
+    s = gpd.GeoSeries(lignes, crs=LAMBERT).to_crs("EPSG:4326")
+    return [[[round(x, 5), round(y, 5)] for x, y in g.coords] for g in s]
+
+
+def _en_metres(lignes, centre) -> list:
+    """Lambert-93 -> [[x, y], ...] en mètres depuis la gare (x vers l'est, y vers le nord), entiers."""
+    return [[[round(x - centre.x), round(y - centre.y)] for x, y in g.coords] for g in lignes]
+
+
+def ecrire_fond_carte() -> None:
+    """--fond-carte : carte de Paris réaliste -> gares/data/osm/carte_fond.json (lon, lat) :
+    rues principales (trunk, primary, secondary), rues secondaires autour des gares (pour le zoom),
+    voies ferrées (railway=rail, hors voies de service) qui arrivent dans chaque gare, parcs."""
+    pos = {g: (v["lat"], v["lon"]) for g, v in
+           json.loads((SORTIE / "distances.json").read_text("utf-8"))["gares"].items()}
+    print("Rues principales…", flush=True)
+    rues = osm(ox.features_from_place, "Paris, France", {"highway": ["motorway", "trunk", "primary", "secondary"]})
+    rues = rues[rues.geometry.type.isin(["LineString", "MultiLineString"])].to_crs(LAMBERT)
+    print("Parcs…", flush=True)
+    parcs = osm(ox.features_from_place, "Paris, France", {"leisure": "park"})
+    parcs = parcs[parcs.geometry.type.isin(["Polygon", "MultiPolygon"])].to_crs(LAMBERT)
+    locales, rail, vus_l, vus_r = [], [], set(), set()
+    for gid, (lat, lon) in pos.items():
+        print(f"{gid} : rues locales, voies ferrées…", flush=True)
+        f = _features((lat, lon), {"highway": ["tertiary", "residential", "unclassified", "living_street",
+                                               "pedestrian"]}, RAYON_LOCAL)
+        for (_, row), g in zip(f.iterrows(), f.to_crs(LAMBERT).geometry):
+            if row.name not in vus_l and g.geom_type in ("LineString", "MultiLineString"):
+                vus_l.add(row.name)
+                locales.append(g)
+        f = _features((lat, lon), {"railway": "rail"}, RAYON_RAIL)
+        if "service" in f.columns:
+            f = f[f["service"].isna()]     # voies principales seulement (pas de faisceaux de garage)
+        for (_, row), g in zip(f.iterrows(), f.to_crs(LAMBERT).geometry):
+            if row.name not in vus_r and g.geom_type in ("LineString", "MultiLineString"):
+                vus_r.add(row.name)
+                rail.append(g)
+    sortie = {"rues": _en_lonlat(_lignes(rues.geometry, TOL_CARTE, 40)),
+              "rues_locales": _en_lonlat(_lignes(locales, TOL_LOCALE, 20)),
+              "rail": _en_lonlat(_lignes(rail, TOL_CARTE, 40)),
+              "parcs": _en_lonlat(_polygones(parcs.geometry, TOL_CARTE, PARC_MIN_M2)),
+              "source": "OpenStreetMap (highway, railway=rail, leisure=park)",
+              "licence": "© contributeurs OpenStreetMap, ODbL"}
+    f = SORTIE / "carte_fond.json"
+    f.write_text(json.dumps(sortie, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    print(f"carte_fond.json : {f.stat().st_size // 1024} Ko ; " +
+          ", ".join(f"{k} {len(v)}" for k, v in sortie.items() if isinstance(v, list)))
+
+
+def fond_plan(lat: float, lon: float) -> dict:
+    """Fond réaliste d'un plan de gare, en mètres depuis la gare : contour du bâtiment, formes réelles des
+    quais (railway=platform, de train), voies (railway=rail) près du bâtiment, rues autour."""
+    centre = gpd.GeoSeries([Point(lon, lat)], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
+    emprise = emprise_gare(lat, lon)
+    zone = emprise.buffer(250) if emprise is not None else centre.buffer(450)
+    batiment = _polygones([emprise], TOL_PLAN) if emprise is not None else []
+    f = _features((lat, lon), {"railway": "platform", "public_transport": "platform"}, 600)
+    quais = []
+    if not f.empty:
+        f = f[f.geometry.type.isin(["LineString", "Polygon", "MultiPolygon"])]
+        for col, val in (("subway", "yes"), ("tram", "yes"), ("bus", "yes"), ("highway", "bus_stop")):
+            if col in f.columns:
+                f = f[f[col].astype(str) != val]
+        f = f.to_crs(LAMBERT)
+        f = f[f.intersects(zone)]
+        formes = [g.buffer(3) if g.geom_type == "LineString" else g for g in f.geometry]
+        quais = _polygones(formes, TOL_PLAN, 40)
+    f = _features((lat, lon), {"railway": "rail"}, 900)
+    voies = _lignes([g.intersection(zone) for g in f.to_crs(LAMBERT).geometry], TOL_PLAN, 10) if not f.empty else []
+    f = _features((lat, lon), {"highway": ["trunk", "primary", "secondary", "tertiary", "residential",
+                                           "unclassified", "living_street", "pedestrian"]}, RAYON_PLAN + 100)
+    cercle = centre.buffer(RAYON_PLAN)
+    rues = _lignes([g.intersection(cercle) for g in f.to_crs(LAMBERT).geometry], TOL_PLAN, 10) if not f.empty else []
+    return {"batiment": _en_metres(batiment, centre), "quais": _en_metres(quais, centre),
+            "voies": _en_metres(voies, centre), "rues": _en_metres(rues, centre)}
+
+
+def ecrire_plans() -> None:
+    """--plans : fond réaliste de chaque plan de gare -> gares/data/osm/plans_fond.json (mètres)."""
+    pos = {g: (v["lat"], v["lon"]) for g, v in
+           json.loads((SORTIE / "distances.json").read_text("utf-8"))["gares"].items()}
+    f = SORTIE / "plans_fond.json"
+    try:   # reprise : les gares déjà extraites sont gardées (le réseau peut couper en route)
+        res = json.loads(f.read_text("utf-8"))["gares"]
+    except (OSError, ValueError, KeyError):
+        res = {}
+    for gid, (lat, lon) in pos.items():
+        refaire = gid in sys.argv[sys.argv.index("--refaire") + 1:] if "--refaire" in sys.argv else False
+        if gid in res and "--tout" not in sys.argv and not refaire:   # --refaire GARE_X : la ré-extraire
+            print(gid, "déjà extraite")
+            continue
+        print(gid, "…", flush=True)
+        extrait = fond_plan(lat, lon)
+        print("   " + ", ".join(f"{k} {len(v)}" for k, v in extrait.items()))
+        try:
+            attendus = json.loads((SORTIE / "quais.json").read_text("utf-8"))["gares"][gid]["nombre"]
+        except (OSError, ValueError, KeyError):
+            attendus = 0
+        if attendus and not extrait["quais"]:   # réponse incomplète (réseau) : on ne garde pas ce fond
+            print(f"   [réseau] aucun quai reçu alors qu'OSM en compte {attendus} : gare non enregistrée")
+            res.pop(gid, None)
+            continue
+        res[gid] = extrait
+        f.write_text(json.dumps({"gares": res, "source": "OpenStreetMap (building=train_station, railway=platform, "
+                                 "railway=rail, highway)", "licence": "© contributeurs OpenStreetMap, ODbL"},
+                                ensure_ascii=False, separators=(",", ":")), "utf-8")
+    print(f"plans_fond.json : {f.stat().st_size // 1024} Ko")
+
+
 if __name__ == "__main__":
     import sys
     if "--seine-seule" in sys.argv:   # sans internet : recalcule seulement le tracé pour la carte
@@ -577,5 +725,9 @@ if __name__ == "__main__":
         ecrire_quais()
     elif "--entrees" in sys.argv:     # avec internet : seulement les entrées des gares
         ecrire_entrees()
+    elif "--fond-carte" in sys.argv:  # avec internet : fond réaliste de la carte de Paris (couche visuelle)
+        ecrire_fond_carte()
+    elif "--plans" in sys.argv:       # avec internet : fond réaliste des plans de gare (couche visuelle)
+        ecrire_plans()
     else:
         main()

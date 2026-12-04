@@ -17,7 +17,8 @@ RACINE = Path(__file__).resolve().parent.parent
 SITE = RACINE / "build" / "site"
 
 # fichiers de gares/data/osm/ réellement lus par l'application
-OSM_LUS = {"seine_carte.json", "quais.json", "distances.json"}  # distances : écran « Sources »
+OSM_LUS = {"seine_carte.json", "quais.json", "distances.json",   # distances : écran « Sources »
+           "carte_fond.json", "plans_fond.json", "positions.json"}   # fond réaliste (couche visuelle)
 # fichiers du paquet inutiles à l'application
 INUTILES = {"validation.py"}
 

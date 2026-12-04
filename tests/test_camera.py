@@ -117,9 +117,18 @@ def test_clic_sur_une_gare_de_la_carte_zoomee(appli, z):
     assert c.element_sous(pos) == "GARE_NORD"
 
 
-def test_au_zoom_plus_de_numeros_de_voies(appli):
-    """Les textes gardent leur taille : au zoom, la place gagnée affiche tous les numéros de voies."""
+@pytest.mark.parametrize("reel", [False, True])
+def test_au_zoom_plus_de_numeros_de_voies(appli, monkeypatch, reel):
+    """Les textes gardent leur taille : au zoom, la place gagnée affiche plus de numéros de voies (tous, sur le
+    plan schématique ; sur le plan réel, certains quais sortent de l'écran)."""
+    from gares import fond as F
+    if not reel:
+        monkeypatch.setattr(F, "positions", lambda gid: None)
+    elif F.positions("GARE_NORD") is None or F.plan("GARE_NORD") is None:
+        pytest.skip("pas de fond réel")
+    appli.ouvrir_gare("GARE_EST")
     appli.ouvrir_gare("GARE_NORD")
+    assert appli.vgare.reel == reel
     v = appli.vgare
     v.camera.recentrer()
     v.camera_changee()
@@ -127,6 +136,19 @@ def test_au_zoom_plus_de_numeros_de_voies(appli):
     v.camera.zoomer(4, v.rect.center)
     v.camera_changee()
     visibles_4 = sum(d["visible"] for d in v.voies.values())
-    assert visibles_4 == len(v.voies) > visibles_1
+    if not reel:
+        assert visibles_4 == len(v.voies) > visibles_1
+    else:   # plan réel : un numéro masqué à × 1 apparaît quand on zoome sur la tête de son quai
+        v.camera.recentrer()
+        v.camera_changee()
+        caches = [w for w, d in v.voies.items() if not d["visible"]]
+        apparus = 0
+        for w in caches:
+            v.camera.recentrer()
+            v.camera_changee()   # la tête du quai, à l'échelle × 1
+            v.camera.zoomer(4, v.bouts_quai[w][0])
+            v.camera_changee()
+            apparus += v.voies[w]["visible"]
+        assert caches and apparus >= len(caches) / 2
     v.camera.recentrer()
     v.camera_changee()

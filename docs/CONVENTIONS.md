@@ -67,6 +67,9 @@ Un chiffre n'est jamais affiché seul. Il porte une unité (« 4 257 voyageurs �
 
 ## 3. Palette : une couleur = un sens
 
+**Décor réaliste (OSM)** : parcs (`parc`), rues (`rue`), voies ferrées (`voie_ferree`) et bâtiment de la gare (`batiment`) sont des couleurs de décor, très proches du fond. Elles ne portent aucune donnée : les parcs restent loin du vert « occupation faible », et rien du décor n'est rouge, ambre, bleu d'itinéraire ou violet.
+
+
 | Couleur | Sens | Où on la voit | Jamais pour |
 |---|---|---|---|
 | **Jaune** (`accent`) | ce sur quoi on agit (interface) | bouton principal, page courante, gare choisie, pictos des gares | une donnée |
