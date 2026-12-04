@@ -31,6 +31,7 @@ python -m gares                                      # lancer l'application
 python -m gares --captures                           # régénérer docs/captures/
 python -m gares --planches                           # pages jour / nuit + planches (docs/captures/pages/)
 python -m gares --palette                            # écran de test des conventions (palette, légende, formats)
+python -m gares.visite3d [est|nord|lyon|saint-lazare|montparnasse]   # visite 3D, PC seulement (pip install ursina, optionnel)
 pytest                                               # tests unitaires
 python scripts/generer_donnees.py                    # régénérer les JSON (lit gares/data/osm/ s'il existe)
 python scripts/extraire_osm.py                       # re-télécharger les données OpenStreetMap (internet)
@@ -56,6 +57,8 @@ gares/data/      JSON : macro-graphe, graphes internes des gares, proprietaires.
 gares/ui/        app.py (navigation accueil → gare → pages, menu, fil d'Ariane, timeline, mise à l'échelle)
                  reponses.py (carte d'itinéraire), vue_carte.py, vue_gare.py, camera.py (zoom), fond_cache.py (fond en image), etages.py (niveaux),
                  widgets.py, particules.py, rendu.py (primitives de dessin), scenario.py (historique)
+gares/visite3d/  visite 3D à la première personne (PC seulement) : geometrie.py (pur : données -> sols, quais, rampes,
+                 panneaux, testé sans fenêtre), rendu.py (Ursina : un seul maillage, marche, mini-carte, menu Échap)
 gares/style.py   tokens de design (couleurs, polices, espacements, durées, easings)
 gares/config.py  paramètres (seuils τ, α, θ1, θ2, δ, Δt, vitesse, heure simulée)
 gares/opendata.py  chargement des données ouvertes (sans pygame), avec repli si un fichier manque
@@ -81,7 +84,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
 
 ### Données
 - **Les JSON sont générés par `scripts/generer_donnees.py`.** Pour changer une donnée, modifie le script puis relance-le. Ne modifie jamais les JSON à la main. Ensuite, lance `python scripts/valider.py`, puis `python scripts/visualiser.py` pour régénérer les planches.
-- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 290 tests (dont `tests/test_reel.py` : fond OSM de la carte, couche visuelle seulement, plans sans fond OSM ; `tests/test_pave_tactile.py` : deux doigts, pincement, molette ; `tests/test_etages.py` : vue en étages ; `tests/test_camera.py` : caméra, bornes, clics à tout zoom ; `tests/test_ui.py` : pages, onglets, numéros de voies et noms lisibles, bilan ; `tests/test_evacuation_regles.py` : règles d'évacuation réelles ; `tests/test_attente_hall.py` : attente dans le hall ; `tests/test_plan.py` : quais réels, aucun accès inventé, sorties réelles sourcées ; `tests/test_connaissance.py` : information locale / globale ; `tests/test_conventions.py` : formats, palette, vocabulaire banni ; `tests/test_evacuation.py` : conservation des personnes et fumée figée ; `tests/test_osm.py` : chargement OSM et repli ; `tests/test_opendata.py` : extraction SNCF / IDFM, chargement et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
+- Le projet est construit : données, algorithmes (`gares/core/`), interface (`gares/ui/`), 307 tests (dont `tests/test_visite3d.py` : géométrie 3D sans fenêtre, escaliers praticables, pas dans le web ; `tests/test_reel.py` : fond OSM de la carte, couche visuelle seulement, plans sans fond OSM ; `tests/test_pave_tactile.py` : deux doigts, pincement, molette ; `tests/test_etages.py` : vue en étages ; `tests/test_camera.py` : caméra, bornes, clics à tout zoom ; `tests/test_ui.py` : pages, onglets, numéros de voies et noms lisibles, bilan ; `tests/test_evacuation_regles.py` : règles d'évacuation réelles ; `tests/test_attente_hall.py` : attente dans le hall ; `tests/test_plan.py` : quais réels, aucun accès inventé, sorties réelles sourcées ; `tests/test_connaissance.py` : information locale / globale ; `tests/test_conventions.py` : formats, palette, vocabulaire banni ; `tests/test_evacuation.py` : conservation des personnes et fumée figée ; `tests/test_osm.py` : chargement OSM et repli ; `tests/test_opendata.py` : extraction SNCF / IDFM, chargement et repli). Voir `README.md` et `docs/RAPPORT_NOTES.md`. Pars de là, ne recommence pas de zéro.
 - Si tu changes un modèle (coût, flux, fumée), mets à jour `docs/RAPPORT_NOTES.md` et lance `python -m gares --captures`.
 - Le JSON des graphes internes **doit garder le format imposé** par la section 2.3 du sujet, avec ses clés en français : `noeuds`, `aretes`, `capacite_max`, `occupation`, `capteur_fumee`, `niveau_fumee`, `statut`, `sens`, `pmr`, `longueur`. Ne renomme jamais ces clés.
 - Les IDs sont en MAJUSCULES_AVEC_UNDERSCORE et doivent être uniques. Chaque gare a ses 4 sources.
@@ -119,6 +122,7 @@ docs/            prompt initial, références, CORRECTIONS.md, RAPPORT_NOTES.md
   - `main.py` doit garder `import pygame` (sinon pygbag ne charge pas pygame) ;
   - écrire `from pygame import gfxdraw`, jamais `import pygame.gfxdraw` (pygbag le prend pour un paquet PyPI) ;
   - l'appli n'importe que la bibliothèque standard et pygame (pas numpy, matplotlib, networkx, osmnx) ;
+  - **Ursina est optionnel** : seul `gares/visite3d/rendu.py` l'importe ; `visite3d` est exclu du site (`INUTILES` dans `preparer_web.py`) et `geometrie.py` reste pur (ni pygame ni Ursina, testé) ;
   - un nouveau fichier de données lu par l'appli dans `gares/data/osm/` doit être ajouté à `OSM_LUS` dans `scripts/preparer_web.py`.
 
 ## Navigation (à respecter)

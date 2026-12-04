@@ -20,7 +20,7 @@ SITE = RACINE / "build" / "site"
 OSM_LUS = {"seine_carte.json", "quais.json", "distances.json",   # distances : écran « Sources »
            "carte_fond.json"}   # fond réaliste de la carte de Paris (couche visuelle)
 # fichiers du paquet inutiles à l'application
-INUTILES = {"validation.py"}
+INUTILES = {"validation.py", "visite3d"}   # visite3d : PC seulement (Ursina), jamais dans le site
 
 
 def _copier_paquet(src: Path, dst: Path) -> None:

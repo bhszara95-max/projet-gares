@@ -14,11 +14,29 @@ uv pip install --python C:\venvs\gares -r requirements.txt
 C:\venvs\gares\Scripts\python -m gares
 # ou, si l'environnement est activé :
 python -m gares               # l'application
-pytest                        # 290 tests unitaires
+pytest                        # 307 tests unitaires
 python -m gares --captures    # régénère les captures de docs/captures/
 python -m gares --gestes      # journal des gestes du pavé tactile (diagnostic)
 python -m gares --planches    # chaque page (jour / nuit) + planche_jour.png et planche_nuit.png (docs/captures/pages/)
 ```
+
+### Visite 3D (PC seulement, optionnelle)
+
+Une visite à la première personne de la Gare de l'Est (les autres gares suivront), construite à partir
+des mêmes données : niveaux, quais réels OpenStreetMap, halls, escaliers, sorties avec le nom du lieu.
+Elle n'existe pas dans la version web.
+
+```bash
+uv pip install --python C:\venvs\gares ursina   # ou : pip install ursina (dépendance OPTIONNELLE)
+python -m gares.visite3d            # Gare de l'Est
+python -m gares.visite3d est        # nom de la gare : est, nord, lyon, saint-lazare, montparnasse
+```
+
+Z Q S D (ou W A S D) + souris pour marcher, Maj pour courir, Échap pour le menu (se téléporter vers
+un hall ou un quai, quitter). En haut à droite, la mini-carte montre votre position.
+Sans Ursina, l'appli, le site et les tests marchent normalement.
+
+![Visite 3D](docs/captures/21_visite3d_est.png)
 
 ### Données (seulement pour changer les données)
 
