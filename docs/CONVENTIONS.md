@@ -105,6 +105,32 @@ Changements faits pour respecter cette règle :
 - Le **survol** est un anneau encre, et non plus bleu.
 - Le **mode daltonien** est retiré pour l'instant. Sa palette (Okabe-Ito) reste dans `style.DALTONIEN`.
 
+### Palette 3D (visite à la première personne, `style.VISITE3D`)
+
+Une couleur par **type d'élément**, pour comprendre ce qu'on voit. Le sens des couleurs du site est gardé :
+**vert = sortie** (sûr), **violet = ascenseur** (accessible), **bleu foncé = signalétique**. Le **rouge** et
+l'**ambre** ne servent jamais au décor : ils restent réservés à l'occupation et au feu (modes Flux et Incendie).
+Vérifié par `tests/test_visite3d.py` (`test_palette_3d_une_couleur_un_sens`).
+
+| Élément | Couleur | Jeton |
+|---|---|---|
+| Quai | béton gris clair | `beton` |
+| Bande d'éveil (bord du quai) | blanc / jaune pâle | `eveil` |
+| Voies | ballast brun-gris foncé, traverses brunes, rails gris métal | `ballast`, `traverse`, `rail` |
+| Sols des halls et couloirs | carrelage beige chaud (motif de dalles), **une teinte par niveau** comme les plateaux de la vue Étages | `sol1` … `sol-4` |
+| Murs du bâtiment | pierre crème | `pierre` |
+| Verrière | arches et piliers vert-gris foncé, vitrage bleu clair semi-transparent | `metal`, `verre` (`ALPHA_VERRE`) |
+| Escaliers, escalators | gris foncé, liseré jaune au nez de chaque marche | `escalier`, `lisere` |
+| Ascenseurs | violet (accessible) | `ascenseur` = `style.PMR` |
+| Sorties | encadrement et panneau verts, nom du lieu en blanc | `sortie` = `bas` |
+| Panneaux de quai et de direction | bleu foncé, texte blanc, sans logo | `signal`, `texte_panneau` |
+| Tableau des départs | presque noir, texte blanc (heures et numéros de voies, aucune destination) | `tableau` |
+| Commerces | vitrines de couleurs vives (bleu, rose, cyan, brun, indigo…), avec leur nom | `vitrine_1` … `vitrine_6` |
+| Trains | caisses de couleurs différentes, génériques, sans logo | `train_1` … `train_5`, `vitre_train`, `toit_train` |
+| Bancs, poteaux | gris-vert, encre | `banc`, `poteau` |
+| Ciel | dégradé bleu → clair à l'horizon ; brouillard de distance de la couleur de l'horizon | `ciel_haut`, `ciel_bas`, `BROUILLARD` |
+| Lumière | soleil (lumière directionnelle, ombres portées) + lumière ambiante | `soleil`, `ambiante` |
+
 ## 4. La légende unique
 
 - **Un seul composant** : `App._legende(items)`, sur une seule ligne, sur fond semi-transparent.

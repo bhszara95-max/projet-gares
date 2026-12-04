@@ -309,6 +309,21 @@ Très différents entre deux positions OSM (les plus sûrs) :
 |---|---|---|---|---|
 | ST_LAZARE | Quai voie 27 ↔ Sortie rue de Londres (depuis la voie 27) | 114 m | 44 m | × 0.4 |
 
+### Visite 3D (PC, décor seulement) — `gares/visite3d/`
+
+- Même graphe, autre dessin : chaque zone devient un sol à la hauteur de son niveau (6 m par niveau), chaque
+  quai OSM un quai en relief, chaque arête qui change de niveau un escalier (pente au plus 32°, marches de
+  18 cm environ). On marche sur une rampe invisible qui passe par le milieu des marches.
+- Décor, sans effet sur aucun résultat : verrière (arche tous les 12 m, piliers sur l'axe des quais, au moins
+  28 m entre deux) et murs suivant le contour OSM du bâtiment (`building=train_station`), ouverts partout où
+  un sol les traverse ; trains garés seulement sur une voie libre ; bancs et tableau des départs seulement
+  sur un sol plein, loin des escaliers et des points d'arrivée.
+- Hypothèses : les halls, commerces et WC n'ont pas de position OSM (positions estimées) ; un quai OSM large
+  est limité à 9 m ; les ascenseurs sont des colonnes de décor (on ne les prend pas).
+- Correction (04/12/2026) : deux escaliers qui partaient du même bord (Nord, hall 2 vers les quais 18 et 19)
+  se superposaient ; le second part maintenant à côté. Aucun sol ne passe plus au-dessus d'un escalier dans
+  les 5 gares (test).
+
 ## 4. Graphe des propriétés — `gares/core/proprietes.py`
 
 Les données sont fictives (`gares/data/proprietaires.json`). Tous les algorithmes sont codés à la main et vérifiés contre networkx dans les tests.

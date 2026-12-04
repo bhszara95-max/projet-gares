@@ -1,4 +1,4 @@
-"""python -m gares.visite3d [gare] [--mesure SECONDES] [--capture FICHIER.png] [--vue N]
+"""python -m gares.visite3d [gare] [--mesure SECONDES] [--capture FICHIER.png] [--vue N | --vue escalier]
 
 gare : est (par défaut), nord, lyon, saint-lazare, montparnasse (ou GARE_EST…).
 --mesure N : le visiteur marche seul N secondes, puis affiche le nombre d'images par seconde (et --capture).
@@ -28,7 +28,8 @@ def main(argv: list[str]) -> None:
         if argv[k] == "--mesure":
             mesure, k = float(argv[k + 1]), k + 2
         elif argv[k] == "--vue":
-            vue, k = int(argv[k + 1]), k + 2
+            vue = argv[k + 1]
+            vue, k = (int(vue) if vue.lstrip('-').isdigit() else vue), k + 2
         elif argv[k] == "--capture":
             capture, k = argv[k + 1], k + 2
         else:

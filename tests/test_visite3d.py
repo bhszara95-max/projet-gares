@@ -172,3 +172,128 @@ def test_commande_sans_ursina(monkeypatch):
         M.main(["est"])
     assert "pip install ursina" in str(e.value)
     assert M.gare("saint-lazare") == "GARE_ST_LAZARE" and M.gare("GARE_EST") == "GARE_EST"
+
+
+# -- ambiance (J2) : décor seulement, testé sans fenêtre -------------------------------------------------------
+GARES = ["GARE_EST", "GARE_NORD", "GARE_LYON", "GARE_ST_LAZARE", "GARE_MONTPARNASSE"]
+
+
+@pytest.fixture(scope="module")
+def scenes():
+    return {gid: G.construire(gid) for gid in GARES}
+
+
+def _centre(p):
+    return tuple(sum(s[k] for s in p.sommets) / 8 for k in range(3))
+
+
+def test_palette_3d_une_couleur_un_sens(scenes):
+    """Toute couleur vient de style.VISITE3D ; le vert ne sert qu'aux sorties, le violet qu'aux ascenseurs ;
+    jamais le rouge ni l'ambre de l'occupation et du feu dans le décor."""
+    from gares import style
+    P3 = style.VISITE3D
+    for c in (style.SIGNALETIQUE.haut, style.SIGNALETIQUE.moyen, style.NUIT.haut, style.NUIT.moyen):
+        assert c not in P3.values()
+    for sc in scenes.values():
+        for p in sc.prismes:
+            assert p.couleur in P3, p.couleur
+            if p.couleur == "sortie":
+                assert p.genre == "porte"
+            if p.couleur == "ascenseur":
+                assert p.genre == "ascenseur"
+        for pn in sc.panneaux:
+            assert pn.fond in P3
+            assert (pn.fond == "sortie") == (pn.genre in ("sortie", "direction"))
+
+
+@pytest.mark.parametrize("gid", GARES)
+def test_aucun_sol_au_dessus_d_un_escalier(scenes, gid):
+    """Le long de chaque escalier, aucun sol marchable entre les pieds et la tête du visiteur (5 gares)."""
+    sc = scenes[gid]
+    for i, h, b in sc.rampes:
+        for t in (.1, .3, .5, .7, .9):
+            x, z, y = h[0] + (b[0] - h[0]) * t, h[2] + (b[2] - h[2]) * t, h[1] + (b[1] - h[1]) * t
+            for p in sc.prismes:
+                if p.marchable and p.arete != i:
+                    hh = p.hauteur_en(x, z)
+                    assert hh is None or not (y + .05 < hh < y + 2.2), (gid, i, p.genre, p.zone)
+
+
+@pytest.mark.parametrize("gid", GARES)
+def test_marches_et_liseres(scenes, gid):
+    """Chaque escalier : des marches de HAUTEUR_MARCHE environ, un liseré jaune par marche ; la rampe où l'on
+    marche n'est pas dessinée."""
+    sc = scenes[gid]
+    for i, h, b in sc.rampes:
+        n = max(2, round(abs(h[1] - b[1]) / G.HAUTEUR_MARCHE))
+        assert sum(p.genre == "marche" and p.arete == i for p in sc.prismes) == n
+        assert sum(p.genre == "lisere" and p.arete == i for p in sc.prismes) == n
+        assert not any(p.genre == "escalier" and p.arete == i and p.visible for p in sc.prismes)
+
+
+@pytest.mark.parametrize("gid", GARES)
+def test_murs_du_batiment(scenes, gid):
+    """Murs d'après le contour OSM du bâtiment : jamais posés sur un sol du niveau des quais (ouverts aux
+    sorties, couloirs et quais), jamais solides."""
+    sc = scenes[gid]
+    assert sc.contour_osm and sc.contour
+    zq = max({y for y, g_, _ in sc.empreintes if g_ == "quai"}, key=lambda y: sum(
+        1 for y2, g2, _ in sc.empreintes if g2 == "quai" and y2 == y))
+    murs = [p for p in sc.prismes if p.genre == "mur"]
+    assert murs and not any(p.solide for p in murs)
+    for p in murs:
+        x, _, z = _centre(p)
+        h = sc.hauteur_sol(x, z, zq + .6)
+        assert h is None or h < zq - .6
+
+
+@pytest.mark.parametrize("gid", GARES)
+def test_verriere_dans_le_contour(scenes, gid):
+    """Arches et vitrage au-dessus du niveau des quais, à l'intérieur du contour du bâtiment."""
+    sc = scenes[gid]
+    arches = [p for p in sc.prismes if p.genre == "arche"]
+    assert arches and sc.vitrage
+    for p in arches[::7]:
+        x, _, z = _centre(p)
+        assert any(xa - 2 <= x <= xb + 2 for xa, xb in G._intervalles(sc.contour, z)) or \
+            any(xa - 2 <= x <= xb + 2 for dz in (-G.PAS_ARCHE / 2, G.PAS_ARCHE / 2)
+                for xa, xb in G._intervalles(sc.contour, z + dz))
+
+
+@pytest.mark.parametrize("gid", GARES)
+def test_piliers_et_bancs_jamais_dans_une_tremie(scenes, gid):
+    """Un pilier ou un banc solide est posé sur un sol plein (jamais au-dessus d'un escalier) et ne gêne aucun
+    point de téléportation."""
+    sc = scenes[gid]
+    for p in sc.prismes:
+        if p.solide and p.genre in ("pilier", "banc"):
+            x, _, z = _centre(p)
+            y = min(s[1] for s in p.sommets) if p.genre == "banc" else None
+            if y is not None:
+                assert sc.hauteur_sol(x, z, y + .05) == pytest.approx(y, abs=.05)
+            assert all(math.dist((x, z), (q[0], q[2])) >= 2.9 for _, q, _ in sc.teleports)
+
+
+@pytest.mark.parametrize("gid", GARES)
+def test_trains_generiques_dans_la_fosse(scenes, gid):
+    """Les trains sont posés sur les voies (dans la fosse, à côté des quais), jamais sur un sol."""
+    sc = scenes[gid]
+    trains = [p for p in sc.prismes if p.genre == "train"]
+    assert trains
+    for p in trains[::4]:   # aucun sol à la hauteur du train (un quai d'un autre niveau au-dessus : permis)
+        x, _, z = _centre(p)
+        bas, haut = min(s[1] for s in p.sommets), max(s[1] for s in p.sommets)
+        s = sc.sol_sous(x, z, haut)
+        assert s is None or s[0] <= bas + .05
+
+
+@pytest.mark.parametrize("gid", GARES)
+def test_signaletique_et_tableau(scenes, gid):
+    """Un numéro de voies suspendu par quai, un tableau des départs (nos numéros de voies, aucune marque)."""
+    sc = scenes[gid]
+    g = charger_gare(gid)
+    voies = [pn for pn in sc.panneaux if pn.genre == "voie"]
+    assert len(voies) == sum(n.type == "quai" for n in g.noeuds.values())
+    assert all(pn.suspendu and pn.cap is not None for pn in voies)
+    tableaux = [pn for pn in sc.panneaux if pn.genre == "tableau"]
+    assert len(tableaux) == 1 and tableaux[0].texte.startswith("Départs")

@@ -1,8 +1,10 @@
 """Visite 3D : affichage Ursina de la scène construite par geometrie.py (PC seulement, Ursina optionnel).
 
-Performance d'abord : toute la gare est UN seul maillage (couleurs par sommet, ombrage simple « cuit » dans les
-couleurs : dessus clair, côtés plus sombres), sans collisionneur Panda3D. La marche et les collisions passent par
-la géométrie pure (Scene3D.hauteur_sol, pavés solides) : quelques centaines de tests par image.
+Performance d'abord : la géométrie est fusionnée PAR MATÉRIAU (trois maillages : opaque, carrelage des halls,
+verre de la verrière), couleurs par sommet (palette style.VISITE3D), sans collisionneur Panda3D. Éclairage :
+un soleil (lumière directionnelle, ombres portées par une carte d'ombre) + une lumière ambiante, et un brouillard
+de distance (shader ECLAIRAGE ci-dessous). La marche et les collisions passent par la géométrie pure
+(Scene3D.hauteur_sol, index par cases ; pavés solides).
 
 Commandes : Z Q S D (ou W A S D) pour marcher, souris pour regarder, Maj pour courir, Échap = menu
 (téléportation vers chaque hall et chaque quai, reprendre, quitter). Mini-carte en haut à droite.
@@ -20,32 +22,169 @@ from .. import style
 from ..ui.etages import numero_plateau
 from .geometrie import MARCHE_MAX, Scene3D, construire, vers_minicarte
 
-TH = style.SIGNALETIQUE          # style épuré, jour : la palette « une couleur = un sens » de CONVENTIONS.md
+TH = style.SIGNALETIQUE          # interface (textes, mini-carte, menu) : la palette du site
+P3 = style.VISITE3D              # la scène 3D : une couleur par type d'élément (CONVENTIONS.md, « Palette 3D »)
 OEIL = 1.65                      # m, hauteur des yeux
 VITESSE, VITESSE_COURSE = 4.5, 9.0   # m/s
 RAYON = .35                      # m, « épaisseur » du visiteur (collisions)
 SENSIBILITE = 40
 TAILLE_CARTE = .3                # mini-carte : côté, en unités d'interface
-OMBRAGE = {"dessus": 1.0, "dessous": .55, "cote_a": .84, "cote_b": .72}
-FACES = [((4, 5, 6, 7), "dessus"), ((3, 2, 1, 0), "dessous"), ((0, 1, 5, 4), "cote_a"), ((2, 3, 7, 6), "cote_a"),
-         ((1, 2, 6, 5), "cote_b"), ((3, 0, 4, 7), "cote_b")]
+DETAILS = {"traverse", "rail", "eveil", "lisere", "banc"}   # petits volumes : ne projettent pas d'ombre (fluidité)
+CARRELAGE = 1.2                  # m, côté d'une dalle du carrelage des halls
+SANS_DESSOUS = {"traverse", "rail", "eveil", "lisere", "train", "banc", "ballast", "quai", "porte", "mur",
+                "tableau", "fond"}   # faces du dessous jamais vues : pas dessinées
+FACES = [((4, 5, 6, 7), "dessus"), ((3, 2, 1, 0), "dessous"), ((0, 1, 5, 4), "cote"), ((2, 3, 7, 6), "cote"),
+         ((1, 2, 6, 5), "cote"), ((3, 0, 4, 7), "cote")]
+
+ECLAIRAGE_VERTEX = """#version 150
+uniform struct { vec4 position; vec3 color; vec3 attenuation; vec3 spotDirection; float spotCosCutoff;
+                 float spotExponent; sampler2DShadow shadowMap; mat4 shadowViewMatrix; } p3d_LightSource[1];
+uniform mat4 p3d_ModelViewProjectionMatrix;
+uniform mat4 p3d_ModelViewMatrix;
+uniform mat3 p3d_NormalMatrix;
+uniform mat4 p3d_ModelMatrix;
+in vec4 vertex;
+in vec3 normal;
+in vec4 p3d_Color;
+in vec2 p3d_MultiTexCoord0;
+out vec2 texcoords;
+out vec4 vertex_color;
+out vec3 normal_vector;
+out vec4 shadow_coord;
+out vec3 vertex_world_position;
+void main() {
+    gl_Position = p3d_ModelViewProjectionMatrix * vertex;
+    vec3 vue = vec3(p3d_ModelViewMatrix * vertex);
+    vertex_world_position = (p3d_ModelMatrix * vertex).xyz;
+    normal_vector = normalize(p3d_NormalMatrix * normal);
+    shadow_coord = p3d_LightSource[0].shadowViewMatrix * vec4(vue, 1);
+    texcoords = p3d_MultiTexCoord0;
+    vertex_color = p3d_Color;
+}
+"""
+ECLAIRAGE_FRAGMENT = """#version 150
+uniform struct { vec4 position; vec3 color; vec3 attenuation; vec3 spotDirection; float spotCosCutoff;
+                 float spotExponent; sampler2DShadow shadowMap; mat4 shadowViewMatrix; } p3d_LightSource[1];
+uniform sampler2D p3d_Texture0;
+uniform vec4 p3d_ColorScale;
+uniform vec3 ambiante;
+uniform vec4 fog_color;
+uniform float fog_start;
+uniform float fog_end;
+uniform vec3 camera_world_position;
+uniform float ombre_pas;
+in vec2 texcoords;
+in vec4 vertex_color;
+in vec3 normal_vector;
+in vec4 shadow_coord;
+in vec3 vertex_world_position;
+out vec4 fragment_color;
+void main() {
+    vec4 base = texture(p3d_Texture0, texcoords) * p3d_ColorScale * vertex_color;
+    vec3 n = normalize(normal_vector);
+    vec3 L = normalize(p3d_LightSource[0].position.xyz);
+    float ndl = max(dot(n, L), 0.0);
+    float ombre = 0.0;
+    vec4 c = shadow_coord;
+    c.z -= 0.0015 * c.w;
+    for (int i = 0; i < 2; ++i)
+        for (int j = 0; j < 2; ++j)
+            ombre += textureProj(p3d_LightSource[0].shadowMap,
+                                 c + vec4((i - .5) * ombre_pas, (j - .5) * ombre_pas, 0, 0) * c.w);
+    ombre /= 4.0;
+    vec3 lum = ambiante + p3d_LightSource[0].color * ndl * ombre;
+    vec3 rgb = base.rgb * lum;
+    float t = clamp((length(vertex_world_position - camera_world_position) - fog_start) / (fog_end - fog_start), 0., 1.);
+    fragment_color = vec4(mix(rgb, fog_color.rgb, t), base.a);
+}
+"""
 
 
 def rgba(c, f: float = 1.0, a: float = 1.0):
     return color.rgba(c[0] / 255 * f, c[1] / 255 * f, c[2] / 255 * f, a)
 
 
-def maillage(sc: Scene3D) -> Mesh:
-    """Tous les pavés en un seul maillage : 6 faces × 2 triangles par pavé, couleur par sommet. O(p)."""
-    sommets, triangles, couleurs = [], [], []
+def _normale(pts, centre):
+    """Normale d'une face (quadrilatère), tournée vers l'extérieur du volume (à l'opposé de son centre)."""
+    (ax, ay, az), (bx, by, bz), (cx, cy, cz), (dx, dy, dz) = pts
+    u = (cx - ax, cy - ay, cz - az)
+    v = (dx - bx, dy - by, dz - bz)
+    n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+    ln = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2) or 1.0
+    n = (n[0] / ln, n[1] / ln, n[2] / ln)
+    m = [sum(p[k] for p in pts) / 4 for k in range(3)]
+    if sum((m[k] - centre[k]) * n[k] for k in range(3)) < 0:
+        n = (-n[0], -n[1], -n[2])
+    return n
+
+
+def maillages(sc: Scene3D) -> dict[str, Mesh]:
+    """La scène fusionnée par matériau : « opaque » (couleurs par sommet), « carrelage » (dessus des sols des
+    halls et des couloirs, motif de dalles en coordonnées du monde), « verre » (verrière). O(p)."""
+    paquets = {k: ([], [], [], [], []) for k in ("opaque", "detail", "carrelage", "verre")}   # sommets, tri, coul, norm, uv
+
+    def ajouter(cle, pts, coul, n, uvs):
+        so, tr, co, no, uv = paquets[cle]
+        k = len(so)
+        so += pts
+        co += [coul] * 4
+        no += [n] * 4
+        uv += uvs
+        tr += [k, k + 1, k + 2, k, k + 2, k + 3]
+
     for p in sc.prismes:
-        base = getattr(TH, p.couleur)
+        if not p.visible:
+            continue
+        coul = rgba(P3[p.couleur])
+        centre = [sum(s[k] for s in p.sommets) / 8 for k in range(3)]
+        carrele = p.marchable and p.genre not in ("quai", "escalier")
         for idx, face in FACES:
-            k = len(sommets)
-            sommets += [p.sommets[i] for i in idx]
-            couleurs += [rgba(base, OMBRAGE[face])] * 4
-            triangles += [k, k + 1, k + 2, k, k + 2, k + 3]
-    return Mesh(vertices=sommets, triangles=triangles, colors=couleurs, static=True)
+            if face == "dessous" and p.genre in SANS_DESSOUS:
+                continue
+            pts = [p.sommets[i] for i in idx]
+            n = _normale(pts, centre)
+            if face == "dessus" and carrele:
+                ajouter("carrelage", pts, coul, n, [(x / CARRELAGE, z / CARRELAGE) for x, _, z in pts])
+            else:
+                ajouter("detail" if p.genre in DETAILS else "opaque", pts, coul, n, [(.5, .5)] * 4)
+    verre = rgba(P3["verre"], a=style.ALPHA_VERRE)
+    for q in sc.vitrage:
+        ajouter("verre", q, verre, _normale(q, (q[0][0], q[0][1] - 10, q[0][2])), [(.5, .5)] * 4)
+    return {k: Mesh(vertices=so, triangles=tr, colors=co, normals=no, uvs=uv, static=True)
+            for k, (so, tr, co, no, uv) in paquets.items() if so}
+
+
+def _texture_carrelage():
+    """Motif simple de dalles (64 px) : joints un peu plus sombres. Couleur donnée par le sommet (le niveau)."""
+    from PIL import Image
+    from ursina import Texture
+    img = Image.new("RGB", (64, 64), (255, 255, 255))
+    px = img.load()
+    for i in range(64):
+        for j in range(64):
+            if i < 2 or j < 2:
+                px[i, j] = (214, 208, 200)
+            elif (i // 32 + j // 32) % 2:
+                px[i, j] = (246, 244, 240)
+    t = Texture(img)
+    from panda3d.core import SamplerState
+    t._texture.setMinfilter(SamplerState.FT_linear_mipmap_linear)
+    t._texture.setAnisotropicDegree(4)
+    return t
+
+
+def _texture_ciel():
+    """Ciel : dégradé vertical, bleu en haut, clair à l'horizon (= couleur du brouillard)."""
+    from PIL import Image
+    from ursina import Texture
+    haut, bas = P3["ciel_haut"], P3["ciel_bas"]
+    img = Image.new("RGB", (4, 256))
+    for j in range(256):
+        t = (j / 255) ** 1.8   # la coupole d'Ursina : ligne 0 = zénith, dernière ligne = horizon (symétrique dessous)
+        c = tuple(round(haut[k] + (bas[k] - haut[k]) * t) for k in range(3))
+        for i in range(4):
+            img.putpixel((i, j), c)
+    return Texture(img)
 
 
 class Visiteur(Entity):
@@ -55,8 +194,11 @@ class Visiteur(Entity):
     def __init__(self, sc: Scene3D, **kw) -> None:
         super().__init__(**kw)
         self.sc = sc
-        self.solides = [(p, min(s[1] for s in p.sommets), max(s[1] for s in p.sommets)) for p in sc.prismes
-                        if p.solide]
+        # volumes solides avec leur boîte (x, z) : rejet rapide avant le test exact
+        self.solides = [(p, min(s[1] for s in p.sommets), max(s[1] for s in p.sommets),
+                         min(s[0] for s in p.sommets) - RAYON, max(s[0] for s in p.sommets) + RAYON,
+                         min(s[2] for s in p.sommets) - RAYON, max(s[2] for s in p.sommets) + RAYON)
+                        for p in sc.prismes if p.solide]
         camera.parent = self
         camera.position = (0, OEIL, 0)
         camera.rotation = (0, 0, 0)
@@ -73,7 +215,9 @@ class Visiteur(Entity):
         sol = self.sc.hauteur_sol(x, z, self.y + MARCHE_MAX)
         if sol is None or sol < self.y - MARCHE_MAX:
             return None
-        for p, y0, y1 in self.solides:
+        for p, y0, y1, xa, xb, za, zb in self.solides:
+            if not (xa <= x <= xb and za <= z <= zb):
+                continue
             if y1 > sol + .1 and y0 < sol + 1.8 and any(
                     p.hauteur_en(x + dx, z + dz) is not None for dx, dz in ((0, 0), (RAYON, 0), (-RAYON, 0),
                                                                              (0, RAYON), (0, -RAYON))):
@@ -102,21 +246,29 @@ class Visiteur(Entity):
 
 
 class Visite:
-    def __init__(self, gid: str, mesure: float = 0.0, capture: str | None = None, vue: int | None = None) -> None:
+    def __init__(self, gid: str, mesure: float = 0.0, capture: str | None = None, vue: int | str | None = None) -> None:
         self.app = Ursina(title=f"Visite 3D · {C.nom_gare(gid, long=True)}", development_mode=False,
                           borderless=False, vsync=True, size=(1600, 900))
         application.fonts_folder = style.POLICES     # polices du projet (assets/polices)
         Text.default_font = style.TEXTE.name
-        window.color = rgba(TH.fond_2)
+        window.color = rgba(P3["ciel_bas"])
         window.fps_counter.enabled = bool(mesure)
         window.exit_button.enabled = False
         self.sc = construire(gid)
         self.gid = gid
-        Entity(model=maillage(self.sc), double_sided=True)
+        self._decor()
         self._panneaux()
         self.visiteur = Visiteur(self.sc)
-        if vue is not None:   # --vue N : partir du N-ième point de téléportation (captures)
+        self.regard = None         # (cap, tangage) imposés pendant une capture
+        if isinstance(vue, int):   # --vue N : partir du N-ième point de téléportation (captures)
             self.visiteur.aller(*self.sc.teleports[vue][1:])
+            self.regard = (self.sc.teleports[vue][2], 0.0)
+        elif vue == "escalier":    # --vue escalier : en haut de l'escalier qui descend le plus bas, vers le bas
+            _, h, b = min(self.sc.rampes, key=lambda r: (r[2][1], -r[1][1]))
+            L = math.dist((h[0], h[2]), (b[0], b[2]))
+            dx, dz = (b[0] - h[0]) / L, (b[2] - h[2]) / L
+            self.visiteur.aller((h[0] - dx * .8, h[1], h[2] - dz * .8), math.degrees(math.atan2(dx, dz)))
+            self.regard = (math.degrees(math.atan2(dx, dz)), 42.0)
         self.vue = vue
         self.zone = None
         self._interface()
@@ -126,14 +278,64 @@ class Visite:
         Entity(input=self._touche)
 
     # -- décor -------------------------------------------------------------------------------------------
+    def _decor(self) -> None:
+        """Les trois maillages (opaque, carrelage, verre), le soleil (ombres) + l'ambiante, le brouillard, le ciel."""
+        from panda3d.core import BitMask32, TransparencyAttrib
+        from ursina import DirectionalLight, Shader, Sky
+        shader = Shader(language=Shader.GLSL, vertex=ECLAIRAGE_VERTEX, fragment=ECLAIRAGE_FRAGMENT)
+        ciel_bas = rgba(P3["ciel_bas"])
+        entrees = dict(ambiante=Vec3(*[c / 255 * .78 for c in P3["ambiante"]]), fog_color=ciel_bas,
+                       fog_start=style.BROUILLARD[0], fog_end=style.BROUILLARD[1], ombre_pas=.0006,
+                       camera_world_position=Vec3(0, 0, 0))
+        self.materiaux = {}
+        for cle, m in maillages(self.sc).items():
+            e = Entity(model=m, shader=shader, double_sided=True)
+            for k, v in entrees.items():
+                e.set_shader_input(k, v)
+            if cle == "carrelage":
+                e.texture = _texture_carrelage()
+            if cle == "detail":
+                e.hide(BitMask32.bit(0))
+            if cle == "verre":   # transparent, et sans ombre portée (on ne cache pas le soleil sous la verrière)
+                e.setTransparency(TransparencyAttrib.MAlpha)
+                e.setDepthWrite(False)
+                e.setBin("transparent", 10)
+                e.hide(BitMask32.bit(0))
+            self.materiaux[cle] = e
+        application.base.cam.node().setCameraMask(BitMask32.bit(1))
+        self.soleil = DirectionalLight(shadow_map_resolution=(2048, 2048), color=rgba(P3["soleil"], .62))
+        self.soleil.look_at(Vec3(.45, -1, .55))
+        self.soleil.update_bounds(self.materiaux["opaque"])
+        self.ombre_figee = 0   # la scène et le soleil ne bougent pas : la carte d'ombre est calculée une fois
+        Sky(texture=_texture_ciel())
+
     def _panneaux(self) -> None:
-        """Panneaux de signalétique : fond sombre, texte clair, toujours tournés vers le visiteur."""
+        """Signalétique générique (aucun logo) : quais et directions en bleu foncé, sorties en vert, texte blanc.
+        Panneau sans orientation : tourné vers le visiteur ; sinon fixe, lisible des deux côtés, suspendu par
+        deux tiges s'il le faut. Le tableau des départs est écrit sur son panneau (géométrie)."""
         for pn in self.sc.panneaux:
-            t = Text(pn.texte, parent=scene, position=pn.position, origin=(0, 0), billboard=True,
-                     scale=18 * pn.taille, color=rgba(TH.texte_inverse))
-            t.create_background(padding=.012, radius=.006, color=rgba(TH.couloir))
-            if pn.genre == "voie":
-                t.background.color = rgba(TH.texte)
+            fond = rgba(P3[pn.fond])
+            blanc = rgba(P3["texte_panneau"])
+            if pn.cap is None:
+                t = Text(pn.texte, parent=scene, position=pn.position, origin=(0, 0), billboard=True,
+                         scale=18 * pn.taille, color=blanc)
+                t.create_background(padding=.012, radius=.004, color=fond)
+                continue
+            nx, nz = math.sin(math.radians(pn.cap)), math.cos(math.radians(pn.cap))
+            faces = (1,) if pn.genre == "tableau" else (1, -1)
+            for s in faces:
+                t = Text(pn.texte, parent=scene, origin=(0, 0), scale=18 * pn.taille, color=blanc,
+                         font=style.CHIFFRES.name if pn.genre == "tableau" else Text.default_font,
+                         position=(pn.position[0] + nx * .04 * s, pn.position[1], pn.position[2] + nz * .04 * s),
+                         rotation_y=pn.cap + (180 if s > 0 else 0))
+                if pn.genre != "tableau":
+                    t.create_background(padding=.012, radius=.004, color=fond)
+            if pn.suspendu:
+                larg = Text.get_width(pn.texte) * 18 * pn.taille
+                for s in (-1, 1):
+                    x, z = pn.position[0] + nz * s * larg * .35, pn.position[2] - nx * s * larg * .35
+                    Entity(model="cube", color=rgba(P3["poteau"]), scale=(.05, 1.6, .05),
+                           position=(x, pn.position[1] + .35 + .8, z))
 
     # -- interface -----------------------------------------------------------------------------------------
     def _interface(self) -> None:
@@ -207,8 +409,20 @@ class Visite:
         if key == "escape":
             self._basculer_menu()
 
+    def _figer_ombre(self) -> None:
+        """Après quelques images, le tampon de la carte d'ombre n'est plus redessiné (scène statique)."""
+        self.ombre_figee += 1
+        if self.ombre_figee == 5:
+            buf = self.soleil._light.getShadowBuffer(application.base.win.getGsg())
+            if buf is not None:
+                buf.setActive(False)
+
     def _chaque_image(self) -> None:
         v = self.visiteur
+        if self.ombre_figee < 5:
+            self._figer_ombre()
+        for e in self.materiaux.values():   # le brouillard se compte depuis la caméra
+            e.set_shader_input("camera_world_position", camera.world_position)
         if self.niveau_carte is None or abs(self.niveau_carte - v.y) > 1:
             self.niveau_carte = v.y
             self._sols_carte(v.y)
@@ -222,7 +436,10 @@ class Visite:
         elif sol is not None and sol[1].genre == "escalier":
             self.zone = None
         lieu = "escalier" if self.zone is None else self._nom(self.zone)
-        self.lieu.text = f"{lieu} · {numero_plateau(niveau)}"
+        texte = f"{lieu} · {numero_plateau(niveau)}"
+        if texte != self.lieu.text:
+            self.lieu.text = texte
+            self.lieu.create_background(padding=.012, radius=.008, color=rgba(TH.panneau, a=.85))
         if self.mesure:
             self._mesurer()
 
@@ -238,6 +455,8 @@ class Visite:
         self.t += time.dt
         if self.t > 1.0:   # après le chargement
             self.images += 1
+            if self.regard is not None:   # la souris ne fait pas tourner la vue d'une capture
+                self.visiteur.rotation_y, camera.rotation_x = self.regard
             if self.vue is None:   # sans --vue : il marche en tournant doucement
                 held_keys["z"] = 1
                 self.visiteur.rotation_y += 20 * time.dt
@@ -254,7 +473,7 @@ class Visite:
         self.app.run()
 
 
-def lancer(gid: str, mesure: float = 0.0, capture: str | None = None, vue: int | None = None) -> None:
+def lancer(gid: str, mesure: float = 0.0, capture: str | None = None, vue: int | str | None = None) -> None:
     Visite(gid, mesure, capture, vue).lancer()
 
 
