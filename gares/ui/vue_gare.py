@@ -71,8 +71,8 @@ class VueGare:
 
     @property
     def neutre(self) -> bool:
-        """Pas de couleurs d'occupation : vue de la gare et page Incendie."""
-        return self.app.page != "g_flux"
+        """Pas de couleurs d'occupation : vue de la gare et page Incendie (et tant que la gare se met en route)."""
+        return self.app.page != "g_flux" or self.app.en_preparation()
 
     def couleur(self, taux: float):
         """Couleur d'occupation (page Flux) ou gris neutre (autres pages)."""

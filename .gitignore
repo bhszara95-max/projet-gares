@@ -39,3 +39,6 @@ data_brut/
 
 # Instructions locales pour Claude Code (gardées sur le PC, pas sur GitHub)
 CLAUDE.md
+
+# états de départ précalculés (écrits seulement dans build/site par scripts/preparer_web.py)
+gares/data/etats_depart.pickle

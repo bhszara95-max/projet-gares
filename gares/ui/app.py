@@ -13,6 +13,7 @@ import asyncio
 import math
 import os
 import sys
+import time
 from pathlib import Path
 
 import pygame
@@ -23,6 +24,7 @@ from ..core.chemins import longueur_chemin
 from ..core.fumee import ParametresIncendie
 from . import rendu as R
 from .reponses import carte_reponse
+from . import scenario as S
 from .scenario import scenario_gare, scenario_macro
 from .vue_carte import VueCarte
 from .vue_gare import VueGare, couper
@@ -94,6 +96,8 @@ class App:
         self.modele_web = WEB and modele_web()
         self._cadre_publie = None
         self.echelle, self.decalage = 1.0, (0, 0)  # logique → fenêtre (mis à jour à chaque image)
+        self.duree_image = 0.0          # temps de calcul de la dernière image (s), sans l'attente
+        self.robot = None               # mesure des changements de page (gares/ui/mesure.py)
         self.horloge = pygame.time.Clock()
         self.theme_idx, self.daltonien = 1, False
         self.critere, self.connaissance, self.affluence = config.CRITERE_DEFAUT, "globale", config.AFFLUENCE
@@ -121,6 +125,12 @@ class App:
         self.macro.sim.regles.facteurs_gare = self.facteurs_horaires()  # (self.macro n'existait pas encore)
         self.sc_flux: dict = {}
         self.sc_feu: dict = {}
+        # états de départ des gares (mise en route faite une seule fois, scenario.py) : précalculés pour le
+        # site, gardés en cache sur PC ; une gare sans état prêt se prépare petit à petit (progressif)
+        self.departs: dict = S.lire_departs(S.FICHIER_DEPARTS, *(() if WEB else (S.CACHE_PC,)))
+        self.preparations: dict = {}        # gid -> {"cle", "sc", "reste"} : mise en route en cours
+        self.progressif = False             # vrai dans l'appli (principal) : la page s'affiche tout de suite
+        self.t_pas = 0.03                   # durée moyenne d'un pas de mise en route (s), pour l'indicateur
         if WEB:   # diagnostic du pavé tactile dans le navigateur : ajouter « #gestes » à l'adresse de la page
             installer_pincement_navigateur()
             try:
@@ -188,11 +198,16 @@ class App:
         self.construire()
 
     def ouvrir_gare(self, gid: str, pos=None) -> None:
-        for d in (self.sc_flux, self.sc_feu):
-            if gid not in d:
-                d[gid] = scenario_gare(self, gid, self.macro.g)
-                for _ in range(60):
-                    d[gid].avancer()
+        if gid not in self.sc_flux:
+            cle = self._cle_depart(gid)
+            depart = self.departs.get(cle)
+            if depart is None and not self.progressif:
+                depart = self.depart(gid, cle)
+            self.sc_flux[gid] = scenario_gare(self, gid, self.macro.g, depart)
+            self.sc_feu[gid] = scenario_gare(self, gid, self.macro.g, depart)
+            if depart is None:   # la page s'affiche tout de suite ; la mise en route se fait image par image
+                self.preparations[gid] = {"cle": cle, "sc": scenario_gare(self, gid, self.macro.g),
+                                          "reste": S.MISE_EN_ROUTE}
         self._transition(pos, zoom=1 if pos else 0)
         self.gare_active = gid
         self.page = "gare"
@@ -209,6 +224,79 @@ class App:
             self.guide = None            # l'épingle appartient à sa page (vue de la gare ou Incendie)
             self.depart_choisi = False   # Itinéraires : « En partant de » seulement après le choix d'une gare
             self.construire()
+
+    # -- états de départ (mise en route des gares) ---------------------------------------------------------
+    def _cle_depart(self, gid: str) -> tuple:
+        return S.cle_depart(gid, self.facteur_gare(gid), self.critere, self.connaissance)
+
+    def depart(self, gid: str, cle: tuple | None = None) -> dict:
+        """État de départ de la gare aux réglages actuels : déjà connu, ou calculé maintenant (synchrone)."""
+        cle = cle or self._cle_depart(gid)
+        if cle not in self.departs:
+            prep = self.preparations.get(gid)
+            if prep and prep["cle"] == cle:
+                self._terminer_preparation(gid)
+            else:
+                self.departs[cle] = S.mettre_en_route(scenario_gare(self, gid, self.macro.g))
+                self._garder_departs()
+        return self.departs[cle]
+
+    def _garder_departs(self) -> None:
+        if not WEB and self.progressif:   # PC : le prochain lancement ouvre les gares sans attendre
+            S.ecrire_departs(self.departs, S.CACHE_PC)
+
+    def en_preparation(self, gid: str | None = None) -> bool:
+        return (gid or self.gare_active) in self.preparations
+
+    def _avancer_preparations(self, budget: float = .018) -> None:
+        """Mise en route progressive : quelques pas par image (la gare affichée d'abord), sans dépasser
+        `budget` secondes de calcul par image (au moins un pas)."""
+        t0 = time.perf_counter()
+        ordre = sorted(self.preparations, key=lambda g: g != self.gare_active)
+        for gid in ordre:
+            prep = self.preparations[gid]
+            while prep["reste"] > 0:
+                a = time.perf_counter()
+                prep["sc"].avancer()
+                prep["reste"] -= 1
+                self.t_pas = .8 * self.t_pas + .2 * (time.perf_counter() - a)
+                if time.perf_counter() - t0 > budget:
+                    break
+            if prep["reste"] == 0:
+                self._terminer_preparation(gid)
+            if time.perf_counter() - t0 > budget:
+                return
+
+    def _terminer_preparation(self, gid: str) -> None:
+        """Fin de la mise en route : Flux et Incendie repartent de cet état de départ."""
+        prep = self.preparations.pop(gid, None)
+        if prep is None:
+            return
+        depart = S.mettre_en_route(prep["sc"], prep["reste"])
+        self.departs[prep["cle"]] = depart
+        self._garder_departs()
+        for d in (self.sc_flux, self.sc_feu):
+            if gid in d:
+                d[gid].reinitialiser(depart)
+        if gid == self.gare_active:
+            if self.page == "g_flux":
+                self.horloge_t0 = self.scenario_page.sim.t
+            self._refaire_guide()
+            self._cle_guide = None
+
+    def terminer_preparations(self) -> None:
+        for gid in list(self.preparations):
+            self._terminer_preparation(gid)
+
+    def _pret(self) -> None:
+        """Une action va modifier la simulation de la gare affichée : sa mise en route doit être finie."""
+        if self.gare_active in self.preparations:
+            self._terminer_preparation(self.gare_active)
+
+    def attente_restante(self) -> float:
+        """Secondes de calcul qu'il reste avant que la gare affichée soit prête (0 si elle l'est)."""
+        prep = self.preparations.get(self.gare_active)
+        return 0.0 if prep is None else prep["reste"] * self.t_pas
 
     def _transition(self, pos, zoom: int) -> None:
         self.transition = {"t": 0.0, "ancien": self.ecran.subsurface(self.contenu).copy(), "pos": pos, "zoom": zoom,
@@ -405,6 +493,7 @@ class App:
         """Outil « Allumer un feu » : un clic ajoute un foyer, un nouveau clic sur un foyer le retire (sujet,
         section 3.1 : feu sur un ou plusieurs nœuds). Au premier foyer, la simulation se met en pause : on peut
         en ajouter d'autres, puis Lecture lance l'incendie."""
+        self._pret()
         sc = self.scenario_page
         if sc is None:
             return
@@ -629,13 +718,12 @@ class App:
     def reinitialiser(self) -> None:
         sc = self.scenario_page
         if sc:
-            sc.reinitialiser()
-            for _ in range(60):
-                sc.avancer()
+            sc.reinitialiser(self.depart(self.gare_active))
             self._refaire_guide()
             self.construire()
 
     def evacuer(self) -> None:
+        self._pret()
         sc = self.scenario_page
         if sc and not sc.sim.evacuation:
             if not sc.au_present:
@@ -652,7 +740,7 @@ class App:
 
     def facteur_gare(self, gid: str) -> float:
         """Multiplicateur des entrées d'une gare : affluence × profil horaire réel à l'heure simulée (1 sans données)."""
-        return self.affluence * opendata.facteur_horaire(gid, int(self.heure_courante()) % 24, self.jour)
+        return S.facteur_gare(gid, self.heure_courante(), self.jour, self.affluence)
 
     def facteurs_horaires(self) -> dict[str, float]:
         """Profil horaire de chaque gare à l'heure simulée (macro-graphe ; l'affluence s'applique à part)."""
@@ -672,10 +760,9 @@ class App:
     def _regler_detecteurs(self, v: bool) -> None:
         if v != self.detecteurs:
             self.detecteurs = v
-            for sc in self.sc_feu.values():   # les détecteurs font partie du scénario : on le recommence
-                sc.reinitialiser()
-                for _ in range(60):
-                    sc.avancer()
+            for gid, sc in self.sc_feu.items():   # les détecteurs font partie du scénario : on le recommence
+                if gid not in self.preparations:
+                    sc.reinitialiser(self.depart(gid))
             self.construire()
 
     def _regler_propagation(self, v: str) -> None:
@@ -685,12 +772,11 @@ class App:
 
     def lancer_scenario(self, kind: str) -> None:
         """Scénario prêt à l'emploi : feu dans un commerce, sur le quai le plus chargé, ou dans le hall principal."""
+        self._pret()
         sc = self.scenario_page
         if sc is None:
             return
-        sc.reinitialiser()
-        for _ in range(60):
-            sc.avancer()
+        sc.reinitialiser(self.depart(self.gare_active))
         g = sc.sim.g
         if kind == "commerce":
             v = next(x for x, n in g.noeuds.items() if n.type == "magasin")
@@ -1381,6 +1467,7 @@ class App:
             if w.est_visible():
                 w.dessiner(surf, self.theme)
         self._maj_curseur()
+        self._indicateur_preparation(surf)
         if self.notif:
             s, t = self.notif
             wt, _ = R.taille_texte(s, 13)
@@ -1390,6 +1477,30 @@ class App:
             R.texte(surf, s, r.center, 13, self.theme.fond, ancre="center", alpha=int(255 * min(1, t * 2)))
         if self.sources_ouvert:
             self._dessiner_sources(surf)
+
+    def _indicateur_preparation(self, surf) -> None:
+        """Petit indicateur, en haut du plan, tant que la gare affichée se met en route (seulement s'il reste
+        plus de 200 ms d'attente ; une fois montré, il reste jusqu'à la fin pour ne pas clignoter)."""
+        attente = self.attente_restante() if self.page in ("g_flux", "f_sim") else 0.0
+        if attente <= 0:
+            self._indicateur = False
+            return
+        if attente <= .2 and not getattr(self, "_indicateur", False):
+            return
+        self._indicateur = True
+        th = self.theme
+        prep = self.preparations[self.gare_active]
+        fait = 1 - prep["reste"] / S.MISE_EN_ROUTE
+        s = f"Mise en route de la gare… {C.pourcent(fait)}"
+        wt, _ = R.taille_texte(s, 13)
+        r = pygame.Rect(0, 0, wt + 64, 38)
+        r.midtop = (self.vgare.rect.centerx, self.vgare.rect.y + 52)
+        R.rect_arrondi(surf, th.panneau, r, 19, 1, th.panneau_bord)
+        c = (r.x + 24, r.centery)
+        R.cercle(surf, R.melange(th.panneau, th.texte_doux, .35), c, 8, 2.5)
+        a0 = (time.perf_counter() * 5) % (2 * math.pi)
+        R.arc(surf, th.accent, c, 8, a0, a0 + 1.9, 3)
+        R.texte(surf, s, (r.x + 42, r.centery), 13, th.texte, ancre="midleft")
 
     def _dessiner_sources(self, surf) -> None:
         """Écran « Sources » : d'où viennent les données, sous quelle licence, présentes ou non (repli)."""
@@ -1543,13 +1654,17 @@ class App:
             gestes.appliquer()   # zoom / déplacement de l'image : une seule mise en page
         self.accu += dt * self.pps_effectif if self.lecture else 0
         n = 0
-        while self.accu >= 1 and n < 4:
+        # au plus un pas de simulation par image : un pas coûte 15 à 40 ms ; en rattraper plusieurs d'un coup
+        # faisait des images de 100 à 200 ms (saccades). À 60 images/s, la vitesse de lecture est la même.
+        while self.accu >= 1 and n < 1:
             self.accu -= 1
             n += 1
             self.macro.avancer()
-            if self.simule and self.scenario_page:
+            if self.simule and self.scenario_page and not self.en_preparation():
                 self.scenario_page.avancer()
         self.accu = min(self.accu, 1)
+        if self.preparations:
+            self._avancer_preparations()
         for w in self.widgets:
             w.maj(dt, self.souris)
         if self.page == "accueil":
@@ -1668,8 +1783,18 @@ class App:
             d["rel"] = (int(e.rel[0] / s), int(e.rel[1] / s))
         return pygame.event.Event(e.type, d)
 
+    def page_prete(self) -> bool:
+        """Plus rien à préparer pour la page courante (mesure des changements de page)."""
+        return self.page not in ("g_flux", "f_sim") or not self.en_preparation()
+
     def frame(self) -> None:
         dt = min(self.horloge.tick(config.FPS) / 1000, 1 / 20)
+        if self.robot is not None:
+            try:
+                next(self.robot)
+            except StopIteration:
+                self.robot = None
+        t_debut = time.perf_counter()
         if WEB:
             self.t_navigateur = getattr(self, "t_navigateur", 0) + dt
             if self.t_navigateur > .25:
@@ -1694,6 +1819,37 @@ class App:
                 self.fenetre.fill(self.theme.fond)
             pygame.transform.smoothscale(self.ecran, (w, h), self.fenetre.subsurface(pygame.Rect(self.decalage, (w, h))))
         pygame.display.flip()
+        self.duree_image = time.perf_counter() - t_debut
+
+
+def demande_mesure() -> bool:
+    if os.environ.get("GARES_MESURE"):
+        return True
+    if WEB:
+        try:
+            return "mesure" in str(__import__("platform").window.location.hash)
+        except Exception:
+            return False
+    return False
+
+
+def lancer_mesure(app: "App", t_ouverture: float) -> None:
+    """Enchaîne les changements de page et affiche le tableau des temps (console ; window.garesMesure)."""
+    from . import mesure
+    mesure.instrumenter()
+    resultats: list = []
+
+    def robot():
+        yield from mesure.robot(app, resultats)
+        titre = f"{'navigateur' if WEB else 'natif'} : ouverture de l'appli {round(1000 * t_ouverture)} ms"
+        print(mesure.tableau(resultats, titre))
+        if WEB:
+            import json as _json
+            donnees = _json.dumps({"ouverture_ms": round(1000 * t_ouverture), "etapes": resultats})
+            __import__("platform").window.eval("window.garesMesure = " + _json.dumps(donnees) + ";")
+        elif os.environ.get("GARES_MESURE_FIN"):
+            app.en_cours = False
+    app.robot = robot()
 
 
 def modele_web() -> bool:
@@ -1723,9 +1879,14 @@ async def principal() -> None:
         fenetre = pygame.display.set_mode(taille_fenetre(), pygame.RESIZABLE)
     else:   # PC : plein écran dès le démarrage (bouton « Plein écran » ou touche F pour en sortir)
         fenetre = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    t0 = time.perf_counter()
     app = App(fenetre)
+    app.progressif = True   # la page s'affiche tout de suite, la mise en route d'une gare se fait ensuite
+    t_ouverture = time.perf_counter() - t0
     if not WEB and not os.environ.get("GARES_FENETRE"):
         app.plein_ecran, app.taille_fenetree = True, taille_fenetre()
+    if demande_mesure():   # diagnostic : python -m gares --mesure, ou « #mesure » dans l'adresse du site
+        lancer_mesure(app, t_ouverture)
     while app.en_cours:
         app.frame()
         await asyncio.sleep(0)

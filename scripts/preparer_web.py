@@ -11,9 +11,11 @@ de gares/data/osm/ seul seine_carte.json est lu par l'appli (tracé de la Seine)
 from __future__ import annotations
 
 import shutil
+import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RACINE))
 SITE = RACINE / "build" / "site"
 
 # fichiers de gares/data/osm/ réellement lus par l'application
@@ -43,7 +45,16 @@ def preparer() -> Path:
     shutil.copy2(RACINE / "main.py", SITE / "main.py")
     _copier_paquet(RACINE / "gares", SITE / "gares")
     shutil.copytree(RACINE / "assets", SITE / "assets")
+    precalculer_departs(SITE / "gares" / "data" / "etats_depart.pickle")
     return SITE
+
+
+def precalculer_departs(fichier: Path) -> None:
+    """États de départ des 5 gares à l'heure par défaut (mise en route de la simulation, gares/ui/scenario.py) :
+    le site ouvre une gare sans refaire ce calcul. Leur empreinte (données, configuration, cœur) est vérifiée
+    à la lecture : un état périmé serait recalculé dans le navigateur."""
+    from gares.ui import scenario as S
+    S.ecrire_departs(S.departs_par_defaut(), fichier)
 
 
 if __name__ == "__main__":
