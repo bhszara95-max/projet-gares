@@ -13,6 +13,7 @@ from ..core import chemins
 from ..core.graphe import DATA
 from . import rendu as R
 from .camera import Camera, Gestes
+from .fond_cache import FondCache
 from .particules import Particules
 
 # placement des 4 sources en couronne autour de chaque gare (angles écran, degrés) — évite les chevauchements
@@ -58,8 +59,7 @@ class VueCarte:
         macro = json.loads((DATA / "gares_paris.json").read_text("utf-8"))
         # mention ODbL dès qu'une donnée affichée vient d'OSM (Seine ou positions / distances)
         self.mention_osm = self.seine_osm or "licence_geo" in macro
-        self.fond: pygame.Surface | None = None
-        self.cle_fond = None
+        self.cache_fond = FondCache()   # fond rendu une fois, seulement déplacé pendant un geste
         self.particules = Particules()
         self.t = 0.0
         self.survol: str | int | None = None
@@ -123,7 +123,6 @@ class VueCarte:
             else:
                 pts = [p0, p2]
             self.geo.append(pts)
-        self.cle_fond = None
         self.traces, self.anciens = {}, {}
 
     def proj(self, lon: float, lat: float) -> tuple[float, float]:
@@ -137,9 +136,7 @@ class VueCarte:
 
     # -- fond (arrondissements, Seine), mis en cache ----------------------------------------
     def _fond(self, th) -> pygame.Surface:
-        cle = (th.nom, tuple(self.rect), self.camera.etat)
-        if self.fond is not None and self.cle_fond == cle:
-            return self.fond
+        """Rendu complet du fond pour la caméra actuelle (mis en cache par FondCache)."""
         s = pygame.Surface(self.rect.size)
         ox, oy = self.rect.topleft
         # dégradé radial du fond
@@ -176,7 +173,6 @@ class VueCarte:
             for k in range(14):
                 pygame.draw.rect(v, (0, 0, 0, 10), v.get_rect().inflate(-k * 28, -k * 28), 28)
             s.blit(v, (0, 0))
-        self.fond, self.cle_fond = s, cle
         return s
 
     def _fond_reel(self, s, th, ox: int, oy: int) -> None:
@@ -251,7 +247,8 @@ class VueCarte:
         g = app.macro.g
         clip = surf.get_clip()
         surf.set_clip(self.rect)
-        surf.blit(self._fond(th), self.rect.topleft)
+        self.cache_fond.dessiner(surf, self.rect, (th.nom, tuple(self.rect)), self.camera, lambda: self._fond(th),
+                                 self.gestes.geste_actif, th.fond)
         couche = surf if not th.lueur else surf
         # arêtes (celles des sources seulement si leurs sources sont visibles)
         gare_vue = self._gare_survolee()
@@ -316,7 +313,8 @@ class VueCarte:
         g = app.macro.g
         clip = surf.get_clip()
         surf.set_clip(self.rect)
-        surf.blit(self._fond(th), self.rect.topleft)
+        self.cache_fond.dessiner(surf, self.rect, (th.nom, tuple(self.rect)), self.camera, lambda: self._fond(th),
+                                 self.gestes.geste_actif, th.fond)
         pale = R.melange(th.arrondissement, th.texte, .2 if th.sombre else .3)
         chemin = self.aretes_chemin()
         for i, pts in enumerate(self.geo):  # toutes les connexions : trait très pâle et fin

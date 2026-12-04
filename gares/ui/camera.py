@@ -104,6 +104,7 @@ class Gestes:
     renvoyé à la vue. La vue fournit : rect, camera, app.souris, element_sous(pos), camera_changee()."""
     SEUIL_GLISSER = 5      # px avant qu'un appui devienne un glisser
     DOUBLE_CLIC = .35      # s
+    FIN_GESTE = .25        # s sans défilement ni pincement : le geste est fini (le fond est alors redessiné)
 
     def __init__(self, vue) -> None:
         self.vue = vue
@@ -111,12 +112,18 @@ class Gestes:
         self.prec: tuple[float, float] = (0.0, 0.0)
         self.glisse = False
         self.dernier: tuple[float, tuple[float, float]] = (-1.0, (0.0, 0.0))
+        self.t_geste = -1.0   # instant du dernier défilement / pincement
         self.sale = False     # la caméra a bougé : mise en page à refaire (une fois par image, pas par événement)
         self.journal = bool(os.environ.get("GARES_GESTES"))   # python -m gares --gestes : diagnostic
 
     @property
     def en_cours(self) -> bool:
         return self.glisse
+
+    @property
+    def geste_actif(self) -> bool:
+        """Glisser, défilement à deux doigts ou pincement en cours : le fond est seulement déplacé (FondCache)."""
+        return self.glisse or time.monotonic() - self.t_geste < self.FIN_GESTE
 
     def _changer(self, ok: bool) -> None:
         if ok:
@@ -140,6 +147,7 @@ class Gestes:
             px, py = getattr(e, "precise_x", float(e.x)), getattr(e, "precise_y", float(e.y))
             ctrl = bool(pygame.key.get_mods() & pygame.KMOD_CTRL)
             sens = interpreter_molette(px, py, ctrl)
+            self.t_geste = time.monotonic()
             if self.journal:
                 print(f"molette x={px:+.3f} y={py:+.3f} ctrl={ctrl} flipped={getattr(e, 'flipped', '?')} -> {sens}")
             if sens[0] == "zoom":
@@ -150,6 +158,7 @@ class Gestes:
         if e.type == getattr(pygame, "MULTIGESTURE", -1) and abs(getattr(e, "pinched", 0.0)) > 1e-4:
             pos = v.app.souris
             if v.rect.collidepoint(pos):
+                self.t_geste = time.monotonic()
                 self._changer(cam.zoomer(1 + max(-.5, min(.5, e.pinched * 4)), pos))
                 return ("consomme", pos)
             return None

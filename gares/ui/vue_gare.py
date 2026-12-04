@@ -7,7 +7,6 @@ import random
 import pygame
 
 from .. import conventions as C
-from .. import fond as F
 from .. import style
 from ..core.flux import SORTIE
 from . import rendu as R
@@ -23,10 +22,10 @@ T_VOIE = 12       # taille des numéros de voies
 T_COMMERCE = 10   # taille des noms de commerces
 BANDE_LEGENDE, BANDE_BOUTONS = 38, 54   # vue Étages : bandes réservées à la légende et aux boutons
 APLATI = .38         # vue Étages : facteur vertical de la perspective (0,5 = isométrie exacte)
-LARGEUR_QUAI_MAX = 10   # m : plan réel, largeur dessinée d'un quai au plus
 ZOOM_DETAIL = 2.5   # vue Étages : à partir de ce zoom, les faisceaux s'ouvrent en liaisons séparées
 MARGE_PLAQUE = 6  # marge intérieure des plaques des noms de commerces
 MARGE_COLLECTEUR = 48   # écart entre les têtes de quais et le collecteur des couloirs (place des numéros)
+MODES = ("plan", "etages")   # plans de gare : « Plan » (le schéma, par défaut) ou « Étages » (2,5D)
 
 
 def couper(s: str, n: int) -> list[str]:
@@ -52,15 +51,19 @@ class VueGare:
         self.gare_id: str | None = None
         self.camera = Camera()      # zoom + décalage (molette, glisser, double-clic, boutons)
         self.gestes = Gestes(self)
-        self.etages = False         # vue « Étages » (2,5D) au lieu du plan
-        self.reel = False           # plan dessiné sur le fond OpenStreetMap (positions réelles)
-        self.pos_reelles: dict | None = None
-        self.fond_plan: dict | None = None
-        self._fond_reel_cache = None
+        self.mode = "plan"          # « Plan » (le schéma, par défaut) ou « Étages » (2,5D)
         self.rotation = 0           # vue Étages : quart de tour (0 à 3)
         self.niveaux: dict | None = None
         self.plateaux: list = []
         self.poly_quai: dict = {}
+
+    @property
+    def etages(self) -> bool:
+        return self.mode == "etages"
+
+    def modes(self) -> list[str]:
+        """Modes possibles pour cette gare : « Étages » seulement si ses niveaux sont connus."""
+        return ["plan"] + (["etages"] if self.niveaux is not None else [])
 
     @property
     def sc(self):
@@ -83,13 +86,9 @@ class VueGare:
             self.camera.recentrer()
         self.rect, self.gare_id = rect, gare_id
         self.niveaux = E.niveaux(self.sc.g, gare_id)
-        reelles = F.positions(gare_id)
-        self.fond_plan = F.plan(gare_id)
-        # plan réel seulement si le fond de cette gare existe et si chaque zone a sa position (sinon : schéma)
-        self.pos_reelles = (reelles if self.fond_plan and reelles and all(v in reelles for v in self.sc.g.noeuds)
-                            else None)
-        if self.niveaux is None:
-            self.etages = False
+        self.rotation = E.ROTATION.get(gare_id, 0)   # vue Étages : orientation fixe, la plus lisible
+        if self.mode not in self.modes():
+            self.mode = "plan"
         self.camera.cadrer(rect.x, rect.y, rect.w, rect.h)
         self.survol = None  # le survol d'une autre gare n'a plus de sens (évite un KeyError)
         self._mise_en_page()
@@ -103,12 +102,8 @@ class VueGare:
 
     def _mise_en_page(self) -> None:
         """Positions écran de tout le plan, à travers la caméra. O(n + m) + placement des libellés."""
-        self.reel = False
         if self.etages:
             self._mise_en_page_etages()
-            return
-        if self.pos_reelles is not None:
-            self._mise_en_page_reelle()
             return
         self.plateaux, self.poly_quai, self.faisceaux, self.dans_faisceau = [], {}, [], {}
         self.etiquettes, self.noms_sorties, self.mentions_supposees = [], {}, {}
@@ -168,128 +163,6 @@ class VueGare:
         self.voies = self._placer_voies(bandes)
         self.noms_commerces = self._placer_noms_commerces()
         self._sens_sorties()
-
-    # -- plan réel (fond OpenStreetMap) ------------------------------------------------------------
-    def _mise_en_page_reelle(self) -> None:
-        """Le graphe du modèle par-dessus le fond OSM : chaque quai sur son quai réel (centre, orientation,
-        longueur, largeur), chaque sortie à sa porte, les autres zones à leur position estimée (dans le
-        bâtiment). Vue de dessus, mètres -> écran (y vers le nord), à travers la caméra. Couloirs tout droits.
-        Les données du graphe ne changent pas : c'est une autre façon de le dessiner. O(n + m)."""
-        g, cam, P = self.sc.g, self.camera, self.pos_reelles
-        self.reel = True
-        self.plateaux, self.faisceaux, self.dans_faisceau, self.trace_detail = [], [], {}, {}
-        bouts = {}
-        for v, n in g.noeuds.items():
-            q = P[v]
-            if n.type != "quai" or "angle" not in q:
-                continue
-            a = math.radians(q["angle"])
-            dx, dy = math.cos(a) * q["longueur"] / 2, math.sin(a) * q["longueur"] / 2
-            b1, b2 = (q["x"] + dx, q["y"] + dy), (q["x"] - dx, q["y"] - dy)
-            zones_tete = [a_.cible if a_.source == v else a_.source for a_ in g.aretes if v in (a_.source, a_.cible)
-                          and any(x.get("type") == "tete" for x in a_.extra.get("acces", []))]
-            if zones_tete:   # la tête : le bout du quai le plus proche de la zone où mène son accès de tête
-                ref = (P[zones_tete[0]]["x"], P[zones_tete[0]]["y"])
-                tete = min((b1, b2), key=lambda b: math.dist(b, ref))
-            else:
-                tete = b1
-            bouts[v] = (tete, b2 if tete == b1 else b1, q["largeur"])
-        pts = [(p["x"], p["y"]) for p in P.values()] + [b for t, q_, _ in bouts.values() for b in (t, q_)]
-        pts += [tuple(p) for poly in (self.fond_plan or {}).get("batiment", []) for p in poly]
-        x0, x1 = min(x for x, _ in pts), max(x for x, _ in pts)
-        y0, y1 = min(y for _, y in pts), max(y for _, y in pts)
-        zone = self.zone_utile().inflate(-110, -40)
-        ech = min(zone.w / ((x1 - x0) or 1), zone.h / ((y1 - y0) or 1))
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-
-        def ecran(x, y):
-            return cam.vers_ecran((zone.centerx + (x - cx) * ech, zone.centery - (y - cy) * ech))
-        self.ecran_reel = ecran
-        self.ech = ech * cam.z
-        self.pos = {v: ecran(P[v]["x"], P[v]["y"]) for v in g.noeuds}
-        self.poly_quai, self.bouts_quai = {}, {}
-        for v, (t, q_, larg) in bouts.items():
-            T, Q = ecran(*t), ecran(*q_)
-            d = (Q[0] - T[0], Q[1] - T[1])
-            L = math.hypot(*d) or 1
-            # largeur dessinée : celle du quai OSM, au plus LARGEUR_QUAI_MAX (OSM réunit parfois deux quais voisins)
-            w = max(5.0, min(larg, LARGEUR_QUAI_MAX) * ech * cam.z) / 2
-            nx, ny = -d[1] / L * w, d[0] / L * w
-            self.poly_quai[v] = [(T[0] + nx, T[1] + ny), (Q[0] + nx, Q[1] + ny), (Q[0] - nx, Q[1] - ny),
-                                 (T[0] - nx, T[1] - ny)]
-            self.bouts_quai[v] = (T, Q)
-        # boîtes qui se recouvrent : seules les positions ESTIMÉES bougent (quais et portes OSM restent en place)
-        self._ecarter({v: (0.0, False) for v in g.noeuds},
-                      fixes={v for v, p in P.items() if str(p.get("source", "")).startswith("OSM")})
-        self.formes = {}
-        for v, n in g.noeuds.items():
-            if v in self.poly_quai:
-                xs = [p_[0] for p_ in self.poly_quai[v]]
-                ys = [p_[1] for p_ in self.poly_quai[v]]
-                self.formes[v] = ("quai_iso", pygame.Rect(round(min(xs)), round(min(ys)), round(max(xs) - min(xs)) + 1,
-                                                          round(max(ys) - min(ys)) + 1))
-            else:
-                self.formes[v] = self._forme(v, n)
-        self.ancres, self.ancre_paire, self.trace, self.index_paire = {}, {}, {}, {}
-        for i, a in enumerate(g.aretes):
-            for v in (a.source, a.cible):
-                if v in self.bouts_quai:
-                    acces = a.extra.get("acces") or []
-                    part = sum(x.get("part", .5) for x in acces) / len(acces) if acces else .5
-                    (tx, ty), (qx, qy) = self.bouts_quai[v]
-                    self.ancres[(i, v)] = (tx + (qx - tx) * part, ty + (qy - ty) * part)
-                else:
-                    self.ancres[(i, v)] = self.pos[v]
-            self.trace[i] = [self.ancres[(i, a.source)], self.ancres[(i, a.cible)]]
-            self.ancre_paire[(a.source, a.cible)] = (self.trace[i][0], self.trace[i][-1])
-            self.ancre_paire[(a.cible, a.source)] = (self.trace[i][-1], self.trace[i][0])
-            self.index_paire[(a.source, a.cible)] = (i, 0)
-            self.index_paire[(a.cible, a.source)] = (i, 1)
-        self._etiquettes_etages()
-        self._sens_sorties()
-        self._fond_reel_cache = None
-
-    def _dessiner_reel(self, surf) -> None:
-        """Plan réel : le fond OSM (mis en cache), puis les couloirs et les zones du modèle par-dessus."""
-        th, g = self.app.theme, self.sc.g
-        cle = (th.nom, self.camera.etat, tuple(self.rect))
-        if self._fond_reel_cache is None or self._fond_reel_cache[0] != cle:
-            self._fond_reel_cache = (cle, self._fond_reel_surface(th))
-        surf.blit(self._fond_reel_cache[1], self.rect.topleft)
-        for i, a in enumerate(g.aretes):
-            self._arete(surf, i, a)
-        # les quais d'abord (grands), puis les halls, sorties et commerces par-dessus : rien n'est caché
-        for v, n in sorted(g.noeuds.items(), key=lambda kv: kv[1].type != "quai"):
-            self._noeud(surf, v, n)
-        from .vue_carte import MENTION_OSM
-        R.etiquette(surf, MENTION_OSM, (self.rect.right - 8, self.rect.y + 8), 11, th.texte_doux, th.fond,
-                    style.TEXTE, "topright", alpha=235)
-
-    def _fond_reel_surface(self, th) -> pygame.Surface:
-        """Fond OSM d'un plan de gare, discret : bâtiment, rues autour, voies, formes réelles des quais."""
-        s = pygame.Surface(self.rect.size, pygame.SRCALPHA)
-        d = self.fond_plan or {}
-        ox, oy = self.rect.topleft
-
-        def pts(ligne):
-            return [(x - ox, y - oy) for x, y in (self.ecran_reel(px, py) for px, py in ligne)]
-        for ligne in d.get("rues", []):
-            p = pts(ligne)
-            if len(p) > 1:
-                R.polyligne(s, th.rue, p, max(2.0, 8 * self.ech))
-        for poly in d.get("batiment", []):
-            p = pts(poly)
-            if len(p) > 2:
-                R.polygone(s, th.batiment, p, 1.5, R.melange(th.batiment, th.texte, .25))
-        for ligne in d.get("voies", []):
-            p = pts(ligne)
-            if len(p) > 1:
-                pygame.draw.aalines(s, th.voie_ferree, False, p)
-        for poly in d.get("quais", []):
-            p = pts(poly)
-            if len(p) > 2:
-                R.polygone(s, R.melange(th.batiment, th.texte, .12), p)
-        return s
 
     def _sens_sorties(self) -> None:
         """Sens de la flèche de chaque sortie : de sa zone vers la sortie (on sort par là)."""
@@ -892,8 +765,6 @@ class VueGare:
             R.lueur(surf, th.fond_2, self.rect.center, max(self.rect.size) * .7, 1.0)
         if self.etages:
             self._dessiner_etages(surf)
-        elif self.reel:
-            self._dessiner_reel(surf)
         else:
             for i, a in enumerate(g.aretes):   # couloirs
                 self._arete(surf, i, a)
@@ -902,7 +773,7 @@ class VueGare:
                                      th.lueur and not self.neutre, th)
         self._fumee(surf)
         self._evacuation(surf)
-        if not self.etages and not self.reel:
+        if not self.etages:
             for v, n in g.noeuds.items():
                 self._noeud(surf, v, n)
         else:
@@ -1106,17 +977,6 @@ class VueGare:
             return
         p, q = t[0], t[-1]
         ep = 4 + min(14, (a.largeur or 2) * .9)
-        if self.reel:
-            ep = 2 + min(5, (a.largeur or 2) * .35)
-            quai = any(self.sc.g.noeuds[x].type == "quai" for x in (a.source, a.cible))
-            if quai and not any(x.get("type") == "tete" for x in a.extra.get("acces", [])):
-                base = th.couloir if th.sombre else R.melange(th.couloir, th.fond, .1)
-                R.pointilles(surf, R.melange(base, th.fond, .25), p, q, 2, 6, 5)   # escalier, souterrain
-                if a.statut == "bloqué":
-                    R.ligne(surf, th.haut, p, q, 2.6)
-                if self.survol == i or self.app.selection == i:
-                    R.ligne(surf, th.texte, p, q, 3)
-                return
         base = th.couloir if th.sombre else R.melange(th.couloir, th.fond, .1)
         if a.type_passage == "ascenseur":
             R.pointilles(surf, base, p, q, 6, 6, 5)
@@ -1193,7 +1053,7 @@ class VueGare:
                 R.hachures(surf, th.haut, r, 6, 2)
             if self.etages and v in self.mentions_supposees:   # sortie dont le niveau n'a pas de source
                 self._contour_pointille(surf, r.inflate(10, 10), th.texte_doux)
-            if not self.etages and not self.reel:
+            if not self.etages:
                 self._label(surf, C.nom_sortie(n.nom), (r.centerx, r.bottom + 5), sortie=True)
             else:   # nom : dessiné en dernier (_etiquettes_finales)
                 porte, z = n.extra.get("niveau_porte"), self.niveau(v)

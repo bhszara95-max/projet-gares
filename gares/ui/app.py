@@ -270,27 +270,26 @@ class App:
                          Bouton(pygame.Rect(x + 80, y, 96, 34), "Recentrer", self.recentrer)]
 
     def _boutons_etages(self, r: pygame.Rect) -> None:
-        """« Plan / Étages » en haut à droite du plan (seulement pour une gare dont les niveaux sont connus) ;
-        en vue Étages, rotation par quarts de tour."""
-        if self.vgare.niveaux is None:
+        """« Plan / Étages » en bas à droite du plan, seulement pour une gare dont les niveaux sont connus.
+        La vue Étages a une orientation fixe (la plus lisible, etages.ROTATION) : pas de bouton de rotation."""
+        modes = self.vgare.modes()
+        if len(modes) < 2:
             return
+        noms = {"plan": "Plan", "etages": "Étages"}
         seg = pygame.Rect(r.right - 196, r.bottom - 42, 184, 30)   # en bas à droite : la légende garde le haut
-        self.widgets.append(Segments(seg, [(False, "Plan"), (True, "Étages")], lambda: self.vgare.etages,
-                                     self._regler_etages))
-        if self.vgare.etages:
-            self.widgets += [Bouton(pygame.Rect(seg.x - 84, seg.y, 36, 30), "◀", lambda: self._tourner(-1)),
-                             Bouton(pygame.Rect(seg.x - 42, seg.y, 36, 30), "▶", lambda: self._tourner(1))]
+        self.widgets.append(Segments(seg, [(m, noms[m]) for m in modes], lambda: self.vgare.mode,
+                                     self._regler_mode))
 
-    def _regler_etages(self, v: bool) -> None:
-        if v != self.vgare.etages:
-            self.vgare.etages = v
+    def _regler_mode(self, m: str) -> None:
+        """Plan de la gare : « Plan » ou « Étages » (zoom remis à × 1)."""
+        if m != self.vgare.mode and m in self.vgare.modes():
+            self.vgare.mode = m
             self.vgare.camera.recentrer()
+            self.vgare.camera_changee()
             self.construire()
 
-    def _tourner(self, d: int) -> None:
-        """Vue Étages : un quart de tour (pas de 3D libre)."""
-        self.vgare.rotation = (self.vgare.rotation + d) % 4
-        self.vgare.camera_changee()
+    def _regler_etages(self, v: bool) -> None:
+        self._regler_mode("etages" if v else "plan")
 
     def _zoom_bouton(self, facteur: float) -> None:
         vue = self.vue_active()

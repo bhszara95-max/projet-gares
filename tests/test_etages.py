@@ -65,9 +65,23 @@ def test_bascule_plan_etages(appli):
     v = appli.vgare
     assert v.etages and v.plateaux and v.poly_quai
     libelles = [getattr(w, "libelle", None) for w in appli.widgets]
-    assert "◀" in libelles and "▶" in libelles           # rotation seulement en vue Étages
+    assert "◀" not in libelles and "▶" not in libelles   # orientation fixe : pas de bouton de rotation
     appli._regler_etages(False)
-    assert not v.plateaux and "◀" not in [getattr(w, "libelle", None) for w in appli.widgets]
+    assert v.mode == "plan" and not v.plateaux
+    appli._regler_etages(True)
+
+
+def test_deux_modes_seulement_et_orientation_fixe(appli):
+    """Plans de gare : « Plan » (par défaut) et « Étages » ; plus de mode « Réel ». Orientation fixe par gare."""
+    v = appli.vgare
+    for gid in E.NIVEAUX_ZONES:
+        appli.ouvrir_gare(gid)
+        assert v.modes() == ["plan", "etages"]
+        assert v.rotation == E.ROTATION[gid]
+    appli._regler_mode("reel")                           # n'existe plus : ignoré
+    assert v.mode in ("plan", "etages")
+    appli.ouvrir_gare("GARE_EST")
+    appli.aller("g_flux")
     appli._regler_etages(True)
 
 

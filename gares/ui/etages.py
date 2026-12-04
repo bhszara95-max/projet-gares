@@ -33,6 +33,9 @@ NIVEAUX_ZONES: dict[str, dict[str, tuple[float, bool]]] = {
                        "G1": (-1, False),               # galerie commerciale : niveau -1 (nom, portes OSM à -1)
                        "C1": (-2, False)},              # couloir métro / RER E : niveau -2 (nom, portes OSM à -2)
 }
+# vue Étages : orientation fixe de chaque gare (quarts de tour), la plus lisible (scripts/orientation_etages.py)
+ROTATION: dict[str, int] = {"GARE_EST": 0, "GARE_MONTPARNASSE": 0, "GARE_NORD": 3, "GARE_LYON": 0, "GARE_ST_LAZARE": 0}
+
 # nom lisible de chaque plateau (numérotation OSM de la gare)
 PLATEAUX: dict[str, dict[float, str]] = {
     "GARE_EST": {0: "rue · quais", -1: "métro"},
