@@ -89,6 +89,10 @@ class App:
         self.ecran = pygame.Surface((self.W, H))
         self.plein_ecran, self.taille_fenetree = False, self.fenetre.get_size()
         self.plein_ecran_auto = True   # navigateur : plein écran demandé au premier clic (geste obligatoire)
+        # navigateur : le modèle de page (web/modele_pygbag.tmpl) demande lui-même le plein écran, de façon
+        # synchrone dans le gestionnaire du clic ; Python lui donne seulement le cadre du bouton
+        self.modele_web = WEB and modele_web()
+        self._cadre_publie = None
         self.echelle, self.decalage = 1.0, (0, 0)  # logique → fenêtre (mis à jour à chaque image)
         self.horloge = pygame.time.Clock()
         self.theme_idx, self.daltonien = 1, False
@@ -1448,7 +1452,7 @@ class App:
             return
         if e.type == pygame.MOUSEMOTION:
             self.souris = e.pos
-        if WEB and self.plein_ecran_auto and e.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN, pygame.FINGERDOWN):
+        if WEB and not self.modele_web and self.plein_ecran_auto and e.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN, pygame.FINGERDOWN):
             # navigateur : le plein écran exige un geste de l'utilisateur, on le demande au premier clic
             self.plein_ecran_auto = False
             if not (e.type == pygame.KEYDOWN and e.key == pygame.K_f) and not any(
@@ -1598,6 +1602,8 @@ class App:
     def basculer_plein_ecran(self) -> None:
         """PC : plein écran de la fenêtre. Navigateur : plein écran du navigateur (Fullscreen API)."""
         if WEB:
+            if self.modele_web:
+                return   # déjà fait par le modèle de page, dans le gestionnaire du clic (synchrone)
             doc = __import__("platform").document
             if doc.fullscreenElement:
                 doc.exitFullscreen()
@@ -1621,6 +1627,28 @@ class App:
             self.fenetre = pygame.display.set_mode(taille)
             self.adapter()
             win.window_resize()  # pygbag recalcule la taille d'affichage du canevas avec le nouveau format
+        if self.modele_web:
+            self._publier_bouton(win)
+
+    def cadre_bouton_plein_ecran(self) -> tuple[float, float, float, float] | None:
+        """Cadre du bouton « Plein écran » en fractions de la fenêtre (0 à 1), pour le modèle de page web."""
+        b = next((w for w in self.widgets if getattr(w, "libelle", None) == "Plein écran"), None)
+        if b is None:
+            return None
+        fw, fh = self.fenetre.get_size()
+        s, (ox, oy) = self.echelle, self.decalage
+        r = b.rect
+        return (round((ox + r.left * s) / fw, 4), round((oy + r.top * s) / fh, 4),
+                round((ox + r.right * s) / fw, 4), round((oy + r.bottom * s) / fh, 4))
+
+    def _publier_bouton(self, win) -> None:
+        cadre = self.cadre_bouton_plein_ecran()
+        if cadre != self._cadre_publie:
+            self._cadre_publie = cadre
+            try:
+                win.eval(f"window.garesBouton = {list(cadre) if cadre else 'null'};")
+            except Exception:
+                pass
 
     def _vers_logique(self, e):
         """Convertit la position de la souris (fenêtre mise à l'échelle) en coordonnées logiques."""
@@ -1659,6 +1687,15 @@ class App:
                 self.fenetre.fill(self.theme.fond)
             pygame.transform.smoothscale(self.ecran, (w, h), self.fenetre.subsurface(pygame.Rect(self.decalage, (w, h))))
         pygame.display.flip()
+
+
+def modele_web() -> bool:
+    """Navigateur : la page vient-elle de notre modèle (web/modele_pygbag.tmpl) ?"""
+    try:
+        v = __import__("platform").window.garesModele
+        return v is True or str(v).lower() == "true"
+    except Exception:
+        return False
 
 
 def taille_fenetre() -> tuple[int, int]:

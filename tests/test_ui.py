@@ -171,3 +171,28 @@ def test_numeros_de_voies_ne_recouvrent_aucune_zone(appli, gid):
 
 def test_quai_sans_numero():
     assert C.numero_quai([]) == "sans n°" and C.numero_quai(["5", "6"]) == "5–6"
+
+
+# --- plein écran dans le navigateur : demandé par le modèle de page, de façon synchrone -------------------
+def test_modele_web_plein_ecran_synchrone():
+    """Le modèle pygbag demande le plein écran dans le gestionnaire du geste (pas depuis Python, trop tard),
+    et le site est construit avec ce modèle."""
+    from pathlib import Path
+    racine = Path(__file__).resolve().parent.parent
+    modele = (racine / "web" / "modele_pygbag.tmpl").read_text("utf-8")
+    assert "requestFullscreen()" in modele and "webkitRequestFullscreen" in modele
+    assert "window.garesModele = true" in modele and "window.garesBouton" in modele
+    for ev in ("mousedown", "touchend", "keydown"):
+        assert f'"{ev}"' in modele
+    assert "--template web/modele_pygbag.tmpl" in (racine / ".github" / "workflows" / "web.yml").read_text("utf-8")
+
+
+def test_cadre_bouton_plein_ecran(appli):
+    """Le cadre du bouton « Plein écran », en fractions de la fenêtre, tombe bien sur le bouton."""
+    appli.accueil()
+    x0, y0, x1, y1 = appli.cadre_bouton_plein_ecran()
+    assert 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1
+    fw, fh = appli.fenetre.get_size()
+    b = next(w for w in appli.widgets if getattr(w, "libelle", None) == "Plein écran")
+    assert b.rect.collidepoint(int((x0 + x1) / 2 * fw), int((y0 + y1) / 2 * fh))
+    assert not appli.modele_web   # hors navigateur : le PC garde son plein écran pygame

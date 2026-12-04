@@ -1,6 +1,7 @@
 # Gares de Paris : flux, évacuation et graphes
 
-**Site : https://bhszara95-max.github.io/projet-gares/** (rien à installer ; premier chargement d'environ 20 s)
+**Site : https://bhszara95-max.github.io/projet-gares/** (rien à installer ; premier chargement d'environ 20 s).
+Le site passe en plein écran au premier clic ; F11 sinon.
 
 Projet de théorie des graphes (CY Tech). Le sujet demande de modéliser et simuler une « zone commerciale »
 composée de centres. Notre zone : **les 5 grandes gares de Paris** (Nord, Est, Saint-Lazare, Lyon,
@@ -30,12 +31,12 @@ Python 3.11 ou plus récent.
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-python -m gares               # l'application (plein écran ; --fenetre : dans une fenêtre)
+python -m gares               # l'application, directement en plein écran (--fenetre : dans une fenêtre)
 pytest                        # les tests
 python -m gares --captures    # captures de docs/captures/ (--planches : planche_jour / planche_nuit)
 ```
 
-Version web en local : `python scripts/preparer_web.py && python -m pygbag --ume_block 0 build/site`, puis
+Version web en local : `python scripts/preparer_web.py && python -m pygbag --ume_block 0 --template web/modele_pygbag.tmpl build/site`, puis
 http://localhost:8000. Le site en ligne est reconstruit à chaque push (`.github/workflows/web.yml`).
 
 ## Structure du code
@@ -48,6 +49,7 @@ http://localhost:8000. Le site en ligne est reconstruit à chaque push (`.github
 | `scripts/` | génération et validation des données, extraction OSM et SNCF / IDFM, préparation du site |
 | `tests/` | tests unitaires (`pytest`) |
 | `assets/` | polices |
+| `web/` | modèle de page de la version web (pygbag), qui demande le plein écran au premier clic |
 | `docs/rapport/` | notes du rapport, corrections des données, conventions graphiques, consignes du sujet |
 | `docs/rendu_intermediaire/` | planches du rendu intermédiaire |
 | `docs/captures/` | une capture par page, le plan de chaque gare, les planches jour et nuit |
@@ -71,7 +73,7 @@ Justifications, complexités et réponses aux questions du sujet : [`docs/rappor
 
 ## Tests
 
-`pytest` lance 320 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
+`pytest` lance 322 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
 fumée et évacuation, format JSON imposé (section 2.3), données réelles, interface (pages, caméra, « Où suis-je ? »).
 
 ## Groupe
