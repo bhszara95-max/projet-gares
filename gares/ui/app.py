@@ -26,6 +26,7 @@ from . import rendu as R
 from .reponses import carte_reponse
 from . import liens as L
 from . import scenario as S
+from . import visite as V
 from .scenario import scenario_gare, scenario_macro
 from .vue_carte import VueCarte
 from .vue_gare import VueGare, couper
@@ -147,6 +148,9 @@ class App:
         self.avance_ouvert = False          # section « Réglages avancés » repliée par défaut
         self.sources_ouvert = False         # écran « Sources » (données et licences)
         self.aide_ouverte = False           # bouton « ? » : gestes, couleurs, ce qu'on peut cliquer
+        self.visite = V.Visite()            # mini-visite guidée (première visite seulement, lancée par principal)
+        self.clignote: dict | None = None   # légende cliquée : {"sym", "t"} (les éléments concernés clignotent)
+        self.items_legende: list = []       # (rectangle, symbole) des éléments de la légende, à chaque image
         self.titres_avances: list[tuple[int, str]] = []
         self.accu, self.en_cours, self.glisse_timeline = 0.0, True, False
         self.transition = None
@@ -1147,6 +1151,9 @@ class App:
             cliquables += [r for r, _ in getattr(self, "liens_gares", [])]
         if self.timeline and self.bouton_temps:
             cliquables.append(self.bouton_temps)
+        if self.visite.active:   # bulles de la visite : seuls Passer et Suivant se cliquent
+            cliquables = [getattr(self, "_visite_passer", pygame.Rect(0, 0, 0, 0)),
+                          getattr(self, "_visite_suivant", pygame.Rect(0, 0, 0, 0))]
         main = not self.sources_ouvert and any(r.collidepoint(p) for r in cliquables)
         if main != self._curseur_main:
             self._curseur_main = main
@@ -1564,6 +1571,8 @@ class App:
             self._dessiner_sources(surf)
         if self.aide_ouverte:
             self._dessiner_aide(surf)
+        if self.visite.active:
+            self._dessiner_visite(surf)
 
     # -- aide (« ? ») -------------------------------------------------------------------------------------
     def _basculer_aide(self) -> None:
@@ -1648,6 +1657,105 @@ class App:
             y += 28
         R.texte(surf, a["touches"], (r.x + 32, r.bottom - 34), style.T_PETIT, th.texte_doux)
 
+    # -- mini-visite guidée (3 bulles, première visite) ----------------------------------------------------
+    def cible_visite(self, cible: str) -> tuple[tuple[float, float], pygame.Rect | None]:
+        """Ce que montre la bulle : (point visé, rectangle à entourer ou None)."""
+        if cible == "gare":
+            gid = "GARE_ST_LAZARE" if "GARE_ST_LAZARE" in self.carte.pos else next(iter(self.carte.pos))
+            x, y = self.carte.pos[gid]
+            return (x, y), pygame.Rect(round(x) - 24, round(y) - 24, 48, 48)
+        if cible == "aide":
+            r = next(w.rect for w in self.widgets if getattr(w, "libelle", "") == "?")
+            return r.midbottom, r.inflate(10, 10)
+        zone = self.contenu
+        return ((zone.x + self.liste_gares.x) / 2, zone.centery), None
+
+    def finir_visite(self) -> None:
+        self.visite.passer()
+        V.marquer_vue()
+
+    def _evenement_visite(self, e) -> bool:
+        """Bulles de la visite au premier plan : « Passer » ou Échap la ferme ; un clic ailleurs, Entrée,
+        Espace ou → passe à la suivante. Renvoie True si l'événement est consommé."""
+        if self.page != "accueil":    # on a quitté l'accueil (lien, Précédent) : la visite s'arrête
+            self.finir_visite()
+            return False
+        if e.type == pygame.MOUSEMOTION:
+            self.souris = e.pos
+            return True
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if getattr(self, "_visite_passer", pygame.Rect(0, 0, 0, 0)).collidepoint(e.pos):
+                self.finir_visite()
+            elif not self.visite.suivante():
+                self.finir_visite()
+            return True
+        if e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_ESCAPE:
+                self.finir_visite()
+            elif e.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE, pygame.K_RIGHT):
+                if not self.visite.suivante():
+                    self.finir_visite()
+            return True
+        return e.type in (pygame.MOUSEBUTTONUP, pygame.MOUSEWHEEL, pygame.FINGERDOWN, pygame.FINGERUP,
+                          pygame.FINGERMOTION)
+
+    def _dessiner_visite(self, surf) -> None:
+        """Une bulle de la visite : titre, une phrase, « 1 / 3 », Passer et Suivant ; la cible est entourée."""
+        if self.page != "accueil":
+            return
+        th = self.theme
+        cible, titre, texte = self.visite.courante()
+        point, anneau = self.cible_visite(cible)
+        voile = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
+        voile.fill((*th.fond[:3], 150) if th.sombre else (*th.texte[:3], 45))
+        surf.blit(voile, (0, 0))
+        if anneau is not None:   # la cible, entourée d'un anneau qui respire
+            t = pygame.time.get_ticks() / 1000
+            gonfle = round(4 + 3 * math.sin(t * 4))
+            R.rect_arrondi(surf, None, anneau.inflate(gonfle, gonfle), min(anneau.w, anneau.h) // 2 + 4, 3, th.accent)
+        lignes = couper(texte, 50)
+        r = pygame.Rect(0, 0, 400, 112 + 20 * len(lignes))
+        if cible == "aide":        # sous le bouton « ? », calée à droite
+            r.topright = (min(self.W - 16, round(point[0]) + 60), round(point[1]) + 22)
+        elif cible == "gare":      # sous la gare (les étiquettes des gares restent visibles)
+            r.midtop = (round(point[0]), round(point[1]) + 42)
+        else:
+            r.center = (round(point[0]), round(point[1]))
+        r.clamp_ip(pygame.Rect(16, BARRE + 8, self.W - 32, H - BARRE - 24))
+        ombre = pygame.Surface((r.w + 16, r.h + 16), pygame.SRCALPHA)
+        pygame.draw.rect(ombre, (0, 0, 0, 50), ombre.get_rect(), border_radius=18)
+        surf.blit(ombre, (r.x - 4, r.y + 4))
+        R.rect_arrondi(surf, th.panneau if th.sombre else (255, 255, 255), r, 14, 1 if th.sombre else 2,
+                       th.panneau_bord if th.sombre else th.texte)
+        R.texte(surf, titre, (r.x + 24, r.y + 20), 17, th.texte, style.TITRE)
+        for k, l in enumerate(lignes):
+            R.texte(surf, l, (r.x + 24, r.y + 52 + 20 * k), style.T_PETIT + 1, th.texte_doux)
+        bas = r.bottom - 30
+        R.texte(surf, f"{self.visite.etape + 1} / {len(V.ETAPES)}", (r.x + 24, bas), style.T_PETIT, th.texte_doux,
+                style.CHIFFRES, "midleft")
+        dernier = self.visite.etape == len(V.ETAPES) - 1
+        lab = "C'est parti" if dernier else "Suivant"
+        wl, _ = R.taille_texte(lab, 13, style.TITRE)
+        suivant = pygame.Rect(0, 0, wl + 36, 34)
+        suivant.midright = (r.right - 20, bas)
+        R.rect_arrondi(surf, th.texte, suivant, 17)
+        R.texte(surf, lab, suivant.center, 13, th.fond, style.TITRE, "center")
+        self._visite_suivant = suivant
+        if dernier:
+            self._visite_passer = pygame.Rect(0, 0, 0, 0)
+        else:
+            wp, hp = R.taille_texte("Passer", 13)
+            self._visite_passer = pygame.Rect(0, 0, wp + 16, 30)
+            self._visite_passer.midright = (suivant.x - 10, bas)
+            R.texte(surf, "Passer", self._visite_passer.center, 13,
+                    th.texte if self._visite_passer.collidepoint(self.souris) else th.texte_doux, ancre="center")
+        if cible == "gare":   # petite pointe de la bulle, vers la gare au-dessus
+            x = max(r.x + 24, min(r.right - 24, round(point[0])))
+            pts = [(x - 10, r.y + 1), (x, r.y - 11), (x + 10, r.y + 1)]
+            R.polygone(surf, th.panneau if th.sombre else (255, 255, 255), pts)
+            R.ligne(surf, th.panneau_bord if th.sombre else th.texte, pts[0], pts[1], 2)
+            R.ligne(surf, th.panneau_bord if th.sombre else th.texte, pts[1], pts[2], 2)
+
     def _indicateur_preparation(self, surf) -> None:
         """Petit indicateur, en haut du plan, tant que la gare affichée se met en route (seulement s'il reste
         plus de 200 ms d'attente ; une fois montré, il reste jusqu'à la fin pour ne pas clignoter)."""
@@ -1724,6 +1832,8 @@ class App:
     def evenement(self, e) -> None:
         if e.type == pygame.QUIT:
             self.en_cours = False
+            return
+        if self.visite.active and self._evenement_visite(e):
             return
         if self.aide_ouverte:   # aide au premier plan : un clic (n'importe où) ou une touche la ferme
             if (e.type == pygame.MOUSEBUTTONDOWN and e.button == 1) or e.type == pygame.KEYDOWN:
@@ -2069,6 +2179,8 @@ async def principal() -> None:
         lancer_mesure(app, t_ouverture)
     else:
         app.installer_adresse()   # navigateur : lien direct (#nord/flux…), Précédent / Suivant
+        if app.page == "accueil" and not V.deja_vue():   # toute première visite : 3 bulles, passables
+            app.visite.commencer()
     while app.en_cours:
         app.frame()
         await asyncio.sleep(0)
