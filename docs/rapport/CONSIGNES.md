@@ -66,7 +66,7 @@ Décision du groupe : la section 4 est dans le **rapport papier**, pas sur le si
 | Livrable | Où | État |
 |---|---|---|
 | Modélisation du graphe (JSON, format de la section 2) **à partir d'un plan de bâtiment dessiné par le groupe** | `gares/data/*.json` (générés par `scripts/generer_donnees.py`), planches `docs/rendu_intermediaire/` | ⚠️ nos plans viennent d'OpenStreetMap, de la SNCF et des choix du groupe, puis sont dessinés par le programme : **mettre dans le rapport les plans dessinés à la main par le groupe** (les esquisses de départ ne sont que dans `docs/ref/`, non publié) |
-| Implémentation des algorithmes (plus court chemin, flux, diffusion de fumée…) avec tests unitaires | `gares/core/` (codés à la main), 369 tests (`pytest`) | ✅ |
+| Implémentation des algorithmes (plus court chemin, flux, diffusion de fumée…) avec tests unitaires | `gares/core/` (codés à la main), 370 tests (`pytest`) | ✅ |
 | Simulation pas à pas, état du graphe visible (occupation, enfumage, blocage) | Site : pages Flux et Incendie (Plan et Étages), timeline | ✅ |
 | Lien git vers le code, le rapport et les ressources | Dépôt GitHub + site en ligne (README) | ⚠️ le **rapport final** n'est pas encore dans le dépôt : seulement ses notes (`docs/rapport/RAPPORT_NOTES.md`) |
 

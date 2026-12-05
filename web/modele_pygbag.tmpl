@@ -256,6 +256,30 @@ function show_infobox() {
             object-fit: contain;
         }
 
+        /* Gares de Paris : écran de chargement, en HTML, visible dès l'ouverture (avant Python), au-dessus du
+           canevas ; couleurs du thème nuit de l'appli (style.NUIT). Le petit cadre de pygbag est remplacé. */
+        #infobox { display: none !important; }
+        #garesChargement {
+            position: fixed; inset: 0; z-index: 2147483000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: #050B16; color: #E8F0FA;
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            text-align: center; padding: 24px; box-sizing: border-box;
+            transition: opacity .45s ease;
+        }
+        #garesChargement .gc-titre { font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: #7C8DA8; margin-bottom: 18px; }
+        #garesChargement .gc-message { font-size: 32px; font-weight: 600; margin-bottom: 24px; }
+        #garesChargement .gc-barre { width: min(440px, 72vw); height: 8px; border-radius: 4px; background: #1B2C45; overflow: hidden; }
+        #garesChargement .gc-barre > div { height: 100%; width: 3%; border-radius: 4px; background: #FFC93C; transition: width .35s ease; }
+        #garesChargement .gc-etape { margin-top: 16px; font-size: 16px; color: #C9D5E6; min-height: 1.3em; }
+        #garesChargement .gc-aide { margin-top: 28px; font-size: 14px; line-height: 1.5; color: #7C8DA8; max-width: 560px; }
+        #garesChargement button { margin-top: 26px; font: inherit; font-size: 16px; font-weight: 600; padding: 11px 26px;
+            border: 0; border-radius: 22px; background: #FFC93C; color: #050B16; cursor: pointer; }
+        #garesChargement.gc-clic { cursor: pointer; }
+        #garesChargement.gc-clic .gc-message { color: #FFC93C; font-size: 40px; }
+        #garesChargement.gc-erreur .gc-message { color: #FF8A7A; }
+        #garesChargement.gc-fini { opacity: 0; pointer-events: none; }
+
         .topright{
            position:absolute;
            top:0px;
@@ -297,11 +321,22 @@ function show_infobox() {
 */
     </script>
 
-    <script src="{{cookiecutter.cdn}}/browserfs.min.js"></script>
+    <!-- Gares de Paris : browserfs.min.js retiré (absent du CDN de pygbag 0.9.3 : 404 et erreur dans la console) -->
 
 </head>
 
 <body>
+
+    <!-- Gares de Paris : écran de chargement (voir le script en bas de page). Visible tant que l'appli n'a pas
+         dessiné sa première image (window.garesPret, publié par Python). -->
+    <div id="garesChargement" role="status" aria-live="polite">
+        <div class="gc-titre">Gares de Paris</div>
+        <div class="gc-message" id="gcMessage">Chargement…</div>
+        <div class="gc-barre"><div id="gcBarre"></div></div>
+        <div class="gc-etape" id="gcEtape">Ouverture de la page</div>
+        <div class="gc-aide" id="gcAide">Premier chargement : environ 20 secondes, rien à installer. Les fois suivantes, c'est presque immédiat.</div>
+        <button id="gcRecharger" hidden>Recharger la page</button>
+    </div>
 
     <div id="transfer" align=center>
 <!--        <div class="spinner" id='spinner'></div> -->
@@ -445,6 +480,92 @@ frameborder="1"
         window.frames["iframe"].location = url;
     }
 
+    </script>
+
+    <!-- Gares de Paris : écran de chargement. La barre avance avec les fichiers téléchargés (au prorata de leur
+         taille), puis avec les étapes publiées par Python (window.garesEtape, window.garesPret). Si pygbag attend
+         un clic : « Cliquez pour démarrer ». Erreur Python (window.garesErreur) ou démarrage trop long : message
+         et bouton « Recharger ». -->
+    <script type="application/javascript">
+    (function () {
+        const $ = id => document.getElementById(id);
+        const ecran = $("garesChargement");
+        if (!ecran) return;
+        const t0 = performance.now();
+        // [motif du fichier, poids (≈ taille en Mo), étape affichée une fois le fichier reçu]
+        const FICHIERS = [
+            [/cpython\d*\/main\.js/, 0.85, "Démarrage de Python"],
+            [/cpython\d*\/main\.data/, 6.7, "Démarrage de Python"],
+            [/cpython\d*\/main\.wasm/, 13.4, "Démarrage de Python"],
+            [/\.tar\.gz|\.apk/, 1.0, "Données des gares reçues"],
+            [/pygame[^\/]*\.whl/, 1.5, "Chargement de pygame"],
+        ];
+        const TOTAL = FICHIERS.reduce((s, f) => s + f[1], 0);
+        const recus = new Set();
+        let etape = "Téléchargement de Python (environ 20 Mo, une seule fois)";
+        let affiche = 0.03, fini = false, erreur = null, erreursJS = [];
+        try {
+            new PerformanceObserver(liste => {
+                for (const e of liste.getEntries())
+                    FICHIERS.forEach((f, i) => { if (f[0].test(e.name) && !recus.has(i)) { recus.add(i); etape = f[2]; } });
+            }).observe({type: "resource", buffered: true});
+        } catch (e) {}
+        window.addEventListener("error", e => { if (e && e.message) erreursJS.push(e.message); });
+        window.addEventListener("unhandledrejection", e => { erreursJS.push(String(e && e.reason)); });
+
+        function cible() {
+            let p = 0.05 + 0.75 * [...recus].reduce((s, i) => s + FICHIERS[i][1], 0) / TOTAL;
+            if (window.garesEtape === "appli") { p = Math.max(p, 0.88); etape = "Ouverture de la carte de Paris"; }
+            return p;
+        }
+        function montrerErreur(detail) {
+            erreur = true;
+            ecran.classList.remove("gc-clic");
+            ecran.classList.add("gc-erreur");
+            $("gcMessage").textContent = "Le site n'a pas pu démarrer";
+            $("gcEtape").textContent = detail;
+            $("gcAide").textContent = "Rechargez la page en vidant le cache : Ctrl + F5 (Cmd + Maj + R sur Mac). "
+                + "Si le problème continue, essayez un autre navigateur (Firefox, Chrome, Edge).";
+            $("gcRecharger").hidden = false;
+        }
+        $("gcRecharger").addEventListener("click", e => { e.stopPropagation(); location.reload(); });
+
+        const minuterie = setInterval(() => {
+            if (fini) return;
+            const t = (performance.now() - t0) / 1000;
+            if (window.garesPret) {                       // première image de l'appli : on s'efface
+                fini = true;
+                $("gcBarre").style.width = "100%";
+                setTimeout(() => ecran.classList.add("gc-fini"), 200);
+                setTimeout(() => { ecran.remove(); clearInterval(minuterie); }, 800);
+                return;
+            }
+            if (erreur) return;
+            if (window.garesErreur) { montrerErreur(String(window.garesErreur)); return; }
+            if (t > 150) {
+                montrerErreur(erreursJS.length ? "Erreur : " + erreursJS[erreursJS.length - 1]
+                                              : "Le chargement n'a pas abouti (connexion trop lente ou interrompue).");
+                return;
+            }
+            // pygbag attend un clic de l'utilisateur pour démarrer (son, plein écran)
+            const info = (document.getElementById("infobox") || {}).textContent || "";
+            const attendClic = /Ready to start|click\/touch/i.test(info) && !window.garesEtape;
+            ecran.classList.toggle("gc-clic", attendClic);
+            if (attendClic) {
+                $("gcMessage").textContent = "Cliquez pour démarrer";
+                $("gcEtape").textContent = "Un clic n'importe où lance l'appli.";
+            } else {
+                $("gcMessage").textContent = "Chargement…";
+                $("gcEtape").textContent = etape;
+                if (t > 45) $("gcAide").textContent = "C'est plus long que d'habitude (connexion lente ?) : le chargement continue.";
+            }
+            // la barre ne recule jamais et avance doucement vers l'étape suivante pendant un long téléchargement
+            const c = cible();
+            affiche = Math.max(affiche, Math.min(c, affiche + 0.04));
+            affiche = Math.min(0.97, affiche + Math.max(0, Math.min(c + 0.12, 0.95) - affiche) * 0.015);
+            $("gcBarre").style.width = (100 * affiche).toFixed(1) + "%";
+        }, 100);
+    })();
     </script>
 
     <!-- Gares de Paris : plein écran demandé DANS le gestionnaire du geste (synchrone), seule façon acceptée

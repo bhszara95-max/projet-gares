@@ -2273,7 +2273,28 @@ def taille_fenetre() -> tuple[int, int]:
     return int(dw * .92), int(dh * .86)
 
 
+def signaler_chargement(cle: str, valeur) -> None:
+    """Navigateur : informe l'écran de chargement de la page (web/modele_pygbag.tmpl) : garesEtape, garesPret,
+    garesErreur. Sans effet hors du navigateur."""
+    if not WEB:
+        return
+    try:
+        import json as _json
+        __import__("platform").window.eval(f"window.{cle} = {_json.dumps(valeur)};")
+    except Exception:
+        pass
+
+
 async def principal() -> None:
+    try:
+        await _principal()
+    except Exception as e:   # le site ne reste pas noir : l'écran de chargement affiche l'erreur et « Recharger »
+        signaler_chargement("garesErreur", f"{type(e).__name__} : {e}")
+        raise
+
+
+async def _principal() -> None:
+    signaler_chargement("garesEtape", "appli")
     pygame.init()
     if WEB:  # navigateur : le canevas prend le format de la page (suivre_navigateur)
         win = __import__("platform").window
@@ -2294,6 +2315,8 @@ async def principal() -> None:
         app.installer_adresse()   # navigateur : lien direct (#nord/flux…), Précédent / Suivant
         if app.page == "accueil" and not V.deja_vue():   # toute première visite : 3 bulles, passables
             app.visite.commencer()
+    app.frame()
+    signaler_chargement("garesPret", True)   # première image dessinée : l'écran de chargement s'efface
     while app.en_cours:
         app.frame()
         await asyncio.sleep(0)
