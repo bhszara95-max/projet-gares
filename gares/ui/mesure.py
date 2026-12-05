@@ -132,3 +132,91 @@ def tableau(resultats: list, titre: str) -> str:
         if r.get("pire_postes_ms"):
             lignes.append(f"{'':34s} pire image : " + ", ".join(f"{k} {v}" for k, v in list(r["pire_postes_ms"].items())[:4]))
     return "\n".join(lignes)
+
+
+# --- fluidité des gestes (zoom, déplacement) : python -m gares --mesure-zoom, ou « #mesure-zoom » ---------
+def scenarios_gestes(app) -> list[tuple[str, object, object]]:
+    """(nom, mise en place, vue) : les écrans où l'on mesure un zoom puis un déplacement."""
+    def ouvrir(gid, page, mode="plan", lecture=False):
+        def f():
+            if app.page == "accueil" or app.gare_active != gid:
+                app.ouvrir_gare(gid, app.carte.pos[gid])
+            if page != app.page:
+                app.aller(page)
+            app._regler_mode(mode)
+            app.vgare.camera.recentrer()
+            app.vgare.camera_changee()
+            app.lecture = lecture
+        return f
+
+    def accueil():
+        app.accueil()
+        app.carte.camera.recentrer()
+        app.carte.camera_changee()
+    return [
+        ("carte de Paris", accueil, lambda: app.carte),
+        ("plan (Saint-Lazare)", ouvrir("GARE_ST_LAZARE", "gare"), lambda: app.vgare),
+        ("Étages (Nord)", ouvrir("GARE_NORD", "gare", "etages"), lambda: app.vgare),
+        ("Flux en marche (Saint-Lazare)", ouvrir("GARE_ST_LAZARE", "g_flux", "plan", True), lambda: app.vgare),
+        ("Incendie en cours (Lyon, Étages)", lambda: (ouvrir("GARE_LYON", "f_sim", "etages", True)(),
+                                                     app.lancer_scenario("hall"), setattr(app, "lecture", True)),
+         lambda: app.vgare),
+    ]
+
+
+def robot_gestes(app, resultats: list, images: int = 30):
+    """Générateur (une étape par image) : pour chaque écran, `images` images de pincement (zoom) puis
+    `images` images de cliquer-glisser ; temps de calcul de chaque image, et de l'image qui suit le geste."""
+    import pygame
+    for _ in range(30):
+        yield
+    for nom, installer, vue_de in scenarios_gestes(app):
+        installer()
+        n = 0
+        while (app.transition or not app.page_prete()) and n < 2000:
+            yield
+            n += 1
+        for _ in range(20):                       # la page s'installe (premiers pas, mise en page)
+            yield
+        vue = vue_de()
+        c = vue.rect.center
+        app.souris = c
+        temps_zoom, temps_glisser = [], []
+        for k in range(images):                   # pincement : écarter les doigts, 3 % par image
+            g = vue.gestes
+            g.t_geste = time.monotonic()
+            g._changer(vue.camera.zoomer(1.03, c))
+            yield
+            temps_zoom.append(app.duree_image)
+        x, y = c
+        app.evenement(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(x, y)))
+        for k in range(images):                   # cliquer-glisser : 6 px par image
+            x += 6
+            y += 3
+            app.evenement(pygame.event.Event(pygame.MOUSEMOTION, pos=(x, y), rel=(6, 3), buttons=(1, 0, 0)))
+            yield
+            temps_glisser.append(app.duree_image)
+        app.evenement(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(x, y)))
+        fin = []
+        for _ in range(30):                       # après le geste : redessin complet
+            yield
+            fin.append(app.duree_image)
+        tous = sorted(temps_zoom + temps_glisser)
+        moy = sum(tous) / len(tous)
+        resultats.append({"ecran": nom, "moyenne_ms": round(1000 * moy, 1),
+                          "p95_ms": round(1000 * tous[int(.95 * (len(tous) - 1))], 1),
+                          "pire_ms": round(1000 * tous[-1], 1),
+                          "zoom_ms": round(1000 * sum(temps_zoom) / len(temps_zoom), 1),
+                          "glisser_ms": round(1000 * sum(temps_glisser) / len(temps_glisser), 1),
+                          "images_s": round(min(60.0, 1 / max(moy, 1e-6)), 1),
+                          "fin_geste_ms": round(1000 * max(fin), 1)})
+        app.lecture = False
+
+
+def tableau_gestes(resultats: list, titre: str) -> str:
+    lignes = [f"\n{titre}",
+              f"{'écran':34s} {'moyenne':>8s} {'95 %':>8s} {'pire':>8s} {'zoom':>7s} {'glisser':>8s} {'images/s':>9s} {'fin du geste':>13s}"]
+    for r in resultats:
+        lignes.append(f"{r['ecran']:34s} {r['moyenne_ms']:6.1f} ms {r['p95_ms']:5.1f} ms {r['pire_ms']:5.1f} ms "
+                      f"{r['zoom_ms']:5.1f} ms {r['glisser_ms']:5.1f} ms {r['images_s']:8.1f} {r['fin_geste_ms']:9.1f} ms")
+    return "\n".join(lignes)

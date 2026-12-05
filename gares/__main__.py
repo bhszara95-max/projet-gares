@@ -10,6 +10,10 @@ def main() -> None:
     if "--mesure" in sys.argv:   # temps de chaque changement de page (gares/ui/mesure.py), puis on quitte
         import os
         os.environ["GARES_MESURE"] = os.environ["GARES_MESURE_FIN"] = os.environ["GARES_FENETRE"] = "1"
+    if "--mesure-zoom" in sys.argv:   # seulement la fluidité des gestes (zoom, déplacement), puis on quitte
+        import os
+        os.environ["GARES_MESURE_FIN"] = os.environ["GARES_FENETRE"] = "1"
+        os.environ["GARES_MESURE"] = "zoom"
     if "--fenetre" in sys.argv:   # dans une fenêtre plutôt qu'en plein écran
         import os
         os.environ["GARES_FENETRE"] = "1"
