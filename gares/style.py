@@ -122,3 +122,4 @@ T_ENORME, T_TITRE, T_SOUS_TITRE, T_TEXTE, T_PETIT, T_MINI = 44, 26, 17, 14, 12, 
 D_TRANSITION = 0.9
 D_SURVOL = 0.15
 D_ITINERAIRE = 0.3   # fondu quand on change de départ (pages Chemin)
+D_CLIGNOTE = 2.4     # légende cliquée : les éléments concernés clignotent (3 battements)

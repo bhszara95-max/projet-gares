@@ -21,6 +21,7 @@ import pygame
 from .. import config, opendata, style
 from .. import conventions as C
 from ..core.chemins import longueur_chemin
+from ..core.flux import SORTIE
 from ..core.fumee import ParametresIncendie
 from . import rendu as R
 from .reponses import carte_reponse
@@ -1151,6 +1152,7 @@ class App:
             cliquables += [r for r, _ in getattr(self, "liens_gares", [])]
         if self.timeline and self.bouton_temps:
             cliquables.append(self.bouton_temps)
+        cliquables += [r for r, _ in self.items_legende]
         if self.visite.active:   # bulles de la visite : seuls Passer et Suivant se cliquent
             cliquables = [getattr(self, "_visite_passer", pygame.Rect(0, 0, 0, 0)),
                           getattr(self, "_visite_suivant", pygame.Rect(0, 0, 0, 0))]
@@ -1381,9 +1383,106 @@ class App:
                 R.texte(surf, lab, (x, y), 11, th.texte_doux, style.TEXTE, "midleft")
                 x += tw + 14
                 continue
+            dx = 8 if str(sym).startswith("iti_") else 0
+            zone = pygame.Rect(x - 6, boite.y + 3, 6 + dx + 18 + tw + 6, boite.h - 6)
+            self.items_legende.append((zone, sym))   # cliquable : les éléments concernés clignotent
+            actif = self.clignote is not None and self.clignote["sym"] == sym
+            if actif or (zone.collidepoint(self.souris) and not self.transition):
+                R.rect_arrondi(surf, R.melange(th.fond, th.accent, .45 if actif else .22), zone, 10)
             cx = x + 6 + self._symbole(surf, sym, x + 6, y)
             R.texte(surf, lab, (cx + 12, y), 11, th.texte, style.TEXTE, "midleft")
             x = cx + 12 + tw + 18
+
+    # -- légende cliquable : les éléments concernés clignotent ----------------------------------------------
+    @staticmethod
+    def _classe(t: float) -> int:
+        return 0 if t < config.SEUIL_ORANGE else 1 if t < config.SEUIL_ROUGE else 2
+
+    def cibles_legende(self, sym) -> list:
+        """Ce que désigne un élément de la légende, à l'écran : des rectangles (zones, gares, points) ou des
+        lignes (« ligne », points) pour les itinéraires. Vide si rien de ce type n'est visible."""
+        def autour(p, d):
+            return pygame.Rect(round(p[0] - d / 2), round(p[1] - d / 2), d, d)
+        p = self.page
+        if p == "accueil":
+            if isinstance(sym, tuple):
+                g = self.macro.g
+                return [autour(self.carte.pos[v], 70) for v, n in g.noeuds.items()
+                        if n.type == "gare" and v in self.carte.pos and self._classe(n.taux) == self._classe(sym[1])]
+            return []
+        if p == "itin":
+            c = self.carte_iti
+            if str(sym).startswith("iti_"):
+                pts = c.traces.get(sym[4:]) or []
+                return [("ligne", pts)] if len(pts) > 1 else []
+            if sym == "depart":
+                return [autour(q, 26) for v, q in c.pos.items() if v != c.arrivee and v != c.depart]
+            return []
+        vg = self.vgare
+        if not getattr(vg, "formes", None) or self.scenario_page is None:
+            return []
+        sim = self.scenario_page.sim
+        g = sim.g
+
+        def zones(filtre):
+            return [vg.formes[v][1].inflate(10, 10) for v, n in g.noeuds.items() if v in vg.formes and filtre(v, n)]
+        if isinstance(sym, tuple):
+            if vg.neutre:
+                return []
+            return zones(lambda v, n: n.type != "sortie" and self._classe(n.taux) == self._classe(sym[1]))
+        if sym == "acces":
+            return [autour(q, 16) for q in vg.points_acces()]
+        if sym == "feu":
+            return [autour(vg.pos[v], 54) for v in (sim.incendie.foyers if sim.incendie else ()) if v in vg.pos]
+        if sym == "fumee":
+            return zones(lambda v, n: n.statut == "enfumé")
+        if sym == "bloque":
+            return zones(lambda v, n: n.statut == "bloqué")
+        if sym in ("evac", "evac_pmr"):
+            if not sim.evacuation:
+                return []
+            pmr = sym == "evac_pmr"
+            return zones(lambda v, n: n.type != "sortie" and sim.pop[v].get((SORTIE, pmr), 0) >= .3)
+        if sym in ("itineraire", "itineraire_pmr") or str(sym).startswith("iti_"):
+            pts = vg.polyligne_guide() if self.guide else []
+            return [("ligne", pts)] if len(pts) > 1 else []
+        return []
+
+    def cliquer_legende(self, sym) -> None:
+        """Clic sur un élément de la légende : ce qu'il désigne clignote ; re-clic : on arrête."""
+        if self.clignote is not None and self.clignote["sym"] == sym:
+            self.clignote = None
+            return
+        if not self.cibles_legende(sym):
+            self.clignote = None
+            self.notifier("Rien de ce type sur le plan pour l'instant")
+            return
+        self.clignote = {"sym": sym, "t": 0.0}
+
+    def _dessiner_clignote(self, surf) -> None:
+        """Les éléments désignés par la légende : un contour qui bat 3 fois (couleur d'accent)."""
+        if self.clignote is None:
+            return
+        th = self.theme
+        t = self.clignote["t"]
+        a = .5 - .5 * math.cos(2 * math.pi * t * 3 / style.D_CLIGNOTE)       # 3 battements
+        a *= min(1.0, (style.D_CLIGNOTE - t) / .3)                           # fin en fondu
+        if a <= .02:
+            return
+        r = self.carte.rect if self.page == "accueil" else (self.visuel if self.page == "itin" else self.vgare.rect)
+        calque = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
+        for c in self.cibles_legende(self.clignote["sym"]):
+            if isinstance(c, tuple):   # itinéraire : le trait, épaissi
+                R.polyligne(calque, (*th.accent[:3], 190), c[1], 20)
+                continue
+            rayon = c.w // 2 if c.w == c.h else min(12, c.h // 2)   # un point : un rond ; une zone : ses coins
+            R.rect_arrondi(calque, (*th.accent[:3], 40), c, rayon)
+            R.rect_arrondi(calque, None, c, rayon, 3, th.texte)
+        calque.set_alpha(round(255 * a))
+        clip = surf.get_clip()
+        surf.set_clip(r)
+        surf.blit(calque, (0, 0))
+        surf.set_clip(clip)
 
     def dessiner_timeline(self, surf) -> None:
         """Barre fine : la position dans le temps et les repères FEU / ALARME (glisser pour revenir en arrière)."""
@@ -1522,7 +1621,10 @@ class App:
 
     def dessiner(self) -> None:
         surf = self.ecran
+        self.items_legende = []
         self.dessiner_contenu(surf)
+        if not self.transition:
+            self._dessiner_clignote(surf)
         if self.transition:
             tr = self.transition
             e = R.ease_in_out(tr["t"])
@@ -1612,6 +1714,8 @@ class App:
             "itin": ["Une gare de départ, à droite, puis d'où vous partez",
                      "Une ligne de l'encadré : affiche cet itinéraire et ses étapes"],
         }[p]
+        clics.append("Un élément de la légende, en haut à gauche : il clignote sur la "
+                     + ("carte" if p in ("accueil", "itin") else "plan"))
         gestes = [("Pincer, ou molette", "zoomer"), ("Glisser (deux doigts, ou clic maintenu)", "se déplacer"),
                   ("Double-clic sur le fond", "zoomer"), ("« Recentrer », ou touche 0", "vue d'ensemble")]
         touches = "Espace : lecture / pause · Échap : retour à la carte · F : plein écran · T : mode nuit"
@@ -1852,6 +1956,11 @@ class App:
             return
         if e.type == pygame.MOUSEMOTION:
             self.souris = e.pos
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:   # légende : faire clignoter ce qu'elle désigne
+            sym = next((sy for r, sy in self.items_legende if r.collidepoint(e.pos)), None)
+            if sym is not None:
+                self.cliquer_legende(sym)
+                return
         if WEB and not self.modele_web and self.plein_ecran_auto and e.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN, pygame.FINGERDOWN):
             # navigateur : le plein écran exige un geste de l'utilisateur, on le demande au premier clic
             self.plein_ecran_auto = False
@@ -1954,6 +2063,10 @@ class App:
         self.accu = min(self.accu, 1)
         if self.preparations:
             self._avancer_preparations()
+        if self.clignote is not None:
+            self.clignote["t"] += dt
+            if self.clignote["t"] >= style.D_CLIGNOTE:
+                self.clignote = None
         for w in self.widgets:
             w.maj(dt, self.souris)
         if self.page == "accueil":

@@ -720,6 +720,26 @@ class VueGare:
         r.center = (round(x), round(y))
         return {"carrefour": "hall", "magasin": "commerce", "sanitaire": "wc"}.get(n.type, "sortie"), r
 
+    def points_acces(self) -> list[tuple[float, float]]:
+        """Les points « accès au quai » à l'écran (escaliers, escalators, ascenseurs ; pas la tête du quai),
+        comme ils sont dessinés sur les bandes (Plan) ou les plateaux (Étages)."""
+        res = []
+        for v, n in self.sc.g.noeuds.items():
+            if n.type != "quai":
+                continue
+            if self.etages and v in self.bouts_quai:
+                (tx, ty), (qx, qy) = self.bouts_quai[v]
+                pos = lambda s_: (tx + (qx - tx) * s_, ty + (qy - ty) * s_)   # noqa: E731
+            elif not self.etages and self.formes.get(v, ("",))[0] == "quai":
+                r, y_tete, sens = self._bande(v, n)
+                pos = lambda s_, r=r, y=y_tete, k=sens: (r.centerx, y + k * s_ * r.h)   # noqa: E731
+            else:
+                continue
+            for a in self.sc.g.aretes:
+                if v in (a.source, a.cible):
+                    res += [pos(acc.get("part", .5)) for acc in a.extra.get("acces", []) if acc["type"] != "tete"]
+        return res
+
     @staticmethod
     def _est_metro(n) -> bool:
         return str(n.extra.get("connecte_a", "")).startswith("RER_")

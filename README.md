@@ -5,6 +5,7 @@ Il occupe toute la fenêtre du navigateur dès l'ouverture ; bouton « Plein éc
 Chaque page a son adresse, à partager ou à mettre en favori : [#saint-lazare/incendie](https://bhszara95-max.github.io/projet-gares/#saint-lazare/incendie),
 `#nord/flux`, `#lyon/itineraires`, `#montparnasse`… (Précédent / Suivant du navigateur fonctionnent). Le bouton « ? », en haut à droite, explique chaque page :
 gestes, couleurs, ce qu'on peut cliquer. À la toute première visite, 3 bulles présentent la carte (bouton « Passer »).
+Un clic sur un élément de la légende le fait clignoter sur le plan ou la carte.
 
 Projet de théorie des graphes (CY Tech). Le sujet demande de modéliser et simuler une « zone commerciale »
 composée de centres. Notre zone : **les 5 grandes gares de Paris** (Nord, Est, Saint-Lazare, Lyon,
@@ -77,7 +78,7 @@ Justifications, complexités et réponses aux questions du sujet : [`docs/rappor
 
 ## Tests
 
-`pytest` lance 363 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
+`pytest` lance 369 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
 fumée et évacuation, format JSON imposé (section 2.3), données réelles, interface (pages, caméra, « Où suis-je ? »).
 
 ## Groupe
