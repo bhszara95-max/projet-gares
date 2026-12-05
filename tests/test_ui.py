@@ -173,44 +173,7 @@ def test_quai_sans_numero():
     assert C.numero_quai([]) == "sans n°" and C.numero_quai(["5", "6"]) == "5–6"
 
 
-# --- plein écran dans le navigateur : demandé par le modèle de page, de façon synchrone -------------------
-def test_modele_web_plein_ecran_synchrone():
-    """Le modèle pygbag demande le plein écran dans le gestionnaire du geste (pas depuis Python, trop tard),
-    et le site est construit avec ce modèle."""
-    from pathlib import Path
-    racine = Path(__file__).resolve().parent.parent
-    modele = (racine / "web" / "modele_pygbag.tmpl").read_text("utf-8")
-    assert "requestFullscreen()" in modele and "webkitRequestFullscreen" in modele
-    assert "window.garesModele = true" in modele and "window.garesBouton" in modele
-    assert "premier" not in modele   # aucun plein écran automatique : seulement le bouton ou F
-    # l'appli occupe toute la fenêtre dès l'ouverture : canevas 100vw × 100vh, géré par nous, sans défilement
-    assert "user_canvas_managed : 1" in modele and "gui_divider : 1" in modele
-    assert "width: 100vw !important; height: 100vh !important;" in modele and "overflow: hidden" in modele
-    for ev in ("mousedown", "touchend", "keydown"):
-        assert f'"{ev}"' in modele
-    assert "--template web/modele_pygbag.tmpl" in (racine / ".github" / "workflows" / "web.yml").read_text("utf-8")
-
-
-def test_modele_web_ecran_de_chargement():
-    """Le chargement est toujours visible : un écran HTML (avant Python), au-dessus du canevas, texte clair sur
-    fond sombre, barre de progression, « Cliquez pour démarrer » si pygbag attend un clic, erreur + Recharger ;
-    il s'efface quand l'appli publie garesPret (première image)."""
-    from pathlib import Path
-    racine = Path(__file__).resolve().parent.parent
-    modele = (racine / "web" / "modele_pygbag.tmpl").read_text("utf-8")
-    corps = modele.split("<body>", 1)[1]
-    assert corps.lstrip().startswith("<!--") and corps.index('id="garesChargement"') < corps.index('id="canvas"')
-    for texte in ("Chargement…", "Cliquez pour démarrer", "Le site n'a pas pu démarrer", "Recharger la page",
-                  'id="gcBarre"', "window.garesPret", "window.garesErreur", "window.garesEtape"):
-        assert texte in modele, texte
-    assert "z-index: 2147483000" in modele                       # au-dessus du canevas et de tout pygbag
-    assert "background: #050B16; color: #E8F0FA;" in modele      # clair sur fond sombre (thème nuit)
-    assert '<script src="{{cookiecutter.cdn}}/browserfs.min.js">' not in modele   # 404 sur le CDN
-    assert "{#" not in modele.split("# --></script>", 1)[1]      # rien que le moteur de modèles prendrait pour un commentaire
-    src = (racine / "gares" / "ui" / "app.py").read_text("utf-8")
-    assert 'signaler_chargement("garesPret", True)' in src and 'signaler_chargement("garesErreur"' in src
-
-
+# --- plein écran dans le navigateur ------------------------------------------------------------------
 def test_cadre_bouton_plein_ecran(appli):
     """Le cadre du bouton « Plein écran », en fractions de la fenêtre, tombe bien sur le bouton."""
     appli.accueil()

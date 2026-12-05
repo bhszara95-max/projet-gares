@@ -1,7 +1,7 @@
 # Gares de Paris : flux, évacuation et graphes
 
-**Site : https://bhszara95-max.github.io/projet-gares/** (rien à installer ; premier chargement d'environ 20 s, avec un écran de chargement et sa barre de progression).
-Il occupe toute la fenêtre du navigateur dès l'ouverture ; bouton « Plein écran » (ou touche F) pour tout l'écran.
+**Site : https://bhszara95-max.github.io/projet-gares/** (rien à installer ; premier chargement d'environ 20 s).
+Bouton « Plein écran » (ou touche F) pour tout l'écran.
 Chaque page a son adresse, à partager ou à mettre en favori : [#saint-lazare/incendie](https://bhszara95-max.github.io/projet-gares/#saint-lazare/incendie),
 `#nord/flux`, `#lyon/itineraires`, `#montparnasse`… (Précédent / Suivant du navigateur fonctionnent). Le bouton « ? », en haut à droite, explique chaque page :
 gestes, couleurs, ce qu'on peut cliquer. À la toute première visite, 3 bulles présentent la carte (bouton « Passer »).
@@ -57,7 +57,7 @@ python -m gares --captures    # captures de docs/captures/ (--planches : planche
 python -m gares --mesure      # temps de chaque changement de page (sur le site : ajouter #mesure à l'adresse)
 ```
 
-Version web en local : `python scripts/preparer_web.py && python -m pygbag --ume_block 0 --template web/modele_pygbag.tmpl build/site`, puis
+Version web en local : `python scripts/preparer_web.py && python -m pygbag --ume_block 0 build/site`, puis
 http://localhost:8000. Le site en ligne est reconstruit à chaque push (`.github/workflows/web.yml`).
 
 ## Structure du code
@@ -70,7 +70,6 @@ http://localhost:8000. Le site en ligne est reconstruit à chaque push (`.github
 | `scripts/` | génération et validation des données, extraction OSM et SNCF / IDFM, préparation du site |
 | `tests/` | tests unitaires (`pytest`) |
 | `assets/` | polices |
-| `web/` | modèle de page de la version web (pygbag), qui demande le plein écran au premier clic |
 | `docs/rapport/` | notes du rapport, corrections des données, conventions graphiques, consignes du sujet |
 | `docs/rendu_intermediaire/` | planches du rendu intermédiaire |
 | `docs/captures/` | une capture par page, le plan de chaque gare, les planches jour et nuit |
@@ -94,7 +93,7 @@ Justifications, complexités et réponses aux questions du sujet : [`docs/rappor
 
 ## Tests
 
-`pytest` lance 370 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
+`pytest` lance 368 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
 fumée et évacuation, format JSON imposé (section 2.3), données réelles, interface (pages, caméra, « Où suis-je ? »).
 
 ## Groupe

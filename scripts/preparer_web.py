@@ -5,8 +5,8 @@ validation.py) et les polices. Pas de tests/, docs/, scripts/, ni les extraits O
 de gares/data/osm/ seul seine_carte.json est lu par l'appli (tracé de la Seine).
 
     python scripts/preparer_web.py
-    python -m pygbag --ume_block 0 --template web/modele_pygbag.tmpl build/site   # test local : http://localhost:8000
-    python -m pygbag --build --ume_block 0 --template web/modele_pygbag.tmpl build/site   # construit seulement
+    python -m pygbag --ume_block 0 build/site   # test local : http://localhost:8000
+    python -m pygbag --build --ume_block 0 build/site   # construit seulement
 """
 from __future__ import annotations
 
