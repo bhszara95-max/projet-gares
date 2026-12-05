@@ -32,19 +32,63 @@ class FondCache:
             self.rendus += 1
             surf.blit(self.image, rect.topleft)
             return
-        z0, dx0, dy0 = self.etat
-        f = camera.z / z0
-        cx, cy = camera.cx, camera.cy
-        x = cx + (rect.x - cx - dx0) * f + camera.dx
-        y = cy + (rect.y - cy - dy0) * f + camera.dy
-        clip = surf.get_clip()
-        surf.set_clip(rect)
-        if fond is not None:
-            surf.fill(fond, rect)   # bords découverts pendant le geste : couleur du fond
-        if abs(f - 1) < 1e-6:
-            surf.blit(self.image, (round(x), round(y)))
-        else:
-            w, h = self.image.get_size()
-            surf.blit(pygame.transform.scale(self.image, (max(1, round(w * f)), max(1, round(h * f)))),
-                      (round(x), round(y)))
-        surf.set_clip(clip)
+        coller_transforme(surf, self.image, rect, self.etat, camera, fond)
+
+
+def coller_transforme(surf: pygame.Surface, image: pygame.Surface, rect: pygame.Rect, etat0, camera, fond) -> None:
+    """Colle dans rect l'image rendue avec la caméra etat0 = (z0, dx0, dy0), déplacée et mise à l'échelle pour
+    la caméra actuelle (formule en tête du fichier). O(taille de l'image), sans rien redessiner."""
+    z0, dx0, dy0 = etat0
+    f = camera.z / z0
+    cx, cy = camera.cx, camera.cy
+    x = cx + (rect.x - cx - dx0) * f + camera.dx
+    y = cy + (rect.y - cy - dy0) * f + camera.dy
+    clip = surf.get_clip()
+    surf.set_clip(rect)
+    if fond is not None:
+        surf.fill(fond, rect)   # bords découverts pendant le geste : couleur du fond
+    if abs(f - 1) < 1e-6:
+        surf.blit(image, (round(x), round(y)))
+    else:
+        w, h = image.get_size()
+        surf.blit(pygame.transform.scale(image, (max(1, round(w * f)), max(1, round(h * f)))), (round(x), round(y)))
+    surf.set_clip(clip)
+
+
+class ImageGeste:
+    """Pendant un geste (glisser, deux doigts, pincement, molette) : la vue entière (carte ou plan) n'est rendue
+    qu'UNE fois, au début du geste ; ensuite l'image est seulement déplacée et agrandie / réduite, comme une
+    carte en ligne. La vue est redessinée proprement à la fin du geste (Gestes.FIN_GESTE sans mouvement).
+
+    Usage dans vue.dessiner : `if image.coller(surf, vue, cle, fond): return`, puis le rendu complet, puis
+    `image.capturer(surf, vue, cle)`. La clé (thème, page, mode, cadre…) change : l'image est refaite."""
+
+    def __init__(self) -> None:
+        self.image: pygame.Surface | None = None
+        self.etat: tuple[float, float, float] | None = None
+        self.cle = None
+        self.captures = 0   # nombre d'images capturées (tests, mesures)
+
+    @property
+    def prete(self) -> bool:
+        return self.image is not None
+
+    def coller(self, surf: pygame.Surface, vue, cle, fond) -> bool:
+        """Vrai si l'image du geste a été collée (rien d'autre à dessiner) ; faux hors geste."""
+        if not vue.gestes.geste_actif:
+            self.image = None
+            return False
+        if self.image is None or self.cle != cle:
+            return False
+        coller_transforme(surf, self.image, vue.rect, self.etat, vue.camera, fond)
+        return True
+
+    def capturer(self, surf: pygame.Surface, vue, cle) -> None:
+        """Au début d'un geste, garde l'image qui vient d'être rendue (si la mise en page est à jour)."""
+        if not vue.gestes.geste_actif or vue.gestes.sale or (self.image is not None and self.cle == cle):
+            return
+        r = vue.rect.clip(surf.get_rect())
+        if r.size != vue.rect.size:
+            return
+        self.image, self.etat, self.cle = surf.subsurface(r).copy(), (vue.camera.z, vue.camera.dx, vue.camera.dy), cle
+        self.captures += 1

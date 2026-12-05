@@ -13,7 +13,7 @@ from ..core import chemins
 from ..core.graphe import DATA
 from . import rendu as R
 from .camera import Camera, Gestes
-from .fond_cache import FondCache
+from .fond_cache import FondCache, ImageGeste
 from .particules import Particules
 
 # placement des 4 sources en couronne autour de chaque gare (angles écran, degrés) — évite les chevauchements
@@ -73,6 +73,7 @@ class VueCarte:
         self.criteres_affiches: list[str] | None = None
         self.camera = Camera()      # zoom + décalage (molette, glisser, double-clic, boutons)
         self.gestes = Gestes(self)
+        self.image_geste = ImageGeste()   # pendant un geste : l'image de la carte, seulement déplacée
 
     # -- géométrie ------------------------------------------------------------------
     def camera_changee(self) -> None:
@@ -240,6 +241,16 @@ class VueCarte:
         return res
 
     def dessiner(self, surf: pygame.Surface) -> None:
+        """Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ;
+        sinon le rendu complet."""
+        th = self.app.theme
+        cle = (th.nom, self.mode, tuple(self.rect))
+        if self.image_geste.coller(surf, self, cle, th.fond):
+            return
+        self._dessiner_complet(surf)
+        self.image_geste.capturer(surf, self, cle)
+
+    def _dessiner_complet(self, surf: pygame.Surface) -> None:
         if self.mode == "itineraire":
             self._dessiner_itineraire(surf)
             return

@@ -12,6 +12,7 @@ from ..core.flux import SORTIE
 from . import rendu as R
 from . import etages as E
 from .camera import Camera, Gestes
+from .fond_cache import ImageGeste
 from .particules import Particules
 
 PERSONNES_PAR_POINT = 6  # 1 particule ≈ 6 personnes (deux fois moins de particules qu'avant)
@@ -51,6 +52,13 @@ class VueGare:
         self.gare_id: str | None = None
         self.camera = Camera()      # zoom + décalage (molette, glisser, double-clic, boutons)
         self.gestes = Gestes(self)
+        self.image_geste = ImageGeste()   # pendant un geste : l'image du plan, seulement déplacée
+        self.version = 0                  # change à chaque mise en page (clé des caches de dessin)
+        self.cache_dessous: tuple | None = None   # (clé, image, anneaux) : fond + couloirs (+ plateaux en Étages)
+        self.cache_fumee: tuple | None = None     # (clé, couche) : la fumée
+        self.rendus_dessous = 0                   # nombre de rendus complets du dessous (tests, mesures)
+        self._en_couche = False
+        self._anneaux: list = []
         self.mode = "plan"          # « Plan » (le schéma, par défaut) ou « Étages » (2,5D)
         self.rotation = 0           # vue Étages : quart de tour (0 à 3)
         self.niveaux: dict | None = None
@@ -102,6 +110,7 @@ class VueGare:
 
     def _mise_en_page(self) -> None:
         """Positions écran de tout le plan, à travers la caméra. O(n + m) + placement des libellés."""
+        self.version += 1
         if self.etages:
             self._mise_en_page_etages()
             return
@@ -776,18 +785,72 @@ class VueGare:
 
     # -- dessin ----------------------------------------------------------------------------------
     def dessiner(self, surf: pygame.Surface) -> None:
+        """Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ;
+        sinon le rendu complet."""
+        th = self.app.theme
+        cle = (th.nom, self.app.page, self.mode, self.gare_id, tuple(self.rect), self.neutre)
+        if self.image_geste.coller(surf, self, cle, th.fond):
+            return
+        self._dessiner_complet(surf)
+        self.image_geste.capturer(surf, self, cle)
+
+    def _cle_dessous(self) -> tuple:
+        """Tout ce dont dépendent le fond, les couloirs (et en Étages les plateaux, faisceaux et zones) : mise en
+        page, thème, page, survol, sélection et état de chaque zone et de chaque couloir. O(n + m)."""
+        app, g, sim = self.app, self.sc.g, self.sc.sim
+        th = app.theme
+        aretes = tuple((a.taux, a.statut) for a in g.aretes)
+        zones = None
+        anim = None
+        if self.etages:
+            zones = (tuple((n.taux, n.statut, n.niveau_fumee) for n in g.noeuds.values()),
+                     tuple(sorted(sim.bloques.items())))
+            if sim.evacuation and th.lueur:   # lueur des sorties qui palpite (mode nuit) : 12 images par seconde
+                anim = int(self.t * 12)
+        if self.tapis:   # tapis roulant : chevrons qui avancent
+            anim = int(self.t * 30)
+        return (self.version, id(self.sc), th.nom, app.page, self.mode, self.neutre, self.survol, app.selection,
+                getattr(app, "daltonien", False), sim.evacuation, aretes, zones, anim)
+
+    @property
+    def tapis(self) -> bool:
+        return any(a.type_passage == "tapis_roulant" for a in self.sc.g.aretes)
+
+    def _dessous(self, surf: pygame.Surface) -> None:
+        """Fond, couloirs (Plan) ou plateaux complets (Étages) : rendus une fois dans une image, recollés tant
+        que rien ne change (cache_dessous) ; seuls les anneaux « voyageurs bloqués » (qui palpitent) sont
+        redessinés à chaque image."""
+        th, g = self.app.theme, self.sc.g
+        cle = self._cle_dessous()
+        r = self.rect.clip(surf.get_rect())
+        if self.cache_dessous is not None and self.cache_dessous[0] == cle:
+            surf.blit(self.cache_dessous[1], r.topleft)
+            anneaux = self.cache_dessous[2]
+        else:
+            self._anneaux, self._en_couche = [], True
+            try:
+                surf.fill(th.fond, self.rect)
+                if th.sombre:
+                    R.lueur(surf, th.fond_2, self.rect.center, max(self.rect.size) * .7, 1.0)
+                if self.etages:
+                    self._dessiner_etages(surf)
+                else:
+                    for i, a in enumerate(g.aretes):   # couloirs
+                        self._arete(surf, i, a)
+            finally:
+                self._en_couche = False
+            anneaux = self._anneaux
+            self.cache_dessous = (cle, surf.subsurface(r).copy(), anneaux)
+            self.rendus_dessous += 1
+        for rr in anneaux:
+            R.rect_arrondi(surf, None, rr.inflate(16 + 3 * math.sin(self.t * 8), 16), 8, 2, th.texte)
+
+    def _dessiner_complet(self, surf: pygame.Surface) -> None:
         th, app = self.app.theme, self.app
         g, sim = self.sc.g, self.sc.sim
         clip = surf.get_clip()
         surf.set_clip(self.rect)
-        surf.fill(th.fond, self.rect)
-        if th.sombre:
-            R.lueur(surf, th.fond_2, self.rect.center, max(self.rect.size) * .7, 1.0)
-        if self.etages:
-            self._dessiner_etages(surf)
-        else:
-            for i, a in enumerate(g.aretes):   # couloirs
-                self._arete(surf, i, a)
+        self._dessous(surf)
         if app.page != "f_sim":  # Incendie : on ne montre que feu, fumée, blocages et évacuation
             self.particules.dessiner(surf, self.geometrie, lambda i: self.couleur(g.aretes[i].taux), 2.4,
                                      th.lueur and not self.neutre, th)
@@ -1129,7 +1192,10 @@ class VueGare:
             R.hachures(surf, th.haut, r.inflate(6, 6), 6, 2)
         piege = self.sc.sim.bloques.get(v, 0)
         if piege > 0.5 and self.sc.sim.evacuation:
-            R.rect_arrondi(surf, None, r.inflate(16 + 3 * math.sin(self.t * 8), 16), 8, 2, th.texte)  # voyageurs bloqués
+            if self._en_couche:   # image en cache : l'anneau qui palpite est redessiné à chaque image
+                self._anneaux.append(r.copy())
+            else:
+                R.rect_arrondi(surf, None, r.inflate(16 + 3 * math.sin(self.t * 8), 16), 8, 2, th.texte)  # voyageurs bloqués
         if self.survol == v or self.app.selection == v:
             R.rect_arrondi(surf, None, r.inflate(10, 10), 8, 2, th.texte)
 
@@ -1167,6 +1233,19 @@ class VueGare:
                         th.texte if sortie else R.melange(th.texte_doux, th.texte, .4), th.fond, style.TEXTE)
 
     def _fumee(self, surf) -> None:
+        """La fumée, dans une couche semi-transparente gardée en cache : refaite seulement si la fumée, la mise
+        en page ou le thème changent, et 8 fois par seconde pour son lent tourbillon. Rien sans fumée."""
+        th = self.app.theme
+        g = self.sc.g
+        niveaux = tuple(n.niveau_fumee for n in g.noeuds.values())
+        if not any(f >= 2 for f in niveaux):
+            return
+        cle = (self.version, id(self.sc), th.nom, niveaux, int(self.t * 8))
+        if self.cache_fumee is None or self.cache_fumee[0] != cle:
+            self.cache_fumee = (cle, self._couche_fumee())
+        surf.blit(self.cache_fumee[1], self.rect.topleft)
+
+    def _couche_fumee(self) -> pygame.Surface:
         th = self.app.theme
         g = self.sc.g
         couche = pygame.Surface(self.rect.size, pygame.SRCALPHA)
@@ -1189,7 +1268,7 @@ class VueGare:
             for s in (.33, .66):
                 c = (p[0] + (q[0] - p[0]) * s - ox, p[1] + (q[1] - p[1]) * s - oy)
                 R.lueur(couche, th.fumee, c, 12 + f * .25, min(.55, f / 100 * .55), additif=False)
-        surf.blit(couche, self.rect.topleft)
+        return couche
 
     def _feu(self, surf) -> None:
         th = self.app.theme

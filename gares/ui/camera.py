@@ -141,7 +141,7 @@ class Gestes:
     renvoyé à la vue. La vue fournit : rect, camera, app.souris, element_sous(pos), camera_changee()."""
     SEUIL_GLISSER = 5      # px avant qu'un appui devienne un glisser
     DOUBLE_CLIC = .35      # s
-    FIN_GESTE = .25        # s sans défilement ni pincement : le geste est fini (le fond est alors redessiné)
+    FIN_GESTE = .15        # s sans défilement ni pincement : le geste est fini (la vue est alors redessinée)
 
     def __init__(self, vue) -> None:
         self.vue = vue

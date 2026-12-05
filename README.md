@@ -54,7 +54,8 @@ pip install -r requirements.txt
 python -m gares               # l'application, directement en plein écran (--fenetre : dans une fenêtre)
 pytest                        # les tests
 python -m gares --captures    # captures de docs/captures/ (--planches : planche_jour / planche_nuit)
-python -m gares --mesure      # temps de chaque changement de page (sur le site : ajouter #mesure à l'adresse)
+python -m gares --mesure      # temps de chaque changement de page et des gestes (sur le site : ajouter #mesure à l'adresse)
+python -m gares --mesure-zoom # seulement les gestes : temps par image pendant un zoom et un déplacement (site : #mesure-zoom)
 ```
 
 Version web en local : `python scripts/preparer_web.py && python -m pygbag --ume_block 0 build/site`, puis
@@ -93,7 +94,7 @@ Justifications, complexités et réponses aux questions du sujet : [`docs/rappor
 
 ## Tests
 
-`pytest` lance 368 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
+`pytest` lance 374 tests : algorithmes comparés à networkx, invariants de capacité, conservation des voyageurs,
 fumée et évacuation, format JSON imposé (section 2.3), données réelles, interface (pages, caméra, « Où suis-je ? »).
 
 ## Groupe

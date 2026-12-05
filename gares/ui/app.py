@@ -1623,7 +1623,8 @@ class App:
         surf = self.ecran
         self.items_legende = []
         self.dessiner_contenu(surf)
-        if not self.transition:
+        geste = self.geste_en_cours
+        if not self.transition and not geste:   # pendant un geste : rien n'est redessiné sur l'image
             self._dessiner_clignote(surf)
         if self.transition:
             tr = self.transition
@@ -1650,7 +1651,7 @@ class App:
                 surf.blit(ancien, tr["rect"].topleft)
         if self.page != "accueil":
             self.dessiner_menu(surf)
-        info = self.vue_active().info_survol()
+        info = None if geste else self.vue_active().info_survol()
         if info and not self.transition:
             self._infobulle(surf, [l for l in info if l])
         self._aide_gestes(surf)
@@ -2046,10 +2047,22 @@ class App:
         self.vue_active().evenement(e)
 
     # -- boucle --------------------------------------------------------------------------------------------
-    def maj(self, dt: float) -> None:
+    @property
+    def geste_en_cours(self) -> bool:
+        """Un geste (glisser, deux doigts, pincement, molette) est en cours sur la vue affichée."""
         gestes = getattr(self.vue_active(), "gestes", None)
-        if gestes is not None:
-            gestes.appliquer()   # zoom / déplacement de l'image : une seule mise en page
+        return gestes is not None and gestes.geste_actif
+
+    def maj(self, dt: float) -> None:
+        vue = self.vue_active()
+        gestes = getattr(vue, "gestes", None)
+        geste = gestes is not None and gestes.geste_actif
+        image = getattr(vue, "image_geste", None)
+        if gestes is not None and not (geste and image is not None and image.prete):
+            gestes.appliquer()   # une seule mise en page par image ; pendant un geste, l'image est seulement déplacée
+        if geste:   # pendant un geste : simulation et mise en route en pause, rien ne bouge sur le plan
+            self._maj_hors_vue(dt)
+            return
         self.accu += dt * self.pps_effectif if self.lecture else 0
         n = 0
         # au plus un pas de simulation par image : un pas coûte 15 à 40 ms ; en rattraper plusieurs d'un coup
@@ -2094,6 +2107,10 @@ class App:
             if (self.page == "f_sim" and self.lecture and sc and sc.au_present
                     and sc.sim.compteurs.t_fin_evacuation is not None):
                 self._basculer_lecture()  # évacuation terminée : la fumée est figée, on s'arrête sur le bilan
+        self._maj_hors_vue(dt)
+
+    def _maj_hors_vue(self, dt: float) -> None:
+        """Transition de page et message : avancent aussi pendant un geste."""
         if self.transition:
             self.transition["t"] += dt / (style.D_TRANSITION if self.transition["zoom"] else .35)
             if self.transition["t"] >= 1:
@@ -2239,20 +2256,38 @@ def demande_mesure() -> bool:
 def lancer_mesure(app: "App", t_ouverture: float) -> None:
     """Enchaîne les changements de page et affiche le tableau des temps (console ; window.garesMesure)."""
     from . import mesure
-    mesure.instrumenter()
+    zoom_seul = mesure_zoom_seule()
+    if not zoom_seul:
+        mesure.instrumenter()
     resultats: list = []
+    gestes: list = []
+    lieu = "navigateur" if WEB else "natif"
 
     def robot():
-        yield from mesure.robot(app, resultats)
-        titre = f"{'navigateur' if WEB else 'natif'} : ouverture de l'appli {round(1000 * t_ouverture)} ms"
-        print(mesure.tableau(resultats, titre))
+        if not zoom_seul:
+            yield from mesure.robot(app, resultats)
+            print(mesure.tableau(resultats, f"{lieu} : ouverture de l'appli {round(1000 * t_ouverture)} ms"))
+        yield from mesure.robot_gestes(app, gestes)
+        print(mesure.tableau_gestes(gestes, f"{lieu} : temps par image pendant les gestes (zoom puis glisser)"))
         if WEB:
             import json as _json
-            donnees = _json.dumps({"ouverture_ms": round(1000 * t_ouverture), "etapes": resultats})
+            donnees = _json.dumps({"ouverture_ms": round(1000 * t_ouverture), "etapes": resultats, "gestes": gestes})
             __import__("platform").window.eval("window.garesMesure = " + _json.dumps(donnees) + ";")
         elif os.environ.get("GARES_MESURE_FIN"):
             app.en_cours = False
     app.robot = robot()
+
+
+def mesure_zoom_seule() -> bool:
+    """« #mesure-zoom » ou python -m gares --mesure-zoom : seulement la fluidité des gestes, sans instrumenter."""
+    if os.environ.get("GARES_MESURE") == "zoom":
+        return True
+    if WEB:
+        try:
+            return "mesure-zoom" in str(__import__("platform").window.location.hash)
+        except Exception:
+            return False
+    return False
 
 
 def modele_web() -> bool:

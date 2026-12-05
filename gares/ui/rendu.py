@@ -205,7 +205,7 @@ def polygone(surf, couleur, pts: list[Pt], bord: float = 0, couleur_bord=None) -
 
 def hachures(surf, couleur, rect: pygame.Rect, pas: int = 7, ep: int = 2) -> None:
     clip = surf.get_clip()
-    surf.set_clip(rect)
+    surf.set_clip(rect.clip(clip))   # sans sortir de la zone de dessin en cours (le plan)
     for k in range(-rect.h, rect.w, pas):
         pygame.draw.line(surf, couleur, (rect.x + k, rect.bottom), (rect.x + k + rect.h, rect.y), ep)
     surf.set_clip(clip)
