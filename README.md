@@ -28,6 +28,22 @@ Montparnasse). Chaque gare est un macro-nœud qui contient son propre graphe int
 
 Le détail exigence par exigence (site, rapport, tests) est dans [`docs/rapport/CONSIGNES.md`](docs/rapport/CONSIGNES.md).
 
+## Lancer l'appli en local (si le site n'est pas accessible)
+
+L'application complète tourne aussi sur l'ordinateur, sans internet, avec exactement les mêmes pages que le site.
+Il faut Python 3.11 ou plus récent (https://www.python.org/downloads/ ; sous Windows, cocher « Add Python to PATH »).
+Dans un terminal, depuis le dossier du projet :
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate              # Windows ; macOS / Linux : source .venv/bin/activate
+pip install -r requirements.txt
+python -m gares                     # plein écran ; Échap : retour à la carte ; F : sortir du plein écran
+python -m gares --fenetre           # dans une fenêtre
+```
+
+Pour fermer : Alt + F4 (ou sortir du plein écran avec F, puis fermer la fenêtre). Le site, lui, n'a besoin que d'un navigateur.
+
 ## Installation
 
 Python 3.11 ou plus récent.
