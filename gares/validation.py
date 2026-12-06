@@ -1,4 +1,4 @@
-"""Chargement et validation des fichiers JSON du projet (rendu intermédiaire)."""
+"""Chargement et validation des fichiers JSON du projet"""
 from __future__ import annotations
 
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data"
 
-TYPES_NOEUD = {"magasin", "sanitaire", "carrefour", "sortie", "quai"}  # "quai" = extension justifiée
+TYPES_NOEUD = {"magasin", "sanitaire", "carrefour", "sortie", "quai"}
 STATUTS_NOEUD = {"libre", "enfumé", "bloqué", "sortie"}
 STATUTS_ARETE = {"libre", "enfumé", "bloqué"}
 CLES_NOEUD = {"id", "type", "capacite_max", "occupation", "capteur_fumee", "niveau_fumee", "statut"}
@@ -29,7 +29,7 @@ def charger_internes() -> dict[str, dict]:
 
 
 def adjacence(graphe: dict, pmr_seulement: bool = False) -> dict[str, list[str]]:
-    """Liste d'adjacence orientée (respecte le champ `sens`)."""
+    #Liste d'adjacence orientée (respecte le champ `sens`)
     adj = {n["id"]: [] for n in graphe["noeuds"]}
     for a in graphe["aretes"]:
         if pmr_seulement and not a["pmr"]:
@@ -52,7 +52,7 @@ def atteignables(adj: dict[str, list[str]], depart: set[str]) -> set[str]:
 
 
 def peut_sortir(graphe: dict, pmr_seulement: bool = False) -> dict[str, bool]:
-    """Pour chaque nœud : existe-t-il un chemin vers une sortie ? (BFS sur le graphe inversé)."""
+    #Pour chaque nœud est ce qu'il y a un chemin vers une sortie ? (BFS sur le graphe inversé)
     inverse: dict[str, list[str]] = {n["id"]: [] for n in graphe["noeuds"]}
     for u, voisins in adjacence(graphe, pmr_seulement).items():
         for v in voisins:
@@ -129,7 +129,7 @@ def erreurs_macro(macro: dict, internes: dict[str, dict]) -> list[str]:
         for cle in ("capacite_max", "longueur", "accessibilite_pmr"):
             if cle not in c:
                 err.append(f"{c['source']}-{c['cible']} : '{cle}' manquant")
-    # cohérence macro <-> interne : chaque source a une sortie qui y mène
+    # cohérence entre le niveau macro et le niveau interne : chaque source a une sortie qui y mène
     for gid, g in internes.items():
         cibles = {n.get("connecte_a") for n in g["noeuds"] if n["type"] == "sortie"}
         for s in sources.values():
