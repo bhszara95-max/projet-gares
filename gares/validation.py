@@ -29,7 +29,7 @@ def charger_internes() -> dict[str, dict]:
 
 
 def adjacence(graphe: dict, pmr_seulement: bool = False) -> dict[str, list[str]]:
-    """Liste d'adjacence orientée (respecte le champ `sens`)."""
+    # Liste d'adjacence orientée (respecte le champ `sens`).
     adj = {n["id"]: [] for n in graphe["noeuds"]}
     for a in graphe["aretes"]:
         if pmr_seulement and not a["pmr"]:
@@ -52,7 +52,7 @@ def atteignables(adj: dict[str, list[str]], depart: set[str]) -> set[str]:
 
 
 def peut_sortir(graphe: dict, pmr_seulement: bool = False) -> dict[str, bool]:
-    """Pour chaque nœud : existe-t-il un chemin vers une sortie ? (BFS sur le graphe inversé)."""
+    # Pour chaque nœud : existe-t-il un chemin vers une sortie ? (BFS sur le graphe inversé).
     inverse: dict[str, list[str]] = {n["id"]: [] for n in graphe["noeuds"]}
     for u, voisins in adjacence(graphe, pmr_seulement).items():
         for v in voisins:

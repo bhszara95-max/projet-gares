@@ -29,7 +29,7 @@ SOURCES = [
 
 
 def charger(nom: str, dossier: Path | None = None) -> dict | None:
-    """Contenu d'un fichier de gares/data/opendata/ (ou None s'il est absent ou illisible). O(taille)."""
+    # Contenu d'un fichier de gares/data/opendata/ (ou None s'il est absent ou illisible). O(taille).
     chemin = (dossier or DOSSIER) / nom
     try:
         d = json.loads(chemin.read_text("utf-8"))
@@ -39,7 +39,7 @@ def charger(nom: str, dossier: Path | None = None) -> dict | None:
 
 
 def sources(dossier: Path | None = None) -> list[dict]:
-    """Liste des sources avec, pour chacune, si le fichier est présent (écran « Sources »)."""
+    # Liste des sources avec, pour chacune, si le fichier est présent (écran « Sources »).
     base = dossier or DOSSIER
     res = []
     for f, c, p, lic, url in SOURCES:
@@ -49,9 +49,9 @@ def sources(dossier: Path | None = None) -> list[dict]:
     return res
 
 
-# --- fréquentation --------------------------------------------------------------------------
+# fréquentation
 def poids_gares(dossier: Path | None = None) -> dict[str, float] | None:
-    """Part de chaque gare dans la fréquentation totale des 5 gares (somme = 1), ou None (repli)."""
+    # Part de chaque gare dans la fréquentation totale des 5 gares (somme = 1), ou None (repli).
     d = charger("frequentation.json", dossier)
     if not d:
         return None
@@ -62,9 +62,9 @@ def poids_gares(dossier: Path | None = None) -> dict[str, float] | None:
     return {g: x / total for g, x in v.items()}
 
 
-# --- profils horaires --------------------------------------------------------------------------
+# profils horaires
 def profil(gare: str, jour: str = JOUR_DEFAUT, dossier: Path | None = None) -> list[float] | None:
-    """24 coefficients 0–1 (1 = heure la plus chargée) pour cette gare et ce jour type, ou None."""
+    # 24 coefficients 0–1 (1 = heure la plus chargée) pour cette gare et ce jour type, ou None.
     d = charger("profils_horaires.json", dossier)
     try:
         p = d["gares"][gare][jour]
@@ -76,7 +76,7 @@ def profil(gare: str, jour: str = JOUR_DEFAUT, dossier: Path | None = None) -> l
 
 
 def facteur_horaire(gare: str, heure: int, jour: str = JOUR_DEFAUT, dossier: Path | None = None) -> float:
-    """Multiplicateur du débit d'entrée à cette heure : profil[h] / moyenne du profil sur 6 h – 23 h."""
+    # Multiplicateur du débit d'entrée à cette heure : profil[h] / moyenne du profil sur 6 h – 23 h.
     p = profil(gare, jour, dossier)
     if not p:
         return 1.0
@@ -84,15 +84,15 @@ def facteur_horaire(gare: str, heure: int, jour: str = JOUR_DEFAUT, dossier: Pat
     return p[heure % 24] / moy if moy > 0 else 1.0
 
 
-# --- lignes --------------------------------------------------------------------------------
+# lignes
 def lignes(dossier: Path | None = None) -> list[dict]:
-    """Liaisons RER / métro entre nos gares (liste vide sans données)."""
+    # Liaisons RER / métro entre nos gares (liste vide sans données).
     d = charger("lignes.json", dossier)
     return list(d.get("liaisons", [])) if d else []
 
 
 def trace(ligne: str, a: str, b: str, dossier: Path | None = None) -> list[tuple[float, float]] | None:
-    """Tracé réel [(lon, lat), ...] de `ligne` de la gare a vers la gare b, ou None."""
+    # Tracé réel [(lon, lat), ...] de `ligne` de la gare a vers la gare b, ou None.
     for l in lignes(dossier):
         if l.get("ligne") == ligne and set(l.get("gares", [])) == {a, b} and len(l.get("trace", [])) >= 2:
             pts = [tuple(p) for p in l["trace"]]
@@ -100,16 +100,16 @@ def trace(ligne: str, a: str, b: str, dossier: Path | None = None) -> list[tuple
     return None
 
 
-# --- accessibilité, quais ----------------------------------------------------------------------
+# accessibilité, quais
 def accessibilite(gare: str, dossier: Path | None = None) -> dict | None:
-    """{"ascenseurs": n, "escaliers_mecaniques": n, "niveau_idfm": "...", ...} ou None (modèle gardé)."""
+    # {"ascenseurs": n, "escaliers_mecaniques": n, "niveau_idfm": "...", ...} ou None (modèle gardé).
     d = charger("accessibilite.json", dossier)
     g = (d or {}).get("gares", {}).get(gare)
     return g if g and g.get("statut") == "donnees" else None
 
 
 def quais(gare: str, dossier: Path | None = None) -> dict | None:
-    """Quais d'une gare d'après OSM ({"nombre": n, "quais": [...]}) ou None. Lu dans gares/data/osm/."""
+    # Quais d'une gare d'après OSM ({"nombre": n, "quais": [...]}) ou None. Lu dans gares/data/osm/.
     d = charger("quais.json", (dossier or DOSSIER).parent / "osm")
     g = (d or {}).get("gares", {}).get(gare)
     return g if g and g.get("nombre") else None

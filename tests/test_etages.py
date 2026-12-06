@@ -1,4 +1,4 @@
-"""Vue en étages (2,5D) : niveaux des zones, plateaux, rotation, clics.  pytest"""
+"""Vue en étages (2,5D) : niveaux des zones, plateaux, rotation, clics."""
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")

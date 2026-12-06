@@ -19,7 +19,7 @@ class Scenario:
         self.reinitialiser(depart)
 
     def reinitialiser(self, depart: dict | None = None) -> None:
-        """Repart de zéro, ou de l'état de départ `depart` (instantané de la simulation mise en route)."""
+        # Repart de zéro, ou de l'état de départ `depart` (instantané de la simulation mise en route).
         self.g, self.sim = self.fabrique()
         if depart is not None:
             self.sim.restaurer(depart)
@@ -87,7 +87,7 @@ def scenario_gare(etat, gare_id: str, macro: Graphe, depart: dict | None = None)
     return Scenario(fab, depart)
 
 
-# --- états de départ (mise en route) --------------------------------------------------------------------
+# états de départ (mise en route)
 MISE_EN_ROUTE = 60          # pas de mise en route avant d'afficher une gare
 PAQUET = Path(__file__).resolve().parent.parent
 FICHIER_DEPARTS = PAQUET / "data" / "etats_depart.pickle"   # écrit par scripts/preparer_web.py (site seulement)
@@ -95,13 +95,13 @@ CACHE_PC = Path.home() / ".cache" / "gares_paris" / "etats_depart.pickle"
 
 
 def facteur_gare(gid: str, heure: float, jour: str, affluence: float) -> float:
-    """Multiplicateur des entrées d'une gare : affluence × profil horaire réel (1 sans données)."""
+    # Multiplicateur des entrées d'une gare : affluence × profil horaire réel (1 sans données).
     return affluence * opendata.facteur_horaire(gid, int(heure) % 24, jour)
 
 
 @lru_cache(maxsize=1)
 def empreinte() -> str:
-    """Empreinte de tout ce dont dépend un état de départ : cœur, configuration, scénario, données."""
+    # Empreinte de tout ce dont dépend un état de départ : cœur, configuration, scénario, données.
     h = hashlib.sha1()
     fichiers = sorted((PAQUET / "core").glob("*.py")) + [PAQUET / "config.py", PAQUET / "opendata.py",
                                                           PAQUET / "ui" / "scenario.py", PAQUET / "data" / "gares_paris.json"]
@@ -120,14 +120,14 @@ def cle_depart(gid: str, facteur: float, critere: str, connaissance: str) -> tup
 
 
 def mettre_en_route(sc: Scenario, pas: int = MISE_EN_ROUTE) -> dict:
-    """Fait tourner `pas` pas de simulation et renvoie l'état atteint (instantané)."""
+    # Fait tourner `pas` pas de simulation et renvoie l'état atteint (instantané).
     for _ in range(pas):
         sc.avancer()
     return sc.sim.instantane()
 
 
 def lire_departs(*fichiers: Path) -> dict:
-    """États de départ enregistrés {clé: instantané} (fichier absent ou illisible : rien)."""
+    # États de départ enregistrés {clé: instantané} (fichier absent ou illisible : rien).
     res: dict = {}
     for f in fichiers:
         try:
@@ -148,7 +148,7 @@ def ecrire_departs(departs: dict, fichier: Path) -> None:
 
 
 class _Etat:
-    """Réglages par défaut de l'appli (pour précalculer les états de départ sans l'interface)."""
+    # Réglages par défaut de l'appli (pour précalculer les états de départ sans l'interface).
     critere, connaissance, detecteurs = config.CRITERE_DEFAUT, "globale", True
 
     def facteur_gare(self, gid: str) -> float:
@@ -156,7 +156,7 @@ class _Etat:
 
 
 def departs_par_defaut() -> dict:
-    """Les états de départ des 5 gares aux réglages par défaut (scripts/preparer_web.py)."""
+    # Les états de départ des 5 gares aux réglages par défaut (scripts/preparer_web.py).
     etat, macro = _Etat(), charger_macro()
     res = {}
     for gid, n in macro.noeuds.items():

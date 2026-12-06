@@ -54,17 +54,17 @@ class Simulation:
                 self.pop[v][(dest, True)] += n.occupation * part_pmr
         self._maj_occupation()
 
-    # -- outils --------------------------------------------------------------
+    # outils
     def occupation(self, v: str) -> float:
         return sum(self.pop[v].values())
 
     def total(self) -> float:
-        """Personnes dans le système : nœuds (hors sources) + en route sur les arêtes + piégées."""
+        # Personnes dans le système : nœuds (hors sources) + en route sur les arêtes + piégées.
         return (sum(self.occupation(v) for v in self.g.noeuds if self.g.noeuds[v].type != "source")
                 + sum(x[3] for x in self.transit) + sum(self.pieges_couloir.values()))
 
     def duree(self, a) -> int:
-        """Nombre de pas pour traverser l'arête a."""
+        # Nombre de pas pour traverser l'arête a.
         return max(1, round(a.temps_traversee / self.dt)) if a.temps_traversee else 1
 
     def place_libre(self, v: str) -> float:
@@ -72,7 +72,7 @@ class Simulation:
         return INFINI if n.capacite_max == INFINI else max(0.0, n.capacite_max - self.occupation(v) - self.reserve[v])
 
     def injecter(self, v: str, destination: str, n: float) -> float:
-        """Ajoute jusqu'à n personnes en v (bornées par la place libre). Renvoie le nombre injecté."""
+        # Ajoute jusqu'à n personnes en v (bornées par la place libre). Renvoie le nombre injecté.
         n = min(n, self.place_libre(v))
         if n <= 0:
             return 0.0
@@ -82,7 +82,7 @@ class Simulation:
         return n
 
     def declencher_evacuation(self) -> None:
-        """Tout le monde se dirige vers une sortie."""
+        # Tout le monde se dirige vers une sortie.
         self.evacuation = True
         if self.compteurs.t_alarme is None:
             self.compteurs.t_alarme = self.t
@@ -96,15 +96,15 @@ class Simulation:
         for item in self.transit:  # ceux qui sont en route changent aussi de destination
             item[2] = (SORTIE, item[2][1])
 
-    # -- routage : uniquement l'état CONNU ---------------------------------------
+    # routage : uniquement l'état CONNU
     def statut_connu(self, x: str) -> str:
-        """État connu d'une zone : celui que les détecteurs ont signalé."""
+        # État connu d'une zone : celui que les détecteurs ont signalé.
         if x in self.decouverts:
             return "bloqué"
         return self.g.noeuds[x].statut
 
     def _cibles(self, dest: str, connu=None) -> list[str]:
-        """Sorties visées : celles qui ne sont pas CONNUES comme bloquées (selon `connu`, état connu de celui qui choisit)."""
+        # Sorties visées : celles qui ne sont pas CONNUES comme bloquées (selon `connu`, état connu de celui qui choisit).
         if dest == SORTIE:
             connu = connu or self.statut_connu
             sorties = [s for s in self.g.sorties() if connu(s) != "bloqué"]
@@ -115,7 +115,7 @@ class Simulation:
         return self.incendie is not None and self.incendie.infranchissable(v)
 
     def _tables(self, cles: set[Cle], ascenseurs: bool = False) -> dict[Cle, dict[str, list[tuple[str, float]]]]:
-        """Couloirs à prendre depuis chaque zone vers sa destination."""
+        # Couloirs à prendre depuis chaque zone vers sa destination.
         tables = {}
         locale = self.connaissance == "locale" and self.incendie is not None
         evac = self.evacuation and not ascenseurs
@@ -143,7 +143,7 @@ class Simulation:
                 tables[(dest, pmr)] = calcul(self._cibles(dest), critere, etat_connu=self.statut_connu)
         return tables
 
-    # -- un pas de simulation --------------------------------------------------
+    # un pas de simulation
     def pas(self) -> None:
         # la fumée cesse d'évoluer quand l'évacuation est terminée
         if self.incendie is not None and self.compteurs.t_fin_evacuation is None:
@@ -258,7 +258,7 @@ class Simulation:
         a.extra[sens] = a.extra.get(sens, 0.0) + q
 
     def _passe(self, demandes, cap_restante) -> None:
-        """Étapes 3 à 5 du modèle minimal, sur les demandes restantes (modifiées en place)."""
+        # Étapes 3 à 5 du modèle minimal, sur les demandes restantes (modifiées en place).
         par_arete: dict[int, float] = defaultdict(float)
         for (u, v), d in demandes.items():
             par_arete[id(self.g.arete(u, v))] += sum(d.values())
@@ -305,7 +305,7 @@ class Simulation:
         for v, n in self.g.noeuds.items():
             n.occupation = self.occupation(v)
 
-    # -- historique (timeline) -------------------------------------------------
+    # historique (timeline)
     def instantane(self) -> dict:
         return {"t": self.t, "pop": {v: dict(p) for v, p in self.pop.items()},
                 "fumee": {v: n.niveau_fumee for v, n in self.g.noeuds.items()},
@@ -345,11 +345,9 @@ class Simulation:
         self._maj_occupation()
 
 
-# ---------------------------------------------------------------------------
 # Règles de comportement
-# ---------------------------------------------------------------------------
 class Regles:
-    """Comportement par défaut : aucune arrivée, aucun départ (utile pour les tests)."""
+    # Comportement par défaut : aucune arrivée, aucun départ (utile pour les tests).
     def avant_mouvement(self, sim: Simulation) -> None: ...
     def apres_mouvement(self, sim: Simulation) -> None: ...
     def etat(self) -> dict: return {}
@@ -357,7 +355,7 @@ class Regles:
 
 
 class ReglesGare(Regles):
-    """Vie normale d'une gare."""
+    # Vie normale d'une gare.
 
     def __init__(self, flux_entrees: dict[str, float], facteur: float = 0.7, attente_quai: float = 3.0,
                  attente_magasin: float = 2.0, periode_train: float = 4.0, part_train: float = 0.12,
@@ -433,7 +431,7 @@ class ReglesGare(Regles):
 
 
 class ReglesMacro(Regles):
-    """Macro-graphe : chaque source génère flux_generation pers/min, 80 % vers sa gare, 20 % vers les autres."""
+    # Macro-graphe : chaque source génère flux_generation pers/min, 80 % vers sa gare, 20 % vers les autres.
 
     def __init__(self, facteur: float = 1.0, part_locale: float = .8, attente_gare: float = 8.0,
                  facteurs_gare: dict[str, float] | None = None) -> None:
@@ -464,7 +462,7 @@ class ReglesMacro(Regles):
 
 
 def flux_entrees_gare(macro: Graphe, gare_id: str, g: Graphe) -> dict[str, float]:
-    """Débit d'entrée (pers/min) de chaque sortie de la gare, d'après les sources du macro-graphe."""
+    # Débit d'entrée (pers/min) de chaque sortie de la gare, d'après les sources du macro-graphe.
     res = {}
     for v, n in g.noeuds.items():
         src = n.extra.get("connecte_a")

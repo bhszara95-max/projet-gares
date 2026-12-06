@@ -58,7 +58,7 @@ class Bouton(Widget):
 
 
 class Repli(Widget):
-    """En-tête cliquable d'une section repliable (« Réglages avancés ») : trait fin, libellé, chevron."""
+    # En-tête cliquable d'une section repliable (« Réglages avancés ») : trait fin, libellé, chevron.
 
     def __init__(self, rect, libelle: str, lire: Callable[[], bool], basculer: Callable[[], None]) -> None:
         super().__init__(rect)

@@ -20,7 +20,7 @@ def test_pincement_avec_ctrl_zoome():
 
 @pytest.mark.parametrize("web", [False, True])
 def test_ecarter_les_doigts_zoome(web):
-    """Écarter les doigts = ZOOMER (comme Google Maps)."""
+    # Écarter les doigts = ZOOMER (comme Google Maps).
     y = 0.25 if not web else -(-6) / 100      # Windows : 0,25 cran ; navigateur : deltaY = −6 px
     sens, f = interpreter_molette(0.0, y, True, web=web)
     assert sens == "zoom" and f > 1
@@ -28,7 +28,7 @@ def test_ecarter_les_doigts_zoome(web):
 
 @pytest.mark.parametrize("web", [False, True])
 def test_rapprocher_les_doigts_dezoome(web):
-    """Rapprocher les doigts = DÉZOOMER."""
+    # Rapprocher les doigts = DÉZOOMER.
     y = -0.25 if not web else -(6) / 100      # navigateur : deltaY = +6 px
     sens, f = interpreter_molette(0.0, y, True, web=web)
     assert sens == "zoom" and f < 1
@@ -36,7 +36,7 @@ def test_rapprocher_les_doigts_dezoome(web):
 
 @pytest.mark.parametrize("web", [False, True])
 def test_pincement_continu_sans_grand_saut(web):
-    """Le zoom suit les doigts de façon continue : facteur proportionnel au mouvement."""
+    # Le zoom suit les doigts de façon continue : facteur proportionnel au mouvement.
     f = lambda y: interpreter_molette(0.0, y, True, web=web)[1]  # noqa: E731
     assert f(.02) * f(.03) == pytest.approx(f(.05))
     assert f(-.02) * f(-.03) == pytest.approx(f(-.05))
@@ -50,7 +50,7 @@ def test_pincement_continu_sans_grand_saut(web):
 
 
 def test_pincement_reconnu_dans_le_navigateur(monkeypatch):
-    """Navigateur : SDL ne transmet pas le Ctrl d'un pincement ; on le lit dans l'événement wheel (ctrlKey)."""
+    # Navigateur : SDL ne transmet pas le Ctrl d'un pincement ; on le lit dans l'événement wheel (ctrlKey).
     pygame.init()
     a = A.App(pygame.display.set_mode((1600, A.H)))
     a.accueil()
@@ -75,7 +75,7 @@ def test_molette_par_crans_zoome():
 
 @pytest.mark.parametrize("px,py", [(0.0, 0.4), (0.3, 0.0), (-0.6, 0.25), (1.0, 0.0), (0.5, 1.5)])
 def test_deux_doigts_deplacent(px, py):
-    """Petites valeurs fines ou composante horizontale : la vue se déplace, y compris en diagonale."""
+    # Petites valeurs fines ou composante horizontale : la vue se déplace, y compris en diagonale.
     sens, dx, dy = interpreter_molette(px, py, False)
     assert sens == "deplacer"
     assert (dx, dy) == (pytest.approx(-px * PIXELS_PAR_UNITE), pytest.approx(py * PIXELS_PAR_UNITE))

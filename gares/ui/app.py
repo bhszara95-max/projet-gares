@@ -32,14 +32,14 @@ WEB = sys.platform == "emscripten"  # version navigateur (pygbag)
 
 
 def net(fw: float, fh: float) -> bool:
-    """Fenêtre de 900 à 1080 px de haut : l'image est affichée pixel pour pixel, sans agrandissement
-    (texte net), avec de fines marges en haut et en bas."""
+    # Fenêtre de 900 à 1080 px de haut : l'image est affichée pixel pour pixel, sans agrandissement
+    # (texte net), avec de fines marges en haut et en bas.
     return H <= fh <= round(H * 1.2) and fw >= config.LARGEUR_MIN
 
 
 def largeur_logique(fw: int, fh: int) -> int:
-    """Largeur logique pour une fenêtre fw × fh : hauteur 900, au moins LARGEUR_MIN ; même largeur que la
-    fenêtre si elle peut être affichée pixel pour pixel, sinon même format."""
+    # Largeur logique pour une fenêtre fw × fh : hauteur 900, au moins LARGEUR_MIN ; même largeur que la
+    # fenêtre si elle peut être affichée pixel pour pixel, sinon même format.
     if fw <= 0 or fh <= 0:
         return W
     if net(fw, fh):
@@ -48,7 +48,7 @@ def largeur_logique(fw: int, fh: int) -> int:
 
 
 def taille_web(win) -> tuple[tuple[int, int], bool]:
-    """Navigateur : taille du canevas, et s'il est affiché pixel pour pixel (pixels réels de l'écran)."""
+    # Navigateur : taille du canevas, et s'il est affiché pixel pour pixel (pixels réels de l'écran).
     d = float(win.devicePixelRatio or 1)
     iw, ih = int(win.innerWidth), int(win.innerHeight)
     if net(iw * d, ih * d):
@@ -186,7 +186,7 @@ class App:
             self.macro.avancer()
         self.construire()
 
-    # -- état -----------------------------------------------------------------------------
+    # état
     @property
     def theme(self):
         return style.SIGNALETIQUE
@@ -218,7 +218,7 @@ class App:
     def notifier(self, s: str) -> None:
         self.notif = (s, 2.5)
 
-    # -- navigation -----------------------------------------------------------------------------
+    # navigation
     def accueil(self) -> None:
         pos = self.carte.pos.get(self.gare_active) if self.gare_active else None
         self._transition(pos, zoom=-1 if pos else 0)
@@ -254,12 +254,12 @@ class App:
             self.depart_choisi = False   # Itinéraires : « En partant de » seulement après le choix d'une gare
             self.construire()
 
-    # -- liens directs : l'adresse suit la page (gares/ui/liens.py) -----------------------------------------
+    # liens directs : l'adresse suit la page (gares/ui/liens.py)
     def adresse(self) -> str:
         return L.adresse(self.page, self.gare_active)
 
     def aller_adresse(self, fragment: str) -> bool:
-        """Va à la page d'une adresse (#nord/flux…). Faux si l'adresse ne désigne aucune page."""
+        # Va à la page d'une adresse (#nord/flux…). Faux si l'adresse ne désigne aucune page.
         cible = L.lire(fragment)
         if cible is None:
             return False
@@ -277,7 +277,7 @@ class App:
         return True
 
     def installer_adresse(self) -> None:
-        """Navigateur : au démarrage, la page de l'adresse."""
+        # Navigateur : au démarrage, la page de l'adresse.
         if not WEB:
             return
         try:
@@ -291,7 +291,7 @@ class App:
         self._publier_adresse(remplacer=True)
 
     def _publier_adresse(self, remplacer: bool = False) -> None:
-        """Navigateur : met l'adresse à jour quand la page change (une entrée d'historique par page)."""
+        # Navigateur : met l'adresse à jour quand la page change (une entrée d'historique par page).
         a = self.adresse()
         if a == getattr(self, "_adresse_publiee", None):
             return
@@ -304,7 +304,7 @@ class App:
             pass
 
     def _suivre_adresse(self) -> None:
-        """Navigateur, à chaque image : Précédent / Suivant ou adresse tapée → la page ; page changée → adresse."""
+        # Navigateur, à chaque image : Précédent / Suivant ou adresse tapée → la page ; page changée → adresse.
         try:
             win = __import__("platform").window
             nav = win.garesNav
@@ -321,12 +321,12 @@ class App:
             return
         self._publier_adresse()
 
-    # -- états de départ (mise en route des gares) ---------------------------------------------------------
+    # états de départ (mise en route des gares)
     def _cle_depart(self, gid: str) -> tuple:
         return S.cle_depart(gid, self.facteur_gare(gid), self.critere, self.connaissance)
 
     def depart(self, gid: str, cle: tuple | None = None) -> dict:
-        """État de départ de la gare aux réglages actuels : déjà connu, ou calculé maintenant (synchrone)."""
+        # État de départ de la gare aux réglages actuels : déjà connu, ou calculé maintenant (synchrone).
         cle = cle or self._cle_depart(gid)
         if cle not in self.departs:
             prep = self.preparations.get(gid)
@@ -345,7 +345,7 @@ class App:
         return (gid or self.gare_active) in self.preparations
 
     def _avancer_preparations(self, budget: float = .018) -> None:
-        """Mise en route progressive : quelques pas par image."""
+        # Mise en route progressive : quelques pas par image.
         t0 = time.perf_counter()
         ordre = sorted(self.preparations, key=lambda g: g != self.gare_active)
         for gid in ordre:
@@ -363,7 +363,7 @@ class App:
                 return
 
     def _terminer_preparation(self, gid: str) -> None:
-        """Fin de la mise en route : Flux et Incendie repartent de cet état de départ."""
+        # Fin de la mise en route : Flux et Incendie repartent de cet état de départ.
         prep = self.preparations.pop(gid, None)
         if prep is None:
             return
@@ -384,12 +384,12 @@ class App:
             self._terminer_preparation(gid)
 
     def _pret(self) -> None:
-        """Une action va modifier la simulation de la gare affichée : sa mise en route doit être finie."""
+        # Une action va modifier la simulation de la gare affichée : sa mise en route doit être finie.
         if self.gare_active in self.preparations:
             self._terminer_preparation(self.gare_active)
 
     def attente_restante(self) -> float:
-        """Secondes de calcul qu'il reste avant que la gare affichée soit prête (0 si elle l'est)."""
+        # Secondes de calcul qu'il reste avant que la gare affichée soit prête (0 si elle l'est).
         prep = self.preparations.get(self.gare_active)
         return 0.0 if prep is None else prep["reste"] * self.t_pas
 
@@ -397,9 +397,9 @@ class App:
         self.transition = {"t": 0.0, "ancien": self.ecran.subsurface(self.contenu).copy(), "pos": pos, "zoom": zoom,
                            "rect": self.contenu.copy()}
 
-    # -- mise en page -----------------------------------------------------------------------------
+    # mise en page
     def construire(self) -> None:
-        """Calcule les zones de la page courante et crée ses contrôles."""
+        # Calcule les zones de la page courante et crée ses contrôles.
         # mode daltonien retiré de l'interface pour l'instant
         self.widgets = [
             Bouton(pygame.Rect(self.W - 146, 12, 130, 34), "Plein écran", self.basculer_plein_ecran,
@@ -468,13 +468,13 @@ class App:
             self._controles("flux" if p == "g_flux" else "incendie")
 
     def _boutons_camera(self, r: pygame.Rect, vue) -> None:
-        """En bas à gauche de la carte ou du plan (jamais zoomé) : « Recentrer », seulement quand on a zoomé ou déplacé."""
+        # En bas à gauche de la carte ou du plan (jamais zoomé) : « Recentrer », seulement quand on a zoomé ou déplacé.
         self.zone_aide = (pygame.Rect(r.x + 12, r.bottom - 46, 110, 34), vue)
         self.widgets.append(Bouton(self.zone_aide[0], "Recentrer", self.recentrer,
                                    visible=lambda: not vue.camera.identite))
 
     def _aide_gestes(self, surf) -> None:
-        """Indication discrète, la première fois qu'on ouvre une carte ou un plan."""
+        # Indication discrète, la première fois qu'on ouvre une carte ou un plan.
         zone = getattr(self, "zone_aide", None)
         if zone is None or self.transition or zone[1].gestes.deja_bouge or not zone[1].camera.identite:
             return
@@ -483,7 +483,7 @@ class App:
                     "midleft", alpha=225)
 
     def _boutons_etages(self, r: pygame.Rect) -> None:
-        """« Plan / Étages » en bas à droite du plan, seulement pour une gare dont les niveaux sont connus."""
+        # « Plan / Étages » en bas à droite du plan, seulement pour une gare dont les niveaux sont connus.
         modes = self.vgare.modes()
         if len(modes) < 2:
             return
@@ -493,7 +493,7 @@ class App:
                                      self._regler_mode))
 
     def _regler_mode(self, m: str) -> None:
-        """Plan de la gare : « Plan » ou « Étages » (zoom remis à × 1)."""
+        # Plan de la gare : « Plan » ou « Étages » (zoom remis à × 1).
         if m != self.vgare.mode and m in self.vgare.modes():
             self.vgare.mode = m
             self.vgare.camera.recentrer()
@@ -504,14 +504,14 @@ class App:
         self._regler_mode("etages" if v else "plan")
 
     def recentrer(self) -> None:
-        """Bouton « Recentrer » ou touche 0 : vue d'ensemble de la carte ou du plan."""
+        # Bouton « Recentrer » ou touche 0 : vue d'ensemble de la carte ou du plan.
         vue = self.vue_active()
         cam = getattr(vue, "camera", None)
         if cam is not None and cam.recentrer():
             vue.camera_changee()
 
     def _controles(self, p: str) -> None:
-        """Colonne de droite : l'action de la page, puis le chiffre clé ; le reste dans « Réglages » (replié)."""
+        # Colonne de droite : l'action de la page, puis le chiffre clé ; le reste dans « Réglages » (replié).
         c = self.colonne
         x, w, y = c.x + 20, c.w - 40, c.y + 20
         self.titres_avances = []
@@ -577,13 +577,13 @@ class App:
                          lambda: self.connaissance, lambda v: (setattr(self, "connaissance", v), self.appliquer())),
             ]
 
-    # -- page Incendie : un ou plusieurs foyers -----------------------------------------------------------
+    # page Incendie : un ou plusieurs foyers
     def _choisir_outil(self, outil: str) -> None:
         self.outil_incendie = outil
         self.construire()
 
     def basculer_foyer(self, v: str) -> None:
-        """Outil « Allumer un feu » : un clic ajoute un foyer, un nouveau clic sur un foyer le retire."""
+        # Outil « Allumer un feu » : un clic ajoute un foyer, un nouveau clic sur un foyer le retire.
         self._pret()
         sc = self.scenario_page
         if sc is None:
@@ -618,12 +618,12 @@ class App:
 
     @property
     def pps_effectif(self) -> float:
-        """Pas de simulation par seconde réelle : pendant « Suivre », la vitesse du voyageur (PPS_SUIVI × 0,5 / 1 / 2), que la simulation (et l'incendie) suit."""
+        # Pas de simulation par seconde réelle : pendant « Suivre », la vitesse du voyageur (PPS_SUIVI × 0,5 / 1 / 2), que la simulation (et l'incendie) suit.
         return PPS_SUIVI * self.vitesse_suivi if self.suivi_actif else self.pas_par_seconde
 
-    # -- « Où suis-je ? » -------------------------------------------------------------------------------
+    # « Où suis-je ? »
     def poser_epingle(self, v: str) -> None:
-        """Clic sur une zone (vue de la gare, Incendie) : épingle « Vous êtes ici » et chemin vers la sortie."""
+        # Clic sur une zone (vue de la gare, Incendie) : épingle « Vous êtes ici » et chemin vers la sortie.
         sc = self.scenario_page
         if sc is None:
             return
@@ -641,7 +641,7 @@ class App:
         self.construire()
 
     def _refaire_guide(self) -> None:
-        """Le scénario a été recommencé (nouveau graphe) : même épingle, voyageur remis au départ."""
+        # Le scénario a été recommencé (nouveau graphe) : même épingle, voyageur remis au départ.
         if self.guide and self.scenario_page:
             self.guide = Guide(self.scenario_page.g, self.guide.depart, fauteuil=self.fauteuil)
             self._cle_guide = None
@@ -655,7 +655,7 @@ class App:
         return f"{C.duree((sc.sim.t - t_feu) * config.DT)} après le départ du feu"
 
     def _maj_guide(self) -> None:
-        """À chaque pas de la simulation (ou retour en arrière), le chemin est recalculé avec l'état connu."""
+        # À chaque pas de la simulation (ou retour en arrière), le chemin est recalculé avec l'état connu.
         gd, sc = self.guide, self.scenario_page
         if gd is None or sc is None:
             return
@@ -692,7 +692,7 @@ class App:
         return "Reprendre" if gd.pause else "Pause"
 
     def _controles_guide(self, x: int, y: int, w: int) -> None:
-        """Colonne de droite, section « Vous êtes ici » : en fauteuil, Suivre / Pause, Fermer."""
+        # Colonne de droite, section « Vous êtes ici » : en fauteuil, Suivre / Pause, Fermer.
         self.y_guide = y
         y += 20 * (len(couper(nom_zone(self.guide.g, self.guide.depart), 30)[:2]) - 1)   # nom sur deux lignes
         self.widgets.append(Interrupteur(pygame.Rect(x, y + 52, w, 28), "en fauteuil", lambda: self.fauteuil,
@@ -705,7 +705,7 @@ class App:
                                   lambda: self.vitesse_suivi, lambda v: setattr(self, "vitesse_suivi", v))]
 
     def _dessiner_guide(self, surf) -> None:
-        """« Vous êtes ici » : zone, sortie, distance, étapes et changements d'itinéraire."""
+        # « Vous êtes ici » : zone, sortie, distance, étapes et changements d'itinéraire.
         gd = self.guide
         if gd is None or not hasattr(self, "y_guide") or (self.page == "f_sim" and self.avance_ouvert):
             return
@@ -780,7 +780,7 @@ class App:
                 y += 13 * len(morceaux) + 5
 
     def _suivre_camera(self, dt: float) -> None:
-        """« Suivre » : la caméra zoome et accompagne le voyageur en douceur (sauf pendant un geste)."""
+        # « Suivre » : la caméra zoome et accompagne le voyageur en douceur (sauf pendant un geste).
         gd, v = self.guide, self.vgare
         if gd is None or not gd.suivre or gd.pause or v.gestes.geste_actif:
             return
@@ -797,12 +797,12 @@ class App:
             v.camera_changee()
 
     def _basculer_avance(self) -> None:
-        """Ouvre / ferme « Réglages avancés » sans recréer le plan (les particules et la fumée continuent)."""
+        # Ouvre / ferme « Réglages avancés » sans recréer le plan (les particules et la fumée continuent).
         self.avance_ouvert = not self.avance_ouvert
         del self.widgets[self._n_widgets_fixes:]
         self._controles("flux" if self.page == "g_flux" else "incendie")
 
-    # -- actions ----------------------------------------------------------------------------------
+    # actions
     def reinitialiser(self) -> None:
         sc = self.scenario_page
         if sc:
@@ -820,18 +820,18 @@ class App:
             sc.evenements.append((sc.sim.t, "alarme"))
 
     def heure_courante(self) -> float:
-        """Heure de la journée simulée : l'heure choisie + le temps écoulé depuis (page Flux)."""
+        # Heure de la journée simulée : l'heure choisie + le temps écoulé depuis (page Flux).
         sc = self.scenario_page
         if self.page != "g_flux" or sc is None:
             return float(self.heure)
         return self.heure + max(0, sc.sim.t - self.horloge_t0) * config.DT / 60
 
     def facteur_gare(self, gid: str) -> float:
-        """Multiplicateur des entrées d'une gare : affluence × profil horaire réel à l'heure simulée (1 sans données)."""
+        # Multiplicateur des entrées d'une gare : affluence × profil horaire réel à l'heure simulée (1 sans données).
         return S.facteur_gare(gid, self.heure_courante(), self.jour, self.affluence)
 
     def facteurs_horaires(self) -> dict[str, float]:
-        """Profil horaire de chaque gare à l'heure simulée (macro-graphe ; l'affluence s'applique à part)."""
+        # Profil horaire de chaque gare à l'heure simulée (macro-graphe ; l'affluence s'applique à part).
         return {v: opendata.facteur_horaire(v, int(self.heure_courante()) % 24, self.jour)
                 for v, n in self.macro.g.noeuds.items() if n.type == "gare"} if hasattr(self, "macro") else {}
 
@@ -859,7 +859,7 @@ class App:
         self.appliquer()
 
     def lancer_scenario(self, kind: str) -> None:
-        """Scénario prêt à l'emploi : feu dans un commerce, sur le quai le plus chargé, ou dans le hall principal."""
+        # Scénario prêt à l'emploi : feu dans un commerce, sur le quai le plus chargé, ou dans le hall principal.
         self._pret()
         sc = self.scenario_page
         if sc is None:
@@ -898,9 +898,9 @@ class App:
         if hasattr(self, "bouton_lecture"):
             self.bouton_lecture.libelle = "Pause" if self.lecture else "Lecture"
 
-    # -- cartes « réponse » ------------------------------------------------------------------------
+    # cartes « réponse »
     def _choisir_onglet(self, crit: str) -> None:
-        """Onglet de la page Itinéraires : le tracé affiché et les étapes suivent (fondu de style.D_ITINERAIRE)."""
+        # Onglet de la page Itinéraires : le tracé affiché et les étapes suivent (fondu de style.D_ITINERAIRE).
         if crit != self.crit_iti:
             self.crit_iti = crit
             self.carte_iti.criteres_affiches = [crit]
@@ -915,7 +915,7 @@ class App:
                 self.construire()
 
     def gare_de_depart(self) -> str | None:
-        """La gare de départ choisie (celle de la source, si l'on part d'une source)."""
+        # La gare de départ choisie (celle de la source, si l'on part d'une source).
         d = self.carte_iti.depart
         if d is None:
             return None
@@ -928,7 +928,7 @@ class App:
         return n.extra.get("type_source") if n is not None and n.type == "source" else None
 
     def _choisir_source(self, type_source: str) -> None:
-        """Partir d'une source de la gare de départ ; un 2e clic sur la même source repart de la gare."""
+        # Partir d'une source de la gare de départ ; un 2e clic sur la même source repart de la gare.
         gare = self.gare_de_depart()
         if self._source_choisie() == type_source:
             self._choisir_depart(gare)
@@ -939,7 +939,7 @@ class App:
                 return
 
     def resume_itineraires(self) -> dict:
-        """Pour chaque critère : chemin, durée (min), distance (km), étapes [(moyen, distance km, durée min)]."""
+        # Pour chaque critère : chemin, durée (min), distance (km), étapes [(moyen, distance km, durée min)].
         g, ci = self.macro.g, self.carte_iti
         res = {}
         for crit in ("court", "fluide", "pmr"):
@@ -961,7 +961,7 @@ class App:
         return res
 
     def dessiner_comparaison(self, surf) -> None:
-        """Colonne des pages Itinéraire : départs, puis les 3 critères comparés dans un même encadré, puis les étapes de l'itinéraire de la page."""
+        # Colonne des pages Itinéraire : départs, puis les 3 critères comparés dans un même encadré, puis les étapes de l'itinéraire de la page.
         from .reponses import fond_carte
         from .vue_carte import tracer_itineraire
         th, r = self.theme, self.reponse
@@ -1042,7 +1042,7 @@ class App:
               ("valeur", ("Durée estimée", C.duree(temps)))]
         return b  # départ, arrivée, étapes, distance, durée : rien d'autre
 
-    # -- dessin : cadre -------------------------------------------------------------------------------
+    # dessin : cadre
     def dessiner_barre(self, surf) -> None:
         th = self.theme
         r = pygame.Rect(0, 0, self.W, BARRE)
@@ -1128,7 +1128,7 @@ class App:
             y += 6
 
     def _maj_curseur(self) -> None:
-        """Curseur main au-dessus de ce qui se clique (contrôles, liens, lignes de l'encadré des itinéraires)."""
+        # Curseur main au-dessus de ce qui se clique (contrôles, liens, lignes de l'encadré des itinéraires).
         p = self.souris
         cliquables = [w.rect for w in self.widgets if w.est_visible()]
         cliquables += [r for r, a in getattr(self, "miettes", []) if a]
@@ -1161,7 +1161,7 @@ class App:
         self.construire()
 
     def question(self) -> tuple[str, str]:
-        """Titre-question de la page et sa consigne d'action (une seule)."""
+        # Titre-question de la page et sa consigne d'action (une seule).
         nom = C.nom_gare(self.gare_active, long=True)
         if self.page == "g_flux":
             return (f"Où la {nom} est-elle chargée ?",
@@ -1182,7 +1182,7 @@ class App:
         R.texte(surf, titre, (x, y + 14), 30, th.texte, style.TITRE)
         R.texte(surf, consigne, (x + 1, y + 54), 13, th.texte_doux)
 
-    # -- dessin : pages ------------------------------------------------------------------------------
+    # dessin : pages
     def dessiner_accueil(self, surf) -> None:
         th = self.theme
         self.carte.dessiner(surf)
@@ -1268,7 +1268,7 @@ class App:
         return C.phrase_bilan(sim)
 
     def chiffres_bilan(self, sim) -> list[tuple[str, int]]:
-        """Les trois chiffres du bilan, arrondis comme dans la phrase."""
+        # Les trois chiffres du bilan, arrondis comme dans la phrase.
         c_ = sim.compteurs
         presents = round(c_.presents_alarme or (c_.evacues + sim.total()))
         bloques = round(sum(sim.bloques.values()) + sum(sim.pieges_couloir.values()))
@@ -1277,7 +1277,7 @@ class App:
                 ("en attente d'assistance", assistance)]
 
     def _bilan(self, surf, x: int, y: int, w: int, sim) -> None:
-        """Bilan de fin d'évacuation (la fumée est alors figée) : une phrase, puis trois gros chiffres."""
+        # Bilan de fin d'évacuation (la fumée est alors figée) : une phrase, puis trois gros chiffres.
         th = self.theme
         R.texte(surf, "BILAN", (x, y - 2), 10, th.texte_doux, style.CHIFFRES_GRAS)
         lignes = couper(self.phrase_bilan(sim), 34)
@@ -1293,7 +1293,7 @@ class App:
                 R.texte(surf, l, (cx, yy + 36 + 13 * j), 11, th.texte_doux)
 
     def _phrase_centrale(self, surf, s: str) -> None:
-        """Une phrase au centre du plan. Un voile léger pâlit le plan derrière, qui reste visible et cliquable."""
+        # Une phrase au centre du plan. Un voile léger pâlit le plan derrière, qui reste visible et cliquable.
         th = self.theme
         voile = pygame.Surface(self.vgare.rect.size, pygame.SRCALPHA)
         voile.fill((*th.fond[:3], 120))
@@ -1308,11 +1308,11 @@ class App:
         R.texte(surf, s, r.center, 18, th.texte, style.TITRE, "center")
 
     def items_occupation(self) -> list:
-        """Légende des 3 classes d'occupation (seuils de config, libellés de conventions)."""
+        # Légende des 3 classes d'occupation (seuils de config, libellés de conventions).
         return [("texte", "occupation")] + [(("taux", t), lab) for t, lab in C.seuils_occupation()]
 
     def _symbole(self, surf, sym, cx: float, y: float) -> int:
-        """Symbole de la légende (et de l'aide) centré en (cx, y) ; renvoie la place en plus qu'il prend."""
+        # Symbole de la légende (et de l'aide) centré en (cx, y) ; renvoie la place en plus qu'il prend.
         th = self.theme
         if isinstance(sym, tuple):  # pastille d'occupation
             R.rect_arrondi(surf, self.couleur_taux(sym[1]), pygame.Rect(cx - 7, y - 4, 14, 8), 3)
@@ -1351,7 +1351,7 @@ class App:
         return 0
 
     def _legende(self, surf, items, r: pygame.Rect | None = None) -> None:
-        """LA légende de l'appli : une seule ligne, en haut à gauche du visuel de la page (plan ou carte)."""
+        # LA légende de l'appli : une seule ligne, en haut à gauche du visuel de la page (plan ou carte).
         th = self.theme
         r = r or (self.visuel if self.page == "itin" else self.vgare.rect)
         tailles = [R.taille_texte(lab, 11)[0] for _, lab in items]
@@ -1380,13 +1380,13 @@ class App:
             R.texte(surf, lab, (cx + 12, y), 11, th.texte, style.TEXTE, "midleft")
             x = cx + 12 + tw + 18
 
-    # -- légende cliquable : les éléments concernés clignotent ----------------------------------------------
+    # légende cliquable : les éléments concernés clignotent
     @staticmethod
     def _classe(t: float) -> int:
         return 0 if t < config.SEUIL_ORANGE else 1 if t < config.SEUIL_ROUGE else 2
 
     def cibles_legende(self, sym) -> list:
-        """Ce que désigne un élément de la légende, à l'écran."""
+        # Ce que désigne un élément de la légende, à l'écran.
         def autour(p, d):
             return pygame.Rect(round(p[0] - d / 2), round(p[1] - d / 2), d, d)
         p = self.page
@@ -1435,7 +1435,7 @@ class App:
         return []
 
     def cliquer_legende(self, sym) -> None:
-        """Clic sur un élément de la légende : ce qu'il désigne clignote ; re-clic : on arrête."""
+        # Clic sur un élément de la légende : ce qu'il désigne clignote ; re-clic : on arrête.
         if self.clignote is not None and self.clignote["sym"] == sym:
             self.clignote = None
             return
@@ -1446,7 +1446,7 @@ class App:
         self.clignote = {"sym": sym, "t": 0.0}
 
     def _dessiner_clignote(self, surf) -> None:
-        """Les éléments désignés par la légende : un contour qui bat 3 fois (couleur d'accent)."""
+        # Les éléments désignés par la légende : un contour qui bat 3 fois (couleur d'accent).
         if self.clignote is None:
             return
         th = self.theme
@@ -1471,7 +1471,7 @@ class App:
         surf.set_clip(clip)
 
     def dessiner_timeline(self, surf) -> None:
-        """Barre fine : la position dans le temps et les repères FEU / ALARME (glisser pour revenir en arrière)."""
+        # Barre fine : la position dans le temps et les repères FEU / ALARME (glisser pour revenir en arrière).
         th = self.theme
         r = self.timeline
         sc = self.scenario_page
@@ -1518,7 +1518,7 @@ class App:
                         th.fond, style.CHIFFRES_GRAS, "midbottom")
 
     def dessiner_gare(self, surf) -> None:
-        """Page d'une gare : son plan, en grand et animé, avec des raccourcis vers les 5 pages."""
+        # Page d'une gare : son plan, en grand et animé, avec des raccourcis vers les 5 pages.
         th = self.theme
         n = self.macro.g.noeuds[self.gare_active]
         x0, y0 = self.contenu.x + 28, self.contenu.y + 18
@@ -1667,12 +1667,12 @@ class App:
         if self.visite.active:
             self._dessiner_visite(surf)
 
-    # -- aide (« ? ») -------------------------------------------------------------------------------------
+    # aide (« ? »)
     def _basculer_aide(self) -> None:
         self.aide_ouverte = not self.aide_ouverte
 
     def contenu_aide(self) -> dict:
-        """Ce que l'aide montre sur la page courante : gestes, couleurs (symboles de la légende), clics."""
+        # Ce que l'aide montre sur la page courante : gestes, couleurs (symboles de la légende), clics.
         p = self.page
         occupation = [((0, .2), "moins de 40 % d'occupation : fluide"), ((0, .6), "40 à 80 % : chargé"),
                       ((0, .9), "80 % et plus : saturé")]
@@ -1713,7 +1713,7 @@ class App:
         return {"gestes": gestes, "couleurs": couleurs, "clics": clics, "touches": touches}
 
     def _dessiner_aide(self, surf) -> None:
-        """Aide de la page : gestes, couleurs, ce qu'on peut cliquer. Un clic ou une touche la ferme."""
+        # Aide de la page : gestes, couleurs, ce qu'on peut cliquer. Un clic ou une touche la ferme.
         th = self.theme
         voile = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
         voile.fill((*th.fond[:3], 200))
@@ -1751,9 +1751,9 @@ class App:
             y += 28
         R.texte(surf, a["touches"], (r.x + 32, r.bottom - 34), style.T_PETIT, th.texte_doux)
 
-    # -- mini-visite guidée (3 bulles, première visite) ----------------------------------------------------
+    # mini-visite guidée (3 bulles, première visite)
     def cible_visite(self, cible: str) -> tuple[tuple[float, float], pygame.Rect | None]:
-        """Ce que montre la bulle : (point visé, rectangle à entourer ou None)."""
+        # Ce que montre la bulle : (point visé, rectangle à entourer ou None).
         if cible == "gare":
             gid = "GARE_ST_LAZARE" if "GARE_ST_LAZARE" in self.carte.pos else next(iter(self.carte.pos))
             x, y = self.carte.pos[gid]
@@ -1769,7 +1769,7 @@ class App:
         V.marquer_vue()
 
     def _evenement_visite(self, e) -> bool:
-        """Bulles de la visite au premier plan : « Passer » ou Échap la ferme."""
+        # Bulles de la visite au premier plan : « Passer » ou Échap la ferme.
         if self.page != "accueil":    # on a quitté l'accueil (lien, Précédent) : la visite s'arrête
             self.finir_visite()
             return False
@@ -1793,7 +1793,7 @@ class App:
                           pygame.FINGERMOTION)
 
     def _dessiner_visite(self, surf) -> None:
-        """Une bulle de la visite : titre, une phrase, « 1 / 3 », Passer et Suivant ; la cible est entourée."""
+        # Une bulle de la visite : titre, une phrase, « 1 / 3 », Passer et Suivant ; la cible est entourée.
         if self.page != "accueil":
             return
         th = self.theme
@@ -1844,7 +1844,7 @@ class App:
             R.polygone(surf, th.panneau, pts)
 
     def _indicateur_preparation(self, surf) -> None:
-        """Petit indicateur, en haut du plan, tant que la gare affichée se met en route."""
+        # Petit indicateur, en haut du plan, tant que la gare affichée se met en route.
         attente = self.attente_restante() if self.page in ("g_flux", "f_sim") else 0.0
         if attente <= 0:
             self._indicateur = False
@@ -1867,7 +1867,7 @@ class App:
         R.texte(surf, s, (r.x + 42, r.centery), 13, th.texte, ancre="midleft")
 
     def _dessiner_sources(self, surf) -> None:
-        """Écran « Sources » : d'où viennent les données, sous quelle licence, présentes ou non (repli)."""
+        # Écran « Sources » : d'où viennent les données, sous quelle licence, présentes ou non (repli).
         th = self.theme
         voile = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
         voile.fill((*th.fond[:3], 215))
@@ -1911,7 +1911,7 @@ class App:
         for k, l in enumerate(lignes[1:]):
             R.texte(surf, l, (x + 14, y + 32 + 18 * k), 12, th.texte_doux, style.CHIFFRES)
 
-    # -- événements ---------------------------------------------------------------------------------------
+    # événements
     def evenement(self, e) -> None:
         if e.type == pygame.QUIT:
             self.en_cours = False
@@ -2018,10 +2018,10 @@ class App:
                 return
         self.vue_active().evenement(e)
 
-    # -- boucle --------------------------------------------------------------------------------------------
+    # boucle
     @property
     def geste_en_cours(self) -> bool:
-        """Un geste (glisser, deux doigts, pincement, molette) est en cours sur la vue affichée."""
+        # Un geste (glisser, deux doigts, pincement, molette) est en cours sur la vue affichée.
         gestes = getattr(self.vue_active(), "gestes", None)
         return gestes is not None and gestes.geste_actif
 
@@ -2084,7 +2084,7 @@ class App:
         self._maj_hors_vue(dt)
 
     def _maj_hors_vue(self, dt: float) -> None:
-        """Transition de page et message : avancent aussi pendant un geste."""
+        # Transition de page et message : avancent aussi pendant un geste.
         if self.transition:
             self.transition["t"] += dt / (style.D_TRANSITION if self.transition["zoom"] else .35)
             if self.transition["t"] >= 1:
@@ -2094,9 +2094,9 @@ class App:
             if self.notif[1] <= 0:
                 self.notif = None
 
-    # -- taille de la fenêtre, plein écran -----------------------------------------------------------
+    # taille de la fenêtre, plein écran
     def adapter(self) -> None:
-        """Recalcule la largeur logique d'après la fenêtre ; refait la mise en page si elle change."""
+        # Recalcule la largeur logique d'après la fenêtre ; refait la mise en page si elle change.
         self.fenetre = pygame.display.get_surface() or self.fenetre
         w = largeur_logique(*self.fenetre.get_size())
         if w == self.W:
@@ -2108,7 +2108,7 @@ class App:
         self.construire()
 
     def basculer_plein_ecran(self) -> None:
-        """PC : plein écran de la fenêtre. Navigateur : plein écran du navigateur (Fullscreen API)."""
+        # PC : plein écran de la fenêtre. Navigateur : plein écran du navigateur (Fullscreen API).
         if WEB:
             if self.modele_web:
                 return   # déjà fait par le modèle de page, dans le gestionnaire du clic
@@ -2127,7 +2127,7 @@ class App:
         self.adapter()
 
     def suivre_navigateur(self) -> None:
-        """Navigateur : le canevas prend le format de la page (redimensionnement, plein écran)."""
+        # Navigateur : le canevas prend le format de la page (redimensionnement, plein écran).
         win = __import__("platform").window
         self.plein_ecran = bool(win.document.fullscreenElement)
         taille, pixel_pour_pixel = taille_web(win)
@@ -2156,7 +2156,7 @@ class App:
             self._publier_bouton(win)
 
     def cadre_bouton_plein_ecran(self) -> tuple[float, float, float, float] | None:
-        """Cadre du bouton « Plein écran » en fractions de la fenêtre (0 à 1), pour le modèle de page web."""
+        # Cadre du bouton « Plein écran » en fractions de la fenêtre (0 à 1), pour le modèle de page web.
         b = next((w for w in self.widgets if getattr(w, "libelle", None) == "Plein écran"), None)
         if b is None:
             return None
@@ -2176,7 +2176,7 @@ class App:
                 pass
 
     def _vers_logique(self, e):
-        """Convertit la position de la souris (fenêtre mise à l'échelle) en coordonnées logiques."""
+        # Convertit la position de la souris (fenêtre mise à l'échelle) en coordonnées logiques.
         if not hasattr(e, "pos") or (self.echelle == 1 and self.decalage == (0, 0)):
             return e
         s, (ox, oy) = self.echelle, self.decalage
@@ -2187,7 +2187,7 @@ class App:
         return pygame.event.Event(e.type, d)
 
     def page_prete(self) -> bool:
-        """Plus rien à préparer pour la page courante (mesure des changements de page)."""
+        # Plus rien à préparer pour la page courante (mesure des changements de page).
         return self.page not in ("g_flux", "f_sim") or not self.en_preparation()
 
     def frame(self) -> None:
@@ -2242,7 +2242,7 @@ def demande_mesure() -> bool:
 
 
 def lancer_mesure(app: "App", t_ouverture: float) -> None:
-    """Enchaîne les changements de page et affiche le tableau des temps (console ; window.garesMesure)."""
+    # Enchaîne les changements de page et affiche le tableau des temps (console ; window.garesMesure).
     from . import mesure
     zoom_seul = mesure_zoom_seule()
     if not zoom_seul:
@@ -2267,7 +2267,7 @@ def lancer_mesure(app: "App", t_ouverture: float) -> None:
 
 
 def mesure_zoom_seule() -> bool:
-    """« #mesure-zoom » ou python main.py --mesure-zoom : seulement la fluidité des gestes, sans instrumenter."""
+    # « #mesure-zoom » ou python main.py --mesure-zoom : seulement la fluidité des gestes, sans instrumenter.
     if os.environ.get("GARES_MESURE") == "zoom":
         return True
     if WEB:
@@ -2279,7 +2279,7 @@ def mesure_zoom_seule() -> bool:
 
 
 def modele_web() -> bool:
-    """Navigateur : la page vient-elle de notre modèle (web/modele_pygbag.tmpl) ?"""
+    # Navigateur : la page vient-elle de notre modèle (web/modele_pygbag.tmpl) ?
     try:
         v = __import__("platform").window.garesModele
         return v is True or str(v).lower() == "true"
@@ -2288,7 +2288,7 @@ def modele_web() -> bool:
 
 
 def taille_fenetre() -> tuple[int, int]:
-    """Fenêtre de départ : au format de l'écran, la plus grande qui tient (avec une marge)."""
+    # Fenêtre de départ : au format de l'écran, la plus grande qui tient (avec une marge).
     try:
         dw, dh = pygame.display.get_desktop_sizes()[0]
     except Exception:
@@ -2297,7 +2297,7 @@ def taille_fenetre() -> tuple[int, int]:
 
 
 def signaler_chargement(cle: str, valeur) -> None:
-    """Navigateur : informe l'écran de chargement de la page (web/modele_pygbag.tmpl) : garesEtape, garesPret, garesErreur."""
+    # Navigateur : informe l'écran de chargement de la page (web/modele_pygbag.tmpl) : garesEtape, garesPret, garesErreur.
     if not WEB:
         return
     try:
@@ -2349,7 +2349,7 @@ def lancer() -> None:
     asyncio.run(principal())
 
 
-# --- captures d'écran (README, rapport) : une capture par page, puis le plan de chaque gare ------------
+# captures d'écran (README, rapport) : une capture par page, puis le plan de chaque gare
 def capturer(dossier: str = "docs/captures") -> list[Path]:
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     pygame.init()
@@ -2426,13 +2426,13 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     return fichiers
 
 
-# --- planches : chaque page dans les deux thèmes, assemblées en deux images (rapport, soutenance) --------
+# planches : chaque page dans les deux thèmes, assemblées en deux images (rapport, soutenance)
 PLANCHE = ["1_accueil", "2_plan", "3_flux", "4_incendie_avant", "5_incendie_bilan",
            "6_itineraire_court", "6_itineraire_fluide", "6_itineraire_pmr"]
 
 
 def capturer_planches(dossier: str = "docs/captures", gare: str = "GARE_ST_LAZARE") -> list[Path]:
-    """planche.png : toutes les pages sur une seule image."""
+    # planche.png : toutes les pages sur une seule image.
     import tempfile
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     pygame.init()

@@ -1,4 +1,4 @@
-"""Planches PNG du rendu intermédiaire :  python scripts/visualiser.py Sortie : docs/rendu_intermediaire/*.png."""
+"""Planches PNG du rendu intermédiaire"""
 import sys
 from pathlib import Path
 

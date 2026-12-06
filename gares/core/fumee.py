@@ -63,11 +63,11 @@ class Incendie:
             pire = max(self.g.noeuds[a.source].statut, self.g.noeuds[a.cible].statut, key=rang.__getitem__)
             a.statut = "libre" if rang[pire] == 0 else pire
 
-    # -- état physique -------------------------------------------------------
+    # état physique
     def infranchissable(self, v: str) -> bool:
         return self.g.noeuds[v].niveau_fumee >= self.p.theta2
 
     def facteur_capacite(self, u: str, v: str) -> float:
-        """Une arête physiquement enfumée voit sa capacité divisée par 2 (visibilité, ralentissement)."""
+        # Une arête physiquement enfumée voit sa capacité divisée par 2 (visibilité, ralentissement).
         moy = (self.g.noeuds[u].niveau_fumee + self.g.noeuds[v].niveau_fumee) / 2
         return 0.5 if moy >= self.p.theta1 else 1.0

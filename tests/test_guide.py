@@ -21,7 +21,7 @@ def _cout_chemin(g, chemin, critere="court"):
 
 
 def _sim_en_feu(g):
-    """Une simulation avec un incendie (pas encore allumé) : le guide passe en mode « feu » (état connu)."""
+    # Une simulation avec un incendie (pas encore allumé) : le guide passe en mode « feu » (état connu).
     sim = Simulation(g, dt=config.DT)
     sim.incendie = Incendie(g, ParametresIncendie(config.ALPHA, config.THETA1, config.THETA2, config.DELTA,
                                                   config.SOURCE_FEU))
@@ -30,7 +30,7 @@ def _sim_en_feu(g):
 
 @pytest.mark.parametrize("gid", GARES)
 def test_sans_feu_plus_court_chemin(gid):
-    """Sans feu, le chemin de chaque zone a le coût d'un Dijkstra vers la sortie la plus proche."""
+    # Sans feu, le chemin de chaque zone a le coût d'un Dijkstra vers la sortie la plus proche.
     g = charger_gare(gid)
     sorties = g.sorties()
     dist, _ = dijkstra(g, sorties, lambda a, u, v: cout("court", g, a, v), inverse=True)
@@ -50,7 +50,7 @@ def test_sans_feu_plus_court_chemin(gid):
 
 @pytest.mark.parametrize("gid", GARES)
 def test_fauteuil_sans_escalier(gid):
-    """En fauteuil : seulement des couloirs accessibles, jamais d'escalier ni d'escalator."""
+    # En fauteuil : seulement des couloirs accessibles, jamais d'escalier ni d'escalator.
     g = charger_gare(gid)
     for v, n in g.noeuds.items():
         if n.type == "source":
@@ -63,7 +63,7 @@ def test_fauteuil_sans_escalier(gid):
 
 
 def _depart_avec_detour(g):
-    """Une zone dont le chemin passe par une zone intermédiaire qu'on peut bloquer en gardant une autre sortie."""
+    # Une zone dont le chemin passe par une zone intermédiaire qu'on peut bloquer en gardant une autre sortie.
     for v, n in g.noeuds.items():
         if n.type not in ("carrefour", "quai"):
             continue
@@ -82,7 +82,7 @@ def _depart_avec_detour(g):
 
 @pytest.mark.parametrize("gid", GARES)
 def test_recalcul_quand_une_zone_devient_bloquee(gid):
-    """Une zone du chemin devient bloquée."""
+    # Une zone du chemin devient bloquée.
     g = charger_gare(gid)
     v, milieu = _depart_avec_detour(g)
     if v is None:
@@ -104,7 +104,7 @@ def test_recalcul_quand_une_zone_devient_bloquee(gid):
 
 
 def test_recalcul_avec_l_etat_connu_de_la_simulation():
-    """Pendant le feu, le guide utilise l'état CONNU."""
+    # Pendant le feu, le guide utilise l'état CONNU.
     g = charger_gare("GARE_ST_LAZARE")
     v, milieu = _depart_avec_detour(g)
     sim = _sim_en_feu(g)
@@ -136,7 +136,7 @@ def test_message_quand_plus_de_chemin(fauteuil):
 
 
 def test_information_locale():
-    """En information locale, une zone bloquée loin du voyageur lui est inconnue : son chemin ne change pas."""
+    # En information locale, une zone bloquée loin du voyageur lui est inconnue : son chemin ne change pas.
     g = charger_gare("GARE_ST_LAZARE")
     for v, n in g.noeuds.items():
         sim = _sim_en_feu(g)
@@ -157,7 +157,7 @@ def test_information_locale():
 
 
 def test_suivre_jusqu_a_la_sortie():
-    """« Suivre » : le voyageur marche le long du chemin et atteint la sortie après le temps de marche prévu."""
+    # « Suivre » : le voyageur marche le long du chemin et atteint la sortie après le temps de marche prévu.
     g = charger_gare("GARE_ST_LAZARE")
     gd = Guide(g, "LAZ_G1")
     gd.calculer()
@@ -192,7 +192,7 @@ def test_demi_tour_si_la_zone_devant_est_bloquee():
 
 
 def test_guide_sans_pygame():
-    """Le guide reste testable sans fenêtre : il n'importe pas pygame."""
+    # Le guide reste testable sans fenêtre : il n'importe pas pygame.
     from pathlib import Path
     src = Path(__file__).resolve().parents[1] / "gares" / "ui" / "guide.py"
     noms = set()
@@ -211,7 +211,7 @@ def test_accord():
 
 
 def test_interface_epingle_et_suivre():
-    """Vue de la gare et Incendie : un clic sur une zone pose l'épingle (il n'allume plus de feu), la colonne montre « Suivre », « Fermer » et la case « en fauteuil »"""
+    # Vue de la gare et Incendie : un clic sur une zone pose l'épingle (il n'allume plus de feu), la colonne montre « Suivre », « Fermer » et la case « en fauteuil »
     import pygame
     from gares.ui import app as A
     pygame.init()
@@ -249,7 +249,7 @@ def _appli():
 
 
 def test_deux_foyers_simultanes():
-    """Sujet 3.1 : feu sur un ou plusieurs nœuds."""
+    # Sujet 3.1 : feu sur un ou plusieurs nœuds.
     A, app = _appli()
     app.ouvrir_gare("GARE_ST_LAZARE")
     app.aller("f_sim")
@@ -288,7 +288,7 @@ def test_un_seul_foyer_retire_plus_de_feu():
 
 @pytest.mark.parametrize("facteur", [0.5, 1.0, 2.0])
 def test_vitesse_suivre(facteur):
-    """« Suivre » : environ 10 s réelles pour 1 min simulée à × 1 (× 0,5 : deux fois plus lent)"""
+    # « Suivre » : environ 10 s réelles pour 1 min simulée à × 1 (× 0,5 : deux fois plus lent)
     A, app = _appli()
     app.ouvrir_gare("GARE_ST_LAZARE")
     app.poser_epingle("LAZ_G2")

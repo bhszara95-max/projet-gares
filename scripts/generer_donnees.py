@@ -19,9 +19,7 @@ METRO_PMR = {"Métro 14"}
 OCCUPATION_MAX_POINTE = 0.8   # à l'heure de pointe, aucune gare ne dépasse 80 % de sa capacité
 DUREE_TEST_POINTE = 360       # pas simulés (1 h à Δt = 10 s) pour mesurer l'occupation de pointe
 
-# ---------------------------------------------------------------------------
 # Constantes de modélisation
-# ---------------------------------------------------------------------------
 DEBIT_COULOIR = 78   # pers / (m · min) : ~1,3 pers/(m·s), débit piéton max (Fruin)
 DEBIT_ESCALIER = 55  # pers / (m · min) : ~0,9 pers/(m·s) dans un escalier
 DEBIT_ASCENSEUR = 12  # pers / min : une cabine de ~8 pers toutes les 40 s
@@ -48,9 +46,7 @@ def temps_traversee(type_passage: str, longueur: float) -> float:
     return round(longueur / v, 1)
 
 
-# ---------------------------------------------------------------------------
 # Graphes internes des gares (coordonnées en mètres)
-# ---------------------------------------------------------------------------
 GARES_INTERNES = {
     "GARE_NORD": {
         "prefixe": "NORD",
@@ -195,9 +191,7 @@ GARES_INTERNES = {
 }
 
 
-# ---------------------------------------------------------------------------
 # Quais réels (OSM) et leurs accès réels (OSM + SNCF) — phase 2
-# ---------------------------------------------------------------------------
 QUAI_MIN_SURFACE = 80       # m : plus court, c'est un morceau de quai (fragment OSM)
 QUAI_MIN_SOUTERRAIN = 120   # m : plus court en souterrain, c'est un quai de métro (pas de la gare)
 NIVEAU_PROFOND = -5         # en dessous : RER E (Magenta, Haussmann-Saint-Lazare), gares distinctes
@@ -211,7 +205,7 @@ RECONNEXIONS = {"GARE_NORD": [("H1", "E2", "couloir", 6)],
 
 
 def charger_quais(chemin: Path = QUAIS_OSM) -> dict | None:
-    """Quais réels d'OSM (quais.json) ou None (repli : quais du modèle)."""
+    # Quais réels d'OSM (quais.json) ou None (repli : quais du modèle).
     try:
         d = json.loads(chemin.read_text("utf-8"))
     except (OSError, ValueError):
@@ -231,7 +225,7 @@ def nom_quai(ref: str) -> str:
 
 
 def zone_cible(gid: str, q: dict, a: dict, cote: str) -> str | None:
-    """Zone du MODÈLE à laquelle mène un accès RÉEL."""
+    # Zone du MODÈLE à laquelle mène un accès RÉEL.
     typ, vers, part, niv = a["type"], a.get("vers_niveau"), a.get("part", .5), q["niveau"]
     descend = vers is None or vers < niv
     if typ == "passage":
@@ -273,7 +267,7 @@ REGEX_VOIES = re.compile(r"(?:voies?|quai(?:\s+voies?)?)\s+([0-9]{1,2}|[A-Z])\b(
 
 
 def acces_sncf(gid: str, quais: list[dict], dossier: Path = OPENDATA) -> dict[int, list[dict]]:
-    """Ascenseurs et escalators SNCF qui nomment un quai."""
+    # Ascenseurs et escalators SNCF qui nomment un quai.
     try:
         eq = json.loads((dossier / "accessibilite.json").read_text("utf-8"))["gares"][gid]["equipements"]
     except (OSError, ValueError, KeyError):
@@ -302,7 +296,7 @@ def acces_sncf(gid: str, quais: list[dict], dossier: Path = OPENDATA) -> dict[in
 
 
 def quais_reels(gid: str, spec: dict, osm: dict) -> tuple[dict, list[dict]]:
-    """Remplace les quais du modèle par les quais réels d'OSM et leurs accès réels."""
+    # Remplace les quais du modèle par les quais réels d'OSM et leurs accès réels.
     p = spec["prefixe"]
     journal: list[dict] = []
     quais = []
@@ -409,9 +403,7 @@ def quais_reels(gid: str, spec: dict, osm: dict) -> tuple[dict, list[dict]]:
     return dict(spec, noeuds=noeuds, aretes=aretes), journal
 
 
-# ---------------------------------------------------------------------------
 # Sorties réelles absentes du modèle
-# ---------------------------------------------------------------------------
 # Une ligne par sortie ajoutée : suffixe, nom, zone du modèle où elle mène (ou « QUAI:27 » pour un quai réel), type de passage, nombre de passages (portes, escalators…), entrées OSM (nom, niveau) qui la composent, libellés SNCF
 SORTIES_REELLES = {
     "GARE_NORD": [
@@ -499,7 +491,7 @@ BOITE = {"sortie": (60, 50, 12), "carrefour": (50, 20, 20), "magasin": (12, 10, 
 
 
 def place_libre(zone: tuple[float, float], cote: int, noeuds: list, aretes: list) -> tuple[float, float]:
-    """Position d'une sortie ajoutée sur le plan."""
+    # Position d'une sortie ajoutée sur le plan.
     boites, pos = [], {}
     for n in noeuds:
         x, y = n[3], n[4]
@@ -532,7 +524,7 @@ def place_libre(zone: tuple[float, float], cote: int, noeuds: list, aretes: list
 
 
 def niveau_porte(nom: str, osm: list) -> float | None:
-    """Niveau de la porte d'une sortie ajoutée : celui de ses entrées OSM."""
+    # Niveau de la porte d'une sortie ajoutée : celui de ses entrées OSM.
     niveaux = {float(niv) for _, niv in osm if niv not in ("", None)}
     if len(niveaux) == 1:
         return niveaux.pop()
@@ -541,7 +533,7 @@ def niveau_porte(nom: str, osm: list) -> float | None:
 
 
 def sorties_reelles(gid: str, spec: dict, entrees: dict | None, quais_ids: dict[str, str]) -> dict:
-    """Ajoute au modèle les sorties réelles absentes."""
+    # Ajoute au modèle les sorties réelles absentes.
     lignes = SORTIES_REELLES.get(gid, [])
     if not lignes or entrees is None:
         return spec
@@ -612,9 +604,7 @@ def construire_graphe_interne(gare_id: str, spec: dict, rng: random.Random) -> d
             "noeuds": noeuds, "aretes": aretes}
 
 
-# ---------------------------------------------------------------------------
 # Macro-graphe
-# ---------------------------------------------------------------------------
 GARES = [
     # id, nom, lat, lon, frequentation_journaliere
     ("GARE_NORD", "Paris Nord", 48.8809, 2.3553, 500000, "NORD"),
@@ -657,7 +647,7 @@ INTER_GARES = [
 
 
 def charger_osm(chemin: Path = OSM) -> dict | None:
-    """Données OSM (gares/data/osm/distances.json), ou None si absentes / illisibles (repli sur les estimations)."""
+    # Données OSM (gares/data/osm/distances.json), ou None si absentes / illisibles (repli sur les estimations).
     try:
         return json.loads(chemin.read_text("utf-8"))
     except (OSError, ValueError):
@@ -665,7 +655,7 @@ def charger_osm(chemin: Path = OSM) -> dict | None:
 
 
 def charger_opendata(dossier: Path = OPENDATA) -> dict:
-    """Données ouvertes utiles au générateur : {"frequentation": {...} | None, "lignes": [...]}."""
+    # Données ouvertes utiles au générateur : {"frequentation": {...} | None, "lignes": [...]}.
     def lire(nom):
         try:
             return json.loads((dossier / nom).read_text("utf-8"))
@@ -680,14 +670,14 @@ def charger_opendata(dossier: Path = OPENDATA) -> dict:
 
 
 def calibrer_flux(flux_par_gare: dict[str, dict[str, float]], voyageurs_an: dict[str, float]) -> dict[str, float]:
-    """Facteur multiplicatif par gare pour que le débit total de chaque gare soit proportionnel à sa fréquentation réelle."""
+    # Facteur multiplicatif par gare pour que le débit total de chaque gare soit proportionnel à sa fréquentation réelle.
     tot_flux = sum(sum(v.values()) for v in flux_par_gare.values())
     tot_voy = sum(voyageurs_an.values())
     return {g: (tot_flux * voyageurs_an[g] / tot_voy) / sum(v.values()) for g, v in flux_par_gare.items()}
 
 
 def liaisons_inter_gares(lignes: list[dict]) -> list[tuple]:
-    """INTER_GARES, où les liaisons métro / RER sont remplacées par celles du GTFS IDFM si elles existent."""
+    # INTER_GARES, où les liaisons métro / RER sont remplacées par celles du GTFS IDFM si elles existent.
     if not lignes:
         return list(INTER_GARES)
     res = [x for x in INTER_GARES if x[6] not in ("metro", "RER")]
@@ -703,12 +693,12 @@ def liaisons_inter_gares(lignes: list[dict]) -> list[tuple]:
 
 
 def minutes_a_pied(longueur_km: float) -> float:
-    """Temps de marche (min) à VITESSE_MARCHE m/s."""
+    # Temps de marche (min) à VITESSE_MARCHE m/s.
     return round(longueur_km * 1000 / VITESSE_MARCHE / 60, 1)
 
 
 def occupation_max(macro: dict, gid: str, facteur: float, pas: int = DUREE_TEST_POINTE) -> float:
-    """Occupation maximale."""
+    # Occupation maximale.
     sys.path.insert(0, str(DATA.parent.parent))
     from gares import config
     from gares.core.flux import ReglesGare, Simulation, flux_entrees_gare
@@ -728,14 +718,14 @@ def occupation_max(macro: dict, gid: str, facteur: float, pas: int = DUREE_TEST_
 
 
 def facteur_pointe(gid: str, dossier: Path = OPENDATA) -> float:
-    """Profil horaire le plus fort de la journée (6 h – 23 h) pour cette gare, 1 sans données."""
+    # Profil horaire le plus fort de la journée (6 h – 23 h) pour cette gare, 1 sans données.
     sys.path.insert(0, str(DATA.parent.parent))
     from gares import opendata
     return max(opendata.facteur_horaire(gid, h, dossier=dossier) for h in opendata.HEURES_SERVICE)
 
 
 def borner_pointe(capacites: dict, osm: dict | None, opendata: dict, essais: int = 14) -> tuple[dict, dict]:
-    """Macro-graphe calibré sur la fréquentation, puis mis à l'échelle par UN SEUL facteur k commun aux 5 gares."""
+    # Macro-graphe calibré sur la fréquentation, puis mis à l'échelle par UN SEUL facteur k commun aux 5 gares.
     def mesurer(k: float) -> tuple[dict, dict]:
         macro = construire_macro(capacites, osm, opendata, {g: k for g, *_ in GARES})
         return macro, {g: occupation_max(macro, g, facteur_pointe(g)) for g, *_ in GARES}
@@ -759,7 +749,7 @@ def borner_pointe(capacites: dict, osm: dict | None, opendata: dict, essais: int
 
 def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | None = None,
                      bride: dict | None = None) -> dict:
-    """Macro-graphe."""
+    # Macro-graphe.
     osm_gares = (osm or {}).get("gares", {})
     osm_paires = (osm or {}).get("paires_marche_km", {})
     freq_reelle = (opendata or {}).get("frequentation")
@@ -822,9 +812,7 @@ def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | 
             "noeuds_sources": sources, "gares": gares, "connexions": connexions}
 
 
-# ---------------------------------------------------------------------------
 # Propriétaires (FICTIF)
-# ---------------------------------------------------------------------------
 PROPRIETAIRES = [
     ("P1", "Foncière Lumière", {"GARE_NORD": 60, "GARE_EST": 25, "GARE_ST_LAZARE": 10}),
     ("P2", "Rail Patrimoine", {"GARE_EST": 45}),

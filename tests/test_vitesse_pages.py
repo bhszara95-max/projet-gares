@@ -19,7 +19,7 @@ def appli():
 
 
 def test_etat_de_depart_identique_a_la_mise_en_route(appli):
-    """Repartir d'un état de départ = exactement l'état atteint après la mise en route (même simulation)."""
+    # Repartir d'un état de départ = exactement l'état atteint après la mise en route (même simulation).
     gid = "GARE_EST"
     d = appli.depart(gid)
     assert d["t"] == S.MISE_EN_ROUTE
@@ -31,7 +31,7 @@ def test_etat_de_depart_identique_a_la_mise_en_route(appli):
 
 
 def test_depart_partage_et_non_modifie(appli):
-    """Flux et Incendie partent du même état ; faire avancer l'un ne change ni l'autre ni l'état gardé."""
+    # Flux et Incendie partent du même état ; faire avancer l'un ne change ni l'autre ni l'état gardé.
     appli.ouvrir_gare("GARE_EST")
     flux, feu = appli.sc_flux["GARE_EST"], appli.sc_feu["GARE_EST"]
     d = appli.depart("GARE_EST")
@@ -55,7 +55,7 @@ def test_recommencer_et_scenarios_sans_nouvelle_mise_en_route(appli, monkeypatch
 
 
 def test_cle_et_empreinte(appli):
-    """Un autre réglage (heure, critère) donne une autre clé ; un état d'une autre empreinte est ignoré."""
+    # Un autre réglage (heure, critère) donne une autre clé ; un état d'une autre empreinte est ignoré.
     k = appli._cle_depart("GARE_NORD")
     appli.heure = 18
     assert appli._cle_depart("GARE_NORD") != k
@@ -71,7 +71,7 @@ def test_lire_departs_ignore_un_etat_perime(tmp_path):
 
 
 def test_preparation_progressive(appli):
-    """Mode appli : la page s'affiche tout de suite."""
+    # Mode appli : la page s'affiche tout de suite.
     appli.progressif = True
     appli.ouvrir_gare("GARE_ST_LAZARE")
     assert appli.en_preparation() and appli.scenario_page.sim.t == 0
@@ -90,7 +90,7 @@ def test_preparation_progressive(appli):
 
 
 def test_action_pendant_la_preparation(appli):
-    """Allumer un feu pendant la mise en route : elle est d'abord terminée (jamais un feu dans une gare vide)."""
+    # Allumer un feu pendant la mise en route : elle est d'abord terminée (jamais un feu dans une gare vide).
     appli.progressif = True
     appli.ouvrir_gare("GARE_EST")
     appli.aller("f_sim")
@@ -101,7 +101,7 @@ def test_action_pendant_la_preparation(appli):
 
 
 def test_un_seul_pas_par_image(appli):
-    """Une image en retard ne déclenche pas une rafale de pas de simulation (saccades)."""
+    # Une image en retard ne déclenche pas une rafale de pas de simulation (saccades).
     appli.ouvrir_gare("GARE_EST")
     appli.aller("g_flux")
     t = appli.scenario_page.sim.t

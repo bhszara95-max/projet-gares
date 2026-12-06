@@ -39,7 +39,7 @@ def gares_en_etages() -> list[str]:
 
 
 def niveaux(g, gid: str) -> dict[str, tuple[float, bool]] | None:
-    """Niveau de chaque zone (niveau, supposé)."""
+    # Niveau de chaque zone (niveau, supposé).
     table = NIVEAUX_ZONES.get(gid)
     if table is None:
         return None
@@ -67,7 +67,7 @@ def nom_plateau(gid: str, z: float) -> str:
 
 
 def numero_plateau(z: float) -> str:
-    """« niveau 0 », « niveau -1 » (numérotation OSM de la gare)."""
+    # « niveau 0 », « niveau -1 » (numérotation OSM de la gare).
     if z == -1.5:   # deux niveaux réunis dans une seule zone des données
         return "niveaux -1 et -2"
     return f"niveau {z:+g}" if z else "niveau 0"

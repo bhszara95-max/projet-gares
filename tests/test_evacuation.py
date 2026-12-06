@@ -1,4 +1,4 @@
-"""Évacuation : conservation des personnes, plus d'entrées après l'alarme, fumée figée à la fin.  pytest"""
+"""Évacuation : conservation des personnes, plus d'entrées après l'alarme, fumée figée à la fin."""
 import pytest
 
 from gares import config

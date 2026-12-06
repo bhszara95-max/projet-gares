@@ -45,7 +45,7 @@ def test_locale_n_evite_pas_une_sortie_bloquee_a_2_couloirs_ou_plus():
 
 
 def test_sortie_bloquee_non_detectee_decouverte_en_butant_dessus():
-    """Sans détection, même l'information globale ne connaît pas le blocage."""
+    # Sans détection, même l'information globale ne connaît pas le blocage.
     sim = _sim("globale", s1_detectee=False)
     assert _prochain(sim, "A") == "B"      # S1 paraît libre : rien n'est détecté
     sim.pop["C"][(SORTIE, False)] = 10.0
@@ -55,7 +55,7 @@ def test_sortie_bloquee_non_detectee_decouverte_en_butant_dessus():
 
 
 def test_cout_n_utilise_que_l_etat_connu():
-    """Une zone réellement bloquée mais non détectée ne coûte rien de plus tant qu'elle n'est pas connue."""
+    # Une zone réellement bloquée mais non détectée ne coûte rien de plus tant qu'elle n'est pas connue.
     sim = _sim("globale")
     sim.g.noeuds["S1"].statut = "sortie"           # S1 bloquée réellement, inconnue
     sim.g.noeuds["B"].niveau_fumee = 100.0         # B aussi, inconnue

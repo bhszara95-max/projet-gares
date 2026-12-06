@@ -24,7 +24,7 @@ def fond_carte(surf, th, r) -> None:
 
 
 def carte_reponse(surf, th, r: pygame.Rect, blocs: list[tuple], titre: str = "NOTRE RÉPONSE") -> int:
-    """Blocs : ("titre", s) ("texte", s) ("formule", s) ("puces", [s]) ("valeur", (libellé, valeur)) ("espace", n)."""
+    # Blocs : ("titre", s) ("texte", s) ("formule", s) ("puces", [s]) ("valeur", (libellé, valeur)) ("espace", n).
     fond_carte(surf, th, r)
     x, y, w = r.x + 22, r.y + 20, r.w - 44
     R.texte(surf, titre, (x, y), 10, th.texte_doux, style.CHIFFRES_GRAS)

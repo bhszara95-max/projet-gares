@@ -1,4 +1,4 @@
-"""Prépare le dossier de la version web (pygbag) : build/site/."""
+"""Prépare le dossier de la version web (pygbag)"""
 from __future__ import annotations
 
 import shutil

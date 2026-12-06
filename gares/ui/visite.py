@@ -20,7 +20,7 @@ ETAPES: list[tuple[str, str, str]] = [
 
 
 class Visite:
-    """Où en est la visite : étape courante (None = fermée)."""
+    # Où en est la visite : étape courante (None = fermée).
 
     def __init__(self) -> None:
         self.etape: int | None = None
@@ -33,7 +33,7 @@ class Visite:
         self.etape = 0
 
     def suivante(self) -> bool:
-        """Passe à la bulle suivante ; renvoie False (et ferme) après la dernière."""
+        # Passe à la bulle suivante ; renvoie False (et ferme) après la dernière.
         if self.etape is None:
             return False
         self.etape += 1
@@ -50,7 +50,7 @@ class Visite:
 
 
 def deja_vue(fichier: Path = FICHIER_PC) -> bool:
-    """La visite a-t-elle déjà été vue (ou passée) sur cet ordinateur / ce navigateur ?"""
+    # La visite a-t-elle déjà été vue (ou passée) sur cet ordinateur / ce navigateur ?
     if WEB:
         try:
             v = __import__("platform").window.localStorage.getItem(CLE_NAVIGATEUR)

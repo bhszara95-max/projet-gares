@@ -15,7 +15,7 @@ _PAGE_PAR_SLUG = {v: k for k, v in PAGES.items()}
 
 
 def adresse(page: str, gare: str | None) -> str:
-    """Fragment d'adresse de la page (« » pour l'accueil)."""
+    # Fragment d'adresse de la page (« » pour l'accueil).
     if page == "accueil" or gare not in GARES:
         return ""
     suite = PAGES.get(page, "")
@@ -29,7 +29,7 @@ def _normaliser(s: str) -> str:
 
 
 def lire(fragment: str) -> tuple[str, str | None] | None:
-    """(page, gare) d'un fragment d'adresse."""
+    # (page, gare) d'un fragment d'adresse.
     s = (fragment or "").strip().lstrip("#").strip("/")
     if s in ("", "accueil", "paris"):
         return "accueil", None

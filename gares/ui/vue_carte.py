@@ -34,7 +34,7 @@ MENTION_OSM = "© contributeurs OpenStreetMap"
 
 
 def charger_seine(data=DATA) -> tuple[dict, bool]:
-    """Tracé de la Seine pour la carte et un booléen « vient d'OSM »."""
+    # Tracé de la Seine pour la carte et un booléen « vient d'OSM ».
     osm = data / "osm" / "seine_carte.json"
     try:
         seine = json.loads(osm.read_text("utf-8"))
@@ -69,9 +69,9 @@ class VueCarte:
         self.gestes = Gestes(self)
         self.image_geste = ImageGeste()   # pendant un geste : l'image de la carte, seulement déplacée
 
-    # -- géométrie ------------------------------------------------------------------
+    # géométrie
     def camera_changee(self) -> None:
-        """Zoom ou déplacement : positions et fond recalculés ; pictos et textes gardent leur taille."""
+        # Zoom ou déplacement : positions et fond recalculés ; pictos et textes gardent leur taille.
         self.preparer(self.rect)
 
     def preparer(self, rect: pygame.Rect) -> None:
@@ -121,7 +121,7 @@ class VueCarte:
         self.traces, self.anciens = {}, {}
 
     def proj(self, lon: float, lat: float) -> tuple[float, float]:
-        """Longitude / latitude -> écran, à travers la caméra."""
+        # Longitude / latitude -> écran, à travers la caméra.
         return self.camera.vers_ecran((self.cx + (lon - self.lon0) * self.k * self.echelle,
                                        self.cy - (lat - self.lat0) * self.echelle))
 
@@ -129,9 +129,9 @@ class VueCarte:
         pts = self.geo[i]
         return pts if sens == 0 else pts[::-1]
 
-    # -- fond (arrondissements, Seine), mis en cache ----------------------------------------
+    # fond (arrondissements, Seine), mis en cache
     def _fond(self, th) -> pygame.Surface:
-        """Rendu complet du fond pour la caméra actuelle (mis en cache par FondCache)."""
+        # Rendu complet du fond pour la caméra actuelle (mis en cache par FondCache).
         s = pygame.Surface(self.rect.size)
         ox, oy = self.rect.topleft
         # dégradé radial du fond
@@ -158,7 +158,7 @@ class VueCarte:
         return s
 
     def _fond_reel(self, s, th, ox: int, oy: int) -> None:
-        """Fond OSM discret."""
+        # Fond OSM discret.
         d = F.carte()
         if d is None:
             return
@@ -187,7 +187,7 @@ class VueCarte:
             if len(p) > 1 and visible(p):
                 pygame.draw.aalines(s, th.voie_ferree, False, p)
 
-    # -- mise à jour ----------------------------------------------------------------------
+    # mise à jour
     def maj(self, dt: float) -> None:
         self.t += dt
         self.anim_iti = min(1.0, self.anim_iti + dt / style.D_ITINERAIRE)
@@ -199,9 +199,9 @@ class VueCarte:
                 debits[(i, sens)] = a.extra.get(cle, 0.0) * pps / 6.0  # 1 point ≈ 6 personnes
         self.particules.maj(dt, debits, 1.0 if self.app.lecture else 0.0)
 
-    # -- dessin ------------------------------------------------------------------------------
+    # dessin
     def aretes_chemin(self) -> set[int]:
-        """Indices des connexions du (des) chemin(s) affiché(s)."""
+        # Indices des connexions du (des) chemin(s) affiché(s).
         g = self.app.macro.g
         res = set()
         for crit, (chemin, _) in self.itineraires.items():
@@ -211,7 +211,7 @@ class VueCarte:
         return res
 
     def gares_etiquetees(self) -> set[str]:
-        """Itinéraire : les gares de départ et d'arrivée gardent leur grande étiquette."""
+        # Itinéraire : les gares de départ et d'arrivée gardent leur grande étiquette.
         g = self.app.macro.g
         res = {self.arrivee} if self.arrivee else set()
         if self.depart:
@@ -220,7 +220,7 @@ class VueCarte:
         return res
 
     def dessiner(self, surf: pygame.Surface) -> None:
-        """Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ; sinon le rendu complet."""
+        # Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ; sinon le rendu complet.
         th = self.app.theme
         cle = (th.nom, self.mode, tuple(self.rect))
         if self.image_geste.coller(surf, self, cle, th.fond):
@@ -297,7 +297,7 @@ class VueCarte:
         surf.set_clip(clip)
 
     def _dessiner_itineraire(self, surf: pygame.Surface) -> None:
-        """Pages Chemin : seul le chemin de la page ressort ; tout le reste est pâle, fin et sans détail."""
+        # Pages Chemin : seul le chemin de la page ressort ; tout le reste est pâle, fin et sans détail.
         th, app = self.app.theme, self.app
         g = app.macro.g
         clip = surf.get_clip()
@@ -364,7 +364,7 @@ class VueCarte:
         surf.set_clip(clip)
 
     def _couleur_chemin(self):
-        """Bleu « itinéraire », ou violet « accessible » sur la page PMR."""
+        # Bleu « itinéraire », ou violet « accessible » sur la page PMR.
         c = COULEURS_CRITERES[(self.criteres_affiches or ["court"])[0]]
         return getattr(self.app.theme, c) if isinstance(c, str) else c
 
@@ -460,7 +460,7 @@ class VueCarte:
                 p, ang = R.point_sur(pts_tot[:n], s)
                 R.chevron(surf, coul if crit == "pmr" else liseré, p, ang, 4, 2)
 
-    # -- interactions ----------------------------------------------------------------------------
+    # interactions
     def element_sous(self, pos) -> str | int | None:
         g = self.app.macro.g
         visible = self._gare_survolee()
@@ -490,7 +490,7 @@ class VueCarte:
         return False
 
     def activer(self, el) -> bool:
-        """Clic (ou Entrée au clavier) : sur l'accueil, une gare s'ouvre ; sur Itinéraires, un point devient le départ."""
+        # Clic (ou Entrée au clavier) : sur l'accueil, une gare s'ouvre ; sur Itinéraires, un point devient le départ.
         g = self.app.macro.g
         if isinstance(el, str):
             if self.mode == "itineraire":
@@ -536,7 +536,7 @@ class VueCarte:
 
 
 def tracer_itineraire(surf, th, critere: str, pts, etapes=()) -> None:
-    """Trait d'un itinéraire selon son critère."""
+    # Trait d'un itinéraire selon son critère.
     cle, forme, ep = style.TRAITS_ITINERAIRE[critere]
     coul = getattr(th, cle) if isinstance(cle, str) else cle
     liseré = (255, 255, 255)
@@ -555,7 +555,7 @@ def tracer_itineraire(surf, th, critere: str, pts, etapes=()) -> None:
 
 
 def _cote(pts, p, d: float) -> tuple[float, float]:
-    """Point à `d` px de `p`, perpendiculaire à la polyligne `pts`, du côté du haut de l'écran."""
+    # Point à `d` px de `p`, perpendiculaire à la polyligne `pts`, du côté du haut de l'écran.
     (x0, y0), (x1, y1) = pts[0], pts[-1]
     L = math.hypot(x1 - x0, y1 - y0) or 1
     nx, ny = -(y1 - y0) / L, (x1 - x0) / L

@@ -1,4 +1,4 @@
-"""Tests des données du rendu intermédiaire :  pytest"""
+"""Tests des données du rendu intermédiaire"""
 import pytest
 
 from gares import validation as v

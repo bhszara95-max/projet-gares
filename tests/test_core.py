@@ -13,7 +13,7 @@ GARES = ids_gares()
 
 
 def petit_graphe():
-    """S1 — C1 — E1 (exemple du sujet) + raccourci S1—E1 par un escalier."""
+    # S1 — C1 — E1 (exemple du sujet) + raccourci S1—E1 par un escalier.
     n = [Noeud("S1", "magasin", 40, 12), Noeud("C1", "carrefour", 60, 5), Noeud("E1", "sortie", 100, 0, statut="sortie")]
     a = [Arete("S1", "C1", 10, 8.0), Arete("C1", "E1", 15, 12.0), Arete("S1", "E1", 5, 15.0, pmr=False)]
     return Graphe(n, a)
@@ -30,7 +30,7 @@ def vers_nx(g: Graphe, critere="court"):
     return G
 
 
-# --- format ----------------------------------------------------------------
+# format
 def test_aller_retour_json_format_impose():
     g = charger_gare("GARE_NORD")
     d = g.vers_json_interne()
@@ -39,7 +39,7 @@ def test_aller_retour_json_format_impose():
     assert set(d["aretes"][0]) == {"source", "cible", "capacite_max", "longueur", "statut", "sens", "pmr"}
 
 
-# --- chemins ---------------------------------------------------------------
+# chemins
 def test_plus_court_chemin_petit_graphe():
     g = petit_graphe()
     assert chemins.itineraire(g, "S1", "E1", "court") == (["S1", "E1"], 15.0)
@@ -93,7 +93,7 @@ def test_macro_pmr_evite_les_metros_non_accessibles():
     assert chemins.itineraire(g, "GARE_ST_LAZARE", "GARE_MONTPARNASSE", "court")[0] == ["GARE_ST_LAZARE", "GARE_MONTPARNASSE"]
 
 
-# --- flux --------------------------------------------------------------------
+# flux
 @pytest.mark.parametrize("gare", GARES)
 def test_invariants_capacite(gare):
     macro, g = charger_macro(), charger_gare(gare)
@@ -158,7 +158,7 @@ def test_macro_simulation_tourne():
         assert n.occupation <= n.capacite_max + 1e-6
 
 
-# --- fumée -------------------------------------------------------------------
+# fumée
 def test_regle_de_diffusion():
     g = Graphe([Noeud("A", "carrefour", 1), Noeud("B", "carrefour", 1), Noeud("C", "carrefour", 1)],
                [Arete("A", "B", 1, 1), Arete("B", "C", 1, 1)])
@@ -207,7 +207,7 @@ def test_evacuation_recalcule_les_chemins():
     assert sim.compteurs.evacues > 0
 
 
-# --- propriétés ----------------------------------------------------------------
+# propriétés
 REL, _ = proprietes.charger_relation()
 
 

@@ -13,7 +13,7 @@ MASCULINS = {"quai", "couloir", "hall", "parvis", "accès", "acces", "passage", 
 
 
 def nom_zone(g: Graphe, v: str) -> str:
-    """Nom d'une zone pour le voyageur : « Quai 5–6 », le lieu d'une sortie, ou le nom de la zone."""
+    # Nom d'une zone pour le voyageur : « Quai 5–6 », le lieu d'une sortie, ou le nom de la zone.
     n = g.noeuds[v]
     if n.type == "quai":
         voies = n.extra.get("voies", [])
@@ -24,13 +24,13 @@ def nom_zone(g: Graphe, v: str) -> str:
 
 
 def accord(nom: str, adjectif: str) -> str:
-    """« Galerie commerciale enfumée », « Quai 5 enfumé » : accord avec le premier mot du nom."""
+    # « Galerie commerciale enfumée », « Quai 5 enfumé » : accord avec le premier mot du nom.
     premier = nom.split()[0].lower().strip("'") if nom else ""
     return f"{nom} {adjectif if premier in MASCULINS else adjectif + 'e'}"
 
 
 def duree_couloir(g: Graphe, u: str, v: str) -> float:
-    """Temps de marche (minutes) pour traverser le couloir u – v."""
+    # Temps de marche (minutes) pour traverser le couloir u – v.
     a = g.arete(u, v)
     return a.temps_traversee if a.temps_traversee else a.longueur / MARCHE_M_PAR_MIN
 
@@ -51,7 +51,7 @@ class Changement:
 
 @dataclass
 class Guide:
-    """Le voyageur de l'épingle : où il est, son chemin, ses changements d'itinéraire."""
+    # Le voyageur de l'épingle : où il est, son chemin, ses changements d'itinéraire.
     g: Graphe
     depart: str
     fauteuil: bool = False
@@ -69,10 +69,10 @@ class Guide:
     def __post_init__(self) -> None:
         self.zone = self.zone or self.depart
 
-    # -- état --------------------------------------------------------------------------------------
+    # état
     @property
     def origine(self) -> str:
-        """D'où part le chemin affiché : la zone vers laquelle il marche, sinon celle où il est."""
+        # D'où part le chemin affiché : la zone vers laquelle il marche, sinon celle où il est.
         return self.en_route[1] if self.en_route else self.zone
 
     @property
@@ -86,9 +86,9 @@ class Guide:
     def sortie(self) -> str | None:
         return self.chemin[-1] if self.chemin else None
 
-    # -- état connu du voyageur ------------------------------------------------------------------------
+    # état connu du voyageur
     def _etat(self):
-        """(etat_connu, etat_arete) du voyageur ; (None, None) sans feu (l'état du graphe : tout est libre)."""
+        # (etat_connu, etat_arete) du voyageur ; (None, None) sans feu (l'état du graphe : tout est libre).
         if not self.feu:
             return None, None
         sim = self.sim
@@ -103,7 +103,7 @@ class Guide:
         return etat(v) if etat else self.g.noeuds[v].statut
 
     def _calcul(self, depart: str, ascenseurs: bool = False) -> list[str]:
-        """Chemin (liste de zones) de `depart` à la sortie la plus proche selon l'état connu ; [] si aucun."""
+        # Chemin (liste de zones) de `depart` à la sortie la plus proche selon l'état connu ; [] si aucun.
         etat, etat_a = self._etat()
         critere = "pmr" if self.fauteuil else "court"
         evacuation = self.feu and getattr(self.sim, "evacuation", False) and not ascenseurs
@@ -120,9 +120,9 @@ class Guide:
             chemin.append(v)
         return chemin
 
-    # -- recalcul -------------------------------------------------------------------------------------
+    # recalcul
     def calculer(self, sim=None, connaissance: str | None = None, instant: str = "") -> str | None:
-        """Recalcule le chemin (à chaque pas de la simulation, à chaque zone atteinte, au changement de la case « en fauteuil »)."""
+        # Recalcule le chemin (à chaque pas de la simulation, à chaque zone atteinte, au changement de la case « en fauteuil »).
         if sim is not None:
             self.sim = sim
         if connaissance is not None:
@@ -173,9 +173,9 @@ class Guide:
             f"sortie par {nom_zone(self.g, nouveau[-1])}"
         return f"Itinéraire modifié : {raison}, {suite}" if raison else f"Itinéraire modifié : {suite}"
 
-    # -- étapes ---------------------------------------------------------------------------------------
+    # étapes
     def etapes(self) -> list[Etape]:
-        """Les étapes du chemin restant, depuis l'origine : zone, distance et temps de marche depuis la précédente."""
+        # Les étapes du chemin restant, depuis l'origine : zone, distance et temps de marche depuis la précédente.
         res = []
         for k, v in enumerate(self.chemin):
             if k == 0:
@@ -199,14 +199,14 @@ class Guide:
             reste = (1 - f) * duree_couloir(self.g, u, v)
         return reste + sum(e.duree for e in self.etapes())
 
-    # -- marche (« Suivre ») -------------------------------------------------------------------------
+    # marche (« Suivre »)
     def demarrer(self) -> None:
-        """« Suivre » : repart de l'épingle."""
+        # « Suivre » : repart de l'épingle.
         self.zone, self.en_route, self.suivre, self.pause = self.depart, None, True, False
         self.calculer(instant=self.instant)
 
     def avancer(self, minutes: float) -> None:
-        """Le voyageur marche `minutes` minutes simulées le long de son chemin (vitesse de chaque couloir)."""
+        # Le voyageur marche `minutes` minutes simulées le long de son chemin (vitesse de chaque couloir).
         if not self.suivre or self.pause:
             return
         for _ in range(64):

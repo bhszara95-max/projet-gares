@@ -38,14 +38,14 @@ def appli():
 
 
 def test_plans_de_gare_sans_fond_osm(appli):
-    """Le fond OSM reste seulement sur la carte de Paris : les plans de gare n'ont que « Plan » et « Étages »."""
+    # Le fond OSM reste seulement sur la carte de Paris : les plans de gare n'ont que « Plan » et « Étages ».
     appli.ouvrir_gare("GARE_LYON")
     assert appli.vgare.modes() == ["plan", "etages"] and appli.vgare.voies
     assert not hasattr(appli.vgare, "ecran_reel")
 
 
 def test_repli_sans_fichier(appli, monkeypatch):
-    """Sans carte_fond.json : la carte de Paris schématique, comme avant."""
+    # Sans carte_fond.json : la carte de Paris schématique, comme avant.
     monkeypatch.setattr(F, "carte", lambda: None)
     appli.accueil()
     appli.carte.camera_changee()
@@ -53,7 +53,7 @@ def test_repli_sans_fichier(appli, monkeypatch):
 
 
 def test_le_graphe_ne_contient_aucune_position_reelle():
-    """Couche visuelle seulement : les JSON du graphe n'ont ni positions OSM ni fond."""
+    # Couche visuelle seulement : les JSON du graphe n'ont ni positions OSM ni fond.
     for gid in GARES:
         d = json.loads((OSM.parent / f"{gid.lower()}_interne.json").read_text("utf-8"))
         assert not any("x_m" in n or "position_reelle" in n for n in d["noeuds"])

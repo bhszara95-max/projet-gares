@@ -1,4 +1,4 @@
-"""Extraction des données ouvertes SNCF / IDFM (hors ligne) :  python scripts/extraire_opendata.py"""
+"""Extraction des données ouvertes SNCF / IDFM (hors ligne)"""
 from __future__ import annotations
 
 import csv

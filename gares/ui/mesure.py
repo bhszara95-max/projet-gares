@@ -28,7 +28,7 @@ def _envelopper(fn, poste: str):
 
 
 def instrumenter() -> None:
-    """Enveloppe les fonctions coûteuses (une seule fois) pour répartir le temps par poste."""
+    # Enveloppe les fonctions coûteuses (une seule fois) pour répartir le temps par poste.
     from . import app as A, etages, fond_cache, scenario, vue_carte, vue_gare
     from .. import fond, opendata
     from ..core import flux, graphe
@@ -63,7 +63,7 @@ def instrumenter() -> None:
 
 
 def etapes(app) -> list[tuple[str, object]]:
-    """Les changements de page mesurés, dans l'ordre (mêmes en natif et dans le navigateur)."""
+    # Les changements de page mesurés, dans l'ordre (mêmes en natif et dans le navigateur).
     def ouvrir(gid):
         return lambda: app.ouvrir_gare(gid, app.carte.pos[gid])
     return [
@@ -83,7 +83,7 @@ def etapes(app) -> list[tuple[str, object]]:
 
 
 def robot(app, resultats: list):
-    """Générateur : une étape par appel de App.frame. Remplit `resultats` puis s'arrête."""
+    # Générateur : une étape par appel de App.frame. Remplit `resultats` puis s'arrête.
     for _ in range(30):                     # l'accueil s'installe
         yield
     for nom, action in etapes(app):
@@ -123,9 +123,9 @@ def tableau(resultats: list, titre: str) -> str:
     return "\n".join(lignes)
 
 
-# --- fluidité des gestes (zoom, déplacement) : python main.py --mesure-zoom, ou « #mesure-zoom » ---------
+# fluidité des gestes (zoom, déplacement) : python main.py --mesure-zoom, ou « #mesure-zoom »
 def scenarios_gestes(app) -> list[tuple[str, object, object]]:
-    """(nom, mise en place, vue) : les écrans où l'on mesure un zoom puis un déplacement."""
+    # (nom, mise en place, vue) : les écrans où l'on mesure un zoom puis un déplacement.
     def ouvrir(gid, page, mode="plan", lecture=False):
         def f():
             if app.page == "accueil" or app.gare_active != gid:
@@ -154,7 +154,7 @@ def scenarios_gestes(app) -> list[tuple[str, object, object]]:
 
 
 def robot_gestes(app, resultats: list, images: int = 30):
-    """Générateur (une étape par image) : pour chaque écran, `images` images de pincement (zoom) puis `images` images de cliquer-glisser."""
+    # Générateur (une étape par image) : pour chaque écran, `images` images de pincement (zoom) puis `images` images de cliquer-glisser.
     import pygame
     for _ in range(30):
         yield

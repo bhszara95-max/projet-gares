@@ -30,7 +30,7 @@ def _clic_legende(app, sym):
 
 
 def test_accueil_les_gares_de_la_classe(appli):
-    """Accueil : « moins de 40 % » fait clignoter les gares de cette classe, sans ouvrir de gare."""
+    # Accueil : « moins de 40 % » fait clignoter les gares de cette classe, sans ouvrir de gare.
     _dessin(appli)
     sym = next(s for _, s in appli.items_legende if isinstance(s, tuple))
     attendu = sum(1 for n in appli.macro.g.noeuds.values() if n.type == "gare" and appli._classe(n.taux) == appli._classe(sym[1]))

@@ -36,7 +36,7 @@ def test_quais_viennent_d_osm(gid):
 @avec_osm
 @pytest.mark.parametrize("gid", GARES)
 def test_aucun_acces_invente(gid):
-    """Chaque couloir qui touche un quai liste ses accès réels, et chaque accès cite au moins une source."""
+    # Chaque couloir qui touche un quai liste ses accès réels, et chaque accès cite au moins une source.
     g = charger_gare(gid)
     quais = {v for v, n in g.noeuds.items() if n.type == "quai"}
     for a in g.aretes:
@@ -96,7 +96,7 @@ avec_entrees = pytest.mark.skipif(gen.charger_entrees() is None, reason="pas d'e
 @avec_entrees
 @pytest.mark.parametrize("gid", GARES)
 def test_sorties_reelles_sourcees(gid):
-    """Toutes les sorties réelles ajoutées citent leurs sources."""
+    # Toutes les sorties réelles ajoutées citent leurs sources.
     g = charger_gare(gid)
     ajoutees = [n for n in g.noeuds.values() if n.type == "sortie" and n.extra.get("sortie_reelle")]
     assert len(ajoutees) == len(gen.SORTIES_REELLES[gid])
@@ -107,7 +107,7 @@ def test_sorties_reelles_sourcees(gid):
 @avec_entrees
 @pytest.mark.parametrize("gid", GARES)
 def test_pas_de_doublon_avec_les_sorties_du_modele(gid):
-    """Une porte OSM déjà représentée par une sortie du modèle (DEJA_MODELE) n'est pas ajoutée une 2e fois."""
+    # Une porte OSM déjà représentée par une sortie du modèle (DEJA_MODELE) n'est pas ajoutée une 2e fois.
     deja = set(gen.DEJA_MODELE[gid])
     for _, _, _, _, _, osm, _ in gen.SORTIES_REELLES[gid]:
         for nom, niveau in osm:

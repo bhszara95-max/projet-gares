@@ -25,7 +25,7 @@ def _generateur():
 
 
 def dans_polygone(p, poly) -> bool:
-    """Point dans un polygone (règle du rayon, O(k))."""
+    # Point dans un polygone (règle du rayon, O(k)).
     x, y = p
     dedans = False
     for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
@@ -35,7 +35,7 @@ def dans_polygone(p, poly) -> bool:
 
 
 def ramener_dedans(p, polys, centre) -> tuple[float, float]:
-    """Ramène un point estimé à l'intérieur du bâtiment (vers son centre), s'il en est sorti."""
+    # Ramène un point estimé à l'intérieur du bâtiment (vers son centre), s'il en est sorti.
     if not polys or any(dans_polygone(p, poly) for poly in polys):
         return p
     for k in range(1, 21):
@@ -133,7 +133,7 @@ def positions_gare(gid: str, quais_osm: dict, entrees: list, fond: dict, deja: d
 
 
 def point_acces(g, pos: dict, quai: str, arete) -> tuple[float, float]:
-    """Point réel où un couloir touche un quai : la tête."""
+    # Point réel où un couloir touche un quai : la tête.
     q = pos[quai]
     a = math.radians(q["angle"])
     dx, dy = math.cos(a) * q["longueur"] / 2, math.sin(a) * q["longueur"] / 2
@@ -148,7 +148,7 @@ def point_acces(g, pos: dict, quai: str, arete) -> tuple[float, float]:
 
 
 def comparer(gid: str, pos: dict) -> list:
-    """Longueur de chaque couloir dans le modèle et distance entre ses deux bouts réels (sur un quai : son point d'accès)."""
+    # Longueur de chaque couloir dans le modèle et distance entre ses deux bouts réels (sur un quai : son point d'accès).
     g = charger_gare(gid)
     lignes = []
     for a in g.aretes:

@@ -1,4 +1,4 @@
-"""Extraction OpenStreetMap (à lancer une fois, avec internet) :  python scripts/extraire_osm.py"""
+"""Extraction OpenStreetMap (à lancer une fois, avec internet)"""
 from __future__ import annotations
 
 import json

@@ -18,7 +18,7 @@ class FondCache:
 
     def dessiner(self, surf: pygame.Surface, rect: pygame.Rect, cle, camera, rendre: Callable[[], pygame.Surface],
                  geste_en_cours: bool, fond=None) -> None:
-        """Colle le fond dans rect. `rendre()` produit l'image complète (taille de rect) pour la caméra actuelle."""
+        # Colle le fond dans rect. `rendre()` produit l'image complète (taille de rect) pour la caméra actuelle.
         etat = (camera.z, camera.dx, camera.dy)
         if self.image is None or self.cle != cle or (not geste_en_cours and etat != self.etat):
             self.image, self.cle, self.etat = rendre(), cle, etat
@@ -29,7 +29,7 @@ class FondCache:
 
 
 def coller_transforme(surf: pygame.Surface, image: pygame.Surface, rect: pygame.Rect, etat0, camera, fond) -> None:
-    """Colle l'image rendue avec l'ancienne caméra, déplacée et mise à l'échelle pour la caméra actuelle."""
+    # Colle l'image rendue avec l'ancienne caméra, déplacée et mise à l'échelle pour la caméra actuelle.
     z0, dx0, dy0 = etat0
     f = camera.z / z0
     cx, cy = camera.cx, camera.cy
@@ -48,7 +48,7 @@ def coller_transforme(surf: pygame.Surface, image: pygame.Surface, rect: pygame.
 
 
 class ImageGeste:
-    """Pendant un geste (glisser, deux doigts, pincement, molette) : la vue entière (carte ou plan) n'est rendue qu'UNE fois, au début du geste."""
+    # Pendant un geste (glisser, deux doigts, pincement, molette) : la vue entière (carte ou plan) n'est rendue qu'UNE fois, au début du geste.
 
     def __init__(self) -> None:
         self.image: pygame.Surface | None = None
@@ -61,7 +61,7 @@ class ImageGeste:
         return self.image is not None
 
     def coller(self, surf: pygame.Surface, vue, cle, fond) -> bool:
-        """Vrai si l'image du geste a été collée (rien d'autre à dessiner) ; faux hors geste."""
+        # Vrai si l'image du geste a été collée (rien d'autre à dessiner) ; faux hors geste.
         if not vue.gestes.geste_actif:
             self.image = None
             return False
@@ -71,7 +71,7 @@ class ImageGeste:
         return True
 
     def capturer(self, surf: pygame.Surface, vue, cle) -> None:
-        """Au début d'un geste, garde l'image qui vient d'être rendue (si la mise en page est à jour)."""
+        # Au début d'un geste, garde l'image qui vient d'être rendue (si la mise en page est à jour).
         if not vue.gestes.geste_actif or vue.gestes.sale or (self.image is not None and self.cle == cle):
             return
         r = vue.rect.clip(surf.get_rect())

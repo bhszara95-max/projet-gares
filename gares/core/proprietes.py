@@ -18,7 +18,7 @@ def charger_relation(chemin: Path | None = None) -> tuple[Relation, dict[str, st
 
 
 def graphe_proprietes(rel: Relation, centres: list[str]) -> dict[str, set[str]]:
-    """Liste d'adjacence de G_P. Chaque portefeuille de taille k ajoute une clique K_k."""
+    # Liste d'adjacence de G_P. Chaque portefeuille de taille k ajoute une clique K_k.
     adj: dict[str, set[str]] = {c: set() for c in centres}
     for parts in rel.values():
         for c1, c2 in combinations(sorted(parts), 2):
@@ -28,7 +28,7 @@ def graphe_proprietes(rel: Relation, centres: list[str]) -> dict[str, set[str]]:
 
 
 def borne_aretes(rel: Relation) -> int:
-    """|E_P| ≤ Σ_p C(k_p, 2) où k_p est la taille du portefeuille de p (les cliques peuvent se chevaucher)."""
+    # |E_P| ≤ Σ_p C(k_p, 2) où k_p est la taille du portefeuille de p (les cliques peuvent se chevaucher).
     return sum(len(p) * (len(p) - 1) // 2 for p in rel.values())
 
 
@@ -37,7 +37,7 @@ def nb_aretes(adj: dict[str, set[str]]) -> int:
 
 
 def composantes_connexes(adj: dict[str, set[str]]) -> list[set[str]]:
-    """Parcours en largeur. O(n + m)."""
+    # Parcours en largeur. O(n + m).
     vus, comps = set(), []
     for s in adj:
         if s in vus:
@@ -60,7 +60,7 @@ def est_clique(adj: dict[str, set[str]], sommets: list[str]) -> bool:
 
 
 def points_articulation(adj: dict[str, set[str]]) -> set[str]:
-    """Algorithme de Tarjan (DFS, valeurs low)."""
+    # Algorithme de Tarjan (DFS, valeurs low).
     num, low, res, compteur = {}, {}, set(), [0]
 
     def dfs(u: str, parent: str | None) -> None:
@@ -86,14 +86,14 @@ def points_articulation(adj: dict[str, set[str]]) -> set[str]:
 
 
 def proprietaires_articulation(rel: Relation, centres: list[str]) -> set[str]:
-    """Propriétaires dont la disparition augmente le nombre de composantes connexes de G_P."""
+    # Propriétaires dont la disparition augmente le nombre de composantes connexes de G_P.
     base = len(composantes_connexes(graphe_proprietes(rel, centres)))
     return {p for p in rel
             if len(composantes_connexes(graphe_proprietes({q: r for q, r in rel.items() if q != p}, centres))) > base}
 
 
 def graphe_controle(rel: Relation, centres: list[str]) -> dict[str, set[str]]:
-    """G⃗_P : c1 → c2 si le propriétaire majoritaire de c1 possède aussi une part de c2."""
+    # G⃗_P : c1 → c2 si le propriétaire majoritaire de c1 possède aussi une part de c2.
     succ: dict[str, set[str]] = {c: set() for c in centres}
     for parts in rel.values():
         for c1, pct in parts.items():
@@ -103,7 +103,7 @@ def graphe_controle(rel: Relation, centres: list[str]) -> dict[str, set[str]]:
 
 
 def cfc_tarjan(succ: dict[str, set[str]]) -> list[set[str]]:
-    """Composantes fortement connexes (Tarjan). O(n + m)."""
+    # Composantes fortement connexes (Tarjan). O(n + m).
     index, low, pile, sur_pile, res, compteur = {}, {}, [], set(), [], [0]
 
     def visiter(v: str) -> None:
@@ -134,7 +134,7 @@ def cfc_tarjan(succ: dict[str, set[str]]) -> list[set[str]]:
 
 
 def graphe_reduit(succ: dict[str, set[str]]) -> tuple[list[set[str]], dict[int, set[int]]]:
-    """Graphe quotient par les CFC : un sommet par composante, arc i → j s'il existe un arc entre elles."""
+    # Graphe quotient par les CFC : un sommet par composante, arc i → j s'il existe un arc entre elles.
     comps = cfc_tarjan(succ)
     ou = {v: i for i, c in enumerate(comps) for v in c}
     red: dict[int, set[int]] = {i: set() for i in range(len(comps))}
@@ -146,7 +146,7 @@ def graphe_reduit(succ: dict[str, set[str]]) -> tuple[list[set[str]], dict[int, 
 
 
 def tri_topologique(succ: dict) -> list | None:
-    """Algorithme de Kahn. Renvoie un ordre topologique, ou None si le graphe a un cycle. O(n + m)."""
+    # Algorithme de Kahn. Renvoie un ordre topologique, ou None si le graphe a un cycle. O(n + m).
     deg = defaultdict(int)
     for u in succ:
         for v in succ[u]:

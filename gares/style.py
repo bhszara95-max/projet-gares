@@ -43,7 +43,7 @@ class Theme:
     texte_doux: Couleur
     texte_inverse: Couleur
     sur_accent: Couleur        # texte posé sur la couleur d'accent
-    # --- palette sémantique : UNE couleur = UN sens, sur toutes les pages ---
+    # palette sémantique : UNE couleur = UN sens, sur toutes les pages
     accent: Couleur            # BLEU APPLE « interface » : bouton principal
     itineraire: Couleur        # INDIGO « itinéraire le plus court » (trait plein épais)
     itineraire_clair: Couleur  # TURQUOISE « itinéraire le moins encombré » (tirets)

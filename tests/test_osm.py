@@ -32,7 +32,7 @@ def _connexion(macro, a, b):
     return next(c for c in macro["connexions"] if c["source"] == a and c["cible"] == b)
 
 
-# -- repli : pas de données OSM -----------------------------------------------------------------
+# repli : pas de données OSM
 def test_charger_osm_absent_renvoie_none(tmp_path):
     assert gen.charger_osm(tmp_path / "osm" / "distances.json") is None
 
@@ -61,7 +61,7 @@ def test_seine_repli_sans_osm(tmp_path):
     assert not osm and len(seine["seine"]) == 2
 
 
-# -- avec données OSM ---------------------------------------------------------------------------
+# avec données OSM
 def test_osm_remplace_positions_et_longueurs():
     macro = gen.construire_macro(CAPACITES, OSM_FACTICE)
     nord = next(g for g in macro["gares"] if g["id"] == "GARE_NORD")
@@ -94,7 +94,7 @@ def test_seine_osm_prioritaire(tmp_path):
     assert osm and len(seine["seine"]) == 3
 
 
-# -- données OSM réellement extraites (si présentes) -------------------------------------------
+# données OSM réellement extraites (si présentes)
 VRAIES = gen.charger_osm()
 
 

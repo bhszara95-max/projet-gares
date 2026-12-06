@@ -19,7 +19,7 @@ def _types_acces(a: Arete) -> list[str]:
 
 
 def capacite_evacuation(a: Arete) -> float:
-    """Capacité d'un couloir pendant une évacuation incendie (voyageurs / min)."""
+    # Capacité d'un couloir pendant une évacuation incendie (voyageurs / min).
     if a.type_passage == "ascenseur":
         return 0.0
     largeur_asc = LARGEUR_ACCES_ASCENSEUR * _types_acces(a).count("ascenseur")
@@ -34,7 +34,7 @@ def capacite_evacuation(a: Arete) -> float:
 
 
 def pmr_evacuation(a: Arete) -> bool:
-    """Praticable en fauteuil pendant une évacuation : accessible, et pas grâce à un ascenseur seulement."""
+    # Praticable en fauteuil pendant une évacuation : accessible, et pas grâce à un ascenseur seulement.
     if not a.pmr or a.type_passage == "ascenseur":
         return False
     types = _types_acces(a)
@@ -45,7 +45,7 @@ def cout(critere: str, g: Graphe, a: Arete, v: str, poids: str = "longueur",
          statut_noeud: Callable[[str], str] | None = None, statut_arete: Callable[[Arete], str] | None = None,
          evacuation: bool = False, taux_noeud: Callable[[str], float] | None = None,
          taux_arete: Callable[[Arete], float] | None = None) -> float:
-    """Coût de traversée de l'arête a pour arriver en v."""
+    # Coût de traversée de l'arête a pour arriver en v.
     n = g.noeuds[v]
     sn = statut_noeud(v) if statut_noeud else n.statut
     sa = statut_arete(a) if statut_arete else a.statut
@@ -69,7 +69,7 @@ def cout(critere: str, g: Graphe, a: Arete, v: str, poids: str = "longueur",
 
 def dijkstra(g: Graphe, depart: str | list[str], w: Callable[[Arete, str, str], float],
              inverse: bool = False) -> tuple[dict[str, float], dict[str, str | None]]:
-    """Distances et prédécesseurs depuis `depart` (un nœud ou une liste de nœuds)."""
+    # Distances et prédécesseurs depuis `depart` (un nœud ou une liste de nœuds).
     departs = [depart] if isinstance(depart, str) else list(depart)
     dist = {v: INFINI for v in g.noeuds}
     pred: dict[str, str | None] = {v: None for v in g.noeuds}
@@ -111,7 +111,7 @@ def reconstruire(pred: dict[str, str | None], cible: str) -> list[str]:
 
 def itineraire(g: Graphe, depart: str, arrivee: str, critere: str = "court",
                poids: str = "longueur") -> tuple[list[str], float]:
-    """Itinéraire optimal selon un critère. Renvoie (chemin, coût) ; chemin vide si impossible."""
+    # Itinéraire optimal selon un critère. Renvoie (chemin, coût) ; chemin vide si impossible.
     if critere not in CRITERES:
         raise ValueError(f"critère inconnu : {critere}")
     dist, pred = dijkstra(g, depart, lambda a, u, v: cout(critere, g, a, v, poids))
@@ -141,7 +141,7 @@ def prochains_pas_vers(g: Graphe, cibles: list[str], critere: str = "court",
                        etat_arete: Callable[[Arete], str] | None = None, evacuation: bool = False,
                        taux_noeud: Callable[[str], float] | None = None,
                        taux_arete: Callable[[Arete], float] | None = None) -> tuple[dict[str, str | None], dict[str, float]]:
-    """Pour chaque nœud, le voisin suivant sur le meilleur chemin vers l'une des `cibles`."""
+    # Pour chaque nœud, le voisin suivant sur le meilleur chemin vers l'une des `cibles`.
     w = _poids(g, critere, etat_connu, etat_arete, evacuation, taux_noeud, taux_arete)
     dist, pred = dijkstra(g, cibles, w, inverse=True)
     # en inverse, pred[v] est le nœud suivant sur le chemin v -> cible
@@ -155,7 +155,7 @@ def repartition_vers(g: Graphe, cibles: list[str], critere: str = "court",
                      taux_arete: Callable[[Arete], float] | None = None,
                      tolerance: float = TOLERANCE_DETOUR,
                      seulement: list[str] | None = None) -> dict[str, list[tuple[str, float]]]:
-    """Pour chaque nœud u, les couloirs à prendre vers les `cibles` et la part des voyageurs sur chacun."""
+    # Pour chaque nœud u, les couloirs à prendre vers les `cibles` et la part des voyageurs sur chacun.
     w = _poids(g, critere, etat_connu, etat_arete, evacuation, taux_noeud, taux_arete)
     dist, pred = dijkstra(g, cibles, w, inverse=True)
     res: dict[str, list[tuple[str, float]]] = {}

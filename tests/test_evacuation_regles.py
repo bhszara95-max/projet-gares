@@ -13,9 +13,9 @@ def _sortie(i: str) -> Noeud:
     return Noeud(i, "sortie", 10_000, statut="sortie")
 
 
-# --- a) pas d'ascenseur ; voyageurs en fauteuil « en attente d'assistance » -------------------------------
+# a) pas d'ascenseur ; voyageurs en fauteuil « en attente d'assistance »
 def test_ascenseur_jamais_utilise_en_evacuation():
-    """Quai relié à la sortie par un escalier."""
+    # Quai relié à la sortie par un escalier.
     g = Graphe([Noeud("Q", "quai", 1000, 200), Noeud("H", "carrefour", 1000), _sortie("E")],
                [Arete("Q", "H", 110, 200, type_passage="escalier", pmr=False, largeur=2),
                 Arete("Q", "E", 12, 5, type_passage="ascenseur", pmr=True, largeur=1),
@@ -31,7 +31,7 @@ def test_ascenseur_jamais_utilise_en_evacuation():
 
 
 def test_fauteuil_sans_ascenseur_en_attente_d_assistance_pas_bloque():
-    """Quai : un escalier vers E, un ascenseur vers E2. En évacuation, les valides prennent l'escalier."""
+    # Quai : un escalier vers E, un ascenseur vers E2. En évacuation, les valides prennent l'escalier.
     g = Graphe([Noeud("Q", "quai", 1000, 100), _sortie("E"), _sortie("E2")],
                [Arete("Q", "E", 110, 20, type_passage="escalier", pmr=False, largeur=2),
                 Arete("Q", "E2", 12, 5, type_passage="ascenseur", pmr=True, largeur=1)])
@@ -46,7 +46,7 @@ def test_fauteuil_sans_ascenseur_en_attente_d_assistance_pas_bloque():
 
 
 def test_couloir_de_quai_mixte_perd_sa_part_d_ascenseur():
-    """Couloir de quai regroupant un escalier."""
+    # Couloir de quai regroupant un escalier.
     a = Arete("Q", "H", 165, 15, type_passage="rampe", pmr=True, largeur=3,
               extra={"acces": [{"type": "escalier"}, {"type": "ascenseur"}]})
     assert capacite_evacuation(a) == pytest.approx(110)
@@ -56,7 +56,7 @@ def test_couloir_de_quai_mixte_perd_sa_part_d_ascenseur():
     assert pmr_evacuation(tete)
 
 
-# --- b) escalator = escalier de même largeur ----------------------------------------------------------------
+# b) escalator = escalier de même largeur
 def test_escalator_compte_comme_un_escalier():
     esc = Arete("A", "B", 55, 15, type_passage="escalator", pmr=False, largeur=1)
     escalier = Arete("A", "B", 55, 15, type_passage="escalier", pmr=False, largeur=1)
@@ -75,9 +75,9 @@ def test_generateur_donne_aux_escalators_la_capacite_d_un_escalier():
         assert gen.capacite_arete("escalator", largeur) == gen.capacite_arete("escalier", largeur)
 
 
-# --- c) répartition entre les sorties (coût « moins encombré ») --------------------------------------------
+# c) répartition entre les sorties (coût « moins encombré »)
 def _deux_sorties():
-    """Hall de 600 voyageurs ; sortie E1 à 10 m, sortie E2 à 14 m, même couloir (60 / min)."""
+    # Hall de 600 voyageurs ; sortie E1 à 10 m, sortie E2 à 14 m, même couloir (60 / min).
     return Graphe([Noeud("H", "carrefour", 1000, 600), _sortie("E1"), _sortie("E2")],
                   [Arete("H", "E1", 60, 10), Arete("H", "E2", 60, 14)])
 
@@ -96,7 +96,7 @@ def test_evacuation_repartie_entre_les_sorties():
 
 
 def test_hors_evacuation_le_critere_choisi_reste():
-    """Sans évacuation, rien ne change : au plus court, tout le monde vise la sortie la plus proche."""
+    # Sans évacuation, rien ne change : au plus court, tout le monde vise la sortie la plus proche.
     g = _deux_sorties()
     sim = Simulation(g, part_pmr=0.0)
     sim.pas()
@@ -105,7 +105,7 @@ def test_hors_evacuation_le_critere_choisi_reste():
 
 
 def test_une_zone_se_vide_par_plusieurs_sorties_dans_le_meme_pas():
-    """Cour : une petite sortie proche (156 / min, 15 m) et une grande un peu plus loin (1 092 / min, 20 m)."""
+    # Cour : une petite sortie proche (156 / min, 15 m) et une grande un peu plus loin (1 092 / min, 20 m).
     g = Graphe([Noeud("C", "carrefour", 2000, 900), _sortie("P"), _sortie("G")],
                [Arete("C", "P", 156, 15), Arete("C", "G", 1092, 20)])
     sim = Simulation(g, part_pmr=0.0)
@@ -132,7 +132,7 @@ def test_bilan_compte_l_attente_d_assistance_a_part():
 
 
 def test_encombrement_mesure_sur_la_capacite_reelle_d_un_couloir_enfume():
-    """Un couloir enfumé n'a que la moitié de sa capacité : saturé, il doit paraître plein."""
+    # Un couloir enfumé n'a que la moitié de sa capacité : saturé, il doit paraître plein.
     from gares.core.fumee import Incendie
     g = Graphe([Noeud("H", "carrefour", 1000, 600), _sortie("E")], [Arete("H", "E", 60, 10)])
     for n in g.noeuds.values():

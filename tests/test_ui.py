@@ -28,7 +28,7 @@ def _libelles(appli):
 
 
 def test_moins_de_boutons(appli):
-    """Ni Précédent / Suivant, ni − / +, ni onglets ; « Sources » est un bouton de la barre du haut."""
+    # Ni Précédent / Suivant, ni − / +, ni onglets ; « Sources » est un bouton de la barre du haut.
     appli.ouvrir_gare("GARE_EST")
     for page in ("gare", "g_flux", "f_sim", "itin"):
         appli.aller(page)
@@ -156,7 +156,7 @@ def test_chiffres_du_bilan_coherents(appli):
 
 @pytest.mark.parametrize("gid", GARES)
 def test_numeros_de_voies_ne_recouvrent_aucune_zone(appli, gid):
-    """Saint-Lazare : le WC ne passe plus sous « 16–17 ». Aucun numéro visible ne recouvre une zone."""
+    # Saint-Lazare : le WC ne passe plus sous « 16–17 ». Aucun numéro visible ne recouvre une zone.
     appli.ouvrir_gare(gid)
     v = appli.vgare
     h = A.R.taille_texte("0", 12, A.style.CHIFFRES_GRAS)[1]
@@ -172,9 +172,9 @@ def test_quai_sans_numero():
     assert C.numero_quai([]) == "sans n°" and C.numero_quai(["5", "6"]) == "5–6"
 
 
-# --- plein écran dans le navigateur ------------------------------------------------------------------
+# plein écran dans le navigateur
 def test_cadre_bouton_plein_ecran(appli):
-    """Le cadre du bouton « Plein écran », en fractions de la fenêtre, tombe bien sur le bouton."""
+    # Le cadre du bouton « Plein écran », en fractions de la fenêtre, tombe bien sur le bouton.
     appli.accueil()
     x0, y0, x1, y1 = appli.cadre_bouton_plein_ecran()
     assert 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1
@@ -185,10 +185,10 @@ def test_cadre_bouton_plein_ecran(appli):
     assert not appli.plein_ecran_auto   # navigateur : pas de plein écran automatique au premier clic
 
 
-# --- bouton « ? » : aide de chaque page ----------------------------------------------------------------
+# bouton « ? » : aide de chaque page
 @pytest.mark.parametrize("page", ["accueil", "gare", "g_flux", "f_sim", "itin"])
 def test_aide_de_chaque_page(appli, page):
-    """Chaque page a son aide : gestes, couleurs et symboles, ce qu'on peut cliquer ; elle se dessine."""
+    # Chaque page a son aide : gestes, couleurs et symboles, ce qu'on peut cliquer ; elle se dessine.
     if page == "accueil":
         appli.accueil()
     else:

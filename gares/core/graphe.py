@@ -29,7 +29,7 @@ class Noeud:
 
     @property
     def taux(self) -> float:
-        """Taux d'occupation τ_v = o_v / c_v (0 pour une capacité infinie)."""
+        # Taux d'occupation τ_v = o_v / c_v (0 pour une capacité infinie).
         if self.capacite_max in (0, INFINI):
             return 0.0
         return self.occupation / self.capacite_max
@@ -52,7 +52,7 @@ class Arete:
 
     @property
     def taux(self) -> float:
-        """Taux d'occupation τ_e = φ_e / (c_e · Δt), calculé par la simulation (voir flux.py)."""
+        # Taux d'occupation τ_e = φ_e / (c_e · Δt), calculé par la simulation (voir flux.py).
         return self.extra.get("taux", 0.0)
 
     def autre(self, v: str) -> str:
@@ -70,9 +70,9 @@ class Graphe:
             if a.sens == "bidirectionnel":
                 self._adj[a.cible].append((a.source, a))
 
-    # -- accès -------------------------------------------------------------
+    # accès
     def voisins(self, v: str) -> list[tuple[str, Arete]]:
-        """Successeurs de v (respecte le sens des arêtes)."""
+        # Successeurs de v (respecte le sens des arêtes).
         return self._adj[v]
 
     def arete(self, u: str, v: str) -> Arete | None:
@@ -85,7 +85,7 @@ class Graphe:
         return [v for v, n in self.noeuds.items() if n.type == "sortie"]
 
     def voisinage(self, v: str) -> set[str]:
-        """Voisins non orientés (pour la diffusion de fumée)."""
+        # Voisins non orientés (pour la diffusion de fumée).
         res = set()
         for a in self.aretes:
             if a.source == v:
@@ -94,10 +94,10 @@ class Graphe:
                 res.add(a.source)
         return res
 
-    # -- (dé)sérialisation ---------------------------------------------------
+    # (dé)sérialisation
     @classmethod
     def depuis_json_interne(cls, d: dict) -> "Graphe":
-        """Graphe interne d'une gare, au format imposé (section 2.3)."""
+        # Graphe interne d'une gare, au format imposé (section 2.3).
         cles = {"id", "type", "capacite_max", "occupation", "capteur_fumee", "niveau_fumee", "statut", "nom", "x", "y"}
         noeuds = [Noeud(id=n["id"], type=n["type"], capacite_max=n["capacite_max"], occupation=n["occupation"],
                         capteur_fumee=n["capteur_fumee"], niveau_fumee=n["niveau_fumee"], statut=n["statut"],
@@ -114,7 +114,7 @@ class Graphe:
         return cls(noeuds, aretes, nom=d.get("gare", ""))
 
     def vers_json_interne(self) -> dict:
-        """Sérialisation au format imposé (liste d'adjacence JSON, section 2.3)."""
+        # Sérialisation au format imposé (liste d'adjacence JSON, section 2.3).
         return {
             "noeuds": [{"id": n.id, "type": n.type, "capacite_max": n.capacite_max, "occupation": round(n.occupation),
                         "capteur_fumee": n.capteur_fumee, "niveau_fumee": round(n.niveau_fumee, 1),
@@ -125,7 +125,7 @@ class Graphe:
 
     @classmethod
     def depuis_json_macro(cls, d: dict) -> "Graphe":
-        """Macro-graphe : sources (capacité infinie) + gares (macro-nœuds) + connexions."""
+        # Macro-graphe : sources (capacité infinie) + gares (macro-nœuds) + connexions.
         noeuds = [Noeud(id=s["id"], type="source", capacite_max=INFINI, nom=s["description"],
                         x=s["lon"], y=s["lat"],
                         extra={"type_source": s["type"], "gare": s["gare"], "flux_generation": s["flux_generation"]})

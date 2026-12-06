@@ -19,7 +19,7 @@ PINCEMENT_MAX = 1.25   # facteur au plus par événement : jamais de grand saut
 
 
 def interpreter_molette(px: float, py: float, ctrl: bool, web: bool = WEB) -> tuple:
-    """Que veut dire un événement MOUSEWHEEL ?"""
+    # Que veut dire un événement MOUSEWHEEL ?
     if ctrl:
         k = K_PINCEMENT_WEB if web else K_PINCEMENT_PC
         f = math.exp(k * py)
@@ -32,7 +32,7 @@ def interpreter_molette(px: float, py: float, ctrl: bool, web: bool = WEB) -> tu
 
 
 def installer_pincement_navigateur() -> None:
-    """Navigateur : un pincement du pavé tactile arrive comme un événement wheel avec ctrlKey, mais SDL ne transmet pas ce Ctrl."""
+    # Navigateur : un pincement du pavé tactile arrive comme un événement wheel avec ctrlKey, mais SDL ne transmet pas ce Ctrl.
     if not WEB:
         return
     try:
@@ -45,7 +45,7 @@ def installer_pincement_navigateur() -> None:
 
 
 def pincement_navigateur() -> bool:
-    """Navigateur : l'événement de molette en cours vient-il d'un pincement (wheel avec ctrlKey) ?"""
+    # Navigateur : l'événement de molette en cours vient-il d'un pincement (wheel avec ctrlKey) ?
     if not WEB:
         return False
     try:
@@ -62,9 +62,9 @@ class Camera:
         self.cx = self.cy = 0.0
         self.w = self.h = 1.0
 
-    # -- cadre et transformation ------------------------------------------------------------------
+    # cadre et transformation
     def cadrer(self, x: float, y: float, w: float, h: float) -> None:
-        """Le cadre visible (en pixels logiques). Le zoom et le décalage sont gardés, puis bornés."""
+        # Le cadre visible (en pixels logiques). Le zoom et le décalage sont gardés, puis bornés.
         self.cx, self.cy, self.w, self.h = x + w / 2, y + h / 2, max(1.0, w), max(1.0, h)
         self.borner()
 
@@ -82,7 +82,7 @@ class Camera:
     def identite(self) -> bool:
         return self.z == 1.0 and self.dx == 0.0 and self.dy == 0.0
 
-    # -- actions (renvoient True si la vue a changé) ------------------------------------------------
+    # actions (renvoient True si la vue a changé)
     def borner(self) -> None:
         self.z = min(self.zmax, max(self.zmin, self.z))
         mx, my = (self.z - 1) * self.w / 2, (self.z - 1) * self.h / 2
@@ -90,7 +90,7 @@ class Camera:
         self.dy = min(my, max(-my, self.dy))
 
     def zoomer(self, facteur: float, centre: tuple[float, float]) -> bool:
-        """Zoom centré sur un point de l'écran : ce point reste sous la souris (sauf aux bornes)."""
+        # Zoom centré sur un point de l'écran : ce point reste sous la souris (sauf aux bornes).
         avant = self.etat
         p = self.vers_monde(centre)
         self.z = min(self.zmax, max(self.zmin, self.z * facteur))
@@ -113,7 +113,7 @@ class Camera:
 
 
 class Gestes:
-    """Molette = zoom centré sur la souris."""
+    # Molette = zoom centré sur la souris.
     SEUIL_GLISSER = 5      # px avant qu'un appui devienne un glisser
     DOUBLE_CLIC = .35      # s
     FIN_GESTE = .15        # s sans défilement ni pincement : le geste est fini
@@ -135,7 +135,7 @@ class Gestes:
 
     @property
     def geste_actif(self) -> bool:
-        """Glisser, défilement à deux doigts ou pincement en cours : le fond est seulement déplacé (FondCache)."""
+        # Glisser, défilement à deux doigts ou pincement en cours : le fond est seulement déplacé (FondCache).
         return self.glisse or time.monotonic() - self.t_geste < self.FIN_GESTE
 
     def _changer(self, ok: bool) -> None:
@@ -144,13 +144,13 @@ class Gestes:
             self.deja_bouge = True   # l'indication « Pincez… glissez… » disparaît
 
     def appliquer(self) -> None:
-        """Refait la mise en page si la caméra a bougé."""
+        # Refait la mise en page si la caméra a bougé.
         if self.sale:
             self.sale = False
             self.vue.camera_changee()
 
     def evenement(self, e) -> tuple[str, tuple[float, float]] | None:
-        """« clic » (à transmettre à la vue), « consomme » (geste de caméra) ou None (pas pour la caméra)."""
+        # « clic » (à transmettre à la vue), « consomme » (geste de caméra) ou None (pas pour la caméra).
         import pygame
         v, cam = self.vue, self.vue.camera
         if e.type == pygame.MOUSEWHEEL:

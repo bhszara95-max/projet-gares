@@ -41,7 +41,7 @@ def _image(appli, v):
 
 @pytest.mark.parametrize("mode", ["plan", "etages"])
 def test_cache_du_plan_identique_au_rendu_complet(appli, mode):
-    """Le plan recollé depuis le cache est exactement le plan redessiné."""
+    # Le plan recollé depuis le cache est exactement le plan redessiné.
     v = _page(appli, "GARE_NORD", "g_flux", mode)
     _sans_geste(v)
     appli.lecture = False
@@ -69,7 +69,7 @@ def test_cache_refait_quand_le_contenu_change(appli):
 
 
 def test_pendant_un_geste_l_image_est_seulement_deplacee(appli):
-    """Au début du geste, une image ; ensuite ni mise en page ni rendu, et la simulation est en pause."""
+    # Au début du geste, une image ; ensuite ni mise en page ni rendu, et la simulation est en pause.
     v = _page(appli, "GARE_LYON", "g_flux", "etages")
     appli.lecture = True
     sim = appli.scenario_page.sim

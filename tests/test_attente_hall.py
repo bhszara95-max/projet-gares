@@ -1,4 +1,4 @@
-"""Attente des voyageurs grandes lignes dans le hall principal (affichage de la voie).  pytest"""
+"""Attente des voyageurs grandes lignes dans le hall principal (affichage de la voie)."""
 import pytest
 
 from gares import config

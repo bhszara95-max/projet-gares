@@ -28,7 +28,7 @@ VOYAGEURS = {"Paris Gare du Nord": 263_160_032, "Paris Est": 40_000_000, "Paris 
              "Paris Gare de Lyon": 150_000_000, "Paris Montparnasse": 70_000_000}
 
 
-# --- repli : sans aucun fichier ---------------------------------------------------------------
+# repli : sans aucun fichier
 def test_repli_sans_donnees(tmp_path):
     assert opendata.charger("frequentation.json", tmp_path) is None
     assert opendata.poids_gares(tmp_path) is None
@@ -60,7 +60,7 @@ def test_generateur_repli_identique():
     assert a == b
 
 
-# --- a) fréquentation ------------------------------------------------------------------------
+# a) fréquentation
 def _csv(chemin: Path, entetes: list[str], lignes: list[list], sep=";"):
     chemin.write_text("\n".join([sep.join(entetes)] + [sep.join(str(x) for x in l) for l in lignes]), "utf-8-sig")
     return chemin
@@ -87,7 +87,7 @@ def test_calibrage_garde_le_total_et_les_proportions():
     assert abs(sum(nouveaux.values()) - 100) < 1e-9 and abs(nouveaux["A"] / nouveaux["B"] - 3) < 1e-9
 
 
-# --- b) profils horaires -------------------------------------------------------------------------
+# b) profils horaires
 def test_profils_horaires(tmp_path):
     lignes = []
     for h in range(24):
@@ -107,7 +107,7 @@ def test_profils_horaires(tmp_path):
 
 
 def test_regles_macro_facteur_par_gare():
-    """Le facteur propre à une gare multiplie seulement les entrées de ses sources (profil horaire)."""
+    # Le facteur propre à une gare multiplie seulement les entrées de ses sources (profil horaire).
     def entrees(facteurs):
         g = charger_macro()
         sim = Simulation(g, dt=1.0, regles=ReglesMacro(facteur=1.0, facteurs_gare=facteurs), graine=1)
@@ -121,7 +121,7 @@ def test_regles_macro_facteur_par_gare():
             assert double[v] == pytest.approx(base[v] * attendu)
 
 
-# --- c) lignes GTFS ------------------------------------------------------------------------------------
+# c) lignes GTFS
 def _gtfs(chemin: Path, avec_shapes=True) -> Path:
     def table(entetes, lignes):
         return "\n".join([",".join(entetes)] + [",".join(str(x) for x in l) for l in lignes])
@@ -203,7 +203,7 @@ def test_douglas_peucker():
     assert ext.douglas_peucker(ligne, 15) == [ligne[0], ligne[-1]]
 
 
-# --- d) accessibilité --------------------------------------------------------------------------------
+# d) accessibilité
 def test_accessibilite(tmp_path):
     ref = _csv(tmp_path / "gares-de-voyageurs.csv", ["Nom", "Trigramme", "ID"],
                [["Paris Montparnasse", "PMP", "id-mont"], ["Paris Gare du Nord", "PNO", "id-nord"]])
@@ -231,9 +231,9 @@ def test_type_equipement(libelle, attendu):
     assert ext.type_equipement(libelle) == attendu
 
 
-# --- e) quais (OSM) ------------------------------------------------------------------------------------
+# e) quais (OSM)
 def test_quais_osm_reels():
-    """Si gares/data/osm/quais.json existe : chaque gare a un nombre plausible de quais en surface."""
+    # Si gares/data/osm/quais.json existe : chaque gare a un nombre plausible de quais en surface.
     if not (RACINE / "gares" / "data" / "osm" / "quais.json").exists():
         pytest.skip("pas de quais.json (python scripts/extraire_osm.py --quais)")
     for gid in POS:

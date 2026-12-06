@@ -1,4 +1,4 @@
-"""Valide les JSON et affiche un résumé :  python scripts/valider.py"""
+"""Valide les JSON et affiche un résumé"""
 import sys
 from pathlib import Path
 

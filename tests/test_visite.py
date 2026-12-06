@@ -51,7 +51,7 @@ def _clic(app, pos):
 
 
 def test_pas_de_visite_hors_de_l_appli(appli):
-    """Tests, captures, mesure : l'appli ne lance jamais la visite d'elle-même (seulement principal)."""
+    # Tests, captures, mesure : l'appli ne lance jamais la visite d'elle-même (seulement principal).
     assert not appli.visite.active
 
 
