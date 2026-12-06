@@ -5,12 +5,12 @@ Deux directions artistiques :
 - Théme de base : bleus clairs, contours noirs épais et couleures vives.
 '''
 
-from future import annotations
+from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
 
-POLICES = Path(file).resolve().parent.parent / "assets" / "polices"
+POLICES = Path(__file__).resolve().parent.parent / "assets" / "polices"
 TITRE = POLICES / "SpaceGrotesk-Bold.ttf"
 TEXTE = POLICES / "SpaceGrotesk-Medium.ttf"
 TEXTE_LEGER = POLICES / "SpaceGrotesk-Regular.ttf"
