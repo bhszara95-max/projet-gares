@@ -1,10 +1,16 @@
-"""Tokens de design : couleurs, polices, tailles, durées."""
-from __future__ import annotations
+'''Design de la page : couleurs, polices, tailles, durées. Toute l'interface passe par ce fichier.
+
+Deux directions artistiques :
+- Thème sombre : « salle de contrôle de nuit » Paris en verre sombre, Seine lumineuse, flux néon.
+- Théme de base : bleus clairs, contours noirs épais et couleures vives.
+'''
+
+from future import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
 
-POLICES = Path(__file__).resolve().parent.parent / "assets" / "polices"
+POLICES = Path(file).resolve().parent.parent / "assets" / "polices"
 TITRE = POLICES / "SpaceGrotesk-Bold.ttf"
 TEXTE = POLICES / "SpaceGrotesk-Medium.ttf"
 TEXTE_LEGER = POLICES / "SpaceGrotesk-Regular.ttf"
@@ -24,16 +30,16 @@ class Theme:
     nom: str
     sombre: bool
     fond: Couleur
-    fond_2: Couleur            # dégradé du fond
+    fond_2: Couleur # dégradé du fond
     panneau: Couleur
     panneau_bord: Couleur
     arrondissement: Couleur
     arrondissement_2: Couleur
-    arrondissement_bord: Couleur   # encre des contours (plan de gare, pictos de la carte)
+    arrondissement_bord: Couleur # bords des contours (plan de gare, pictos de la carte)
     epaisseur_bord: int
-    limite_arrondissement: Couleur  # limites des arrondissements sur la carte : fines et claires (le décor
-    epaisseur_limite: float         # ne doit jamais dominer l'itinéraire)
-    # fond réaliste OSM
+    limite_arrondissement: Couleur # limites des arrondissements sur la carte : fines et claires 
+    epaisseur_limite: float
+    # fond
     parc: Couleur
     rue: Couleur
     voie_ferree: Couleur
@@ -43,19 +49,19 @@ class Theme:
     texte: Couleur
     texte_doux: Couleur
     texte_inverse: Couleur
-    sur_accent: Couleur        # texte posé sur la couleur d'accent
-    # --- palette sémantique : UNE couleur = UN sens, sur toutes les pages (docs/rapport/CONVENTIONS.md) ---
-    accent: Couleur            # JAUNE « interface » : bouton principal
-    itineraire: Couleur        # BLEU FONCÉ « itinéraire le plus court » (trait plein épais)
-    itineraire_clair: Couleur  # BLEU CLAIR « itinéraire le moins encombré » (tirets)
-    bas: Couleur               # VERT « fluide / sûr » : occupation < 40 %, sortie libre, évacuation
-    moyen: Couleur             # AMBRE « attention » : occupation 40 à 80 %
-    haut: Couleur              # ROUGE « danger » : occupation ≥ 80 %
-    couloir: Couleur           # structure neutre du plan (couloirs, zones hors page Flux)
-    fumee: Couleur             # GRIS « fumée »
-    feu: Couleur               # = haut (rouge danger)
-    evacuation: Couleur        # = bas (vert sûr)
-    lueur: bool                # effets additifs (néon)
+    sur_accent: Couleur # texte posé sur la couleur d'accent
+    #palette : une couleur = un sens, sur toutes les pages
+    accent: Couleur # JAUNE pour l' interface : bouton principal, page courante, sélection, gares cliquables
+    itineraire: Couleur # BLEU FONCÉ pour l'itinéraire le plus court
+    itineraire_clair: Couleur # BLEU CLAIR pour l'itinéraire le moins encombré
+    bas: Couleur # VERT quand le traffic est fluide : occupation < 40 %, sortie libre, évacuation
+    moyen: Couleur # AMBRE traffic moyen / signaux d'alerte : occupation entre 40 et 80 %
+    haut: Couleur # ROUGE traffic surcharger / danger : occupation ≥ 80 %, feu, zone bloquée, voyageurs bloqués, alarme
+    couloir: Couleur # structure neutre du plan (couloirs, zones hors page Flux)
+    fumee: Couleur # GRIS pour la fumée
+    feu: Couleur # ROUGE pour le feu
+    evacuation: Couleur # Vert pour les evacuations
+    lueur: bool # effets additionel (néon pour le thème sombre)
 
 
 NUIT = Theme(
@@ -92,22 +98,20 @@ SIGNALETIQUE = Theme(
 
 THEMES = [NUIT, SIGNALETIQUE]
 
-# palette alternative pour le mode daltonien
-DALTONIEN = (hexa("#56B4E9"), hexa("#F0E442"), hexa("#D55E00"))
-
-# VIOLET « accessible en fauteuil roulant (PMR) » : itinéraire PMR, évacuation PMR, ascenseurs
+# VIOLET = accessible en fauteuil roulant (PMR) : itinéraire PMR, évacuation PMR, ascenseurs (deux thèmes)
 PMR = hexa("#A35CF5")
 
 # forme du trait de chaque itinéraire : reconnaissable même en noir et blanc
+# (couleur du thème ou style.PMR, forme, épaisseur en px)
 TRAITS_ITINERAIRE = {"court": ("itineraire", "plein", 6.0), "fluide": ("itineraire_clair", "tirets", 4.5),
                      "pmr": (PMR, "etapes", 2.5)}
-TIRET, ESPACE_TIRET = 12, 7      # px, itinéraire « moins encombré »
-RAYON_ETAPE = 4.5                # px, petit rond à chaque étape de l'itinéraire accessible
+TIRET, ESPACE_TIRET = 12, 7 # px, itinéraire moins encombré représenté avec des tirets
+RAYON_ETAPE = 4.5 # px, itinéraire accessible pmr avec des petits points
 
-# pictos des sources : panneaux monochromes
+# pictos des sources : panneaux monochromes (noir et blanc), pour ne pas réutiliser une couleur déjà assignée
 PICTO_ENCRE = hexa("#111418")
 PICTO_BLANC = hexa("#FFFFFF")
-# les pastilles de ligne
+# les pastilles de ligne (M4, RER D, Bus 91) sont neutres : noir sur fond clair (thème jour) et clair sur fond noir (thème sombre)
 
 # tailles de texte
 T_ENORME, T_TITRE, T_SOUS_TITRE, T_TEXTE, T_PETIT, T_MINI = 44, 26, 17, 14, 12, 10
@@ -115,5 +119,5 @@ T_ENORME, T_TITRE, T_SOUS_TITRE, T_TEXTE, T_PETIT, T_MINI = 44, 26, 17, 14, 12, 
 # durées (secondes)
 D_TRANSITION = 0.9
 D_SURVOL = 0.15
-D_ITINERAIRE = 0.3   # fondu quand on change de départ (pages Chemin)
-D_CLIGNOTE = 2.4     # légende cliquée : les éléments concernés clignotent (3 battements)
+D_ITINERAIRE = 0.3   # fondu quand on change de départ ( dans l'onglet Chemin)
+D_CLIGNOTE = 2.4     # légende cliquée : les éléments concernés clignotent 3 fois
