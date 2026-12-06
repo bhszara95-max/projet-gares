@@ -31,11 +31,44 @@ W, H, BARRE, MENU = config.LARGEUR, config.HAUTEUR, config.BARRE, config.MENU
 WEB = sys.platform == "emscripten"  # version navigateur (pygbag)
 
 
+def net(fw: float, fh: float) -> bool:
+    """Fenêtre de 900 à 1080 px de haut : l'image est affichée pixel pour pixel, sans agrandissement
+    (texte net), avec de fines marges en haut et en bas."""
+    return H <= fh <= round(H * 1.2) and fw >= config.LARGEUR_MIN
+
+
 def largeur_logique(fw: int, fh: int) -> int:
-    """Largeur logique pour une fenêtre fw × fh : même format, hauteur 900, au moins LARGEUR_MIN."""
+    """Largeur logique pour une fenêtre fw × fh : hauteur 900, au moins LARGEUR_MIN ; même largeur que la
+    fenêtre si elle peut être affichée pixel pour pixel, sinon même format."""
     if fw <= 0 or fh <= 0:
         return W
+    if net(fw, fh):
+        return int(fw)
     return max(config.LARGEUR_MIN, round(H * fw / fh))
+
+
+def taille_web(win) -> tuple[tuple[int, int], bool]:
+    """Navigateur : taille du canevas, et s'il est affiché pixel pour pixel (pixels réels de l'écran)."""
+    d = float(win.devicePixelRatio or 1)
+    iw, ih = int(win.innerWidth), int(win.innerHeight)
+    if net(iw * d, ih * d):
+        return (int(iw * d), H), True
+    return (max(config.LARGEUR_MIN, round(H * iw / max(1, ih))), H), False
+
+
+# navigateur : place le canevas pixel pour pixel (appelé après le placement de pygbag, qui l'agrandit)
+JS_NET = """window.garesNet = function () {
+  const c = document.getElementById('canvas'); if (!c) return;
+  const d = window.devicePixelRatio || 1;
+  const dw = Math.round(innerWidth * d), dh = Math.round(innerHeight * d);
+  c.style.margin = '0'; c.style.right = 'auto'; c.style.bottom = 'auto';
+  // décalage en pixels réels ENTIERS (sinon le navigateur rééchantillonne et le texte redevient flou) :
+  // k / d doit tomber juste en unités CSS (1/64 px)
+  const entier = (k) => { for (let j = k; j >= 0; j--) if (Math.abs(j / d * 64 - Math.round(j / d * 64)) < 1e-6) return j / d; return 0; };
+  c.style.left = entier(Math.max(0, Math.floor((dw - c.width) / 2))) + 'px';
+  c.style.top = entier(Math.max(0, Math.floor((dh - c.height) / 2))) + 'px';
+  c.style.width = (c.width / d) + 'px'; c.style.height = (c.height / d) + 'px';
+};"""
 H_TIMELINE = 34  # barre fine : position + repères FEU / ALARME
 COLONNE = 320
 
@@ -93,7 +126,7 @@ class App:
         self.duree_image = 0.0          # temps de calcul de la dernière image (s), sans l'attente
         self.robot = None               # mesure des changements de page (gares/ui/mesure.py)
         self.horloge = pygame.time.Clock()
-        self.theme_idx, self.daltonien = 1, False
+        self.daltonien = False
         self.critere, self.connaissance, self.affluence = config.CRITERE_DEFAUT, "globale", config.AFFLUENCE
         self.lecture, self.pas_par_seconde = True, config.PAS_PAR_SECONDE
         self.heure, self.jour = config.HEURE_DEFAUT, config.JOUR_DEFAUT  # profils horaires réels (IDFM)
@@ -112,7 +145,6 @@ class App:
         self._cle_guide = None              # dernier état de la simulation vu par le guide
         self.crit_iti = "court"               # itinéraire choisi (ligne de l'encadré) de la page Itinéraires
         self.depart_choisi = False            # Itinéraires : une gare de départ a été cliquée
-        self.liens_discrets: list = []        # « Sources », « Mode nuit » : petits liens en bas du menu
         self.bouton_temps: pygame.Rect | None = None   # Lecture / Pause, au début de la barre de temps
         self._curseur_main = False
         self.macro = scenario_macro(self)
@@ -157,7 +189,7 @@ class App:
     # -- état -----------------------------------------------------------------------------
     @property
     def theme(self):
-        return style.THEMES[self.theme_idx]
+        return style.SIGNALETIQUE
 
     @property
     def scenario_page(self):
@@ -374,6 +406,7 @@ class App:
                    actif=lambda: self.plein_ecran),
             Bouton(pygame.Rect(self.W - 190, 12, 34, 34), "?", self._basculer_aide,
                    actif=lambda: self.aide_ouverte),   # aide discrète, à côté de Plein écran
+            Bouton(pygame.Rect(self.W - 290, 12, 92, 34), "Sources", lambda: setattr(self, "sources_ouvert", True)),
         ]
         self.timeline = None
         if self.page == "accueil":
@@ -659,7 +692,7 @@ class App:
         return "Reprendre" if gd.pause else "Pause"
 
     def _controles_guide(self, x: int, y: int, w: int) -> None:
-        """Colonne de droite, section « Vous êtes ici » : en fauteuil, Suivre / Pause, Retirer."""
+        """Colonne de droite, section « Vous êtes ici » : en fauteuil, Suivre / Pause, Fermer."""
         self.y_guide = y
         y += 20 * (len(couper(nom_zone(self.guide.g, self.guide.depart), 30)[:2]) - 1)   # nom sur deux lignes
         self.widgets.append(Interrupteur(pygame.Rect(x, y + 52, w, 28), "en fauteuil", lambda: self.fauteuil,
@@ -667,7 +700,7 @@ class App:
         bw = (w - 10) * .58
         self.bouton_suivre = Bouton(pygame.Rect(x, y + 90, bw, 36), "Suivre", self._basculer_suivre, principal=True)
         self.widgets += [self.bouton_suivre,
-                         Bouton(pygame.Rect(x + bw + 10, y + 90, w - bw - 10, 36), "Retirer", self.retirer_epingle),
+                         Bouton(pygame.Rect(x + bw + 10, y + 90, w - bw - 10, 36), "Fermer", self.retirer_epingle),
                          Segments(pygame.Rect(x + 70, y + 136, w - 70, 28), VITESSES_SUIVI,
                                   lambda: self.vitesse_suivi, lambda v: setattr(self, "vitesse_suivi", v))]
 
@@ -706,7 +739,7 @@ class App:
         if gd.historique and gd.chemin:   # la dernière explication, bien visible
             lignes = couper(gd.historique[-1].phrase, 38)
             boite = pygame.Rect(x - 8, y - 4, w + 16, 16 * len(lignes) + 10)
-            R.rect_arrondi(surf, R.melange(th.panneau if th.sombre else (255, 255, 255), th.accent, .28), boite, 8)
+            R.rect_arrondi(surf, R.melange(th.panneau, th.accent, .12), boite, 6)
             for k, l in enumerate(lignes):
                 R.texte(surf, l, (x, y + 16 * k), 12, th.texte, style.TEXTE)
             y += boite.h + 8
@@ -865,10 +898,6 @@ class App:
         if hasattr(self, "bouton_lecture"):
             self.bouton_lecture.libelle = "Pause" if self.lecture else "Lecture"
 
-    def _basculer_theme(self) -> None:
-        self.theme_idx = (self.theme_idx + 1) % len(style.THEMES)
-        self.construire()
-
     # -- cartes « réponse » ------------------------------------------------------------------------
     def _choisir_onglet(self, crit: str) -> None:
         """Onglet de la page Itinéraires : le tracé affiché et les étapes suivent (fondu de style.D_ITINERAIRE)."""
@@ -951,15 +980,14 @@ class App:
         noms = {c: lab for c, lab, _ in ONGLETS_ITINERAIRE}
         self.lignes_comparaison = []
         ref = res.get("court")
-        fond = th.panneau if th.sombre else (255, 255, 255)
+        fond = (255, 255, 255)
         for crit in ("court", "fluide", "pmr"):
             ligne = pygame.Rect(x - 8, y - 6, w + 16, 44)
             self.lignes_comparaison.append((ligne, crit))   # cliquer une ligne = choisir cet itinéraire
             if crit == page:   # la ligne choisie : fond marqué + barre d'accent à gauche
-                R.rect_arrondi(surf, R.melange(fond, th.accent, .35), ligne, 8, 2, th.accent)
-                R.rect_arrondi(surf, th.accent, pygame.Rect(ligne.x, ligne.y + 6, 4, ligne.h - 12), 2)
+                R.rect_arrondi(surf, R.melange(fond, th.accent, .12), ligne, 6)
             elif ligne.collidepoint(self.souris):   # survol : surbrillance légère (curseur main)
-                R.rect_arrondi(surf, R.melange(fond, th.texte, .07), ligne, 8, 1, th.panneau_bord)
+                R.rect_arrondi(surf, R.melange(fond, th.texte, .05), ligne, 6)
             tracer_itineraire(surf, th, crit, [(x, y + 8), (x + 26, y + 8)],
                               [(x, y + 8), (x + 26, y + 8)] if crit == "pmr" else ())
             R.texte(surf, noms[crit], (x + 36, y), 13, th.texte, style.TITRE if crit == page else style.TEXTE)
@@ -1019,10 +1047,8 @@ class App:
         th = self.theme
         r = pygame.Rect(0, 0, self.W, BARRE)
         surf.fill(th.panneau, r)
-        pygame.draw.line(surf, th.panneau_bord, (0, BARRE - 1), (self.W, BARRE - 1), 1 if th.sombre else 3)
+        pygame.draw.line(surf, th.panneau_bord, (0, BARRE - 1), (self.W, BARRE - 1), 1)
         R.disque(surf, th.accent, (30, BARRE // 2), 9)
-        if not th.sombre:
-            R.cercle(surf, th.texte, (30, BARRE // 2), 9, 2)
         x = 52
         self.miettes = []
         items = [("Paris", self.accueil)]
@@ -1046,7 +1072,7 @@ class App:
         th = self.theme
         r = self.menu
         surf.fill(th.panneau, r)
-        pygame.draw.line(surf, th.panneau_bord, (r.right - 1, r.y), (r.right - 1, r.bottom), 1 if th.sombre else 3)
+        pygame.draw.line(surf, th.panneau_bord, (r.right - 1, r.y), (r.right - 1, r.bottom), 1)
         n = self.macro.g.noeuds[self.gare_active]
         x = r.x + 20
         R.texte(surf, C.nom_gare(self.gare_active, long=True).upper(), (x, r.y + 16), 18, th.texte, style.TITRE)
@@ -1075,11 +1101,11 @@ class App:
         item = pygame.Rect(r.x + 8, y, r.w - 16, 30)
         actif = self.page == "gare"
         if actif:
-            R.rect_arrondi(surf, R.melange(th.panneau, th.accent, .22 if th.sombre else .35), item, 8)
-            R.rect_arrondi(surf, th.accent, pygame.Rect(item.x, item.y + 6, 4, item.h - 12), 2)
+            R.rect_arrondi(surf, R.melange(th.panneau, th.accent, .13), item, 6)
         elif item.collidepoint(self.souris):
-            R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .06), item, 8)
-        R.texte(surf, "Vue de la gare", (item.x + 16, item.centery), 13, th.texte, style.TITRE if actif else style.TEXTE, "midleft")
+            R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .06), item, 6)
+        R.texte(surf, "Vue de la gare", (item.x + 16, item.centery), 13, th.accent if actif else th.texte,
+                style.CHIFFRES_GRAS if actif else style.TEXTE, "midleft")
         self.liens_menu.append((item, lambda: self.aller("gare")))
         y += 40
         for num, nom_groupe in GROUPES:
@@ -1091,34 +1117,21 @@ class App:
                 item = pygame.Rect(r.x + 8, y, r.w - 16, 28)
                 actif, survol = cle == self.page, item.collidepoint(self.souris)
                 if actif:
-                    R.rect_arrondi(surf, R.melange(th.panneau, th.accent, .22 if th.sombre else .35), item, 8)
-                    R.rect_arrondi(surf, th.accent, pygame.Rect(item.x, item.y + 6, 4, item.h - 12), 2)
+                    R.rect_arrondi(surf, R.melange(th.panneau, th.accent, .13), item, 6)
                 elif survol:
-                    R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .06), item, 8)
-                R.texte(surf, titre, (item.x + 16, item.centery), 13, th.texte if actif or survol else R.melange(th.texte, th.panneau, .25),
-                        style.TITRE if actif else style.TEXTE, "midleft")
+                    R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .06), item, 6)
+                R.texte(surf, titre, (item.x + 16, item.centery), 13,
+                        th.accent if actif else th.texte if survol else R.melange(th.texte, th.panneau, .25),
+                        style.CHIFFRES_GRAS if actif else style.TEXTE, "midleft")
                 self.liens_menu.append((item, lambda c=cle: self.aller(c)))
                 y += 29
             y += 6
-        self._liens_discrets(surf, x, r.bottom - 34)
-
-    def _liens_discrets(self, surf, x: int, y: int) -> None:
-        """« Sources » et « Mode nuit » (ou « Mode jour ») : deux petits liens texte, soulignés au survol."""
-        th = self.theme
-        self.liens_discrets = []
-        for lab, action in (("Sources", lambda: setattr(self, "sources_ouvert", True)),
-                            ("Mode jour" if th.sombre else "Mode nuit", self._basculer_theme)):
-            rr = R.texte(surf, lab, (x, y), 12, th.texte_doux, style.TEXTE)
-            if rr.collidepoint(self.souris):
-                pygame.draw.line(surf, th.texte_doux, (rr.x, rr.bottom + 1), (rr.right, rr.bottom + 1), 1)
-            self.liens_discrets.append((rr.inflate(8, 10), action))
-            x = rr.right + 22
 
     def _maj_curseur(self) -> None:
         """Curseur main au-dessus de ce qui se clique (contrôles, liens, lignes de l'encadré des itinéraires)."""
         p = self.souris
         cliquables = [w.rect for w in self.widgets if w.est_visible()]
-        cliquables += [r for r, a in getattr(self, "miettes", []) if a] + [r for r, _ in self.liens_discrets]
+        cliquables += [r for r, a in getattr(self, "miettes", []) if a]
         if self.page != "accueil":
             cliquables += [r for r, _ in getattr(self, "liens_menu", [])]
         if self.page == "itin":
@@ -1165,7 +1178,7 @@ class App:
         th = self.theme
         titre, consigne = self.question()
         x, y = self.contenu.x + 28, self.contenu.y + 18
-        R.texte(surf, TITRES[self.page].upper(), (x, y), 10, th.accent if th.sombre else th.texte_doux, style.CHIFFRES_GRAS)
+        R.texte(surf, TITRES[self.page].upper(), (x, y), 10, th.texte_doux, style.CHIFFRES_GRAS)
         R.texte(surf, titre, (x, y + 14), 30, th.texte, style.TITRE)
         R.texte(surf, consigne, (x + 1, y + 54), 13, th.texte_doux)
 
@@ -1181,14 +1194,14 @@ class App:
         gares = [n for n in g.noeuds.values() if n.type == "gare"]
         r = self.liste_gares
         r.h = 52 + len(gares) * 62
-        fond = th.panneau if th.sombre else (255, 255, 255)
-        R.rect_arrondi(surf, fond, r, 14, 1 if th.sombre else 2, th.panneau_bord if th.sombre else th.texte)
+        fond = th.panneau
+        R.carte(surf, th, r, 16)
         R.texte(surf, "LES GARES", (r.x + 20, r.y + 18), 10, th.texte_doux, style.CHIFFRES_GRAS)
         self.liens_gares = []
         for k, n in enumerate(gares):
             item = pygame.Rect(r.x + 8, r.y + 42 + k * 62, r.w - 16, 56)
             if item.collidepoint(self.souris) or self.carte._gare_survolee() == n.id:
-                R.rect_arrondi(surf, R.melange(fond, th.accent, .18), item, 10)
+                R.rect_arrondi(surf, R.melange(fond, th.accent, .09), item, 6)
             R.texte(surf, C.nom_gare(n.id), (item.x + 14, item.y + 8), 16, th.texte, style.TITRE)
             R.texte(surf, C.pourcent(n.taux), (item.right - 14, item.y + 9), 13, th.texte, style.CHIFFRES_GRAS, "topright")
             piste = pygame.Rect(item.x + 14, item.y + 36, item.w - 28, 6)
@@ -1201,8 +1214,8 @@ class App:
         th = self.theme
         self.vgare.dessiner(surf)
         c = self.colonne
-        fond = th.panneau if th.sombre else (255, 255, 255)
-        R.rect_arrondi(surf, fond, c, 14, 1 if th.sombre else 2, th.panneau_bord if th.sombre else th.texte)
+        fond = th.panneau
+        R.carte(surf, th, c, 16)
         x, w = c.x + 20, c.w - 40
         sim = self.scenario_page.sim
         y = self.y_chiffres
@@ -1323,9 +1336,9 @@ class App:
         elif sym == "depart":
             R.disque(surf, R.melange(th.fond, th.texte, .45), (cx, y), 4)
         elif sym == "acces":   # un bout de bande de quai et le point d'un accès (escalier, ascenseur…)
-            encre = th.texte if th.sombre else th.arrondissement_bord
-            R.rect_arrondi(surf, R.melange(th.fond, th.texte, .42 if th.sombre else .5),
-                           pygame.Rect(cx - 4, y - 8, 8, 16), 2, 0 if th.sombre else 1, encre)
+            encre = th.arrondissement_bord
+            R.rect_arrondi(surf, R.melange(th.fond, th.texte, .5),
+                           pygame.Rect(cx - 4, y - 8, 8, 16), 2, 1, encre)
             R.disque(surf, encre, (cx, y), 2.6)
         elif sym == "accent":   # gares cliquables, sélection
             R.disque(surf, th.accent, (cx, y), 6)
@@ -1350,7 +1363,7 @@ class App:
         plaque = pygame.Surface(boite.size, pygame.SRCALPHA)
         pygame.draw.rect(plaque, (*th.fond[:3], 255), plaque.get_rect(), border_radius=13)   # opaque
         surf.blit(plaque, boite)
-        R.rect_arrondi(surf, None, boite, 13, 1, th.panneau_bord if th.sombre else R.melange(th.texte_doux, th.fond, .5))
+        R.rect_arrondi(surf, None, boite, 13, 1, R.melange(th.texte_doux, th.fond, .5))
         x, y = boite.x + 12, boite.centery
         for (sym, lab), tw in zip(items, tailles):
             if sym == "texte":
@@ -1476,7 +1489,7 @@ class App:
                 R.rect_arrondi(surf, th.sur_accent, pygame.Rect(cx + dx - 2, cy - 6, 4, 12), 1)
         else:              # lecture : triangle
             R.polygone(surf, th.sur_accent, [(cx - 4, cy - 7), (cx - 4, cy + 7), (cx + 7, cy)])
-        R.rect_arrondi(surf, R.melange(th.fond, th.texte, .14 if th.sombre else .2), zone, 2)
+        R.rect_arrondi(surf, R.melange(th.fond, th.texte, .2), zone, 2)
         n = len(sc.series)
         for t, lab in sc.evenements:
             ex = zone.x + zone.w * (t - sc.historique[0]["t"]) / max(1, n - 1)
@@ -1499,7 +1512,7 @@ class App:
                 m += 10
         px = zone.x + zone.w * sc.index / max(1, n - 1)
         R.disque(surf, th.accent, (px, zone.centery), 9)   # poignée bien visible
-        R.cercle(surf, th.texte if not th.sombre else th.fond, (px, zone.centery), 9, 2.5)
+        R.cercle(surf, th.texte, (px, zone.centery), 9, 2.5)
         if self.page == "g_flux":
             R.etiquette(surf, C.heure(int(self.heure_courante() * 60) / 60), (px, zone.y - 8), 10, th.texte,
                         th.fond, style.CHIFFRES_GRAS, "midbottom")
@@ -1515,8 +1528,7 @@ class App:
             self._legende(surf, [("iti_pmr" if self.fauteuil else "iti_court", "itinéraire vers la sortie"), ACCES_QUAI],
                           self.vgare.rect)
             c = self.colonne
-            R.rect_arrondi(surf, th.panneau if th.sombre else (255, 255, 255), c, 14, 1 if th.sombre else 2,
-                           th.panneau_bord if th.sombre else th.texte)
+            R.carte(surf, th, c, 16)
             self._dessiner_guide(surf)
         else:
             self._legende(surf, [ACCES_QUAI], self.vgare.rect)
@@ -1535,9 +1547,8 @@ class App:
             w = R.taille_texte(lab, 13)[0] + marge
             r = pygame.Rect(x, y, w, 34)
             survol = r.collidepoint(self.souris)
-            fond = th.panneau if th.sombre else (255, 255, 255)
-            R.rect_arrondi(surf, R.melange(fond, th.accent, .25) if survol else fond, r, 17, 1 if th.sombre else 2,
-                           th.panneau_bord if th.sombre else th.texte)
+            fond = th.panneau
+            R.carte(surf, th, r, 17, R.melange(fond, th.accent, .12) if survol else fond)
             icone = {"g_flux": "flux", "f_sim": "feu", "itin": "court"}[cle]
             self._icone(surf, icone, (r.x + 22, r.centery), petit=True)
             R.texte(surf, lab, (r.x + 42, r.centery), 13, th.texte, ancre="midleft")
@@ -1611,10 +1622,19 @@ class App:
                 couches = ((nouveau, z_new, e, rect), (tr["ancien"], z_old, 1 - e, tr["rect"]))
                 for img, z, a, r0 in couches:
                     w, h = int(r0.w * z), int(r0.h * z)
-                    im = pygame.transform.smoothscale(img, (max(1, w), max(1, h)))
-                    im.set_alpha(int(255 * a))
                     fx, fy = (pos[0] - r0.x) / r0.w, (pos[1] - r0.y) / r0.h
-                    surf.blit(im, (pos[0] - w * fx, pos[1] - h * fy))
+                    vue = pygame.Rect(round(pos[0] - w * fx), round(pos[1] - h * fy), max(1, w), max(1, h))
+                    visible = vue.clip(rect)
+                    if visible.w <= 0 or visible.h <= 0:
+                        continue
+                    # seule la partie visible est agrandie (sinon l'image entière, jusqu'à 3,5 fois, à chaque image)
+                    src = pygame.Rect(int((visible.x - vue.x) / z), int((visible.y - vue.y) / z),
+                                      max(1, round(visible.w / z)), max(1, round(visible.h / z))).clip(img.get_rect())
+                    if src.w <= 0 or src.h <= 0:
+                        continue
+                    im = pygame.transform.smoothscale(img.subsurface(src), visible.size)
+                    im.set_alpha(int(255 * a))
+                    surf.blit(im, visible.topleft)
             else:  # changement de page : fondu + léger glissement
                 ancien = tr["ancien"]
                 ancien.set_alpha(int(255 * (1 - e)))
@@ -1627,8 +1647,6 @@ class App:
         if info and not self.transition:
             self._infobulle(surf, [l for l in info if l])
         self._aide_gestes(surf)
-        if self.page == "accueil":   # Sources / Mode nuit sous la liste des gares
-            self._liens_discrets(surf, self.liste_gares.x + 20, self.liste_gares.bottom + 14)
         self.dessiner_barre(surf)
         for w in self.widgets:
             if w.est_visible():
@@ -1673,7 +1691,7 @@ class App:
         }[p]
         clics = {
             "accueil": ["Une gare (sur la carte ou dans la liste) : son plan et ses pages",
-                        "« Sources » et « Mode nuit », sous la liste des gares"],
+                        "« Sources », en haut à droite : d'où viennent les données"],
             "gare": ["Le menu de gauche : Flux, Incendie, Itinéraires, ou une autre gare",
                      "Une zone du plan : « Où suis-je ? », l'itinéraire vers la sortie",
                      "« Plan / Étages », en bas à droite : la gare niveau par niveau"],
@@ -1691,7 +1709,7 @@ class App:
                      + ("carte" if p in ("accueil", "itin") else "plan"))
         gestes = [("Pincer, ou molette", "zoomer"), ("Glisser (deux doigts, ou clic maintenu)", "se déplacer"),
                   ("Double-clic sur le fond", "zoomer"), ("« Recentrer », ou touche 0", "vue d'ensemble")]
-        touches = "Espace : lecture / pause · Échap : retour à la carte · F : plein écran · T : mode nuit"
+        touches = "Espace : lecture / pause · Échap : retour à la carte · F : plein écran"
         return {"gestes": gestes, "couleurs": couleurs, "clics": clics, "touches": touches}
 
     def _dessiner_aide(self, surf) -> None:
@@ -1704,8 +1722,7 @@ class App:
         hauteur = 120 + 28 * max(len(a["gestes"]) + 1 + len(a["clics"]) + 1, len(a["couleurs"])) + 40
         r = pygame.Rect(0, 0, 900, hauteur)
         r.center = (self.W // 2, H // 2)
-        R.rect_arrondi(surf, th.panneau if th.sombre else (255, 255, 255), r, 16, 1 if th.sombre else 2,
-                       th.panneau_bord if th.sombre else th.texte)
+        R.carte(surf, th, r, 18)
         titre = "Comment utiliser la carte" if self.page == "accueil" else f"Comment utiliser : {TITRES[self.page]}"
         R.texte(surf, titre, (r.x + 32, r.y + 26), style.T_TITRE, th.texte, style.TITRE)
         R.texte(surf, "clic ou touche pour fermer", (r.right - 32, r.y + 32), style.T_PETIT, th.texte_doux,
@@ -1783,7 +1800,7 @@ class App:
         cible, titre, texte = self.visite.courante()
         point, anneau = self.cible_visite(cible)
         voile = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
-        voile.fill((*th.fond[:3], 150) if th.sombre else (*th.texte[:3], 45))
+        voile.fill((*th.texte[:3], 45))
         surf.blit(voile, (0, 0))
         if anneau is not None:   # la cible, entourée d'un anneau qui respire
             t = pygame.time.get_ticks() / 1000
@@ -1798,11 +1815,7 @@ class App:
         else:
             r.center = (round(point[0]), round(point[1]))
         r.clamp_ip(pygame.Rect(16, BARRE + 8, self.W - 32, H - BARRE - 24))
-        ombre = pygame.Surface((r.w + 16, r.h + 16), pygame.SRCALPHA)
-        pygame.draw.rect(ombre, (0, 0, 0, 50), ombre.get_rect(), border_radius=18)
-        surf.blit(ombre, (r.x - 4, r.y + 4))
-        R.rect_arrondi(surf, th.panneau if th.sombre else (255, 255, 255), r, 14, 1 if th.sombre else 2,
-                       th.panneau_bord if th.sombre else th.texte)
+        R.carte(surf, th, r, 16)
         R.texte(surf, titre, (r.x + 24, r.y + 20), 17, th.texte, style.TITRE)
         for k, l in enumerate(lignes):
             R.texte(surf, l, (r.x + 24, r.y + 52 + 20 * k), style.T_PETIT + 1, th.texte_doux)
@@ -1828,9 +1841,7 @@ class App:
         if cible == "gare":   # petite pointe de la bulle, vers la gare au-dessus
             x = max(r.x + 24, min(r.right - 24, round(point[0])))
             pts = [(x - 10, r.y + 1), (x, r.y - 11), (x + 10, r.y + 1)]
-            R.polygone(surf, th.panneau if th.sombre else (255, 255, 255), pts)
-            R.ligne(surf, th.panneau_bord if th.sombre else th.texte, pts[0], pts[1], 2)
-            R.ligne(surf, th.panneau_bord if th.sombre else th.texte, pts[1], pts[2], 2)
+            R.polygone(surf, th.panneau, pts)
 
     def _indicateur_preparation(self, surf) -> None:
         """Petit indicateur, en haut du plan, tant que la gare affichée se met en route."""
@@ -1848,7 +1859,7 @@ class App:
         wt, _ = R.taille_texte(s, 13)
         r = pygame.Rect(0, 0, wt + 64, 38)
         r.midtop = (self.vgare.rect.centerx, self.vgare.rect.y + 52)
-        R.rect_arrondi(surf, th.panneau, r, 19, 1, th.panneau_bord)
+        R.carte(surf, th, r, 19)
         c = (r.x + 24, r.centery)
         R.cercle(surf, R.melange(th.panneau, th.texte_doux, .35), c, 8, 2.5)
         a0 = (time.perf_counter() * 5) % (2 * math.pi)
@@ -1864,8 +1875,8 @@ class App:
         lignes = opendata.sources()
         r = pygame.Rect(0, 0, 860, 150 + 58 * len(lignes))
         r.center = (self.W // 2, H // 2)
-        fond = th.panneau if th.sombre else (255, 255, 255)
-        R.rect_arrondi(surf, fond, r, 16, 1 if th.sombre else 2, th.panneau_bord if th.sombre else th.texte)
+        fond = th.panneau
+        R.carte(surf, th, r, 18)
         R.texte(surf, "Sources des données", (r.x + 32, r.y + 26), style.T_TITRE, th.texte, style.TITRE)
         R.texte(surf, "Tout est lu dans des fichiers du projet : l'application ne se connecte jamais à internet.",
                 (r.x + 32, r.y + 66), style.T_PETIT + 1, th.texte_doux)
@@ -1895,10 +1906,7 @@ class App:
         x = min(self.souris[0] + 18, self.W - w - 8)
         y = min(self.souris[1] + 18, H - h - 8)
         r = pygame.Rect(x, y, w, h)
-        ombre = pygame.Surface((w + 16, h + 16), pygame.SRCALPHA)
-        pygame.draw.rect(ombre, (0, 0, 0, 60), ombre.get_rect(), border_radius=14)
-        surf.blit(ombre, (x - 4, y + 2))
-        R.rect_arrondi(surf, th.panneau if th.sombre else (255, 255, 255), r, 10, 1 if th.sombre else 2, th.accent if th.sombre else th.texte)
+        R.carte(surf, th, r, 12)
         R.texte(surf, lignes[0], (x + 14, y + 10), 13, th.texte, style.TITRE)
         for k, l in enumerate(lignes[1:]):
             R.texte(surf, l, (x + 14, y + 32 + 18 * k), 12, th.texte_doux, style.CHIFFRES)
@@ -1950,8 +1958,6 @@ class App:
                 self._basculer_lecture()
             elif k == pygame.K_ESCAPE and self.page != "accueil":
                 self.accueil()
-            elif k == pygame.K_t:
-                self._basculer_theme()
             elif k == pygame.K_f:
                 self.basculer_plein_ecran()
             elif k in (pygame.K_0, pygame.K_KP0):
@@ -1970,10 +1976,6 @@ class App:
                 self.scenario_page.aller_a(self.scenario_page.index - 1)
             return
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-            for r, action in self.liens_discrets:
-                if r.collidepoint(e.pos):
-                    action()
-                    return
             if self.timeline and self.bouton_temps and self.bouton_temps.collidepoint(e.pos):
                 self._basculer_lecture()
                 return
@@ -2033,7 +2035,10 @@ class App:
         if geste:   # pendant un geste : simulation et mise en route en pause
             self._maj_hors_vue(dt)
             return
-        self.accu += dt * self.pps_effectif if self.lecture else 0
+        # pendant l'animation d'un changement de page : simulation et mise en route en pause (un pas coûte
+        # 15 à 40 ms, 40 à 70 ms dans le navigateur : il ferait sauter l'animation)
+        anime = self.transition is not None
+        self.accu += dt * self.pps_effectif if self.lecture and not anime else 0
         n = 0
         # au plus un pas de simulation par image : un pas coûte 15 à 40 ms
         while self.accu >= 1 and n < 1:
@@ -2043,7 +2048,7 @@ class App:
             if self.simule and self.scenario_page and not self.en_preparation():
                 self.scenario_page.avancer()
         self.accu = min(self.accu, 1)
-        if self.preparations:
+        if self.preparations and not anime:
             self._avancer_preparations()
         if self.clignote is not None:
             self.clignote["t"] += dt
@@ -2125,20 +2130,30 @@ class App:
         """Navigateur : le canevas prend le format de la page (redimensionnement, plein écran)."""
         win = __import__("platform").window
         self.plein_ecran = bool(win.document.fullscreenElement)
-        taille = (largeur_logique(int(win.innerWidth), int(win.innerHeight)), H)
+        taille, pixel_pour_pixel = taille_web(win)
         if self.fenetre.get_size() != taille:
             self.fenetre = pygame.display.set_mode(taille)
             self.adapter()
             win.window_resize()  # pygbag recalcule la taille d'affichage du canevas avec le nouveau format
+        cle = (int(win.innerWidth), int(win.innerHeight), float(win.devicePixelRatio or 1), taille)
+        if pixel_pour_pixel and cle != getattr(self, "_cle_net", None):
+            self._cle_net = cle   # après pygbag (100 ms) : le canevas n'est plus agrandi, le texte reste net
+            try:
+                win.eval(JS_NET + " setTimeout(garesNet, 250); setTimeout(garesNet, 800);")
+            except Exception:
+                pass
+        elif not pixel_pour_pixel and getattr(self, "_cle_net", None):
+            self._cle_net = None
+            win.window_resize()   # pygbag reprend le placement (canevas agrandi)
+        fond = "#%02X%02X%02X" % self.theme.fond   # marges éventuelles : couleur du fond
+        if fond != getattr(self, "_fond_publie", None):
+            self._fond_publie = fond
+            try:
+                win.eval(f"document.body.style.backgroundColor = '{fond}';")
+            except Exception:
+                pass
         if self.modele_web:
             self._publier_bouton(win)
-            fond = "#%02X%02X%02X" % self.theme.fond   # marges éventuelles (fenêtre très étroite) : couleur du fond
-            if fond != getattr(self, "_fond_publie", None):
-                self._fond_publie = fond
-                try:
-                    win.eval(f"document.body.style.backgroundColor = '{fond}';")
-                except Exception:
-                    pass
 
     def cadre_bouton_plein_ecran(self) -> tuple[float, float, float, float] | None:
         """Cadre du bouton « Plein écran » en fractions de la fenêtre (0 à 1), pour le modèle de page web."""
@@ -2200,6 +2215,10 @@ class App:
         if (fw, fh) == (self.W, H):
             self.echelle, self.decalage = 1.0, (0, 0)
             self.fenetre.blit(self.ecran, (0, 0))
+        elif net(fw, fh) and fw == self.W:   # pixel pour pixel : texte net, fines marges en haut et en bas
+            self.echelle, self.decalage = 1.0, (0, (fh - H) // 2)
+            self.fenetre.fill(self.theme.fond)
+            self.fenetre.blit(self.ecran, self.decalage)
         else:  # même proportions : pas de déformation
             s = min(fw / self.W, fh / H)
             w, h = round(self.W * s), round(H * s)
@@ -2301,7 +2320,7 @@ async def _principal() -> None:
     pygame.init()
     if WEB:  # navigateur : le canevas prend le format de la page (suivre_navigateur)
         win = __import__("platform").window
-        fenetre = pygame.display.set_mode((largeur_logique(int(win.innerWidth), int(win.innerHeight)), H))
+        fenetre = pygame.display.set_mode(taille_web(win)[0])
     elif os.environ.get("GARES_FENETRE"):   # python main.py --fenetre : dans une fenêtre
         fenetre = pygame.display.set_mode(taille_fenetre(), pygame.RESIZABLE)
     else:   # PC : plein écran dès le démarrage
@@ -2413,7 +2432,7 @@ PLANCHE = ["1_accueil", "2_plan", "3_flux", "4_incendie_avant", "5_incendie_bila
 
 
 def capturer_planches(dossier: str = "docs/captures", gare: str = "GARE_ST_LAZARE") -> list[Path]:
-    """planche_jour.png et planche_nuit.png : toutes les pages, en jour et en nuit."""
+    """planche.png : toutes les pages sur une seule image."""
     import tempfile
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     pygame.init()
@@ -2421,10 +2440,8 @@ def capturer_planches(dossier: str = "docs/captures", gare: str = "GARE_ST_LAZAR
     tmp = tempfile.TemporaryDirectory()
     out = Path(tmp.name)
     fichiers: list[Path] = []
-    for theme_idx, theme in ((1, "jour"), (0, "nuit")):
+    for theme in ("jour",):
         app = App(pygame.display.set_mode((1600, H)))
-        app.theme_idx = theme_idx
-        app.construire()
 
         def anim(n=40):
             for _ in range(n):
@@ -2467,12 +2484,12 @@ def capturer_planches(dossier: str = "docs/captures", gare: str = "GARE_ST_LAZAR
             app._choisir_onglet(crit)
             anim(50)
             snap(f"6_itineraire_{crit}")
-    for theme in ("jour", "nuit"):
+    for theme in ("jour",):
         planche = pygame.Surface((3200, 900))
         for k, nom in enumerate(PLANCHE):
             img = pygame.image.load(str(out / f"{nom}_{theme}.png"))
             planche.blit(pygame.transform.smoothscale(img, (800, 450)), ((k % 4) * 800, (k // 4) * 450))
-        f = Path(dossier) / f"planche_{theme}.png"
+        f = Path(dossier) / "planche.png"
         pygame.image.save(planche, str(f))
         fichiers.append(f)
     tmp.cleanup()

@@ -65,8 +65,6 @@ def test_itineraires_couleur_et_forme():
         assert contraste(th.itineraire, th.itineraire_clair) >= 2.0          # les deux bleus se distinguent
         assert contraste(th.itineraire_clair, th.seine) >= 2.0               # bleu clair ≠ Seine
         assert contraste(th.itineraire, th.arrondissement) >= 3.0            # bleu foncé lisible sur la carte
-    nuit = next(th for th in style.THEMES if th.sombre)
-    assert contraste(nuit.itineraire, nuit.fond) >= 3.0                     # bleu foncé visible sur le fond Nuit
 
 
 def test_une_couleur_un_sens():
@@ -92,4 +90,4 @@ def _textes_affiches(fichier: Path) -> list[tuple[int, str]]:
 @pytest.mark.parametrize("fichier", sorted(UI.glob("*.py")), ids=lambda f: f.name)
 def test_vocabulaire_banni_absent_de_l_interface(fichier):
     trouves = [(l, s) for l, s in _textes_affiches(fichier) for m in BANNIS if m.search(s)]
-    assert not trouves, f"mots bannis (voir docs/rapport/CONVENTIONS.md) : {trouves}"
+    assert not trouves, f"mots bannis : {trouves}"

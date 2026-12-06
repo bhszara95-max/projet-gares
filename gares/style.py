@@ -5,11 +5,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 POLICES = Path(__file__).resolve().parent.parent / "assets" / "polices"
-TITRE = POLICES / "SpaceGrotesk-Bold.ttf"
-TEXTE = POLICES / "SpaceGrotesk-Medium.ttf"
-TEXTE_LEGER = POLICES / "SpaceGrotesk-Regular.ttf"
-CHIFFRES = POLICES / "JetBrainsMono-Medium.ttf"
-CHIFFRES_GRAS = POLICES / "JetBrainsMono-Bold.ttf"
+# style Apple : une seule famille (Inter, très proche de San Francisco)
+TITRE = POLICES / "Inter-Bold.ttf"
+TEXTE = POLICES / "Inter-Medium.ttf"
+TEXTE_LEGER = POLICES / "Inter-Regular.ttf"
+CHIFFRES = POLICES / "Inter-Medium.ttf"
+CHIFFRES_GRAS = POLICES / "Inter-SemiBold.ttf"
 
 Couleur = tuple[int, int, int]
 
@@ -22,9 +23,7 @@ def hexa(h: str) -> Couleur:
 @dataclass(frozen=True)
 class Theme:
     nom: str
-    sombre: bool
     fond: Couleur
-    fond_2: Couleur            # dégradé du fond
     panneau: Couleur
     panneau_bord: Couleur
     arrondissement: Couleur
@@ -44,10 +43,10 @@ class Theme:
     texte_doux: Couleur
     texte_inverse: Couleur
     sur_accent: Couleur        # texte posé sur la couleur d'accent
-    # --- palette sémantique : UNE couleur = UN sens, sur toutes les pages (docs/rapport/CONVENTIONS.md) ---
-    accent: Couleur            # JAUNE « interface » : bouton principal
-    itineraire: Couleur        # BLEU FONCÉ « itinéraire le plus court » (trait plein épais)
-    itineraire_clair: Couleur  # BLEU CLAIR « itinéraire le moins encombré » (tirets)
+    # --- palette sémantique : UNE couleur = UN sens, sur toutes les pages ---
+    accent: Couleur            # BLEU APPLE « interface » : bouton principal
+    itineraire: Couleur        # INDIGO « itinéraire le plus court » (trait plein épais)
+    itineraire_clair: Couleur  # TURQUOISE « itinéraire le moins encombré » (tirets)
     bas: Couleur               # VERT « fluide / sûr » : occupation < 40 %, sortie libre, évacuation
     moyen: Couleur             # AMBRE « attention » : occupation 40 à 80 %
     haut: Couleur              # ROUGE « danger » : occupation ≥ 80 %
@@ -55,48 +54,34 @@ class Theme:
     fumee: Couleur             # GRIS « fumée »
     feu: Couleur               # = haut (rouge danger)
     evacuation: Couleur        # = bas (vert sûr)
-    lueur: bool                # effets additifs (néon)
 
 
-NUIT = Theme(
-    nom="Nuit", sombre=True,
-    fond=hexa("#050B16"), fond_2=hexa("#0B1A2E"),
-    panneau=hexa("#0A1424"), panneau_bord=hexa("#1B2C45"),
-    arrondissement=hexa("#0F2036"), arrondissement_2=hexa("#122641"), arrondissement_bord=hexa("#27466E"),
-    epaisseur_bord=1, limite_arrondissement=hexa("#1B3150"), epaisseur_limite=1,
-    parc=hexa("#12283A"), rue=hexa("#1D3654"), voie_ferree=hexa("#3A5578"), batiment=hexa("#0D1B2E"),
-    seine=hexa("#16385C"), seine_bord=hexa("#2A5E92"),   # décor : bleu-gris sourd, jamais confondu avec l'itinéraire
-    texte=hexa("#E8F0FA"), texte_doux=hexa("#7C8DA8"), texte_inverse=hexa("#050B16"), sur_accent=hexa("#050B16"),
-    accent=hexa("#FFC93C"), itineraire=hexa("#2E6BFF"), itineraire_clair=hexa("#8FD8FF"),
-    bas=hexa("#2EF2A0"), moyen=hexa("#FFB02E"), haut=hexa("#FF3D5A"),
-    couloir=hexa("#1A2C46"),
-    fumee=hexa("#9AA3B8"), feu=hexa("#FF3D5A"), evacuation=hexa("#2EF2A0"),
-    lueur=True,
-)
-
+# couleurs système d'Apple (mode clair)
 SIGNALETIQUE = Theme(
-    nom="Signalétique", sombre=False,
-    fond=hexa("#EEF2F5"), fond_2=hexa("#E2E9EF"),
-    panneau=hexa("#FFFFFF"), panneau_bord=hexa("#111418"),
-    arrondissement=hexa("#BDD4E6"), arrondissement_2=hexa("#A7C4DA"), arrondissement_bord=hexa("#111418"),
-    epaisseur_bord=4, limite_arrondissement=hexa("#8DA9C0"), epaisseur_limite=1.5,
-    parc=hexa("#C4D6D3"), rue=hexa("#E6EEF4"), voie_ferree=hexa("#7D8B99"), batiment=hexa("#E3E9EE"),
-    seine=hexa("#FFFFFF"), seine_bord=hexa("#111418"),
-    texte=hexa("#111418"), texte_doux=hexa("#5A6472"), texte_inverse=hexa("#FFFFFF"), sur_accent=hexa("#111418"),
-    accent=hexa("#FFD02E"), itineraire=hexa("#123C9C"), itineraire_clair=hexa("#1FA6F0"),
-    bas=hexa("#16A06A"), moyen=hexa("#F28C1B"), haut=hexa("#E0243C"),
-    couloir=hexa("#2B323B"),
-    fumee=hexa("#6B7280"), feu=hexa("#E0243C"), evacuation=hexa("#16A06A"),
-    lueur=False,
+    nom="Signalétique",
+    fond=hexa("#F5F5F7"),
+    panneau=hexa("#FFFFFF"), panneau_bord=hexa("#D2D2D7"),
+    arrondissement=hexa("#F2F0EB"), arrondissement_2=hexa("#ECE9E3"), arrondissement_bord=hexa("#3A3A3C"),
+    epaisseur_bord=2, limite_arrondissement=hexa("#DCD8CF"), epaisseur_limite=1,
+    parc=hexa("#DCEAD2"), rue=hexa("#FFFFFF"), voie_ferree=hexa("#BDBDC2"), batiment=hexa("#E7E4DE"),
+    seine=hexa("#D3E8F8"), seine_bord=hexa("#A9CDEB"),
+    texte=hexa("#1D1D1F"), texte_doux=hexa("#6E6E73"), texte_inverse=hexa("#FFFFFF"), sur_accent=hexa("#FFFFFF"),
+    accent=hexa("#007AFF"), itineraire=hexa("#5856D6"), itineraire_clair=hexa("#30B0C7"),
+    bas=hexa("#34C759"), moyen=hexa("#FF9500"), haut=hexa("#FF3B30"),
+    couloir=hexa("#48484A"),
+    fumee=hexa("#8E8E93"), feu=hexa("#FF3B30"), evacuation=hexa("#34C759"),
 )
 
-THEMES = [NUIT, SIGNALETIQUE]
+THEMES = [SIGNALETIQUE]
 
 # palette alternative pour le mode daltonien
 DALTONIEN = (hexa("#56B4E9"), hexa("#F0E442"), hexa("#D55E00"))
 
 # VIOLET « accessible en fauteuil roulant (PMR) » : itinéraire PMR, évacuation PMR, ascenseurs
-PMR = hexa("#A35CF5")
+PMR = hexa("#AF52DE")
+
+# ligne survolée sur la carte de Paris : jaune d'Apple
+SURVOL_LIGNE = hexa("#FFCC00")
 
 # forme du trait de chaque itinéraire : reconnaissable même en noir et blanc
 TRAITS_ITINERAIRE = {"court": ("itineraire", "plein", 6.0), "fluide": ("itineraire_clair", "tirets", 4.5),
@@ -105,7 +90,7 @@ TIRET, ESPACE_TIRET = 12, 7      # px, itinéraire « moins encombré »
 RAYON_ETAPE = 4.5                # px, petit rond à chaque étape de l'itinéraire accessible
 
 # pictos des sources : panneaux monochromes
-PICTO_ENCRE = hexa("#111418")
+PICTO_ENCRE = hexa("#1D1D1F")
 PICTO_BLANC = hexa("#FFFFFF")
 # les pastilles de ligne
 

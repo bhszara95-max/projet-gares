@@ -26,8 +26,6 @@ Montparnasse). Chaque gare est un macro-nœud qui contient son propre graphe int
 | **3. Incendie** | Page Incendie : un ou plusieurs feux, propagation de la fumée, détecteurs, zones bloquées, évacuation recalculée à chaque pas, bilan. Outil « Où suis-je ? » : l'itinéraire d'un voyageur vers la sortie, qui change avec la fumée. |
 | **4. Graphe des propriétés** | Dans le rapport (pas sur le site) ; calculs dans `gares/core/proprietes.py`. |
 
-Le détail exigence par exigence (site, rapport, tests) est dans [`docs/rapport/CONSIGNES.md`](docs/rapport/CONSIGNES.md).
-
 ## Lancer l'appli en local (si le site n'est pas accessible)
 
 L'application complète tourne aussi sur l'ordinateur, sans internet, avec exactement les mêmes pages que le site.
@@ -53,12 +51,12 @@ python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\ac
 pip install -r requirements.txt
 python main.py               # l'application, directement en plein écran (--fenetre : dans une fenêtre)
 pytest                        # les tests
-python main.py --captures    # captures de docs/captures/ (--planches : planche_jour / planche_nuit)
+python main.py --captures    # captures de docs/captures/ (--planches : planche.png)
 python main.py --mesure      # temps de chaque changement de page et des gestes (sur le site : ajouter #mesure à l'adresse)
 python main.py --mesure-zoom # seulement les gestes : temps par image pendant un zoom et un déplacement (site : #mesure-zoom)
 ```
 
-Version web en local : `python scripts/preparer_web.py && python -m pygbag --ume_block 0 build/site`, puis
+Version web en local : `python scripts/preparer_web.py && python -m pygbag --ume_block 0 --template web/modele_pygbag.tmpl build/site`, puis
 http://localhost:8000. Le site en ligne est reconstruit à chaque push (`.github/workflows/web.yml`).
 
 ## Structure du code
@@ -71,9 +69,8 @@ http://localhost:8000. Le site en ligne est reconstruit à chaque push (`.github
 | `scripts/` | génération et validation des données, extraction OSM et SNCF / IDFM, préparation du site |
 | `tests/` | tests unitaires (`pytest`) |
 | `assets/` | polices |
-| `docs/rapport/` | notes du rapport, corrections des données, conventions graphiques, consignes du sujet |
 | `docs/rendu_intermediaire/` | planches du rendu intermédiaire |
-| `docs/captures/` | une capture par page, le plan de chaque gare, les planches jour et nuit |
+| `docs/captures/` | une capture par page, le plan de chaque gare, la planche de toutes les pages |
 
 ## Algorithmes (codés à la main)
 
@@ -82,15 +79,13 @@ http://localhost:8000. Le site en ligne est reconstruit à chaque push (`.github
 - **Automate cellulaire** pour la fumée (diffusion α, seuils θ1 enfumé / θ2 bloqué, retard δ sans détecteur).
 - **Parcours en largeur** (connexité), **Tarjan** (points d'articulation, composantes fortement connexes), **Kahn** (acyclicité du graphe réduit).
 
-Justifications, complexités et réponses aux questions du sujet : [`docs/rapport/RAPPORT_NOTES.md`](docs/rapport/RAPPORT_NOTES.md).
-
 ## Données et licences
 
 - **OpenStreetMap** (© contributeurs OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/)) : positions des gares et des sources, distances à pied, quais, portes, Seine, fond de carte. Extraits une fois par `scripts/extraire_osm.py` ; l'application ne fait aucun appel réseau.
 - **SNCF** (fréquentation, équipements, accessibilité) : [ODbL](https://data.sncf.com/pages/licence).
 - **Île-de-France Mobilités** : profils horaires et accessibilité sous [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) ; GTFS sous Licence Mobilités.
-- Flux, capacités et liaisons entre gares : estimations du groupe ; les propriétaires (section 4) sont fictifs. Changements de données : [`docs/rapport/CORRECTIONS.md`](docs/rapport/CORRECTIONS.md).
-- Polices Space Grotesk et JetBrains Mono (licence OFL).
+- Flux, capacités et liaisons entre gares : estimations du groupe ; les propriétaires (section 4) sont fictifs.
+- Police Inter (licence OFL).
 
 ## Tests
 

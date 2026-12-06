@@ -692,6 +692,8 @@ def liaisons_inter_gares(lignes: list[dict]) -> list[tuple]:
         return list(INTER_GARES)
     res = [x for x in INTER_GARES if x[6] not in ("metro", "RER")]
     for l in lignes:
+        if l.get("via"):   # passe par une autre de nos gares : doublon des liaisons gare à gare (ex. Métro 4 Nord–Montparnasse)
+            continue
         a, b = l["gares"]
         mode = l["mode"]
         pmr = mode == "RER" or l["ligne"] in METRO_PMR

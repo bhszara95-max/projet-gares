@@ -136,8 +136,6 @@ class VueCarte:
         ox, oy = self.rect.topleft
         # dégradé radial du fond
         s.fill(th.fond)
-        if th.sombre:
-            R.lueur(s, th.fond_2, (self.cx - ox, self.cy - oy), max(self.rect.size) * .75, 1.0, additif=True)
         polys = []
         for f in self.arr["features"]:
             nom = f["properties"]["nom"]
@@ -150,24 +148,13 @@ class VueCarte:
         self._fond_reel(s, th, ox, oy)
         # Seine
         seine = [(x - ox, y - oy) for x, y in (self.proj(*c) for c in self.seine["seine"])]
-        if th.sombre:
-            for p in seine[::1]:
-                R.lueur(s, th.seine, p, 26, .22)
-            R.polyligne(s, R.melange(th.seine, th.fond, .45), seine, 9)
-            R.polyligne(s, th.seine_bord, seine, 2.2)
-        else:
-            R.polyligne(s, th.seine_bord, seine, 16)
-            R.polyligne(s, th.seine, seine, 9)
+        R.polyligne(s, th.seine_bord, seine, 16)
+        R.polyligne(s, th.seine, seine, 9)
         for ile in self.seine["iles"]:
             pts = [(x - ox, y - oy) for x, y in (self.proj(*c) for c in ile)]
             R.polygone(s, th.arrondissement, pts, th.epaisseur_limite, th.limite_arrondissement)
         for nom, pts in polys:
             R.polygone(s, None, pts, th.epaisseur_limite, th.limite_arrondissement)   # fines et claires
-        if th.sombre:  # vignette
-            v = pygame.Surface(self.rect.size, pygame.SRCALPHA)
-            for k in range(14):
-                pygame.draw.rect(v, (0, 0, 0, 10), v.get_rect().inflate(-k * 28, -k * 28), 28)
-            s.blit(v, (0, 0))
         return s
 
     def _fond_reel(self, s, th, ox: int, oy: int) -> None:
@@ -251,7 +238,7 @@ class VueCarte:
         surf.set_clip(self.rect)
         self.cache_fond.dessiner(surf, self.rect, (th.nom, tuple(self.rect)), self.camera, lambda: self._fond(th),
                                  self.gestes.geste_actif, th.fond)
-        couche = surf if not th.lueur else surf
+        couche = surf
         # arêtes (celles des sources seulement si leurs sources sont visibles)
         gare_vue = self._gare_survolee()
         for i, a in enumerate(g.aretes):
@@ -261,7 +248,7 @@ class VueCarte:
                 continue
             ep = 2.5 + 7 * a.capacite_max / 900 if inter else 3
             c = app.couleur_taux(a.taux)
-            base = R.melange(th.fond, th.texte, .12) if th.sombre else R.melange(th.fond, th.texte, .55)
+            base = R.melange(th.fond, th.texte, .55)
             if not a.pmr and inter:
                 for p, q in zip(pts, pts[1:]):
                     R.pointilles(couche, base, p, q, ep, 9, 6)
@@ -273,13 +260,13 @@ class VueCarte:
             else:
                 R.polyligne(couche, c, pts, max(1.6, ep * .35))
             if self.survol == i:
-                R.polyligne(couche, th.texte, pts, ep + 3)
+                R.polyligne(couche, style.SURVOL_LIGNE, pts, ep + 3)
         visibles = {i for i, a in enumerate(g.aretes) if self.mode != "accueil" or g.noeuds[a.cible].type == "gare"
                     and (g.noeuds[a.source].type == "gare" or g.noeuds[a.source].extra.get("gare") == gare_vue)}
         sauv = self.particules.liste
         self.particules.liste = {k: v for k, v in sauv.items() if k[0] in visibles}
         self.particules.dessiner(surf, self.geometrie, lambda i: app.couleur_taux(g.aretes[i].taux),
-                                 2.0, th.lueur, th)
+                                 2.0, theme=th)
         self.particules.liste = sauv
         self._itineraires(surf)
         # badges des lignes inter-gares
@@ -317,7 +304,7 @@ class VueCarte:
         surf.set_clip(self.rect)
         self.cache_fond.dessiner(surf, self.rect, (th.nom, tuple(self.rect)), self.camera, lambda: self._fond(th),
                                  self.gestes.geste_actif, th.fond)
-        pale = R.melange(th.arrondissement, th.texte, .2 if th.sombre else .3)
+        pale = R.melange(th.arrondissement, th.texte, .3)
         chemin = self.aretes_chemin()
         for i, pts in enumerate(self.geo):  # toutes les connexions : trait très pâle et fin
             if i not in chemin:
@@ -325,7 +312,7 @@ class VueCarte:
         # particules seulement sur le chemin
         sauv = self.particules.liste
         self.particules.liste = {k: v for k, v in sauv.items() if k[0] in chemin}
-        self.particules.dessiner(surf, self.geometrie, lambda i: app.couleur_taux(g.aretes[i].taux), 2.0, th.lueur, th)
+        self.particules.dessiner(surf, self.geometrie, lambda i: app.couleur_taux(g.aretes[i].taux), 2.0, theme=th)
         self.particules.liste = sauv
         self._itineraires(surf)
         for i in sorted(chemin):  # pastilles des lignes empruntées
@@ -362,7 +349,7 @@ class VueCarte:
             else:  # gare traversée : point à la couleur du chemin
                 p = self.pos[v]
                 if v in sur_chemin:   # gare traversée : son nom aussi, en plus petit
-                    R.disque(surf, th.fond if th.sombre else (255, 255, 255), p, 8)
+                    R.disque(surf, (255, 255, 255), p, 8)
                     R.cercle(surf, coul_chemin, p, 8, 3)
                     sx, sy = ETIQUETTE[v]
                     R.etiquette(surf, C.nom_gare(v), (p[0] + (14 if sx > 0 else -14), p[1] + sy * 14), 12, th.texte,
@@ -409,18 +396,12 @@ class VueCarte:
         tau = n.taux
         c = app.couleur_taux(tau)
         pulse = .5 + .5 * math.sin(self.t * (2 + 4 * tau) + hash(v) % 7)
-        if th.lueur:
-            R.lueur(surf, th.accent, p, 46 + 10 * pulse, .45)
-            R.lueur(surf, c, p, 30, .5 + .3 * pulse)
-        else:
-            R.disque(surf, R.melange(th.accent, th.fond, .55), p, 30 + 3 * pulse)
-        R.disque(surf, th.fond if th.sombre else (255, 255, 255), p, 24)
+        R.disque(surf, R.melange(th.accent, th.fond, .55), p, 30 + 3 * pulse)
+        R.disque(surf, (255, 255, 255), p, 24)
         R.arc(surf, R.melange(th.fond, th.texte, .18), p, 21, 0, 2 * math.pi, 5)
         R.arc(surf, c, p, 21, -math.pi / 2, -math.pi / 2 + 2 * math.pi * max(.02, min(1, tau)), 5)
         R.disque(surf, th.accent, p, 12)
-        if not th.sombre:
-            R.cercle(surf, th.arrondissement_bord, p, 12, 3)
-            R.cercle(surf, th.arrondissement_bord, p, 24, 3)
+        R.cercle(surf, R.melange(th.panneau_bord, th.fond, .3), p, 24, 1)
         if v in (self.depart, self.arrivee):
             R.cercle(surf, self._couleur_chemin(), p, 29, 3)
         elif self.survol == v or (self.mode == "zone" and v == app.gare_active):
@@ -432,19 +413,19 @@ class VueCarte:
         w1, h1 = R.taille_texte(nom, 15, style.TITRE)
         info = f"{C.pourcent(tau)} · {C.nombre(n.occupation)} voyageurs"
         w2 = R.taille_texte(info, 11, style.CHIFFRES)[0] if avec_occupation else 0
-        w = max(w1, w2) + (22 if avec_occupation else 24)
-        r = pygame.Rect(0, 0, w, 46 if avec_occupation else 30)
+        w = max(w1, w2) + (40 if avec_occupation else 36)   # marges intérieures larges
+        r = pygame.Rect(0, 0, w, 58 if avec_occupation else 38)
         ox = 36 + w / 2 if sx > 0 else -(36 + w / 2)
         r.center = (round(p[0] + ox), round(p[1] + sy * 40))
-        fond = th.panneau if th.sombre else (255, 255, 255)
-        R.rect_arrondi(surf, fond, r, 10, 2 if not th.sombre else 1, th.panneau_bord if th.sombre else th.texte)
+        fond = th.panneau
+        R.carte(surf, th, r, 10)
         if not avec_occupation:
             R.texte(surf, nom, r.center, 15, th.texte, style.TITRE, "center")
             return
         bande = pygame.Rect(r.x, r.y, 5, r.h)
-        R.rect_arrondi(surf, c, bande.inflate(0, -14).move(6, 0), 2)
-        R.texte(surf, nom, (r.x + 16, r.y + 6), 15, th.texte, style.TITRE)
-        R.texte(surf, info, (r.x + 16, r.y + 27), 11, th.texte_doux, style.CHIFFRES)
+        R.rect_arrondi(surf, c, bande.inflate(0, -22).move(10, 0), 2)
+        R.texte(surf, nom, (r.x + 24, r.y + 11), 15, th.texte, style.TITRE)
+        R.texte(surf, info, (r.x + 24, r.y + 33), 11, th.texte_doux, style.CHIFFRES)
 
     def _itineraires(self, surf) -> None:
         if not self.itineraires:
@@ -474,7 +455,7 @@ class VueCarte:
             n = max(2, int(len(pts_tot) * e))
             tracer_itineraire(surf, th, crit, pts_tot[:n],
                               [self.pos[x] for x in chemin[:max(1, round(len(chemin) * e))]])
-            liseré = R.melange(th.fond, th.texte, .85) if th.sombre else (255, 255, 255)
+            liseré = (255, 255, 255)
             for s in [(self.t * .25 + j / 6) % 1 for j in range(6)]:
                 p, ang = R.point_sur(pts_tot[:n], s)
                 R.chevron(surf, coul if crit == "pmr" else liseré, p, ang, 4, 2)
@@ -558,12 +539,10 @@ def tracer_itineraire(surf, th, critere: str, pts, etapes=()) -> None:
     """Trait d'un itinéraire selon son critère."""
     cle, forme, ep = style.TRAITS_ITINERAIRE[critere]
     coul = getattr(th, cle) if isinstance(cle, str) else cle
-    liseré = R.melange(th.fond, th.texte, .85) if th.sombre else (255, 255, 255)
+    liseré = (255, 255, 255)
     if len(pts) < 2:
         return
-    if forme == "tirets":   # en thème Nuit, liseré sombre
-        if th.sombre:
-            liseré = R.melange(th.fond, th.texte, .08)
+    if forme == "tirets":
         R.polyligne_tirets(surf, liseré, pts, ep + 3.5, style.TIRET, style.ESPACE_TIRET)
         R.polyligne_tirets(surf, coul, pts, ep, style.TIRET, style.ESPACE_TIRET)
         return

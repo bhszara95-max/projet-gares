@@ -28,17 +28,16 @@ def _libelles(appli):
 
 
 def test_moins_de_boutons(appli):
-    """Ni Précédent / Suivant, ni − / +, ni Sources / Nuit en haut (petits liens en bas du menu), ni onglets."""
+    """Ni Précédent / Suivant, ni − / +, ni onglets ; « Sources » est un bouton de la barre du haut."""
     appli.ouvrir_gare("GARE_EST")
     for page in ("gare", "g_flux", "f_sim", "itin"):
         appli.aller(page)
         lib = _libelles(appli)
-        for absent in ("Suivant →", "← Précédent", "−", "+", "Sources", "Nuit", "Jour", "Lecture", "Pause"):
+        for absent in ("Suivant →", "← Précédent", "−", "+", "Nuit", "Jour", "Lecture", "Pause"):
             assert absent not in lib, (page, absent)
         assert not any(type(w).__name__ == "Segments" and len(w.options) == 3 and w.options[0][0] == "court"
                        for w in appli.widgets)
-    appli.dessiner()
-    assert len(appli.liens_discrets) == 2
+        assert "Sources" in lib, page
 
 
 def test_recentrer_seulement_apres_un_zoom(appli):

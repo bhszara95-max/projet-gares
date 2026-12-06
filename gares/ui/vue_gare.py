@@ -85,7 +85,7 @@ class VueGare:
         """Couleur d'occupation (page Flux) ou gris neutre (autres pages)."""
         th = self.app.theme
         if self.neutre:
-            return R.melange(th.fond, th.texte, .42 if th.sombre else .5)
+            return R.melange(th.fond, th.texte, .5)
         return self.app.couleur_taux(taux)
 
     def preparer(self, rect: pygame.Rect, gare_id: str) -> None:
@@ -781,8 +781,6 @@ class VueGare:
         if self.etages:
             zones = (tuple((n.taux, n.statut, n.niveau_fumee) for n in g.noeuds.values()),
                      tuple(sorted(sim.bloques.items())))
-            if sim.evacuation and th.lueur:   # lueur des sorties qui palpite (mode nuit) : 12 images par seconde
-                anim = int(self.t * 12)
         if self.tapis:   # tapis roulant : chevrons qui avancent
             anim = int(self.t * 30)
         return (self.version, id(self.sc), th.nom, app.page, self.mode, self.neutre, self.survol, app.selection,
@@ -804,8 +802,6 @@ class VueGare:
             self._anneaux, self._en_couche = [], True
             try:
                 surf.fill(th.fond, self.rect)
-                if th.sombre:
-                    R.lueur(surf, th.fond_2, self.rect.center, max(self.rect.size) * .7, 1.0)
                 if self.etages:
                     self._dessiner_etages(surf)
                 else:
@@ -827,7 +823,7 @@ class VueGare:
         self._dessous(surf)
         if app.page != "f_sim":  # Incendie : on ne montre que feu, fumée, blocages et évacuation
             self.particules.dessiner(surf, self.geometrie, lambda i: self.couleur(g.aretes[i].taux), 2.4,
-                                     th.lueur and not self.neutre, th)
+                                     theme=th)
         self._fumee(surf)
         self._evacuation(surf)
         self._chemin_guide(surf)
@@ -886,7 +882,7 @@ class VueGare:
         th, app = self.app.theme, self.app
         taux, bloque = self.etat_faisceau(k)
         ep = 6 + 2.2 * math.sqrt(f["n"])
-        base = th.couloir if th.sombre else R.melange(th.couloir, th.fond, .1)
+        base = R.melange(th.couloir, th.fond, .1)
         survol = self.survol == ("faisceau", k) or self.app.selection == ("faisceau", k)
         if survol:   # le détail : chaque liaison, fine
             for i in f["aretes"]:
@@ -920,10 +916,10 @@ class VueGare:
         couche = pygame.Surface(self.rect.size, pygame.SRCALPHA)
         ox, oy = self.rect.topleft
         pts = [(x - ox, y - oy) for x, y in poly]
-        fond = (*th.panneau[:3], 200) if th.sombre else (255, 255, 255, 175)
+        fond = (255, 255, 255, 175)
         pygame.draw.polygon(couche, fond, pts)
         surf.blit(couche, self.rect.topleft)
-        R.polygone(surf, None, poly, 1.5, th.panneau_bord if th.sombre else R.melange(th.texte_doux, th.fond, .3))
+        R.polygone(surf, None, poly, 1.5, R.melange(th.texte_doux, th.fond, .3))
         # nom du plateau : dessiné en dernier (_etiquettes_finales)
 
     def _etiquettes_finales(self, surf) -> None:
@@ -969,8 +965,6 @@ class VueGare:
                 R.hachures(surf, pale, self.formes[v][1].inflate(6, 6), 7, 1)
         for v, n_, cadre, b, s in self.pastilles_bilan():
             self._noeud(surf, v, g.noeuds[v])
-            if th.lueur:
-                R.lueur(surf, th.haut, cadre.center, max(cadre.size) * .7, .45)
             R.rect_arrondi(surf, None, cadre, 9, 3, th.haut)
         for v, n_, cadre, b, s in self.pastilles_bilan():
             if not b.inflate(14, 14).colliderect(cadre):
@@ -1011,7 +1005,7 @@ class VueGare:
         th, app = self.app.theme, self.app
         t = self.trace[i]
         if len(t) > 2:   # couloir d'un quai, par le collecteur
-            base = th.couloir if th.sombre else R.melange(th.couloir, th.fond, .1)
+            base = R.melange(th.couloir, th.fond, .1)
             tete = any(x["type"] == "tete" for x in a.extra.get("acces", []))
             ep = 5 if tete else 2.4
             if tete:
@@ -1028,7 +1022,7 @@ class VueGare:
             return
         p, q = t[0], t[-1]
         ep = 4 + min(14, (a.largeur or 2) * .9)
-        base = th.couloir if th.sombre else R.melange(th.couloir, th.fond, .1)
+        base = R.melange(th.couloir, th.fond, .1)
         if a.type_passage == "ascenseur":
             R.pointilles(surf, base, p, q, 6, 6, 5)
         else:
@@ -1078,18 +1072,16 @@ class VueGare:
         forme, r = self.formes[v]
         c = self.couleur(n.taux)
         bloque, enfume = n.statut == "bloqué", n.statut == "enfumé"
-        encre = th.texte if th.sombre else th.arrondissement_bord
-        fond = th.panneau if th.sombre else (255, 255, 255)
+        encre = th.arrondissement_bord
+        fond = (255, 255, 255)
         if forme == "quai_iso":
             self._quai_iso(surf, v, n, c, encre, bloque, enfume)
             return
         if forme == "sortie":
             evac = self.sc.sim.evacuation and not bloque
-            coul = th.evacuation if evac else (th.texte if th.sombre else th.couloir)
-            if evac and th.lueur:
-                R.lueur(surf, th.evacuation, r.center, 40 + 6 * math.sin(self.t * 6), .5)
+            coul = th.evacuation if evac else th.couloir
             R.rect_arrondi(surf, coul, r, 6 if self._est_metro(n) else 5)
-            sur = th.texte_inverse if th.sombre or evac else (255, 255, 255)
+            sur = th.texte_inverse if evac else (255, 255, 255)
             if self._est_metro(n):   # logo générique : M (métro) + RER
                 R.cercle(surf, sur, (r.x + 13, r.centery), 8, 1.6)
                 R.texte(surf, "M", (r.x + 13, r.centery + 1), 10, sur, style.TITRE, "center")
@@ -1117,10 +1109,8 @@ class VueGare:
             if self.survol == v:
                 R.rect_arrondi(surf, None, r.inflate(8, 8), 9, 2, th.texte)
             return
-        if th.lueur and not bloque and not self.neutre:
-            R.lueur(surf, c, r.center, max(r.w, r.h) * .9, .3 + .4 * n.taux)
         if forme == "quai":   # bande du quai, numéro de voies à la tête, repères des accès réels
-            R.rect_arrondi(surf, c, r, 3, 0 if th.sombre else 2, encre)
+            R.rect_arrondi(surf, c, r, 3, 1, encre)
             if n.extra.get("niveau", 0) < 0:   # quai souterrain : contour pointillé
                 R.rect_arrondi(surf, None, r.inflate(6, 6), 4, 1, th.texte_doux)
             _, y_tete, sens = self._bande(v, n)
@@ -1136,19 +1126,19 @@ class VueGare:
                     R.disque(surf, encre, (r.centerx, yy), 2.6 if acc["type"] != "ascenseur" else 3.4)
         elif forme == "pilule":
             R.rect_arrondi(surf, c, r, r.h // 2, 3, encre)
-            R.texte(surf, n.nom.upper(), r.center, 11, th.texte if th.sombre else (255, 255, 255), style.TITRE, "center")
+            R.texte(surf, n.nom.upper(), r.center, 11, (255, 255, 255), style.TITRE, "center")
         elif forme == "hall":
-            R.rect_arrondi(surf, R.melange(fond, c, .55 if not self.neutre else .35), r, 10, 1 if th.sombre else 2, encre)
+            R.rect_arrondi(surf, R.melange(fond, c, .55 if not self.neutre else .35), r, 10, 1, encre)
             for k, l in enumerate(couper(n.nom, 20)):
                 R.texte(surf, l, (r.centerx, r.y + 11 + 15 * k), 12, th.texte, style.TITRE, "midtop")
             if self.etages and v in self.mentions_supposees:   # niveau sans source (mention : en dernier)
                 self._contour_pointille(surf, r.inflate(10, 10), th.texte_doux)
         elif forme == "commerce":
-            R.rect_arrondi(surf, c, r, 4, 1 if th.sombre else 2, encre)   # nom : dessiné après toutes les zones
+            R.rect_arrondi(surf, c, r, 4, 1, encre)   # nom : dessiné après toutes les zones
         else:   # sanitaires
             R.disque(surf, encre, r.center, r.w / 2 + 1)
             R.disque(surf, c, r.center, r.w / 2 - 1)
-            R.texte(surf, "WC", r.center, 9, th.texte_inverse if not th.sombre else th.texte, style.CHIFFRES_GRAS, "center")
+            R.texte(surf, "WC", r.center, 9, th.texte_inverse, style.CHIFFRES_GRAS, "center")
         if enfume:
             R.rect_arrondi(surf, None, r.inflate(12, 12), 8, 2, th.fumee)
         if bloque:
@@ -1166,7 +1156,7 @@ class VueGare:
         """Vue Étages : la bande du quai en parallélogramme, sa tête (butoirs) et les points de ses accès."""
         th = self.app.theme
         poly = self.poly_quai[v]
-        R.polygone(surf, c, poly, 0 if th.sombre else 1.5, encre)
+        R.polygone(surf, c, poly, 1.5, encre)
         R.ligne(surf, encre, poly[0], poly[3], 3)                   # la tête
         (tx, ty), (qx, qy) = self.bouts_quai[v]
         for a in self.sc.g.aretes:
@@ -1240,16 +1230,10 @@ class VueGare:
         for v in inc.foyers:
             p = self.pos[v]
             fl = .7 + .3 * math.sin(self.t * 23 + hash(v)) * math.sin(self.t * 7)
-            if th.lueur:
-                R.lueur(surf, th.feu, p, 64 * fl, .9)
-                R.lueur(surf, (255, 220, 120), p, 26 * fl, .9)
-            else:
-                R.disque(surf, R.melange(th.feu, th.fond, .5), p, 34 * fl)
-                R.disque(surf, th.feu, p, 18 * fl)
+            R.disque(surf, R.melange(th.feu, th.fond, .5), p, 34 * fl)
+            R.disque(surf, th.feu, p, 18 * fl)
         for x, y, _, _, vie in self.braises:
             c = R.melange((255, 230, 140), th.feu, 1 - vie)
-            if th.lueur:
-                R.lueur(surf, c, (x, y), 6, vie)
             R.disque(surf, c, (x, y), 1.6)
 
     def _evacuation(self, surf) -> None:
@@ -1277,8 +1261,6 @@ class VueGare:
                     for k in range(int(L / 22)):
                         s_ = ((k * 22 + self.t * 46) % L) / L
                         c = (p[0] + (q[0] - p[0]) * s_, p[1] + (q[1] - p[1]) * s_)
-                        if th.lueur:
-                            R.lueur(surf, coul, c, 10, .5)
                         R.chevron(surf, coul, c, ang, 6, 2.6)
 
     # -- « Où suis-je ? » : épingle, chemin vers la sortie, voyageur qui marche ------------------------------
@@ -1372,7 +1354,7 @@ class VueGare:
             s_ = decal
             while s_ < L:
                 c = (p[0] + (q[0] - p[0]) * s_ / L, p[1] + (q[1] - p[1]) * s_ / L)
-                R.chevron(surf, th.fond if th.sombre else (255, 255, 255), c, ang, 4, 2)
+                R.chevron(surf, (255, 255, 255), c, ang, 4, 2)
                 s_ += pas
             decal = (s_ - L) % pas
         fin = pts[-1]   # la sortie visée : un anneau
@@ -1384,7 +1366,7 @@ class VueGare:
         if gd is None:
             return
         th = self.app.theme
-        encre = th.texte if not th.sombre else th.fond
+        encre = th.texte
         x, y = self.point_epingle(gd.depart)
         tete = (x, y - 24)
         R.polygone(surf, th.accent, [(x - 8, y - 21), (x + 8, y - 21), (x, y)], 2, encre)

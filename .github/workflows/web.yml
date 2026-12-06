@@ -28,7 +28,7 @@ jobs:
       - name: Préparer le dossier web (seulement ce que l'appli lit)
         run: python scripts/preparer_web.py
       - name: Construire avec pygbag
-        run: python -m pygbag --build --ume_block 0 --title "Gares de Paris" build/site
+        run: python -m pygbag --build --ume_block 0 --template web/modele_pygbag.tmpl --title "Gares de Paris" build/site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site/build/web

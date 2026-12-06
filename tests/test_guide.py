@@ -211,7 +211,7 @@ def test_accord():
 
 
 def test_interface_epingle_et_suivre():
-    """Vue de la gare et Incendie : un clic sur une zone pose l'épingle (il n'allume plus de feu), la colonne montre « Suivre », « Retirer » et la case « en fauteuil »"""
+    """Vue de la gare et Incendie : un clic sur une zone pose l'épingle (il n'allume plus de feu), la colonne montre « Suivre », « Fermer » et la case « en fauteuil »"""
     import pygame
     from gares.ui import app as A
     pygame.init()
@@ -225,7 +225,7 @@ def test_interface_epingle_et_suivre():
         assert app.guide is not None and app.guide.depart == "LAZ_G1" and app.guide.chemin
         assert app.scenario_page.sim.incendie is None
         lib = [w.libelle for w in app.widgets if hasattr(w, "libelle")]
-        assert "Suivre" in lib and "Retirer" in lib and "en fauteuil" in lib
+        assert "Suivre" in lib and "Fermer" in lib and "en fauteuil" in lib
         for mode in ("plan", "etages"):
             app._regler_mode(mode)
             app._basculer_suivre()

@@ -40,7 +40,7 @@ def dessiner_palette(app, surf: pygame.Surface) -> None:
     y = 124
     for cle, nom, sens, usage in ROLES:
         c = couleur(th, cle)
-        R.rect_arrondi(surf, c, pygame.Rect(50, y, 64, 34), 8, 1 if th.sombre else 2, th.texte_doux)
+        R.rect_arrondi(surf, c, pygame.Rect(50, y, 64, 34), 8, 2, th.texte_doux)
         R.texte(surf, nom, (132, y + 2), 16, th.texte, style.TITRE)
         R.texte(surf, sens, (132, y + 21), 12, th.texte_doux)
         R.texte(surf, usage, (470, y + 10), 13, th.texte)
@@ -103,7 +103,6 @@ def dessiner_palette(app, surf: pygame.Surface) -> None:
     for k, (lab, val) in enumerate(formats):
         R.texte(surf, lab, (x0, yy + 24 + k * 22), 13, th.texte_doux)
         R.texte(surf, val, (x0 + 150, yy + 24 + k * 22), 13, th.texte, style.CHIFFRES_GRAS)
-    R.texte(surf, "Glossaire complet et règles : docs/rapport/CONVENTIONS.md", (50, H - 40), 12, th.texte_doux)
 
 
 def capturer_palette(dossier: str = "docs/captures") -> list[Path]:
@@ -114,10 +113,9 @@ def capturer_palette(dossier: str = "docs/captures") -> list[Path]:
     out = Path(dossier)
     out.mkdir(parents=True, exist_ok=True)
     fichiers = []
-    for k, th in enumerate(style.THEMES):
-        app.theme_idx = k
+    for th in style.THEMES:
         dessiner_palette(app, app.ecran)
-        f = out / f"palette_{'nuit' if th.sombre else 'signaletique'}.png"
+        f = out / "palette_signaletique.png"
         pygame.image.save(app.ecran, str(f))
         fichiers.append(f)
     return fichiers

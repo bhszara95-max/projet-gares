@@ -18,8 +18,8 @@ def police(chemin: str, taille: int) -> pygame.font.Font:
     return pygame.font.Font(chemin, taille)
 
 
-# glyphes absents de Space Grotesk : on bascule alors sur JetBrains Mono
-MANQUANTS_GROTESK = set("αβδθτΣΔΘφ⚠▶◀")
+# Inter a tous les glyphes utilisés : plus besoin de police de secours
+MANQUANTS_GROTESK: set[str] = set()
 
 
 def _fonte(s: str, fonte):
@@ -185,6 +185,32 @@ def rect_arrondi(surf, couleur, rect: pygame.Rect, rayon: int = 8, bord: int = 0
         pygame.draw.rect(surf, couleur, rect, border_radius=rayon)
     if bord and couleur_bord is not None:
         pygame.draw.rect(surf, couleur_bord, rect, width=bord, border_radius=rayon)
+
+
+@lru_cache(maxsize=128)
+def _ombre(w: int, h: int, rayon: int, flou: int, alpha: int) -> pygame.Surface:
+    """Ombre douce : plusieurs rectangles arrondis de plus en plus grands et transparents."""
+    img = pygame.Surface((w + 2 * flou, h + 2 * flou), pygame.SRCALPHA)
+    for k in range(flou, 0, -1):
+        a = round(alpha * (1 - k / (flou + 1)) ** 2 / flou * 2.5)
+        pygame.draw.rect(img, (0, 0, 0, max(0, min(255, a))), pygame.Rect(flou - k, flou - k, w + 2 * k, h + 2 * k),
+                         border_radius=rayon + k)
+    return img
+
+
+def ombre(surf, rect: pygame.Rect, rayon: int = 12, flou: int = 14, alpha: int = 40, dy: int = 4) -> None:
+    rect = pygame.Rect(rect)
+    surf.blit(_ombre(rect.w, rect.h, rayon, flou, alpha), (rect.x - flou, rect.y - flou + dy))
+
+
+def carte(surf, th, rect: pygame.Rect, rayon: int = 14, fond=None) -> None:
+    """Carte façon Apple : fond blanc, ombre douce, contour très fin."""
+    rect = pygame.Rect(rect)
+    rayon = max(4, rayon // 2)   # coins peu arrondis
+    ombre(surf, rect, rayon, 16, 34, 6)
+    pygame.draw.rect(surf, th.panneau if fond is None else fond, rect, border_radius=rayon)
+    pygame.draw.rect(surf, melange(th.panneau_bord, th.panneau, .35), rect, width=1,
+                     border_radius=rayon)
 
 
 def polygone(surf, couleur, pts: list[Pt], bord: float = 0, couleur_bord=None) -> None:

@@ -645,19 +645,6 @@
       "statut": "libre"
     },
     {
-      "source": "GARE_MONTPARNASSE",
-      "cible": "GARE_NORD",
-      "capacite_max": 500,
-      "longueur": 5.63,
-      "temps_traversee": 16.8,
-      "accessibilite_pmr": false,
-      "type_transport": "metro",
-      "ligne": "Métro 4",
-      "origine_geo": "IDFM GTFS",
-      "sens": "bidirectionnel",
-      "statut": "libre"
-    },
-    {
       "source": "GARE_EST",
       "cible": "GARE_NORD",
       "capacite_max": 500,

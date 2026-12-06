@@ -175,6 +175,10 @@ def test_lignes_gtfs(tmp_path):
     inter = gen.liaisons_inter_gares(opendata.lignes(tmp_path))
     lignes = {x[7] for x in inter}
     assert {"RER D", "Métro 5", "Bus 91", "rue d'Alsace"} <= lignes and "Métro 13" not in lignes
+    # une liaison qui passe par une autre de nos gares (Métro 4 Nord → Montparnasse via l'Est) est un doublon
+    m4 = {frozenset(x[:2]) for x in inter if x[7] == "Métro 4"}
+    assert frozenset(("GARE_NORD", "GARE_MONTPARNASSE")) not in m4
+    assert {frozenset(("GARE_EST", "GARE_NORD")), frozenset(("GARE_EST", "GARE_MONTPARNASSE"))} <= m4
 
 
 def test_trace_depuis_geojson(tmp_path):

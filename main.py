@@ -23,7 +23,7 @@ def main():
         from gares.ui.palette import capturer_palette
         for f in capturer_palette():
             print(f)
-    elif "--planches" in sys.argv:   # planche_jour.png / planche_nuit.png (chaque page, jour et nuit)
+    elif "--planches" in sys.argv:   # planche.png (chaque page sur une image)
         from gares.ui.app import capturer_planches
         for f in capturer_planches():
             print(f)

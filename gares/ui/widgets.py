@@ -44,16 +44,17 @@ class Bouton(Widget):
 
     def dessiner(self, surf, th) -> None:
         on = self.actif() if self.actif else False
+        rayon = 6
         if self.principal or on:
-            fond = R.melange(th.accent, (255, 255, 255), .25 * self.survol)
-            R.rect_arrondi(surf, fond, self.rect, 10)
+            fond = R.melange(th.accent, (0, 0, 0), .12 * self.survol)   # Apple : le bouton fonce au survol
+            R.rect_arrondi(surf, fond, self.rect, rayon)
             coul = th.sur_accent
         else:
-            fond = R.melange(th.panneau, th.texte, .06 + .08 * self.survol)
-            R.rect_arrondi(surf, fond, self.rect, 10, 1 if not th.sombre else 0, th.panneau_bord)
-            coul = th.texte
+            fond = R.melange(th.panneau, th.texte, .07 + .05 * self.survol)
+            R.rect_arrondi(surf, fond, self.rect, rayon)
+            coul = th.accent
         lab = (self.icone + "  " if self.icone else "") + self.libelle
-        R.texte(surf, lab, self.rect.center, style.T_PETIT + 1, coul, style.TEXTE, "center")
+        R.texte(surf, lab, self.rect.center, style.T_PETIT + 1, coul, style.CHIFFRES_GRAS, "center")
 
 
 class Repli(Widget):
@@ -75,7 +76,7 @@ class Repli(Widget):
         return False
 
     def dessiner(self, surf, th) -> None:
-        trait = R.melange(th.panneau, th.texte, .12)
+        trait = R.melange(th.panneau, th.texte, .08)
         pygame.draw.line(surf, trait, (self.rect.x, self.rect.y), (self.rect.right, self.rect.y), 1)
         coul = R.melange(th.texte_doux, th.texte, self.survol)
         R.texte(surf, self.libelle.upper(), (self.rect.x, self.rect.centery + 2), style.T_MINI, coul,
@@ -101,12 +102,13 @@ class Interrupteur(Widget):
 
     def dessiner(self, surf, th) -> None:
         R.texte(surf, self.libelle, (self.rect.x, self.rect.centery), style.T_PETIT + 1, th.texte, style.TEXTE, "midleft")
-        piste = pygame.Rect(0, 0, 40, 22)
+        piste = pygame.Rect(0, 0, 44, 26)
         piste.midright = self.rect.midright
-        coul = R.melange(R.melange(th.panneau, th.texte, .18), th.accent, self.pos)
-        R.rect_arrondi(surf, coul, piste, 11)
-        cx = piste.x + 11 + self.pos * (piste.w - 22)
-        R.disque(surf, th.sur_accent if self.pos > .5 else th.texte, (cx, piste.centery), 8)
+        coul = R.melange(R.melange(th.panneau, th.texte, .14), th.accent, self.pos)
+        R.rect_arrondi(surf, coul, piste, 13)
+        cx = piste.x + 13 + self.pos * (piste.w - 26)
+        R.disque(surf, R.melange(coul, (0, 0, 0), .2), (cx, piste.centery + 1), 11)   # petite ombre
+        R.disque(surf, (255, 255, 255), (cx, piste.centery), 11)
 
 
 class Curseur(Widget):
@@ -144,12 +146,12 @@ class Curseur(Widget):
         R.texte(surf, self.fmt.format(self.lire()).replace(".", ","), (self.rect.right, self.rect.y), style.T_PETIT, th.texte,
                 style.CHIFFRES, "topright")
         p = self._piste()
-        R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .15), p, 2)
+        R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .12), p, 2)
         t = (self.lire() - self.mini) / ((self.maxi - self.mini) or 1)
         plein = pygame.Rect(p.x, p.y, max(2, int(p.w * t)), p.h)
         R.rect_arrondi(surf, th.accent, plein, 2)
-        R.disque(surf, th.accent, (plein.right, p.centery), 7 + 2 * self.survol)
-        R.disque(surf, th.panneau, (plein.right, p.centery), 3)
+        R.disque(surf, R.melange(th.panneau, (0, 0, 0), .25), (plein.right, p.centery + 1), 10)   # petite ombre
+        R.disque(surf, (255, 255, 255), (plein.right, p.centery), 9 + self.survol)
 
 
 class Segments(Widget):
@@ -178,10 +180,14 @@ class Segments(Widget):
         self.x_anim = cible if self.x_anim is None else self.x_anim + (cible - self.x_anim) * min(1.0, dt * 16)
 
     def dessiner(self, surf, th) -> None:
-        R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .07), self.rect, 10, 1 if not th.sombre else 0, th.panneau_bord)
+        # contrôle segmenté d'Apple : piste grise, case choisie blanche avec une ombre légère
+        R.rect_arrondi(surf, R.melange(th.panneau, th.texte, .08), self.rect, 6)
         cases = self._cases()
-        sel = pygame.Rect(round(self.x_anim or cases[0].x), self.rect.y, cases[0].w, self.rect.h).inflate(-6, -6)
-        R.rect_arrondi(surf, th.accent, sel, 8)
+        sel = pygame.Rect(round(self.x_anim or cases[0].x), self.rect.y, cases[0].w, self.rect.h).inflate(-4, -4)
+        R.ombre(surf, sel, 4, 4, 60, 1)
+        R.rect_arrondi(surf, (255, 255, 255), sel, 4)
         for (cle, lab), r in zip(self.options, cases):
             on = cle == self.lire()
-            R.texte(surf, lab, r.center, style.T_PETIT, th.sur_accent if on else th.texte, style.TEXTE, "center")
+            R.texte(surf, lab, r.center, style.T_PETIT, th.texte if on else th.texte_doux,
+                    style.CHIFFRES_GRAS if on else style.TEXTE, "center")
+

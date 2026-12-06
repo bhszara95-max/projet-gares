@@ -29,7 +29,7 @@ class Particules:
         for cle, ps in self.liste.items():
             self.liste[cle] = [s + pas for s in ps if s + pas < 1.0][:400]
 
-    def dessiner(self, surf, geometrie, couleur_de, rayon: float = 2.2, lueur: bool = True, theme=None) -> None:
+    def dessiner(self, surf, geometrie, couleur_de, rayon: float = 2.2, theme=None) -> None:
         """geometrie(i, sens) -> polyligne ; couleur_de(i) -> couleur."""
         for (i, sens), ps in self.liste.items():
             if not ps:
@@ -41,8 +41,4 @@ class Particules:
             for s in ps:
                 p, _ = R.point_sur(pts, s)
                 a = min(1.0, s * 6, (1 - s) * 6)  # apparition / disparition en fondu
-                if lueur:
-                    R.lueur(surf, c, p, rayon * 3.2, .55 * a)
-                    R.disque(surf, R.melange((255, 255, 255), c, .35), p, rayon * (.7 + .3 * a))
-                else:
-                    R.disque(surf, R.melange(theme.texte, c, .75) if theme else c, p, rayon * (.7 + .3 * a))
+                R.disque(surf, R.melange(theme.texte, c, .75) if theme else c, p, rayon * (.7 + .3 * a))
