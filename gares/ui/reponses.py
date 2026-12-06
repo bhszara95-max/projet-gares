@@ -1,4 +1,4 @@
-"""Carte d'information affichée à droite des pages d'itinéraire."""
+# Carte d'information affichée à droite des pages d'itinéraire.
 from __future__ import annotations
 
 import pygame

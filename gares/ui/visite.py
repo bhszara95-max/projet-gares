@@ -1,4 +1,4 @@
-"""Mini-visite guidée : 3 bulles sur la carte de Paris, à la toute première visite seulement."""
+# Mini-visite guidée : 3 bulles sur la carte de Paris, à la toute première visite seulement.
 from __future__ import annotations
 
 import sys

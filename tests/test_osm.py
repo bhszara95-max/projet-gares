@@ -1,4 +1,4 @@
-"""Tests du branchement OpenStreetMap et du repli sans données OSM :  pytest"""
+# Tests du branchement OpenStreetMap et du repli sans données OSM :  pytest
 import importlib.util
 import json
 from pathlib import Path

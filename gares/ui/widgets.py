@@ -1,4 +1,4 @@
-"""Widgets du panneau : bouton, interrupteur, curseur, segments. Dessinés à la main (aucun widget système)."""
+# Widgets du panneau : bouton, interrupteur, curseur, segments. Dessinés à la main (aucun widget système).
 from __future__ import annotations
 
 from typing import Callable

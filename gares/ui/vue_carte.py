@@ -1,4 +1,4 @@
-"""Vue « Carte » : Paris, les 5 gares (macro-nœuds), leurs sources et les connexions."""
+# Vue « Carte » : Paris, les 5 gares (macro-nœuds), leurs sources et les connexions.
 from __future__ import annotations
 
 import json

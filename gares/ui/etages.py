@@ -1,4 +1,4 @@
-"""Vue en étages (2,5D) : niveau de chaque zone d'une gare et nom lisible de chaque plateau (sans pygame)."""
+# Vue en étages (2,5D) : niveau de chaque zone d'une gare et nom lisible de chaque plateau (sans pygame).
 from __future__ import annotations
 
 # suffixe de la zone du modèle -> (niveau OSM de la gare, supposé ?)

@@ -1,4 +1,4 @@
-"""Primitives de dessin : texte, traits épais anticrénelés, lueurs, formes arrondies, pictogrammes."""
+# Primitives de dessin : texte, traits épais anticrénelés, lueurs, formes arrondies, pictogrammes.
 from __future__ import annotations
 
 import math

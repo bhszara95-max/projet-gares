@@ -1,4 +1,4 @@
-"""Fluidité des gestes : image figée pendant un geste, caches du plan, simulation en pause.  pytest"""
+# Fluidité des gestes : image figée pendant un geste, caches du plan, simulation en pause.  pytest
 import os
 import time
 

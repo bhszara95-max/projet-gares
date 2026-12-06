@@ -1,4 +1,4 @@
-"""Structure de graphe commune au macro-graphe (sources / gares) et aux graphes internes."""
+# Structure de graphe commune au macro-graphe (sources / gares) et aux graphes internes.
 from __future__ import annotations
 
 import json

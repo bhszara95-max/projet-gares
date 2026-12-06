@@ -1,4 +1,4 @@
-"""Liens directs : l'adresse suit la page, et une adresse mène à sa page.  pytest"""
+# Liens directs : l'adresse suit la page, et une adresse mène à sa page.  pytest
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")

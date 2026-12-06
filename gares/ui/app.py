@@ -1,4 +1,4 @@
-"""Application pygame : accueil (Paris) → une gare → une page par consigne du sujet."""
+# Application pygame : accueil (Paris) → une gare → une page par consigne du sujet.
 from __future__ import annotations
 
 import asyncio
@@ -57,18 +57,20 @@ def taille_web(win) -> tuple[tuple[int, int], bool]:
 
 
 # navigateur : place le canevas pixel pour pixel (appelé après le placement de pygbag, qui l'agrandit)
-JS_NET = """window.garesNet = function () {
-  const c = document.getElementById('canvas'); if (!c) return;
-  const d = window.devicePixelRatio || 1;
-  const dw = Math.round(innerWidth * d), dh = Math.round(innerHeight * d);
-  c.style.margin = '0'; c.style.right = 'auto'; c.style.bottom = 'auto';
-  // décalage en pixels réels ENTIERS (sinon le navigateur rééchantillonne et le texte redevient flou) :
-  // k / d doit tomber juste en unités CSS (1/64 px)
-  const entier = (k) => { for (let j = k; j >= 0; j--) if (Math.abs(j / d * 64 - Math.round(j / d * 64)) < 1e-6) return j / d; return 0; };
-  c.style.left = entier(Math.max(0, Math.floor((dw - c.width) / 2))) + 'px';
-  c.style.top = entier(Math.max(0, Math.floor((dh - c.height) / 2))) + 'px';
-  c.style.width = (c.width / d) + 'px'; c.style.height = (c.height / d) + 'px';
-};"""
+JS_NET = (
+    "window.garesNet = function () {\n"
+    "  const c = document.getElementById('canvas'); if (!c) return;\n"
+    "  const d = window.devicePixelRatio || 1;\n"
+    "  const dw = Math.round(innerWidth * d), dh = Math.round(innerHeight * d);\n"
+    "  c.style.margin = '0'; c.style.right = 'auto'; c.style.bottom = 'auto';\n"
+    "  // décalage en pixels réels ENTIERS (sinon le navigateur rééchantillonne et le texte redevient flou) :\n"
+    "  // k / d doit tomber juste en unités CSS (1/64 px)\n"
+    "  const entier = (k) => { for (let j = k; j >= 0; j--) if (Math.abs(j / d * 64 - Math.round(j / d * 64)) < 1e-6) return j / d; return 0; };\n"
+    "  c.style.left = entier(Math.max(0, Math.floor((dw - c.width) / 2))) + 'px';\n"
+    "  c.style.top = entier(Math.max(0, Math.floor((dh - c.height) / 2))) + 'px';\n"
+    "  c.style.width = (c.width / d) + 'px'; c.style.height = (c.height / d) + 'px';\n"
+    "};"
+)
 H_TIMELINE = 34  # barre fine : position + repères FEU / ALARME
 COLONNE = 320
 

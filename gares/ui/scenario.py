@@ -1,4 +1,4 @@
-"""Une simulation + son historique (pour la timeline qu'on peut rembobiner)."""
+# Une simulation + son historique (pour la timeline qu'on peut rembobiner).
 from __future__ import annotations
 
 import hashlib

@@ -1,4 +1,4 @@
-"""« Où suis-je ? » (gares/ui/guide.py) : chemin vers la sortie d'un voyageur placé sur le plan."""
+# « Où suis-je ? » (gares/ui/guide.py) : chemin vers la sortie d'un voyageur placé sur le plan.
 import ast
 import os
 

@@ -1,4 +1,4 @@
-"""Tests des données ouvertes (SNCF, IDFM, OSM quais) : extraction hors ligne, chargement et repli.  pytest"""
+# Tests des données ouvertes (SNCF, IDFM, OSM quais) : extraction hors ligne, chargement et repli.  pytest
 import importlib.util
 import json
 import zipfile

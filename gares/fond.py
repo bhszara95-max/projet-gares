@@ -1,4 +1,4 @@
-"""Fond réaliste OpenStreetMap (couche visuelle UNIQUEMENT, sans pygame)."""
+# Fond réaliste OpenStreetMap (couche visuelle UNIQUEMENT, sans pygame).
 from __future__ import annotations
 
 import json

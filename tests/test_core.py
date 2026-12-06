@@ -1,4 +1,4 @@
-"""Tests des algorithmes (gares/core). networkx sert uniquement de référence."""
+# Tests des algorithmes (gares/core). networkx sert uniquement de référence.
 import itertools
 
 import networkx as nx

@@ -1,4 +1,4 @@
-"""Vitesse des changements de page."""
+# Vitesse des changements de page.
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")

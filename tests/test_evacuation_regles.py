@@ -1,4 +1,4 @@
-"""Règles réelles d'une évacuation incendie : pas d'ascenseur, escalator = escalier, répartition entre les sorties."""
+# Règles réelles d'une évacuation incendie : pas d'ascenseur, escalator = escalier, répartition entre les sorties.
 import importlib.util
 from pathlib import Path
 

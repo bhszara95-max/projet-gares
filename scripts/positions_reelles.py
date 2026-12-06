@@ -1,4 +1,4 @@
-"""Positions réelles des zones de chaque gare, pour dessiner le graphe PAR-DESSUS le fond OpenStreetMap."""
+# Positions réelles des zones de chaque gare, pour dessiner le graphe PAR-DESSUS le fond OpenStreetMap.
 from __future__ import annotations
 
 import importlib.util

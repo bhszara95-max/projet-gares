@@ -1,4 +1,4 @@
-"""Paramètres de la simulation et de l'interface (valeurs par défaut, modifiables dans l'appli)."""
+# Paramètres de la simulation et de l'interface (valeurs par défaut, modifiables dans l'appli).
 
 # simulation
 DT = 1 / 6                 # pas de temps Δt en minutes (10 s)

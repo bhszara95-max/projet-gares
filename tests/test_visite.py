@@ -1,4 +1,4 @@
-"""Mini-visite guidée : 3 bulles à la première visite, passables, jamais revues ensuite.  pytest"""
+# Mini-visite guidée : 3 bulles à la première visite, passables, jamais revues ensuite.  pytest
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")

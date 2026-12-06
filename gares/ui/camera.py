@@ -1,4 +1,4 @@
-"""Caméra commune de la carte et des plans : zoom + décalage."""
+# Caméra commune de la carte et des plans : zoom + décalage.
 from __future__ import annotations
 
 import math

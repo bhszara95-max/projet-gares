@@ -1,4 +1,4 @@
-"""Simulation d'incendie (section 3) : propagation de la fumée, détection, statuts."""
+# Simulation d'incendie (section 3) : propagation de la fumée, détection, statuts.
 from __future__ import annotations
 
 from dataclasses import dataclass, field

@@ -1,4 +1,4 @@
-"""Simulation du flux de personnes en temps discret (sections 1 et 2.5)."""
+# Simulation du flux de personnes en temps discret (sections 1 et 2.5).
 from __future__ import annotations
 
 import copy

@@ -1,4 +1,4 @@
-"""Interface (sans fenêtre) : pages et navigation, onglets d'itinéraire, lisibilité du plan, bilan.  pytest"""
+# Interface (sans fenêtre) : pages et navigation, onglets d'itinéraire, lisibilité du plan, bilan.  pytest
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")

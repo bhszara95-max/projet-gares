@@ -1,4 +1,4 @@
-"""Données ouvertes réelles (SNCF, IDFM, OpenStreetMap), lues hors ligne."""
+# Données ouvertes réelles (SNCF, IDFM, OpenStreetMap), lues hors ligne.
 from __future__ import annotations
 
 import json

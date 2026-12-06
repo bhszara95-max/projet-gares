@@ -1,4 +1,4 @@
-"""Particules qui circulent le long des arêtes : leur nombre suit le flux réel de la simulation."""
+# Particules qui circulent le long des arêtes : leur nombre suit le flux réel de la simulation.
 from __future__ import annotations
 
 import random

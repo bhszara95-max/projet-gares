@@ -1,4 +1,4 @@
-"""Tokens de design : couleurs, polices, tailles, durées."""
+# Tokens de design : couleurs, polices, tailles, durées.
 from __future__ import annotations
 
 from dataclasses import dataclass

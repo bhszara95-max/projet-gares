@@ -1,4 +1,4 @@
-"""Conventions : formats des nombres, noms, et vocabulaire banni des textes de l'interface."""
+# Conventions : formats des nombres, noms, et vocabulaire banni des textes de l'interface.
 import ast
 import re
 from pathlib import Path

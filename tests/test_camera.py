@@ -1,4 +1,4 @@
-"""Caméra (zoom + déplacement) de la carte et des plans."""
+# Caméra (zoom + déplacement) de la carte et des plans.
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")

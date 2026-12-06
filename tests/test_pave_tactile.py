@@ -1,4 +1,4 @@
-"""Pavé tactile et molette, comme sur Google Maps : deux doigts = déplacer, pincer = zoomer, molette = zoomer."""
+# Pavé tactile et molette, comme sur Google Maps : deux doigts = déplacer, pincer = zoomer, molette = zoomer.
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")

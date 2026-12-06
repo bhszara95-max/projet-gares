@@ -1,4 +1,4 @@
-"""Liens directs : l'adresse du site suit la page (#saint-lazare/incendie, #nord/flux, #lyon/itineraires…)."""
+# Liens directs : l'adresse du site suit la page (#saint-lazare/incendie, #nord/flux, #lyon/itineraires…).
 from __future__ import annotations
 
 import unicodedata

@@ -1,4 +1,4 @@
-"""Vue « Gare » : plan signalétique d'une gare (quais réels en bandes, halls, couloirs), flux, fumée, évacuation."""
+# Vue « Gare » : plan signalétique d'une gare (quais réels en bandes, halls, couloirs), flux, fumée, évacuation.
 from __future__ import annotations
 
 import math

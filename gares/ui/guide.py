@@ -1,4 +1,4 @@
-"""« Où suis-je ? » : le chemin vers la sortie d'un voyageur qu'on place soi-même sur le plan (épingle)."""
+# « Où suis-je ? » : le chemin vers la sortie d'un voyageur qu'on place soi-même sur le plan (épingle).
 from __future__ import annotations
 
 from dataclasses import dataclass, field

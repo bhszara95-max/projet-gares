@@ -1,4 +1,4 @@
-"""Mesure du temps de chaque changement de page, en natif."""
+# Mesure du temps de chaque changement de page, en natif.
 from __future__ import annotations
 
 import functools

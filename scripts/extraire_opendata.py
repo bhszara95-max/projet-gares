@@ -1,4 +1,4 @@
-"""Extraction des données ouvertes SNCF / IDFM (hors ligne)"""
+# Extraction des données ouvertes SNCF / IDFM (hors ligne)
 from __future__ import annotations
 
 import csv

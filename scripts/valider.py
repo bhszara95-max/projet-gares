@@ -1,4 +1,4 @@
-"""Valide les JSON et affiche un résumé"""
+# Valide les JSON et affiche un résumé
 import sys
 from pathlib import Path
 

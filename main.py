@@ -1,5 +1,5 @@
-"""Lancer l'application : python main.py (--fenetre pour l'avoir dans une fenêtre).
-C'est aussi le fichier que pygbag lance pour la version web."""
+# Lancer l'application : python main.py (--fenetre pour l'avoir dans une fenêtre).
+# C'est aussi le fichier que pygbag lance pour la version web.
 import asyncio
 import os
 import sys

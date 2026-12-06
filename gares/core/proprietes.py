@@ -1,4 +1,4 @@
-"""Graphe des propriétés (section 4)."""
+# Graphe des propriétés (section 4).
 from __future__ import annotations
 
 import json

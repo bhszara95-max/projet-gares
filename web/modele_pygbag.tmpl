@@ -1,18 +1,6 @@
 <html lang="fr"><script src="{{cookiecutter.cdn}}pythons.js" type=module id="site" data-python="python{{cookiecutter.PYBUILD}}" data-LINES=42 data-COLUMNS=132 data-os="vtx,snd,gui" async defer>#<!--
 
-print("""
-Loading {{cookiecutter.title}} from {{cookiecutter.archive}}.apk
-    Pygbag Version : {{cookiecutter.version}}
-    Template Version : 0.9.3
-    Python  : {{cookiecutter.PYBUILD}}
-    CDN URL : {{cookiecutter.cdn}}
-    Screen  : {{cookiecutter.width}}x{{cookiecutter.height}}
-    Title   : {{cookiecutter.title}}
-    Folder  : {{cookiecutter.directory}}
-    Authors : {{cookiecutter.authors}}
-    SPDX-License-Identifier: {{cookiecutter.spdx}}
-
-""")
+print("Chargement de {{cookiecutter.title}} ({{cookiecutter.archive}}.apk), pygbag {{cookiecutter.version}}, Python {{cookiecutter.PYBUILD}}")
 
 import sys
 import asyncio

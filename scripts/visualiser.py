@@ -1,4 +1,4 @@
-"""Planches PNG du rendu intermédiaire"""
+# Planches PNG du rendu intermédiaire
 import sys
 from pathlib import Path
 

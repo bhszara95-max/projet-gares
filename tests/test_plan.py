@@ -1,4 +1,4 @@
-"""Plan de gare (phase 2) : quais réels d'OSM, accès réels et sourcés, repli sans données.  pytest"""
+# Plan de gare (phase 2) : quais réels d'OSM, accès réels et sourcés, repli sans données.  pytest
 import importlib.util
 import json
 from pathlib import Path

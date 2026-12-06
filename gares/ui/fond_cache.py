@@ -1,4 +1,4 @@
-"""Fond (carte de Paris, plan réel) rendu UNE fois dans une image en mémoire, puis seulement déplacé pendant un geste."""
+# Fond (carte de Paris, plan réel) rendu UNE fois dans une image en mémoire, puis seulement déplacé pendant un geste.
 from __future__ import annotations
 
 from typing import Callable

@@ -1,4 +1,4 @@
-"""Écran de test des conventions : la palette (une couleur = un sens), la légende unique, les formats."""
+# Écran de test des conventions : la palette (une couleur = un sens), la légende unique, les formats.
 from __future__ import annotations
 
 import os

@@ -1,4 +1,4 @@
-"""Génère les fichiers JSON du projet (rendu intermédiaire)."""
+# Génère les fichiers JSON du projet (rendu intermédiaire).
 from __future__ import annotations
 
 import json

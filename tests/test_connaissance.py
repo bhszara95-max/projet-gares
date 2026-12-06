@@ -1,4 +1,4 @@
-"""Information locale / globale : seul l'état CONNU guide les voyageurs ; l'état réel reste physique."""
+# Information locale / globale : seul l'état CONNU guide les voyageurs ; l'état réel reste physique.
 import pytest
 
 from gares.core.flux import SORTIE, Simulation

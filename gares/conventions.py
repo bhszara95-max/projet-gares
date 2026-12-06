@@ -1,4 +1,4 @@
-"""Conventions de l'interface : glossaire, noms, formats des nombres."""
+# Conventions de l'interface : glossaire, noms, formats des nombres.
 from __future__ import annotations
 
 from . import config
