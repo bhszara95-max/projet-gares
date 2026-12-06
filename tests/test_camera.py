@@ -39,7 +39,7 @@ def test_bornes_du_zoom():
 
 
 def test_on_ne_perd_pas_le_plan():
-    """Quel que soit le déplacement, le cadre zoomé couvre toujours le cadre visible."""
+    # Quel que soit le déplacement, le cadre zoomé couvre toujours le cadre visible.
     c = _cam(3)
     c.deplacer(10 ** 6, -10 ** 6)
     x0, y0 = c.vers_ecran((100, 50))           # coin haut-gauche du cadre, une fois zoomé
@@ -118,7 +118,7 @@ def test_clic_sur_une_gare_de_la_carte_zoomee(appli, z):
 
 
 def test_au_zoom_plus_de_numeros_de_voies(appli):
-    """Les textes gardent leur taille : au zoom, la place gagnée affiche tous les numéros de voies."""
+    # Les textes gardent leur taille : au zoom, la place gagnée affiche tous les numéros de voies.
     appli.ouvrir_gare("GARE_EST")
     appli.ouvrir_gare("GARE_NORD")
     appli._regler_etages(False)
@@ -135,7 +135,7 @@ def test_au_zoom_plus_de_numeros_de_voies(appli):
 
 
 def test_fond_de_la_carte_seulement_deplace_pendant_un_geste(appli):
-    """Fluidité : pendant un glisser à deux doigts, le fond de la carte (image en mémoire) n'est pas redessiné."""
+    # Fluidité : pendant un glisser à deux doigts, le fond de la carte (image en mémoire) n'est pas redessiné.
     appli.accueil()
     c = appli.carte
     c.camera.recentrer()

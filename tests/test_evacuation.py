@@ -10,7 +10,7 @@ GARES = ["GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNA
 
 
 def _scenario(gid: str, type_feu: str):
-    """Gare en vie normale pendant 60 pas, puis feu dans la première zone du type demandé."""
+    # Gare en vie normale pendant 60 pas, puis feu dans la première zone du type demandé.
     g = charger_gare(gid)
     sim = Simulation(g, dt=config.DT, part_pmr=config.PART_PMR, graine=3,
                      regles=ReglesGare(flux_entrees_gare(charger_macro(), gid, g), facteur=1.0))
@@ -25,7 +25,7 @@ def _scenario(gid: str, type_feu: str):
 @pytest.mark.parametrize("gid", GARES)
 @pytest.mark.parametrize("type_feu", ["magasin", "quai"])
 def test_evacues_plus_dedans_egale_presents_a_l_alarme(gid, type_feu):
-    """évacués + bloqués + encore dedans (non bloqués) = présents à l'alarme, à chaque pas après l'alarme."""
+    # évacués + bloqués + encore dedans (non bloqués) = présents à l'alarme, à chaque pas après l'alarme.
     g, sim = _scenario(gid, type_feu)
     while not sim.evacuation:
         sim.pas()
@@ -46,7 +46,7 @@ def test_evacues_plus_dedans_egale_presents_a_l_alarme(gid, type_feu):
 
 @pytest.mark.parametrize("gid", ["GARE_ST_LAZARE", "GARE_MONTPARNASSE"])
 def test_bilan_donne_duree_et_bloques(gid):
-    """Le bilan donne toujours la durée ET le nombre de bloqués, et ses chiffres sont cohérents."""
+    # Le bilan donne toujours la durée ET le nombre de bloqués, et ses chiffres sont cohérents.
     from gares import conventions as C
     g, sim = _scenario(gid, "magasin")
     while sim.compteurs.t_fin_evacuation is None:

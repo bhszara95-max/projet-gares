@@ -41,7 +41,7 @@ def preparer() -> Path:
 
 
 def precalculer_departs(fichier: Path) -> None:
-    """États de départ des 5 gares à l'heure par défaut."""
+    # États de départ des 5 gares à l'heure par défaut.
     from gares.ui import scenario as S
     S.ecrire_departs(S.departs_par_defaut(), fichier)
 

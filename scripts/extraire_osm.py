@@ -49,7 +49,7 @@ SERVEURS = ["https://overpass-api.de/api", "https://overpass.private.coffee/api"
 
 
 def osm(fonction, *args, **kwargs):
-    """Appelle une fonction osmnx en réessayant : serveur principal d'abord."""
+    # Appelle une fonction osmnx en réessayant : serveur principal d'abord.
     derniere: Exception | None = None
     for essai in range(2):
         for url in SERVEURS:
@@ -66,7 +66,7 @@ def osm(fonction, *args, **kwargs):
 
 
 def _features(centre: tuple[float, float], tags: dict, dist: int) -> gpd.GeoDataFrame:
-    """Objets OSM autour d'un point ; GeoDataFrame vide si rien n'est trouvé."""
+    # Objets OSM autour d'un point ; GeoDataFrame vide si rien n'est trouvé.
     try:
         return osm(ox.features_from_point, centre, tags, dist=dist)
     except ox._errors.InsufficientResponseError:
@@ -74,7 +74,7 @@ def _features(centre: tuple[float, float], tags: dict, dist: int) -> gpd.GeoData
 
 
 def position_gare(mot: str, approx: tuple[float, float]) -> tuple[float, float, str]:
-    """Nœud OSM de la gare SNCF (railway=station, pas une station de métro) dont le nom contient `mot`."""
+    # Nœud OSM de la gare SNCF (railway=station, pas une station de métro) dont le nom contient `mot`.
     f = _features(approx, {"railway": "station"}, 600)
     if not f.empty and "name" in f:
         f = f[f["name"].fillna("").str.contains(mot, case=False)]
@@ -94,7 +94,7 @@ def position_gare(mot: str, approx: tuple[float, float]) -> tuple[float, float, 
 
 
 def longueur_retenue(vol_m: float, marche_m: float | None) -> tuple[int, str]:
-    """Longueur (m) gardée pour l'arête source -> gare, et la règle appliquée (décisions du groupe, étape 2)."""
+    # Longueur (m) gardée pour l'arête source -> gare, et la règle appliquée (décisions du groupe, étape 2).
     if marche_m is None:
         L, regle = vol_m * COEF_VOL, "vol×1,3 (pas de chemin OSM)"
     elif vol_m < SEUIL_VOL and marche_m > FACTEUR_DETOUR * vol_m:
@@ -107,7 +107,7 @@ def longueur_retenue(vol_m: float, marche_m: float | None) -> tuple[int, str]:
 
 
 def emprise_gare(lat: float, lon: float):
-    """Union (Lambert-93) des bâtiments de gare OSM qui touchent un cercle de 80 m autour de la gare, ou None."""
+    # Union (Lambert-93) des bâtiments de gare OSM qui touchent un cercle de 80 m autour de la gare, ou None.
     f = _features((lat, lon), {"building": "train_station", "railway": "station",
                                "public_transport": "station"}, 400)
     if f.empty:
@@ -119,7 +119,7 @@ def emprise_gare(lat: float, lon: float):
 
 
 def entree_principale(gid: str, lat: float, lon: float) -> dict | None:
-    """Entrée de la gare OSM la plus proche du repère REPERE_ENTREE[gid] (ex. place Raoul-Dautry), ou None."""
+    # Entrée de la gare OSM la plus proche du repère REPERE_ENTREE[gid] (ex. place Raoul-Dautry), ou None.
     if gid not in REPERE_ENTREE:
         return None
     f = _features((lat, lon), {"railway": "train_station_entrance", "entrance": "main"}, 500)
@@ -133,7 +133,7 @@ def entree_principale(gid: str, lat: float, lon: float) -> dict | None:
 
 
 def _plus_proche(f: gpd.GeoDataFrame, lat: float, lon: float, gare: tuple[float, float] | None = None) -> dict:
-    """Ligne de `f` la plus proche du point (lat, lon) ; vol d'oiseau mesuré jusqu'à `gare` (défaut : ce point)."""
+    # Ligne de `f` la plus proche du point (lat, lon) ; vol d'oiseau mesuré jusqu'à `gare` (défaut : ce point).
     ref = gpd.GeoSeries([Point(lon, lat)], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
     g = ref if gare is None else gpd.GeoSeries([Point(gare[1], gare[0])], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
     centres = f.to_crs(LAMBERT).geometry.centroid
@@ -152,7 +152,7 @@ def _texte(f: gpd.GeoDataFrame, col: str) -> gpd.pd.Series:
 
 
 def source_la_plus_proche(typ: str, lat: float, lon: float, emprise=None, exclus: list[str] = ()) -> dict | None:
-    """Le point OSM du type `typ` le plus proche de la gare (lat, lon), après filtres, ou None."""
+    # Le point OSM du type `typ` le plus proche de la gare (lat, lon), après filtres, ou None.
     f = _features((lat, lon), SOURCES[typ], RAYON_QUARTIER if typ == "quartier" else RAYON)
     if f.empty:
         return None
@@ -171,7 +171,7 @@ def source_la_plus_proche(typ: str, lat: float, lon: float, emprise=None, exclus
 
 
 def distance_marche(g: nx.MultiDiGraph, a: tuple[float, float], b: tuple[float, float]) -> float | None:
-    """Distance à pied (m) entre deux points (lat, lon) sur le réseau piéton `g`, projeté en Lambert-93."""
+    # Distance à pied (m) entre deux points (lat, lon) sur le réseau piéton `g`, projeté en Lambert-93.
     pa, pb = gpd.GeoSeries([Point(a[1], a[0]), Point(b[1], b[0])], crs="EPSG:4326").to_crs(LAMBERT)
     ids = list(g.nodes)
     xy = np.array([(g.nodes[n]["x"], g.nodes[n]["y"]) for n in ids])
@@ -183,7 +183,7 @@ def distance_marche(g: nx.MultiDiGraph, a: tuple[float, float], b: tuple[float, 
 
 
 def seine_pour_carte(seine: gpd.GeoDataFrame, tolerance_m: float = 12, ile_min_m2: float = 10_000) -> dict:
-    """Seine au format de gares/data/carte/seine.json."""
+    # Seine au format de gares/data/carte/seine.json.
     from shapely import LineString, Polygon
     from shapely.ops import linemerge
 
@@ -224,7 +224,7 @@ def seine_pour_carte(seine: gpd.GeoDataFrame, tolerance_m: float = 12, ile_min_m
 
 
 def _tag(row, *cles) -> str:
-    """Première valeur non vide parmi ces colonnes OSM (texte), sinon ''."""
+    # Première valeur non vide parmi ces colonnes OSM (texte), sinon ''.
     for c in cles:
         v = row.get(c) if hasattr(row, "get") else None
         if isinstance(v, str) and v.strip():
@@ -233,7 +233,7 @@ def _tag(row, *cles) -> str:
 
 
 def _niveau(row) -> float:
-    """Niveau OSM (layer / level) : négatif = quai souterrain (RER, métro)."""
+    # Niveau OSM (layer / level) : négatif = quai souterrain (RER, métro).
     for c in ("level", "layer"):
         v = _tag(row, c).split(";")[0]
         try:
@@ -250,7 +250,7 @@ FUSION_ACCES = 25      # m : deux accès du même type à moins de 25 m l'un de 
 
 
 def _niveaux(row) -> set[float]:
-    """Niveaux OSM d'un objet (« 0;1 » -> {0, 1}) ; layer à défaut ; {0} si rien."""
+    # Niveaux OSM d'un objet (« 0;1 » -> {0, 1}) ; layer à défaut ; {0} si rien.
     for c in ("level", "layer"):
         v = _tag(row, c)
         if v:
@@ -270,7 +270,7 @@ def _osm_id(row) -> str:
 
 
 def acces_quai(quai, niveau: float, objets: gpd.GeoDataFrame) -> list[dict]:
-    """Accès RÉELS d'un quai d'après OSM (Lambert-93)."""
+    # Accès RÉELS d'un quai d'après OSM (Lambert-93).
     zone = quai.buffer(2)
     axe = quai.minimum_rotated_rectangle
     xs, ys = axe.exterior.coords.xy
@@ -329,7 +329,7 @@ def acces_quai(quai, niveau: float, objets: gpd.GeoDataFrame) -> list[dict]:
 
 
 def quais_gare(gid: str, lat: float, lon: float) -> dict:
-    """Quais ferroviaires d'une gare (railway=platform / public_transport=platform), en Lambert-93."""
+    # Quais ferroviaires d'une gare (railway=platform / public_transport=platform), en Lambert-93.
     f = _features((lat, lon), {"railway": "platform", "public_transport": "platform"}, 500)
     if f.empty:
         return {"nombre": 0, "souterrains": 0, "quais": [], "remarque": "aucun quai dans OSM"}
@@ -387,7 +387,7 @@ def quais_gare(gid: str, lat: float, lon: float) -> dict:
 
 
 def ecrire_quais() -> None:
-    """--quais : télécharge seulement les quais (railway=platform) et écrit gares/data/osm/quais.json."""
+    # --quais : télécharge seulement les quais (railway=platform) et écrit gares/data/osm/quais.json.
     try:
         pos = {g: (v["lat"], v["lon"]) for g, v in
                json.loads((SORTIE / "distances.json").read_text("utf-8"))["gares"].items()}
@@ -406,7 +406,7 @@ def ecrire_quais() -> None:
 
 
 def entrees_gare(lat: float, lon: float) -> list[dict]:
-    """Entrées réelles d'une gare dans OSM : railway=train_station_entrance."""
+    # Entrées réelles d'une gare dans OSM : railway=train_station_entrance.
     f = _features((lat, lon), {"railway": ["train_station_entrance"]}, 450)
     if f.empty:
         return []
@@ -425,7 +425,7 @@ def entrees_gare(lat: float, lon: float) -> list[dict]:
 
 
 def ecrire_entrees() -> None:
-    """--entrees : entrées réelles des gares (train_station_entrance) -> gares/data/osm/entrees.json."""
+    # --entrees : entrées réelles des gares (train_station_entrance) -> gares/data/osm/entrees.json.
     pos = {g: (v["lat"], v["lon"]) for g, v in
            json.loads((SORTIE / "distances.json").read_text("utf-8"))["gares"].items()}
     res = {gid: entrees_gare(lat, lon) for gid, (lat, lon) in pos.items()}
@@ -437,7 +437,7 @@ def ecrire_entrees() -> None:
 
 
 def ecrire_seine_carte() -> None:
-    """(Re)génère seine_carte.json à partir de seine.geojson déjà téléchargé : aucun appel réseau."""
+    # (Re)génère seine_carte.json à partir de seine.geojson déjà téléchargé : aucun appel réseau.
     carte = seine_pour_carte(gpd.read_file(SORTIE / "seine.geojson"))
     (SORTIE / "seine_carte.json").write_text(json.dumps(carte, ensure_ascii=False), "utf-8")
     print(f"seine_carte.json : {len(carte['seine'])} points, {len(carte['iles'])} îles")
@@ -526,7 +526,7 @@ RAYON_PLAN = 450       # m : rues autour du bâtiment, sur le plan de la gare
 
 
 def _lignes(geoms, tol: float, long_min: float = 0.0) -> list:
-    """Lignes simplifiées (Douglas-Peucker, tolérance tol en m), en Lambert-93 ; morceaux trop courts écartés."""
+    # Lignes simplifiées (Douglas-Peucker, tolérance tol en m), en Lambert-93 ; morceaux trop courts écartés.
     res = []
     for g in geoms:
         for ligne in getattr(g, "geoms", [g]):
@@ -548,7 +548,7 @@ def _polygones(geoms, tol: float, aire_min: float = 0.0) -> list:
 
 
 def _en_lonlat(lignes) -> list:
-    """Lambert-93 -> [[lon, lat], ...] arrondis à 5 décimales (~1 m)."""
+    # Lambert-93 -> [[lon, lat], ...] arrondis à 5 décimales (~1 m).
     if not lignes:
         return []
     s = gpd.GeoSeries(lignes, crs=LAMBERT).to_crs("EPSG:4326")
@@ -556,12 +556,12 @@ def _en_lonlat(lignes) -> list:
 
 
 def _en_metres(lignes, centre) -> list:
-    """Lambert-93 -> [[x, y], ...] en mètres depuis la gare (x vers l'est, y vers le nord), entiers."""
+    # Lambert-93 -> [[x, y], ...] en mètres depuis la gare (x vers l'est, y vers le nord), entiers.
     return [[[round(x - centre.x), round(y - centre.y)] for x, y in g.coords] for g in lignes]
 
 
 def ecrire_fond_carte() -> None:
-    """--fond-carte : carte de Paris réaliste -> gares/data/osm/carte_fond.json."""
+    # --fond-carte : carte de Paris réaliste -> gares/data/osm/carte_fond.json.
     pos = {g: (v["lat"], v["lon"]) for g, v in
            json.loads((SORTIE / "distances.json").read_text("utf-8"))["gares"].items()}
     print("Rues principales…", flush=True)
@@ -599,7 +599,7 @@ def ecrire_fond_carte() -> None:
 
 
 def fond_plan(lat: float, lon: float) -> dict:
-    """Fond réaliste d'un plan de gare, en mètres depuis la gare : contour du bâtiment, formes réelles des quais."""
+    # Fond réaliste d'un plan de gare, en mètres depuis la gare : contour du bâtiment, formes réelles des quais.
     centre = gpd.GeoSeries([Point(lon, lat)], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
     emprise = emprise_gare(lat, lon)
     zone = emprise.buffer(250) if emprise is not None else centre.buffer(450)
@@ -626,7 +626,7 @@ def fond_plan(lat: float, lon: float) -> dict:
 
 
 def ecrire_plans() -> None:
-    """--plans : fond réaliste de chaque plan de gare -> gares/data/osm/plans_fond.json (mètres)."""
+    # --plans : fond réaliste de chaque plan de gare -> gares/data/osm/plans_fond.json (mètres).
     pos = {g: (v["lat"], v["lon"]) for g, v in
            json.loads((SORTIE / "distances.json").read_text("utf-8"))["gares"].items()}
     f = SORTIE / "plans_fond.json"

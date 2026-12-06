@@ -48,7 +48,7 @@ def test_noms_des_5_gares():
 
 
 def contraste(c1, c2) -> float:
-    """Rapport de contraste WCAG entre deux couleurs RVB (1 = identiques, 21 = noir / blanc)."""
+    # Rapport de contraste WCAG entre deux couleurs RVB (1 = identiques, 21 = noir / blanc).
     def lum(c):
         v = [x / 255 for x in c]
         v = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in v]
@@ -58,7 +58,7 @@ def contraste(c1, c2) -> float:
 
 
 def test_itineraires_couleur_et_forme():
-    """Plus court = bleu foncé plein épais ; moins encombré = bleu clair en tirets ; accessible = violet fin à étapes."""
+    # Plus court = bleu foncé plein épais ; moins encombré = bleu clair en tirets ; accessible = violet fin à étapes.
     t = style.TRAITS_ITINERAIRE
     assert {t[c][1] for c in t} == {"plein", "tirets", "etapes"} and t["court"][2] > t["fluide"][2] > t["pmr"][2]
     for th in style.THEMES:
@@ -68,7 +68,7 @@ def test_itineraires_couleur_et_forme():
 
 
 def test_une_couleur_un_sens():
-    """Dans chaque thème : feu = rouge danger, évacuation = vert sûr, et l'itinéraire n'a pas la couleur d'un autre rôle."""
+    # Dans chaque thème : feu = rouge danger, évacuation = vert sûr, et l'itinéraire n'a pas la couleur d'un autre rôle.
     for th in style.THEMES:
         assert th.feu == th.haut and th.evacuation == th.bas
         autres = {th.accent, th.bas, th.moyen, th.haut, th.fumee, th.seine, style.PMR}
@@ -77,7 +77,7 @@ def test_une_couleur_un_sens():
 
 
 def _textes_affiches(fichier: Path) -> list[tuple[int, str]]:
-    """Chaînes littérales du module (f-strings comprises), hors docstrings."""
+    # Chaînes littérales du module (f-strings comprises), hors docstrings.
     arbre = ast.parse(fichier.read_text("utf-8"))
     docstrings = {id(n.body[0].value) for n in ast.walk(arbre)
                   if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body

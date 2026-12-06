@@ -72,7 +72,7 @@ def test_bascule_plan_etages(appli):
 
 
 def test_deux_modes_seulement_et_orientation_fixe(appli):
-    """Plans de gare : « Plan » (par défaut) et « Étages » ; plus de mode « Réel ». Orientation fixe par gare."""
+    # Plans de gare : « Plan » (par défaut) et « Étages » ; plus de mode « Réel ». Orientation fixe par gare.
     v = appli.vgare
     for gid in E.NIVEAUX_ZONES:
         appli.ouvrir_gare(gid)
@@ -139,7 +139,7 @@ def test_ascenseurs_hachures_en_evacuation(appli, monkeypatch):
 @pytest.mark.parametrize("gid", ["GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"])
 @pytest.mark.parametrize("rotation", [0, 1, 2, 3])
 def test_etiquettes_sans_chevauchement_en_vue_etages(appli, gid, rotation):
-    """Même règle que pour les numéros de voies : aucune étiquette visible n'en touche une autre, ni une zone."""
+    # Même règle que pour les numéros de voies : aucune étiquette visible n'en touche une autre, ni une zone.
     appli.ouvrir_gare(gid)
     appli._regler_etages(True)
     v = appli.vgare
@@ -193,7 +193,7 @@ def test_plus_fort_reste():
 
 @pytest.mark.parametrize("etages", [False, True])
 def test_pastilles_du_bilan(appli, etages):
-    """Somme des pastilles = nombre de bloqués du bilan ; pastilles sans chevauchement."""
+    # Somme des pastilles = nombre de bloqués du bilan ; pastilles sans chevauchement.
     appli.ouvrir_gare("GARE_MONTPARNASSE")
     appli.aller("f_sim")
     appli._regler_etages(etages)

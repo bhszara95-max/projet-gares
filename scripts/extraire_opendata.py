@@ -50,13 +50,13 @@ MODES_GTFS = {"1": "Métro", "2": "RER"}  # route_type GTFS retenus ; « 2 » = 
 
 # --- lecture ------------------------------------------------------------------------------------
 def normaliser(s: str) -> str:
-    """Minuscules, sans accents, apostrophes et espaces uniformisés (pour comparer des noms)."""
+    # Minuscules, sans accents, apostrophes et espaces uniformisés (pour comparer des noms).
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
     return re.sub(r"\s+", " ", s.replace("’", "'").replace("`", "'")).strip()
 
 
 def trouver(cle: str, dossier: Path = BRUT) -> Path | None:
-    """Fichier de data_brut/ correspondant à FICHIERS[cle] (le plus récent), ou None."""
+    # Fichier de data_brut/ correspondant à FICHIERS[cle] (le plus récent), ou None.
     if not dossier.exists():
         return None
     candidats = []
@@ -67,7 +67,7 @@ def trouver(cle: str, dossier: Path = BRUT) -> Path | None:
 
 
 def lire_csv(source) -> list[dict]:
-    """Lignes d'un CSV (chemin ou flux texte) en dictionnaires aux clés en minuscules."""
+    # Lignes d'un CSV (chemin ou flux texte) en dictionnaires aux clés en minuscules.
     if isinstance(source, Path):
         brut = source.read_bytes()
         try:
@@ -83,7 +83,7 @@ def lire_csv(source) -> list[dict]:
 
 
 def colonne(lignes: list[dict], *candidats: str, motif: str | None = None) -> str | None:
-    """Nom de colonne présent parmi des candidats (minuscules), ou le premier qui correspond à `motif`."""
+    # Nom de colonne présent parmi des candidats (minuscules), ou le premier qui correspond à `motif`.
     if not lignes:
         return None
     cles = list(lignes[0].keys())
@@ -100,7 +100,7 @@ def colonne(lignes: list[dict], *candidats: str, motif: str | None = None) -> st
 
 
 def nombre(s: str) -> float | None:
-    """'1 234,5' -> 1234.5 ; '' -> None."""
+    # '1 234,5' -> 1234.5 ; '' -> None.
     s = (s or "").replace(" ", "").replace("\xa0", "").replace(" ", "").replace(",", ".")
     try:
         return float(s)
@@ -109,7 +109,7 @@ def nombre(s: str) -> float | None:
 
 
 def gare_de(nom: str, source: str) -> str | None:
-    """Identifiant de notre gare pour un nom SNCF (source="sncf") ou IDFM (source="idfm"), sinon None."""
+    # Identifiant de notre gare pour un nom SNCF (source="sncf") ou IDFM (source="idfm"), sinon None.
     n = normaliser(nom)
     for gid, noms in GARES.items():
         if n in noms[source]:
@@ -127,7 +127,7 @@ def ecrire(nom: str, contenu: dict, dossier: Path = SORTIE) -> Path:
 
 # --- a) fréquentation ----------------------------------------------------------------------------
 def frequentation(chemin: Path) -> dict:
-    """{"gares": {gid: {"voyageurs_an": n, "annee": a, "nom_sncf": ...}}, ...}"""
+    # {"gares": {gid: {"voyageurs_an": n, "annee": a, "nom_sncf": ...}}, ...}
     lignes = lire_csv(chemin)
     col_nom = colonne(lignes, "nom_gare", "nom de la gare", "nom")
     cols = [c for c in (lignes[0] if lignes else {}) if re.fullmatch(r"total[ _]voyageurs[ _](\d{4})", c)]
@@ -147,13 +147,13 @@ def frequentation(chemin: Path) -> dict:
 
 # --- b) profils horaires ----------------------------------------------------------------------------
 def heure_de(tranche: str) -> int | None:
-    """'13H-14H' -> 13 ; '0H-1H' -> 0 ; 'ND' -> None."""
+    # '13H-14H' -> 13 ; '0H-1H' -> 0 ; 'ND' -> None.
     m = re.match(r"\s*(\d{1,2})\s*h", tranche or "", re.I)
     return int(m.group(1)) % 24 if m else None
 
 
 def profils_horaires(chemin: Path) -> dict:
-    """{"gares": {gid: {jour: [24 coefficients 0–1]}}, ...}"""
+    # {"gares": {gid: {jour: [24 coefficients 0–1]}}, ...}
     lignes = lire_csv(chemin)
     c_nom = colonne(lignes, "libelle_arret", "nom_arret", "libelle")
     c_jour = colonne(lignes, "cat_jour", "categorie_jour")
@@ -182,13 +182,13 @@ def profils_horaires(chemin: Path) -> dict:
 
 # --- c) lignes (GTFS) ------------------------------------------------------------------------------
 def distance_m(a: tuple[float, float], b: tuple[float, float]) -> float:
-    """Distance (m) entre deux points (lon, lat), approximation équirectangulaire (suffisante à Paris)."""
+    # Distance (m) entre deux points (lon, lat), approximation équirectangulaire (suffisante à Paris).
     k = math.cos(math.radians((a[1] + b[1]) / 2))
     return math.hypot((a[0] - b[0]) * k, a[1] - b[1]) * 111_320
 
 
 def douglas_peucker(pts: list[tuple[float, float]], tol_m: float) -> list[tuple[float, float]]:
-    """Simplification de Douglas-Peucker (itérative), tolérance en mètres. O(n²) au pire, O(n log n) typique."""
+    # Simplification de Douglas-Peucker (itérative), tolérance en mètres. O(n²) au pire, O(n log n) typique.
     if len(pts) < 3:
         return list(pts)
     garde = [False] * len(pts)
@@ -214,7 +214,7 @@ def douglas_peucker(pts: list[tuple[float, float]], tol_m: float) -> list[tuple[
 
 def chemin_sur_lignes(morceaux: list[list[tuple[float, float]]], a: tuple[float, float],
                       b: tuple[float, float]) -> list[tuple[float, float]] | None:
-    """Plus court chemin."""
+    # Plus court chemin.
     adj: dict = defaultdict(list)
     cle = lambda p: (round(p[0], 5), round(p[1], 5))  # noqa: E731 — fusionne les points communs (~1 m)
     for m in morceaux:
@@ -251,13 +251,13 @@ def chemin_sur_lignes(morceaux: list[list[tuple[float, float]]], a: tuple[float,
 
 
 def longueur_m(pts: list[tuple[float, float]]) -> float:
-    """Longueur (m) d'une polyligne (lon, lat)."""
+    # Longueur (m) d'une polyligne (lon, lat).
     return sum(distance_m(p, q) for p, q in zip(pts, pts[1:]))
 
 
 def portion(forme: list[tuple[float, float]], a: tuple[float, float], b: tuple[float, float],
             tol_m: float = 300) -> list[tuple[float, float]] | None:
-    """Morceau d'une polyligne entre ses sommets les plus proches de a et de b."""
+    # Morceau d'une polyligne entre ses sommets les plus proches de a et de b.
     if len(forme) < 2:
         return None
     ia = min(range(len(forme)), key=lambda i: distance_m(forme[i], a))
@@ -268,7 +268,7 @@ def portion(forme: list[tuple[float, float]], a: tuple[float, float], b: tuple[f
 
 
 def sans_boucles(pts: list[tuple[float, float]], seuil_m: float = 40) -> list[tuple[float, float]]:
-    """Retire les allers-retours d'un tracé : si le tracé repasse à moins de seuil_m d'un point déjà parcouru, tout ce qui est entre les deux est supprimé."""
+    # Retire les allers-retours d'un tracé : si le tracé repasse à moins de seuil_m d'un point déjà parcouru, tout ce qui est entre les deux est supprimé.
     res: list[tuple[float, float]] = []
     for p in pts:
         j = next((k for k in range(len(res) - 2) if distance_m(res[k], p) < seuil_m), None)
@@ -286,7 +286,7 @@ def _positions_gares() -> dict[str, tuple[float, float]]:
 
 
 def nom_ligne(route: dict) -> tuple[str, str] | None:
-    """(« RER D » / « Métro 4 », mode) pour une route GTFS retenue, sinon None (bus, tram, Transilien…)."""
+    # (« RER D » / « Métro 4 », mode) pour une route GTFS retenue, sinon None (bus, tram, Transilien…).
     mode = MODES_GTFS.get(route.get("route_type", ""))
     court = route.get("route_short_name", "").strip()
     if mode == "RER" and not re.fullmatch(r"[A-E]", court):
@@ -311,7 +311,7 @@ def _minutes(hms: str) -> float | None:
 
 def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
                 positions: dict[str, tuple[float, float]] | None = None) -> dict:
-    """{"liaisons": [{ligne, mode, couleur, gares: [A, B], minutes, km, trace}], ...}"""
+    # {"liaisons": [{ligne, mode, couleur, gares: [A, B], minutes, km, trace}], ...}
     positions = positions or _positions_gares()
     with zipfile.ZipFile(chemin_zip) as z:
         noms = set(z.namelist())
@@ -415,7 +415,7 @@ def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
 
 
 def traces_depuis_geojson(chemin: Path) -> dict[str, list[list[tuple[float, float]]]]:
-    """Polylignes par nom de ligne (« RER D », « Métro 4 ») depuis l'export GeoJSON des tracés IDFM."""
+    # Polylignes par nom de ligne (« RER D », « Métro 4 ») depuis l'export GeoJSON des tracés IDFM.
     d = json.loads(chemin.read_text("utf-8"))
     res: dict = defaultdict(list)
     for f in d.get("features", []):
@@ -440,7 +440,7 @@ def traces_depuis_geojson(chemin: Path) -> dict[str, list[list[tuple[float, floa
 
 # --- d) accessibilité ------------------------------------------------------------------------------
 def type_equipement(libelle: str) -> str | None:
-    """'Ascenseur - Hall 1…' -> ascenseur ; 'ESC.MEC E748' / 'Esc mec…' -> escalier_mecanique ; trottoir roulant."""
+    # 'Ascenseur - Hall 1…' -> ascenseur ; 'ESC.MEC E748' / 'Esc mec…' -> escalier_mecanique ; trottoir roulant.
     n = normaliser(libelle)
     if n.startswith("ascenseur") or "ascenseur" in n:
         return "ascenseur"
@@ -453,7 +453,7 @@ def type_equipement(libelle: str) -> str | None:
 
 def accessibilite(elevatique: Path | None, gares_voy: Path | None, idfm: Path | None,
                   netex: Path | None = None) -> dict:
-    """{"gares": {gid: {"statut": "donnees"|"manquant", "ascenseurs": n, "escaliers_mecaniques": n, ...}}}"""
+    # {"gares": {gid: {"statut": "donnees"|"manquant", "ascenseurs": n, "escaliers_mecaniques": n, ...}}}
     res = {g: {"statut": "manquant", "ascenseurs": 0, "escaliers_mecaniques": 0, "trottoirs_roulants": 0,
                "equipements": []} for g in GARES}
     fichiers = []
@@ -500,7 +500,7 @@ def accessibilite(elevatique: Path | None, gares_voy: Path | None, idfm: Path | 
 
 
 def compter_netex(chemin: Path) -> dict[str, dict[str, int]]:
-    """Compte LiftEquipment / EscalatorEquipment / TravelatorEquipment par StopPlace (NeTEx), pour nos gares (nom SNCF)."""
+    # Compte LiftEquipment / EscalatorEquipment / TravelatorEquipment par StopPlace (NeTEx), pour nos gares (nom SNCF).
     import xml.etree.ElementTree as ET
     res: dict = defaultdict(lambda: defaultdict(int))
     pile: list[str | None] = []
@@ -524,7 +524,7 @@ def compter_netex(chemin: Path) -> dict[str, dict[str, int]]:
 
 # --- programme -------------------------------------------------------------------------------------
 def main(dossier: Path = BRUT, sortie: Path = SORTIE) -> dict[str, str]:
-    """Lance chaque extraction dont le fichier source est présent ; renvoie un bilan {partie: message}."""
+    # Lance chaque extraction dont le fichier source est présent ; renvoie un bilan {partie: message}.
     bilan = {}
 
     def partie(nom, fichier_json, fabrique, *cles):

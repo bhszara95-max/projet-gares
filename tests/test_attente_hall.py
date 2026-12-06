@@ -40,7 +40,7 @@ def test_invariants_de_capacite_avec_l_attente(gid):
 
 
 def test_conservation_des_voyageurs_avec_l_attente():
-    """Entrés + présents au départ = présents + sortis + partis en train, à chaque pas."""
+    # Entrés + présents au départ = présents + sortis + partis en train, à chaque pas.
     g, sim = _sim("GARE_NORD")
     depart = sim.total()
     for _ in range(120):
@@ -50,7 +50,7 @@ def test_conservation_des_voyageurs_avec_l_attente():
 
 
 def test_l_attente_se_vide_vers_les_quais():
-    """Tous les voyageurs d'un train passent par le hall."""
+    # Tous les voyageurs d'un train passent par le hall.
     g, sim = _sim("GARE_EST", part_hall=1.0)
     h = config.HALL_PRINCIPAL["GARE_EST"]
     for _ in range(60):
