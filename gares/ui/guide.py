@@ -1,18 +1,4 @@
-"""« Où suis-je ? » : le chemin vers la sortie d'un voyageur qu'on place soi-même sur le plan (épingle).
-PUR PYTHON (pas de pygame), testé sans fenêtre (tests/test_guide.py).
-
-Aucun algorithme nouveau : tout vient du cœur (gares/core/chemins.py).
-- Sans feu : la sortie la plus proche, `prochains_pas_vers` vers toutes les sorties (critère « court », ou
-  « pmr » en fauteuil : seulement des couloirs accessibles, jamais d'escalier ni d'escalator).
-- Pendant le feu : le même calcul, mais avec l'état CONNU du voyageur, comme les voyageurs de la simulation
-  (`Simulation.statut_connu` : détecté, ou découvert en butant) ; en information locale, seulement sa zone
-  et ses voisines (ailleurs tout lui paraît libre) ; après l'alarme, règles d'évacuation (pas d'ascenseur).
-- Le chemin est recalculé à chaque pas de la simulation et à chaque zone atteinte. Quand il change, une
-  phrase l'explique et s'ajoute à l'historique. Plus aucun chemin : rester sur place et attendre les secours
-  (en fauteuil : en attente d'assistance).
-- « Suivre » : le voyageur marche le long du chemin à la vitesse de marche du modèle (temps de traversée de
-  chaque couloir, en minutes simulées).
-"""
+"""« Où suis-je ? » : le chemin vers la sortie d'un voyageur qu'on place soi-même sur le plan (épingle)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -117,8 +103,7 @@ class Guide:
         return etat(v) if etat else self.g.noeuds[v].statut
 
     def _calcul(self, depart: str, ascenseurs: bool = False) -> list[str]:
-        """Chemin (liste de zones) de `depart` à la sortie la plus proche selon l'état connu ; [] si aucun.
-        Un Dijkstra du cœur (prochains_pas_vers), O((n + m) log n)."""
+        """Chemin (liste de zones) de `depart` à la sortie la plus proche selon l'état connu ; [] si aucun."""
         etat, etat_a = self._etat()
         critere = "pmr" if self.fauteuil else "court"
         evacuation = self.feu and getattr(self.sim, "evacuation", False) and not ascenseurs
@@ -137,8 +122,7 @@ class Guide:
 
     # -- recalcul -------------------------------------------------------------------------------------
     def calculer(self, sim=None, connaissance: str | None = None, instant: str = "") -> str | None:
-        """Recalcule le chemin (à chaque pas de la simulation, à chaque zone atteinte, au changement de la
-        case « en fauteuil »). Renvoie la phrase qui explique le changement (ajoutée à l'historique), ou None."""
+        """Recalcule le chemin (à chaque pas de la simulation, à chaque zone atteinte, au changement de la case « en fauteuil »)."""
         if sim is not None:
             self.sim = sim
         if connaissance is not None:
@@ -191,8 +175,7 @@ class Guide:
 
     # -- étapes ---------------------------------------------------------------------------------------
     def etapes(self) -> list[Etape]:
-        """Les étapes du chemin restant, depuis l'origine : zone, distance et temps de marche depuis la
-        précédente (la première étape : la zone de départ, 0 m)."""
+        """Les étapes du chemin restant, depuis l'origine : zone, distance et temps de marche depuis la précédente."""
         res = []
         for k, v in enumerate(self.chemin):
             if k == 0:
@@ -223,8 +206,7 @@ class Guide:
         self.calculer(instant=self.instant)
 
     def avancer(self, minutes: float) -> None:
-        """Le voyageur marche `minutes` minutes simulées le long de son chemin (vitesse de chaque couloir).
-        À chaque zone atteinte, le chemin est recalculé (l'information locale change avec la zone)."""
+        """Le voyageur marche `minutes` minutes simulées le long de son chemin (vitesse de chaque couloir)."""
         if not self.suivre or self.pause:
             return
         for _ in range(64):

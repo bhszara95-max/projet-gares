@@ -71,7 +71,7 @@ def test_osm_remplace_positions_et_longueurs():
     c = _connexion(macro, "PARKING_NORD", "GARE_NORD")
     assert c["longueur"] == 0.121
     assert c["temps_traversee"] == pytest.approx(121 / 1.2 / 60, abs=0.05)   # marche à 1,2 m/s
-    # source sans point OSM : repli sur l'estimation, gare sans OSM : position estimée
+    # source sans point OSM : repli sur l'estimation, gare sans OSM
     assert _connexion(macro, "QUARTIER_NORD", "GARE_NORD")["origine_geo"] == "estimee"
     assert next(g for g in macro["gares"] if g["id"] == "GARE_EST")["origine_geo"] == "estimee"
 

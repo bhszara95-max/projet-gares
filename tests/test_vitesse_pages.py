@@ -1,5 +1,4 @@
-"""Vitesse des changements de page : état de départ des gares calculé une fois et réutilisé, préparation
-progressive, indicateur, un seul pas de simulation par image.  pytest"""
+"""Vitesse des changements de page."""
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
@@ -72,8 +71,7 @@ def test_lire_departs_ignore_un_etat_perime(tmp_path):
 
 
 def test_preparation_progressive(appli):
-    """Mode appli : la page s'affiche tout de suite, la mise en route se fait image par image, l'indicateur
-    s'affiche, puis Flux et Incendie repartent de l'état atteint."""
+    """Mode appli : la page s'affiche tout de suite."""
     appli.progressif = True
     appli.ouvrir_gare("GARE_ST_LAZARE")
     assert appli.en_preparation() and appli.scenario_page.sim.t == 0

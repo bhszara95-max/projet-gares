@@ -1,17 +1,4 @@
-"""Simulation d'incendie (section 3) : propagation de la fumée, détection, statuts.
-
-Règle de diffusion (automate cellulaire sur le graphe, celle proposée par le sujet) :
-    f_v(t+1) = min(100, f_v(t) + α · Σ_{u ∈ N(v)} (f_u(t) − f_v(t))⁺ + s_v(t))
-La fumée ne « descend » jamais la pente : seuls les voisins plus enfumés contribuent, ce qui
-garantit que f est croissante et bornée par 100. Tous les nœuds sont mis à jour à partir de
-l'état f(t) (mise à jour synchrone).
-
-Deux niveaux d'information :
-- l'état PHYSIQUE (niveau_fumee) : un nœud avec f ≥ θ2 est infranchissable, qu'il soit détecté ou non ;
-- l'état CONNU (statut) : ce que le système de sécurité sait. Un nœud avec capteur est détecté dès
-  que f ≥ θ1 ; un nœud sans capteur seulement δ pas après avoir franchi θ1.
-Les arêtes héritent du pire statut connu de leurs extrémités.
-"""
+"""Simulation d'incendie (section 3) : propagation de la fumée, détection, statuts."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

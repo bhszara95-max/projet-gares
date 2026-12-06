@@ -1,36 +1,4 @@
-"""Simulation du flux de personnes en temps discret (sections 1 et 2.5).
-
-Modèle minimal imposé, appliqué à chaque pas Δt (en minutes) :
-- une arête e transporte au plus c_e · Δt personnes (tous sens confondus) ;
-- un nœud v accepte au plus c_v − o_v(t) nouvelles personnes.
-Ces deux bornes garantissent les invariants o_v(t) ≤ c_v et φ_e(t) ≤ c_e · Δt à chaque pas.
-
-Population : les occupants sont des quantités (réelles) regroupées par (destination, pmr).
-La destination est un id de nœud, ou SORTIE (n'importe quelle sortie).
-À chaque pas :
- 1. tables de routage : prochain nœud vers chaque destination (Dijkstra sur le graphe transposé) ;
- 2. demandes : chaque groupe veut avancer d'une arête vers sa destination ;
- 3. limitation par arête : facteur s_e = min(1, c_e·Δt / demande_e) ;
- 4. limitation par nœud d'arrivée : facteur s_v = min(1, (c_v − o_v(t)) / entrées_v) ;
- 5. transfert simultané, puis règles de comportement (arrivées, départs, injections).
-Extensions (désactivables, `echanges=False, deux_passes=False` pour le modèle minimal strict) :
- - échanges à contre-sens sur une même arête (évitent l'interblocage de deux nœuds pleins) ;
- - seconde passe : la place libérée par les personnes sorties d'un nœud pendant le pas peut être
-   réutilisée par les demandes non satisfaites. L'invariant o_v ≤ c_v reste vrai car la place libre
-   est recalculée à partir de l'occupation réelle.
-La répartition proportionnelle est équitable entre groupes et ne dépend pas de l'ordre de parcours.
-Temps de traversée (extension) : une personne qui s'engage sur une arête e arrive au bout de
-⌈temps_traversee(e) / Δt⌉ pas. Pendant ce temps, sa place est RÉSERVÉE dans le nœud d'arrivée, ce qui
-préserve o_v ≤ c_v à l'arrivée. Si le nœud d'arrivée est devenu infranchissable entre-temps, ces personnes
-sont comptées comme piégées dans le couloir (réponse à la question du sujet sur les personnes engagées
-dans une arête qui se bloque).
-Évacuation incendie (règles réelles, voir chemins.py) :
- - routage au coût « moins encombré » (comme les itinéraires, avec l'état connu) : les voyageurs se
-   répartissent entre les sorties au lieu d'aller tous à la plus proche ; en fauteuil, critère « pmr » ;
- - pas d'ascenseur : capacité des couloirs = `capacite_evacuation` ;
- - un voyageur en fauteuil qui ne peut sortir qu'en ascenseur reste sur place, « en attente
-   d'assistance » (`attente_assistance`), compté à part des bloqués.
-"""
+"""Simulation du flux de personnes en temps discret (sections 1 et 2.5)."""
 from __future__ import annotations
 
 import copy
@@ -79,7 +47,7 @@ class Simulation:
         self.pieges_couloir: dict[str, float] = defaultdict(float)
         self.tables: dict = {}
         for v, n in g.noeuds.items():
-            # occupants initiaux : déjà arrivés sur un quai / dans un magasin ; ailleurs, ils sont de passage
+            # occupants initiaux : déjà arrivés sur un quai / dans un magasin
             if n.occupation and n.type != "sortie":
                 dest = v if n.type in ("quai", "magasin", "sanitaire", "gare") else SORTIE
                 self.pop[v][(dest, False)] += n.occupation * (1 - part_pmr)
@@ -118,7 +86,7 @@ class Simulation:
         self.evacuation = True
         if self.compteurs.t_alarme is None:
             self.compteurs.t_alarme = self.t
-            # plus personne n'entre ensuite : évacués + encore dedans (bloqués compris) = ce nombre
+            # plus personne n'entre ensuite : évacués + encore dedans
             self.compteurs.presents_alarme = self.total()
         for v in self.g.noeuds:
             nouveau: dict[Cle, float] = defaultdict(float)
@@ -130,15 +98,13 @@ class Simulation:
 
     # -- routage : uniquement l'état CONNU ---------------------------------------
     def statut_connu(self, x: str) -> str:
-        """État connu d'une zone : celui que les détecteurs ont signalé (statut), ou « bloqué » si des
-        voyageurs l'ont découverte en essayant d'y entrer. Jamais le niveau de fumée réel."""
+        """État connu d'une zone : celui que les détecteurs ont signalé."""
         if x in self.decouverts:
             return "bloqué"
         return self.g.noeuds[x].statut
 
     def _cibles(self, dest: str, connu=None) -> list[str]:
-        """Sorties visées : celles qui ne sont pas CONNUES comme bloquées (selon `connu`, état connu
-        de celui qui choisit). Si toutes le sont, toutes (on tente quand même)."""
+        """Sorties visées : celles qui ne sont pas CONNUES comme bloquées (selon `connu`, état connu de celui qui choisit)."""
         if dest == SORTIE:
             connu = connu or self.statut_connu
             sorties = [s for s in self.g.sorties() if connu(s) != "bloqué"]
@@ -149,18 +115,7 @@ class Simulation:
         return self.incendie is not None and self.incendie.infranchissable(v)
 
     def _tables(self, cles: set[Cle], ascenseurs: bool = False) -> dict[Cle, dict[str, list[tuple[str, float]]]]:
-        """Couloirs à prendre depuis chaque zone vers sa destination, avec la part des voyageurs sur chacun,
-        d'après l'état CONNU seulement.
-
-        - information globale : l'état connu (détecté ou découvert) de toutes les zones et couloirs ;
-        - information locale : chaque zone ne connaît que son propre état et celui de ses voisines
-          directes (et des couloirs qui la touchent) ; ailleurs, tout lui paraît libre et vide.
-        Le coût des couloirs, l'encombrement ET le choix de la sortie visée utilisent cet état connu.
-        Hors évacuation : un seul couloir, le meilleur (part 1). En évacuation : critère « fluide » (« pmr »
-        en fauteuil), pas d'ascenseur (sauf si `ascenseurs`, qui sert seulement à savoir si un voyageur en
-        fauteuil attend une assistance), et répartition entre les couloirs sans grand détour, au prorata de
-        leur capacité (`repartition_vers`).
-        Coût : globale O(K (n+m) log n) ; locale O(K n (n+m) log n) (un Dijkstra par zone)."""
+        """Couloirs à prendre depuis chaque zone vers sa destination."""
         tables = {}
         locale = self.connaissance == "locale" and self.incendie is not None
         evac = self.evacuation and not ascenseurs
@@ -190,7 +145,7 @@ class Simulation:
 
     # -- un pas de simulation --------------------------------------------------
     def pas(self) -> None:
-        # la fumée cesse d'évoluer quand l'évacuation est terminée : le scénario est fini, son bilan est figé
+        # la fumée cesse d'évoluer quand l'évacuation est terminée
         if self.incendie is not None and self.compteurs.t_fin_evacuation is None:
             self.incendie.pas()
             if self.incendie.alarme and not self.evacuation:
@@ -200,7 +155,7 @@ class Simulation:
 
         cles = {k for v in self.g.noeuds for k, q in self.pop[v].items() if q > 1e-9}
         tables = self._tables(cles)
-        # gardé pour l'affichage (chemins d'évacuation) : le couloir principal de chaque zone
+        # gardé pour l'affichage
         self.tables = {k: {u: (max(r, key=lambda t: t[1])[0] if r else None) for u, r in t.items()}
                        for k, t in tables.items()}
         # 2. demandes
@@ -217,13 +172,12 @@ class Simulation:
                 if q <= 1e-9 or self._arrive(u, k[0]):
                     continue
                 choix = tables[k].get(u) or []
-                for v, _ in choix:   # contrainte physique : on bute sur une zone infranchissable, on la découvre
+                for v, _ in choix:   # contrainte physique : on bute sur une zone infranchissable
                     if self._infranchissable(v):
                         self.decouverts.add(v)
                 libres = [(v, part) for v, part in choix if not self._infranchissable(v)]
                 if not libres and self.evacuation and k[1]:
-                    # en fauteuil, sans sortie possible sans ascenseur : attend une assistance s'il en existait une
-                    # avec ascenseur ; sinon il est bloqué comme les autres
+                    # en fauteuil, sans sortie possible sans ascenseur : attend une assistance s'il en existait une avec ascenseur
                     if assistance is None:
                         assistance = self._tables({c for c in cles if c[1]}, ascenseurs=True)
                     if assistance[k].get(u):
@@ -238,15 +192,12 @@ class Simulation:
         for a in self.g.aretes:
             a.flux = 0.0
             a.extra["flux_av"] = a.extra["flux_ar"] = 0.0
-        # capacité réelle de chaque couloir pendant ce pas : sans ascenseur en évacuation, divisée par 2 s'il est
-        # enfumé. Le taux d'encombrement (critère « fluide ») se mesure sur cette capacité réelle.
+        # capacité réelle de chaque couloir pendant ce pas : sans ascenseur en évacuation, divisée par 2 s'il est enfumé
         cap_pas = {id(a): (capacite_evacuation(a) if self.evacuation else a.capacite_max) * self.dt
                    * (self.incendie.facteur_capacite(a.source, a.cible) if self.incendie else 1.0)
                    for a in self.g.aretes}
         cap_restante = dict(cap_pas)
-        # 3 bis. échanges à contre-sens (extension) : sur une arête, m personnes vont de u vers v pendant que
-        # m autres vont de v vers u. L'occupation des deux nœuds ne change pas, donc aucune place libre n'est
-        # nécessaire : cela évite l'interblocage de deux nœuds pleins qui veulent échanger leurs occupants.
+        # 3 bis. échanges à contre-sens
         if self.echanges:
             for (u, v) in list(demandes):
                 if (v, u) not in demandes or u > v:
@@ -262,7 +213,7 @@ class Simulation:
                         self._deplacer(x, y, k, q, a)
                         demandes[(x, y)][k] -= q
                 cap_restante[id(a)] -= 2 * m
-        # 3-5. une ou deux passes (la 2e réutilise la place libérée par les sortants de la 1re)
+        # 3-5. une ou deux passes
         for _ in range(2 if self.deux_passes else 1):
             self._passe(demandes, cap_restante)
         for a in self.g.aretes:
@@ -406,18 +357,7 @@ class Regles:
 
 
 class ReglesGare(Regles):
-    """Vie normale d'une gare.
-
-    - Les voyageurs entrent par les sorties reliées aux sources (débit = flux_generation de la source).
-    - Destination : un quai (82 %), un magasin (14 %) ou des sanitaires (4 %), pondérée par la place libre.
-    - Sur un quai, ils montent dans un train : fraction Δt / attente_quai par pas.
-    - Dans un magasin ou aux sanitaires, ils repartent (Δt / attente_magasin) vers un quai (70 %) ou une sortie.
-    - Toutes les `periode_train` minutes, un train arrive à chaque quai (décalés) et débarque des voyageurs.
-    - Attente dans le hall (si `hall` est donné) : une part `part_hall` des voyageurs qui vont vers un quai
-      entre d'abord dans le hall et y attend que sa voie s'affiche (en moyenne `attente_hall` minutes :
-      fraction Δt / attente_hall libérée par pas), puis part vers un quai tiré au sort.
-    Pendant une évacuation, plus personne n'entre et les trains ne débarquent plus.
-    """
+    """Vie normale d'une gare."""
 
     def __init__(self, flux_entrees: dict[str, float], facteur: float = 0.7, attente_quai: float = 3.0,
                  attente_magasin: float = 2.0, periode_train: float = 4.0, part_train: float = 0.12,
@@ -434,7 +374,7 @@ class ReglesGare(Regles):
         sans = [v for v in n if n[v].type == "sanitaire"]
         res = []
         for groupe, part in ((quais, .82), (mags, .14), (sans, .04)):
-            # poids = capacité × place encore libre : les voyageurs évitent les lieux déjà pleins
+            # poids = capacité × place encore libre
             poids = {v: n[v].capacite_max * max(0.02, 1 - n[v].taux) ** 2 for v in groupe}
             tot = sum(poids.values())
             res += [(v, part * poids[v] / tot) for v in groupe] if tot else []
@@ -493,12 +433,7 @@ class ReglesGare(Regles):
 
 
 class ReglesMacro(Regles):
-    """Macro-graphe : chaque source génère flux_generation pers/min, 80 % vers sa gare, 20 % vers les autres.
-    Une gare absorbe ses voyageurs : chaque pas, Δt / attente_gare d'entre eux partent en train.
-
-    `facteurs_gare` (facultatif) : multiplicateur propre à chaque gare (profil horaire réel), appliqué
-    aux sources de cette gare en plus du facteur global. Absent → 1 pour toutes (comportement d'origine).
-    Complexité d'un pas : O(S · G) (S sources, G gares)."""
+    """Macro-graphe : chaque source génère flux_generation pers/min, 80 % vers sa gare, 20 % vers les autres."""
 
     def __init__(self, facteur: float = 1.0, part_locale: float = .8, attente_gare: float = 8.0,
                  facteurs_gare: dict[str, float] | None = None) -> None:

@@ -1,15 +1,4 @@
-"""Caméra commune de la carte et des plans : zoom + décalage.
-
-La caméra ne grossit pas l'image : elle déplace les POSITIONS (gares, zones, couloirs, quais), puis chaque vue
-recalcule sa mise en page en pixels. Les textes, les pictos et les cadres des zones gardent donc leur taille
-(toujours lisibles), et la place gagnée au zoom laisse afficher plus de détails (par exemple tous les numéros
-de voies au lieu d'un sur deux).
-
-Transformation (c = centre du cadre, z = zoom, d = décalage) :
-    écran = c + (p − c) · z + d          monde = c + (écran − c − d) / z
-Bornes : z ∈ [ZOOM_MIN, ZOOM_MAX] ; |d| ≤ (z − 1) · demi-taille du cadre, si bien que le cadre zoomé couvre
-toujours le cadre visible : on ne peut pas perdre le plan hors de l'écran (à z = 1, aucun décalage).
-"""
+"""Caméra commune de la carte et des plans : zoom + décalage."""
 from __future__ import annotations
 
 import math
@@ -20,27 +9,17 @@ import time
 ZOOM_MIN, ZOOM_MAX = 1.0, 6.0
 PAS_MOLETTE = 1.2      # facteur de zoom par cran de molette
 ZOOM_DOUBLE_CLIC = 2.0
-PIXELS_PAR_UNITE = 40  # glisser à deux doigts : px de déplacement par unité de défilement (precise_x / y)
-PAS_MAX = 80           # px au plus par événement (certaines versions web de SDL envoient le défilement
-                       # horizontal en pixels bruts : sans limite, la vue sauterait)
+PIXELS_PAR_UNITE = 40  # glisser à deux doigts : px de déplacement par unité de défilement
+PAS_MAX = 80           # px au plus par événement
 WEB = sys.platform == "emscripten"
-# Pincement : zoom CONTINU, facteur = exp(K · y), proportionnel au mouvement des doigts (comme Google Maps).
-# Écarter les doigts = zoomer : Windows envoie alors « molette vers le haut + Ctrl » (y > 0, en crans de 120) ;
-# le navigateur envoie un événement wheel avec ctrlKey et deltaY < 0 (en pixels), que SDL transmet en
-# y = −deltaY / 100 > 0. Même signe, échelles différentes : d'où deux constantes.
+# Pincement : zoom continu, facteur = exp(K · y). Windows et le navigateur n'envoient pas la même échelle, d'où deux constantes
 K_PINCEMENT_PC = 2 * math.log(PAS_MOLETTE)   # 0,36 par cran : comme avant, mais sans grands sauts
 K_PINCEMENT_WEB = 1.0                         # 1 % de zoom par pixel de deltaY (comme le zoom du navigateur)
 PINCEMENT_MAX = 1.25   # facteur au plus par événement : jamais de grand saut
 
 
 def interpreter_molette(px: float, py: float, ctrl: bool, web: bool = WEB) -> tuple:
-    """Que veut dire un événement MOUSEWHEEL ? (comme sur Google Maps)
-    - pincement du pavé tactile : arrive comme une molette avec Ctrl enfoncé -> (« zoom », facteur) ;
-    - molette de souris : des crans ENTIERS et verticaux (precise_x = 0, precise_y = ±1, ±2…) -> zoom ;
-    - glisser à deux doigts : de petites valeurs fines, souvent avec une composante horizontale ->
-      (« deplacer », dx, dy) en pixels : la vue suit le défilement, dans toutes les directions.
-    px > 0 : défilement vers la droite ; py > 0 : vers le haut. Pincement : écarter les doigts (py > 0) =
-    zoomer, rapprocher = dézoomer, facteur exp(K · py) borné à PINCEMENT_MAX par événement. Fonction pure."""
+    """Que veut dire un événement MOUSEWHEEL ?"""
     if ctrl:
         k = K_PINCEMENT_WEB if web else K_PINCEMENT_PC
         f = math.exp(k * py)
@@ -53,9 +32,7 @@ def interpreter_molette(px: float, py: float, ctrl: bool, web: bool = WEB) -> tu
 
 
 def installer_pincement_navigateur() -> None:
-    """Navigateur : un pincement du pavé tactile arrive comme un événement wheel avec ctrlKey, mais SDL ne
-    transmet pas ce Ctrl (aucune touche n'est enfoncée) : sans cela, le pincement serait pris pour un petit
-    déplacement. On note l'instant du dernier wheel avec ctrlKey (et on empêche le zoom de la page)."""
+    """Navigateur : un pincement du pavé tactile arrive comme un événement wheel avec ctrlKey, mais SDL ne transmet pas ce Ctrl."""
     if not WEB:
         return
     try:
@@ -136,12 +113,10 @@ class Camera:
 
 
 class Gestes:
-    """Molette = zoom centré sur la souris ; glisser = déplacer ; double-clic sur le fond = zoomer ;
-    pincement (écran tactile, pavé tactile du navigateur) = zoom. Un appui relâché sans glisser est un clic,
-    renvoyé à la vue. La vue fournit : rect, camera, app.souris, element_sous(pos), camera_changee()."""
+    """Molette = zoom centré sur la souris."""
     SEUIL_GLISSER = 5      # px avant qu'un appui devienne un glisser
     DOUBLE_CLIC = .35      # s
-    FIN_GESTE = .15        # s sans défilement ni pincement : le geste est fini (la vue est alors redessinée)
+    FIN_GESTE = .15        # s sans défilement ni pincement : le geste est fini
 
     def __init__(self, vue) -> None:
         self.vue = vue
@@ -151,8 +126,8 @@ class Gestes:
         self.dernier: tuple[float, tuple[float, float]] = (-1.0, (0.0, 0.0))
         self.t_geste = -1.0   # instant du dernier défilement / pincement
         self.deja_bouge = False  # premier zoom ou déplacement fait : plus d'indication des gestes
-        self.sale = False     # la caméra a bougé : mise en page à refaire (une fois par image, pas par événement)
-        self.journal = bool(os.environ.get("GARES_GESTES"))   # python -m gares --gestes : diagnostic
+        self.sale = False     # la caméra a bougé : mise en page à refaire
+        self.journal = bool(os.environ.get("GARES_GESTES"))   # python main.py --gestes : diagnostic
 
     @property
     def en_cours(self) -> bool:
@@ -169,8 +144,7 @@ class Gestes:
             self.deja_bouge = True   # l'indication « Pincez… glissez… » disparaît
 
     def appliquer(self) -> None:
-        """Refait la mise en page si la caméra a bougé (appelé à chaque image, et avant un clic) : beaucoup
-        de petits événements de défilement ne coûtent qu'une mise en page par image, d'où un mouvement fluide."""
+        """Refait la mise en page si la caméra a bougé."""
         if self.sale:
             self.sale = False
             self.vue.camera_changee()

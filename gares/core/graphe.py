@@ -1,8 +1,4 @@
-"""Structure de graphe commune au macro-graphe (sources / gares) et aux graphes internes.
-
-Représentation : liste d'adjacence. Chaque arête non orientée (« bidirectionnel ») est
-parcourable dans les deux sens ; une arête « unique » seulement de source vers cible.
-"""
+"""Structure de graphe commune au macro-graphe (sources / gares) et aux graphes internes."""
 from __future__ import annotations
 
 import json
@@ -11,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-# clés d'une arête interne lues dans des attributs ; les autres vont dans Arete.extra
+# clés d'une arête interne lues dans des attributs
 CLES_ARETE = {"source", "cible", "capacite_max", "longueur", "statut", "sens", "pmr", "largeur", "type_passage",
               "temps_traversee"}
 INFINI = math.inf
@@ -112,7 +108,7 @@ class Graphe:
                         statut=a["statut"], sens=a["sens"], pmr=a["pmr"], largeur=a.get("largeur"),
                         type_passage=a.get("type_passage", "couloir"),
                         temps_traversee=a.get("temps_traversee", 0.0) / 60,  # JSON en s -> min
-                        # champs en plus (accès réels d'un quai, sources) : gardés pour l'affichage
+                        # champs en plus
                         extra={k: v for k, v in a.items() if k not in CLES_ARETE})
                   for a in d["aretes"]]
         return cls(noeuds, aretes, nom=d.get("gare", ""))

@@ -1,5 +1,4 @@
-"""Fond réaliste OpenStreetMap (carte de Paris) : couche visuelle seulement (aucune donnée du graphe ne
-change).  pytest"""
+"""Fond réaliste OpenStreetMap (carte de Paris) : couche visuelle seulement (aucune donnée du graphe ne change)."""
 import json
 import os
 from pathlib import Path

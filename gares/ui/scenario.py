@@ -1,13 +1,4 @@
-"""Une simulation + son historique (pour la timeline qu'on peut rembobiner).
-
-État de départ d'une gare : avant d'afficher une gare, sa simulation tourne MISE_EN_ROUTE pas (10 min
-simulées) pour que la gare soit déjà en service. Ce calcul (le plus long d'un changement de page) est fait
-UNE fois par gare et par réglage, puis réutilisé (Flux, Incendie, Recommencer, scénarios) : l'instantané
-de la simulation est simplement restauré (aucun algorithme ne change : c'est le même état). Les états de
-départ à l'heure par défaut sont aussi précalculés à la construction du site (scripts/preparer_web.py) et,
-sur PC, gardés dans un cache (~/.cache/gares_paris/). Une empreinte des données, de la configuration et du
-cœur rend un état périmé inutilisable : il est alors recalculé.
-"""
+"""Une simulation + son historique (pour la timeline qu'on peut rembobiner)."""
 from __future__ import annotations
 
 import hashlib
@@ -97,7 +88,7 @@ def scenario_gare(etat, gare_id: str, macro: Graphe, depart: dict | None = None)
 
 
 # --- états de départ (mise en route) --------------------------------------------------------------------
-MISE_EN_ROUTE = 60          # pas de mise en route avant d'afficher une gare (60 × 10 s = 10 min simulées)
+MISE_EN_ROUTE = 60          # pas de mise en route avant d'afficher une gare
 PAQUET = Path(__file__).resolve().parent.parent
 FICHIER_DEPARTS = PAQUET / "data" / "etats_depart.pickle"   # écrit par scripts/preparer_web.py (site seulement)
 CACHE_PC = Path.home() / ".cache" / "gares_paris" / "etats_depart.pickle"
@@ -110,8 +101,7 @@ def facteur_gare(gid: str, heure: float, jour: str, affluence: float) -> float:
 
 @lru_cache(maxsize=1)
 def empreinte() -> str:
-    """Empreinte de tout ce dont dépend un état de départ : cœur, configuration, scénario, données.
-    Fins de ligne normalisées (le site est construit sous Linux, le PC est sous Windows). O(taille)."""
+    """Empreinte de tout ce dont dépend un état de départ : cœur, configuration, scénario, données."""
     h = hashlib.sha1()
     fichiers = sorted((PAQUET / "core").glob("*.py")) + [PAQUET / "config.py", PAQUET / "opendata.py",
                                                           PAQUET / "ui" / "scenario.py", PAQUET / "data" / "gares_paris.json"]

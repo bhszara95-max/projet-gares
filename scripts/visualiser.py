@@ -1,7 +1,4 @@
-"""Planches PNG du rendu intermédiaire :  python scripts/visualiser.py
-Sortie : docs/rendu_intermediaire/*.png
-(Aperçu statique ; l'interface animée pygame viendra ensuite.)
-"""
+"""Planches PNG du rendu intermédiaire :  python scripts/visualiser.py Sortie : docs/rendu_intermediaire/*.png."""
 import sys
 from pathlib import Path
 

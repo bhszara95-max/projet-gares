@@ -3,7 +3,7 @@
 Ce document fixe le vocabulaire, les formats, la palette et la légende utilisés sur **toutes** les pages. Le but : qu'une personne qui découvre le site lise la même chose de la même façon partout.
 
 - Code : `gares/conventions.py` (noms, glossaire, formats) et `gares/style.py` (palette).
-- Contrôle visuel : `python -m gares --palette` produit `docs/captures/palette_signaletique.png` et `palette_nuit.png`.
+- Contrôle visuel : `python main.py --palette` produit `docs/captures/palette_signaletique.png` et `palette_nuit.png`.
 - Contrôle automatique : `tests/test_conventions.py` vérifie les formats, la palette (une couleur = un sens) et l'absence des mots bannis dans les textes de `gares/ui/`.
 
 ## 1. Glossaire

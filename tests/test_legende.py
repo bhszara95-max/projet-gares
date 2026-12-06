@@ -1,4 +1,4 @@
-"""Légende cliquable : cliquer un élément fait clignoter ce qu'il désigne (zones, gares, accès, itinéraire).  pytest"""
+"""Légende cliquable : cliquer un élément fait clignoter ce qu'il désigne (zones, gares, accès, itinéraire)."""
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")

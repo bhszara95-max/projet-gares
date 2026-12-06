@@ -135,8 +135,7 @@ def test_au_zoom_plus_de_numeros_de_voies(appli):
 
 
 def test_fond_de_la_carte_seulement_deplace_pendant_un_geste(appli):
-    """Fluidité : pendant un glisser à deux doigts, le fond de la carte (image en mémoire) n'est pas redessiné ;
-    il l'est une fois à la fin du geste."""
+    """Fluidité : pendant un glisser à deux doigts, le fond de la carte (image en mémoire) n'est pas redessiné."""
     appli.accueil()
     c = appli.carte
     c.camera.recentrer()

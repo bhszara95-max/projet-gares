@@ -1,12 +1,4 @@
-"""« Où suis-je ? » (gares/ui/guide.py) : chemin vers la sortie d'un voyageur placé sur le plan.  pytest
-
-- sans feu : le chemin est un plus court chemin (même coût qu'un Dijkstra vers la sortie la plus proche) ;
-- pendant le feu : recalcul quand une zone du chemin devient bloquée, phrase d'explication, historique ;
-- plus aucun chemin : rester sur place (en fauteuil : en attente d'assistance) ;
-- en fauteuil : jamais d'escalier ni d'escalator ;
-- information locale : seulement la zone du voyageur et ses voisines ;
-- « Suivre » : le voyageur arrive à la sortie en marchant à la vitesse du modèle.
-"""
+"""« Où suis-je ? » (gares/ui/guide.py) : chemin vers la sortie d'un voyageur placé sur le plan."""
 import ast
 import os
 
@@ -90,8 +82,7 @@ def _depart_avec_detour(g):
 
 @pytest.mark.parametrize("gid", GARES)
 def test_recalcul_quand_une_zone_devient_bloquee(gid):
-    """Une zone du chemin devient bloquée (détecteur) : le chemin est recalculé, l'évite, et une phrase
-    l'explique dans l'historique."""
+    """Une zone du chemin devient bloquée."""
     g = charger_gare(gid)
     v, milieu = _depart_avec_detour(g)
     if v is None:
@@ -113,8 +104,7 @@ def test_recalcul_quand_une_zone_devient_bloquee(gid):
 
 
 def test_recalcul_avec_l_etat_connu_de_la_simulation():
-    """Pendant le feu, le guide utilise l'état CONNU (Simulation.statut_connu) : une zone découverte bloquée
-    par les voyageurs est évitée, même si son statut affiché est encore « libre »."""
+    """Pendant le feu, le guide utilise l'état CONNU."""
     g = charger_gare("GARE_ST_LAZARE")
     v, milieu = _depart_avec_detour(g)
     sim = _sim_en_feu(g)
@@ -146,8 +136,7 @@ def test_message_quand_plus_de_chemin(fauteuil):
 
 
 def test_information_locale():
-    """En information locale, une zone bloquée loin du voyageur lui est inconnue : son chemin ne change pas ;
-    en information globale, il l'évite."""
+    """En information locale, une zone bloquée loin du voyageur lui est inconnue : son chemin ne change pas."""
     g = charger_gare("GARE_ST_LAZARE")
     for v, n in g.noeuds.items():
         sim = _sim_en_feu(g)
@@ -222,8 +211,7 @@ def test_accord():
 
 
 def test_interface_epingle_et_suivre():
-    """Vue de la gare et Incendie : un clic sur une zone pose l'épingle (il n'allume plus de feu), la colonne
-    montre « Suivre », « Retirer » et la case « en fauteuil » ; le voyageur marche, en Plan et en Étages."""
+    """Vue de la gare et Incendie : un clic sur une zone pose l'épingle (il n'allume plus de feu), la colonne montre « Suivre », « Retirer » et la case « en fauteuil »"""
     import pygame
     from gares.ui import app as A
     pygame.init()
@@ -261,8 +249,7 @@ def _appli():
 
 
 def test_deux_foyers_simultanes():
-    """Sujet 3.1 : feu sur un ou plusieurs nœuds. Outil « Allumer un feu » : chaque clic ajoute un foyer, un
-    nouveau clic le retire ; au premier foyer la simulation attend Lecture ; les deux foyers brûlent ensemble."""
+    """Sujet 3.1 : feu sur un ou plusieurs nœuds."""
     A, app = _appli()
     app.ouvrir_gare("GARE_ST_LAZARE")
     app.aller("f_sim")
@@ -301,8 +288,7 @@ def test_un_seul_foyer_retire_plus_de_feu():
 
 @pytest.mark.parametrize("facteur", [0.5, 1.0, 2.0])
 def test_vitesse_suivre(facteur):
-    """« Suivre » : environ 10 s réelles pour 1 min simulée à × 1 (× 0,5 : deux fois plus lent) ; la
-    simulation suit cette vitesse pendant le Suivre, puis reprend sa vitesse de lecture."""
+    """« Suivre » : environ 10 s réelles pour 1 min simulée à × 1 (× 0,5 : deux fois plus lent)"""
     A, app = _appli()
     app.ouvrir_gare("GARE_ST_LAZARE")
     app.poser_epingle("LAZ_G2")

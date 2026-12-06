@@ -1,9 +1,4 @@
-"""Graphe des propriétés (section 4).
-
-G_P = (C, E_P) non orienté : {c1, c2} ∈ E_P  ⇔  c1 ≠ c2 et un même propriétaire possède c1 et c2.
-G⃗_P orienté : c1 → c2 si un propriétaire détenant la majorité (> 50 %) de c1 possède une part de c2.
-Tous les algorithmes sont codés à la main (networkx n'est utilisé que dans les tests).
-"""
+"""Graphe des propriétés (section 4)."""
 from __future__ import annotations
 
 import json
@@ -65,8 +60,7 @@ def est_clique(adj: dict[str, set[str]], sommets: list[str]) -> bool:
 
 
 def points_articulation(adj: dict[str, set[str]]) -> set[str]:
-    """Algorithme de Tarjan (DFS, valeurs low). O(n + m).
-    v est une articulation si (v racine avec ≥ 2 enfants) ou (∃ enfant w : low[w] ≥ num[v])."""
+    """Algorithme de Tarjan (DFS, valeurs low)."""
     num, low, res, compteur = {}, {}, set(), [0]
 
     def dfs(u: str, parent: str | None) -> None:

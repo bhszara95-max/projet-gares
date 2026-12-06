@@ -1,7 +1,4 @@
-"""Information locale / globale : seul l'état CONNU guide les voyageurs ; l'état réel reste physique.  pytest
-
-Graphe de test :   S1 ─ C ─ B ─ A ─ D ─ E ─ F ─ S2      (S1 est la sortie la plus proche de A, mais bloquée)
-"""
+"""Information locale / globale : seul l'état CONNU guide les voyageurs ; l'état réel reste physique."""
 import pytest
 
 from gares.core.flux import SORTIE, Simulation
@@ -11,7 +8,7 @@ from gares.core.graphe import Arete, Graphe, Noeud
 
 def _graphe(s1_detectee: bool = True) -> Graphe:
     noeuds = [Noeud(v, "carrefour", 100) for v in "ABCDEF"]
-    # S1 non détectée : pas de détecteur (sinon l'incendie la détecte dès le premier pas)
+    # S1 non détectée : pas de détecteur
     noeuds += [Noeud("S1", "sortie", 100, statut="bloqué" if s1_detectee else "sortie", niveau_fumee=100,
                      capteur_fumee=s1_detectee),
                Noeud("S2", "sortie", 100, statut="sortie")]
@@ -24,7 +21,7 @@ def _graphe(s1_detectee: bool = True) -> Graphe:
 def _sim(connaissance: str, s1_detectee: bool = True) -> Simulation:
     g = _graphe(s1_detectee)
     sim = Simulation(g, dt=1 / 6, connaissance=connaissance, part_pmr=0.0, graine=1)
-    # S1 : niveau de fumée 100 = physiquement bloquée ; sans détecteur, détection après δ = 1000 pas
+    # S1 : niveau de fumée 100 = physiquement bloquée
     sim.incendie = Incendie(g, ParametresIncendie(delta=1000))
     return sim
 
@@ -48,8 +45,7 @@ def test_locale_n_evite_pas_une_sortie_bloquee_a_2_couloirs_ou_plus():
 
 
 def test_sortie_bloquee_non_detectee_decouverte_en_butant_dessus():
-    """Sans détection, même l'information globale ne connaît pas le blocage ; un voyageur qui bute sur la
-    zone la découvre (contrainte physique : on ne peut pas y entrer) et l'itinéraire est recalculé."""
+    """Sans détection, même l'information globale ne connaît pas le blocage."""
     sim = _sim("globale", s1_detectee=False)
     assert _prochain(sim, "A") == "B"      # S1 paraît libre : rien n'est détecté
     sim.pop["C"][(SORTIE, False)] = 10.0

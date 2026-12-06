@@ -1,11 +1,4 @@
-"""Fond (carte de Paris, plan réel) rendu UNE fois dans une image en mémoire, puis seulement déplacé pendant
-un geste (glisser, deux doigts, pincement) : il n'est redessiné qu'à la fin du geste ou si sa clé change
-(thème, cadre). Pendant un pincement, l'image est agrandie ou réduite (rapide, sans lissage) le temps du geste.
-
-Si l'image a été rendue avec la caméra (z0, d0), un point de l'image en s0 est, pour la caméra (z, d), en
-    s = c + (s0 − c − d0) · z / z0 + d          (c : centre du cadre de la caméra)
-d'où la position et l'échelle de l'image à coller. O(1) par image pendant le geste, au lieu de tout redessiner.
-"""
+"""Fond (carte de Paris, plan réel) rendu UNE fois dans une image en mémoire, puis seulement déplacé pendant un geste."""
 from __future__ import annotations
 
 from typing import Callable
@@ -36,8 +29,7 @@ class FondCache:
 
 
 def coller_transforme(surf: pygame.Surface, image: pygame.Surface, rect: pygame.Rect, etat0, camera, fond) -> None:
-    """Colle dans rect l'image rendue avec la caméra etat0 = (z0, dx0, dy0), déplacée et mise à l'échelle pour
-    la caméra actuelle (formule en tête du fichier). O(taille de l'image), sans rien redessiner."""
+    """Colle l'image rendue avec l'ancienne caméra, déplacée et mise à l'échelle pour la caméra actuelle."""
     z0, dx0, dy0 = etat0
     f = camera.z / z0
     cx, cy = camera.cx, camera.cy
@@ -56,12 +48,7 @@ def coller_transforme(surf: pygame.Surface, image: pygame.Surface, rect: pygame.
 
 
 class ImageGeste:
-    """Pendant un geste (glisser, deux doigts, pincement, molette) : la vue entière (carte ou plan) n'est rendue
-    qu'UNE fois, au début du geste ; ensuite l'image est seulement déplacée et agrandie / réduite, comme une
-    carte en ligne. La vue est redessinée proprement à la fin du geste (Gestes.FIN_GESTE sans mouvement).
-
-    Usage dans vue.dessiner : `if image.coller(surf, vue, cle, fond): return`, puis le rendu complet, puis
-    `image.capturer(surf, vue, cle)`. La clé (thème, page, mode, cadre…) change : l'image est refaite."""
+    """Pendant un geste (glisser, deux doigts, pincement, molette) : la vue entière (carte ou plan) n'est rendue qu'UNE fois, au début du geste."""
 
     def __init__(self) -> None:
         self.image: pygame.Surface | None = None

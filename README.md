@@ -38,8 +38,8 @@ Dans un terminal, depuis le dossier du projet :
 python -m venv .venv
 .venv\Scripts\activate              # Windows ; macOS / Linux : source .venv/bin/activate
 pip install -r requirements.txt
-python -m gares                     # plein écran ; Échap : retour à la carte ; F : sortir du plein écran
-python -m gares --fenetre           # dans une fenêtre
+python main.py                     # plein écran ; Échap : retour à la carte ; F : sortir du plein écran
+python main.py --fenetre           # dans une fenêtre
 ```
 
 Pour fermer : Alt + F4 (ou sortir du plein écran avec F, puis fermer la fenêtre). Le site, lui, n'a besoin que d'un navigateur.
@@ -51,11 +51,11 @@ Python 3.11 ou plus récent.
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-python -m gares               # l'application, directement en plein écran (--fenetre : dans une fenêtre)
+python main.py               # l'application, directement en plein écran (--fenetre : dans une fenêtre)
 pytest                        # les tests
-python -m gares --captures    # captures de docs/captures/ (--planches : planche_jour / planche_nuit)
-python -m gares --mesure      # temps de chaque changement de page et des gestes (sur le site : ajouter #mesure à l'adresse)
-python -m gares --mesure-zoom # seulement les gestes : temps par image pendant un zoom et un déplacement (site : #mesure-zoom)
+python main.py --captures    # captures de docs/captures/ (--planches : planche_jour / planche_nuit)
+python main.py --mesure      # temps de chaque changement de page et des gestes (sur le site : ajouter #mesure à l'adresse)
+python main.py --mesure-zoom # seulement les gestes : temps par image pendant un zoom et un déplacement (site : #mesure-zoom)
 ```
 
 Version web en local : `python scripts/preparer_web.py && python -m pygbag --ume_block 0 build/site`, puis

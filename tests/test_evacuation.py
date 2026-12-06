@@ -31,7 +31,7 @@ def test_evacues_plus_dedans_egale_presents_a_l_alarme(gid, type_feu):
         sim.pas()
     c = sim.compteurs
     presents, entres = c.presents_alarme, c.entres
-    # l'alarme se déclenche au début d'un pas : des personnes sortent déjà pendant ce pas
+    # l'alarme se déclenche au début d'un pas
     assert presents == pytest.approx(c.evacues + sim.total(), rel=1e-6, abs=1e-3)
     for _ in range(900):
         sim.pas()

@@ -1,17 +1,4 @@
-"""Génère les fichiers JSON du projet (rendu intermédiaire).
-
-- gares/data/gares_paris.json          : macro-graphe (sources, gares, connexions)
-- gares/data/<gare>_interne.json       : graphe interne de chaque gare (format imposé, section 2.3)
-- gares/data/proprietaires.json        : relation de propriété (FICTIVE, section 4)
-
-Lancer :  python scripts/generer_donnees.py
-
-Données OpenStreetMap : si gares/data/osm/distances.json existe (produit par
-scripts/extraire_osm.py), les positions des gares et des sources, les longueurs
-source -> gare et la marche Nord <-> Est viennent d'OSM (temps de marche à
-VITESSE_MARCHE). Sinon (repli), on garde les valeurs estimées ci-dessous.
-Données © contributeurs OpenStreetMap, licence ODbL.
-"""
+"""Génère les fichiers JSON du projet (rendu intermédiaire)."""
 from __future__ import annotations
 
 import json
@@ -26,14 +13,14 @@ OSM = DATA / "osm" / "distances.json"
 OPENDATA = DATA / "opendata"   # produit par scripts/extraire_opendata.py (facultatif)
 QUAIS_OSM = DATA / "osm" / "quais.json"   # quais réels et leurs accès (scripts/extraire_osm.py --quais)
 ENTREES_OSM = DATA / "osm" / "entrees.json"   # entrées réelles des gares (scripts/extraire_osm.py --entrees)
-# liaisons GTFS : capacité (pers/min) par mode ; lignes de métro accessibles en fauteuil (les RER le sont)
+# liaisons GTFS : capacité (pers/min) par mode
 CAPACITE_MODE = {"RER": 800, "Métro": 500}
 METRO_PMR = {"Métro 14"}
-OCCUPATION_MAX_POINTE = 0.8   # mise à l'échelle : à son heure de pointe, aucune gare ne dépasse ~80 % de sa capacité
+OCCUPATION_MAX_POINTE = 0.8   # à l'heure de pointe, aucune gare ne dépasse 80 % de sa capacité
 DUREE_TEST_POINTE = 360       # pas simulés (1 h à Δt = 10 s) pour mesurer l'occupation de pointe
 
 # ---------------------------------------------------------------------------
-# Constantes de modélisation (justifiées dans docs/rapport/NOTE_RENDU_INTERMEDIAIRE.md)
+# Constantes de modélisation
 # ---------------------------------------------------------------------------
 DEBIT_COULOIR = 78   # pers / (m · min) : ~1,3 pers/(m·s), débit piéton max (Fruin)
 DEBIT_ESCALIER = 55  # pers / (m · min) : ~0,9 pers/(m·s) dans un escalier
@@ -62,10 +49,7 @@ def temps_traversee(type_passage: str, longueur: float) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Graphes internes des gares
-# noeud : (suffixe_id, type, nom, x, y, capacite_max, capteur_fumee, connecte_a)
-# arête : (a, b, type_passage, largeur[, sens][, longueur_forcee])
-# Coordonnées locales en mètres (plan simplifié).
+# Graphes internes des gares (coordonnées en mètres)
 # ---------------------------------------------------------------------------
 GARES_INTERNES = {
     "GARE_NORD": {
@@ -203,7 +187,7 @@ GARES_INTERNES = {
             ("Q1", "H2", "couloir", 10), ("H2", "E3", "couloir", 5), ("H2", "E5", "couloir", 6),
             ("H1", "M1", "couloir", 4), ("H1", "M2", "couloir", 4), ("C1", "M3", "couloir", 3),
             ("C1", "W1", "couloir", 2),
-            # tapis roulant vers Montparnasse-Bienvenüe : ~180 m réels, raccourci sur le plan
+            # tapis roulant vers Montparnasse-Bienvenüe
             ("H1", "C2", "tapis_roulant", 4, "bidirectionnel", 180.0),
             ("C2", "E4", "escalier", 6),
         ],
@@ -221,7 +205,7 @@ NIVEAU_PROFOND = -5         # en dessous : RER E (Magenta, Haussmann-Saint-Lazar
 PASSAGE_ACCES = {"tete": ("couloir", None, 20), "escalier": ("escalier", 2.0, 15),
                  "escalator": ("escalator", 1.0, 15), "ascenseur": ("ascenseur", 1.0, 10),
                  "souterrain": ("escalier", 2.5, 25), "passerelle": ("escalier", 2.5, 25)}
-# zones du modèle qui n'étaient reliées qu'aux quais du modèle : rattachées à un hall (lien du modèle)
+# zones du modèle qui n'étaient reliées qu'aux quais du modèle : rattachées à un hall
 RECONNEXIONS = {"GARE_NORD": [("H1", "E2", "couloir", 6)],
                 "GARE_EST": [("H1", "M3", "couloir", 4), ("H2", "E5", "couloir", 5)]}
 
@@ -247,15 +231,13 @@ def nom_quai(ref: str) -> str:
 
 
 def zone_cible(gid: str, q: dict, a: dict, cote: str) -> str | None:
-    """Zone du MODÈLE à laquelle mène un accès RÉEL (suffixe du nœud), ou None si le modèle n'a pas de
-    zone à ce niveau (l'accès reste listé dans les données, non relié). Règles et raisons :
-    docs/rapport/CORRECTIONS.md (phase 2). cote : « ouest » / « est » (position du quai dans la gare)."""
+    """Zone du MODÈLE à laquelle mène un accès RÉEL."""
     typ, vers, part, niv = a["type"], a.get("vers_niveau"), a.get("part", .5), q["niveau"]
     descend = vers is None or vers < niv
     if typ == "passage":
         return None
     if gid == "GARE_NORD":
-        if niv < 0:   # RER B / D (voies 41 à 44) : mezzanine (niveau -2) ou hall banlieue (niveau 0, SNCF « Hall 3B »)
+        if niv < 0:   # RER B / D (voies 41 à 44) : mezzanine
             return "H2" if (vers is not None and vers >= 0) else ("C1" if typ != "tete" else None)
         if typ == "tete":   # SNCF : « Hall 3B - Niv0 - Voies 30 à 36 » = hall banlieue
             return "H2" if voies(q["ref"]) and int(voies(q["ref"])[0]) >= 30 else "H1"
@@ -275,8 +257,7 @@ def zone_cible(gid: str, q: dict, a: dict, cote: str) -> str | None:
             return "H2" if voies(q["ref"]) and voies(q["ref"])[0].isalpha() else "H1"  # voies à lettres = hall 2
         return "C1" if descend else None
     if gid == "GARE_MONTPARNASSE":
-        # quais à 2 ; hall Pasteur au niveau 3, en travers des voies (35 à 45 % de la longueur des quais) ;
-        # niveaux 4 et 5 : jardin Atlantique sur la dalle, absent du modèle
+        # quais à 2 ; hall Pasteur au niveau 3, en travers des voies (35 à 45 % de la longueur des quais)
         if typ == "tete":
             return "H2" if niv >= 3 or part > .5 else "C1"   # quais 25 à 28 (niveau 3) : hall Pasteur / Vaugirard
         if vers is None:
@@ -292,8 +273,7 @@ REGEX_VOIES = re.compile(r"(?:voies?|quai(?:\s+voies?)?)\s+([0-9]{1,2}|[A-Z])\b(
 
 
 def acces_sncf(gid: str, quais: list[dict], dossier: Path = OPENDATA) -> dict[int, list[dict]]:
-    """Ascenseurs et escalators SNCF qui nomment un quai (« Quai voies 32/33 », « Voie 27 », « Quai N »),
-    ajoutés au quai s'il en a plus que ce qu'OSM connaît. Source : libellé SNCF. {index du quai: [accès]}."""
+    """Ascenseurs et escalators SNCF qui nomment un quai."""
     try:
         eq = json.loads((dossier / "accessibilite.json").read_text("utf-8"))["gares"][gid]["equipements"]
     except (OSError, ValueError, KeyError):
@@ -322,13 +302,7 @@ def acces_sncf(gid: str, quais: list[dict], dossier: Path = OPENDATA) -> dict[in
 
 
 def quais_reels(gid: str, spec: dict, osm: dict) -> tuple[dict, list[dict]]:
-    """Remplace les quais du modèle par les quais réels d'OSM et leurs accès réels.
-
-    - capacité totale des quais du modèle répartie entre les quais réels au prorata de leur surface ;
-    - chaque accès réel relie son quai à une zone du modèle (zone_cible) ; les accès d'un même quai vers
-      une même zone forment un seul couloir (capacités additionnées, liste des accès et sources gardée) ;
-    - aucun accès n'est ajouté s'il n'existe pas dans OSM ou dans les données SNCF.
-    Renvoie (spec modifiée, journal des quais / accès écartés ou non reliés)."""
+    """Remplace les quais du modèle par les quais réels d'OSM et leurs accès réels."""
     p = spec["prefixe"]
     journal: list[dict] = []
     quais = []
@@ -369,11 +343,9 @@ def quais_reels(gid: str, spec: dict, osm: dict) -> tuple[dict, list[dict]]:
     # 2. capacités : total du modèle, au prorata de la surface
     cap_tot = sum(n[5] for n in modele_quais)
     aire = [q["longueur_m"] * q["largeur_m"] for q in quais]
-    # 3. disposition sur le plan : quais de surface en bandes parallèles d'ouest en est, têtes alignées
-    #    juste au-dessus des zones du modèle ; les zones situées au-delà des quais (ex. hall Pasteur)
-    #    sont repoussées au-dessus des bandes ; quais souterrains sous toutes les zones.
+    # 3. disposition sur le plan : quais de surface en bandes parallèles d'ouest en est, têtes alignées juste au-dessus des zones du modèle
     L_MAX = 70
-    ETIREMENT = 1.8   # les zones du modèle s'écartent en largeur : place pour leurs noms et formes
+    ETIREMENT = 1.8   # les zones du modèle s'écartent en largeur
     lmax = max(q["longueur_m"] for q in quais)
     cx_ = sum(c[0] for c in coords.values()) / len(coords)
     autres = [n[:3] + (round(cx_ + (n[3] - cx_) * ETIREMENT, 1),) + n[4:] for n in autres]
@@ -438,12 +410,9 @@ def quais_reels(gid: str, spec: dict, osm: dict) -> tuple[dict, list[dict]]:
 
 
 # ---------------------------------------------------------------------------
-# Sorties réelles absentes du modèle (OSM railway=train_station_entrance + inventaire SNCF)
+# Sorties réelles absentes du modèle
 # ---------------------------------------------------------------------------
-# Une ligne par sortie ajoutée : suffixe, nom, zone du modèle où elle mène (ou « QUAI:27 » pour un quai réel),
-# type de passage, nombre de passages (portes, escalators…), entrées OSM (nom, niveau) qui la composent,
-# libellés SNCF. Zone : même niveau et même côté de la gare (position OSM), ou celle que cite l'inventaire SNCF.
-# Les sorties DÉJÀ dans le modèle sont listées dans DEJA_MODELE (même lieu, autre nom).
+# Une ligne par sortie ajoutée : suffixe, nom, zone du modèle où elle mène (ou « QUAI:27 » pour un quai réel), type de passage, nombre de passages (portes, escalators…), entrées OSM (nom, niveau) qui la composent, libellés SNCF
 SORTIES_REELLES = {
     "GARE_NORD": [
         ("X1", "Sortie place Napoléon-III", "H1", "couloir", 7, [("Place Napoléon III", "0")], []),
@@ -501,7 +470,7 @@ SORTIES_REELLES = {
         ("X6", "Accès dalle (niveau 4)", "H2", "escalier", 1, [("", "4")], []),
     ],
 }
-# sorties réelles déjà présentes dans le modèle sous un autre nom (rien à ajouter)
+# sorties réelles déjà présentes dans le modèle sous un autre nom
 DEJA_MODELE = {
     "GARE_NORD": {"Rue de Dunkerque": "E1 parvis", "Gare routière – Parking vélos": "E3 bus / taxis",
                   "Gare du Nord": "E4 métro / RER", "": "E4 (niveaux -1, -2)"},
@@ -525,16 +494,12 @@ def charger_entrees(chemin: Path = ENTREES_OSM) -> dict | None:
         return None
 
 
-# encombrement sur le plan, en unités du plan (≈ 1,5 px) : (demi-largeur, bas, haut). L'étiquette d'une sortie
-# est sous son badge (vers les y négatifs du plan) ; celle d'un commerce est à sa droite.
+# encombrement sur le plan, en unités du plan (≈ 1,5 px) : (demi-largeur, bas, haut). L'étiquette d'une sortie est sous son badge (vers les y négatifs du plan)
 BOITE = {"sortie": (60, 50, 12), "carrefour": (50, 20, 20), "magasin": (12, 10, 10), "sanitaire": (12, 10, 10)}
 
 
 def place_libre(zone: tuple[float, float], cote: int, noeuds: list, aretes: list) -> tuple[float, float]:
-    """Position d'une sortie ajoutée sur le plan (purement visuel, les longueurs des couloirs sont fixées à
-    part) : la place la plus proche de sa zone où son badge et son étiquette ne recouvrent ni une zone, ni
-    une étiquette, ni une bande de quai, ni un couloir. Du côté réel de la porte (cote : -1 ouest, +1 est)
-    de préférence. Recherche sur une grille de pas 6, case la plus proche d'abord : O(grille log grille + cases testées × (n + m))."""
+    """Position d'une sortie ajoutée sur le plan."""
     boites, pos = [], {}
     for n in noeuds:
         x, y = n[3], n[4]
@@ -567,8 +532,7 @@ def place_libre(zone: tuple[float, float], cote: int, noeuds: list, aretes: list
 
 
 def niveau_porte(nom: str, osm: list) -> float | None:
-    """Niveau de la porte d'une sortie ajoutée : celui de ses entrées OSM (tag level), sinon celui que cite
-    son nom (« Sorties 1 et 8 (niveau +1, …) », d'après l'inventaire SNCF « Niv+1 »), sinon inconnu."""
+    """Niveau de la porte d'une sortie ajoutée : celui de ses entrées OSM."""
     niveaux = {float(niv) for _, niv in osm if niv not in ("", None)}
     if len(niveaux) == 1:
         return niveaux.pop()
@@ -577,9 +541,7 @@ def niveau_porte(nom: str, osm: list) -> float | None:
 
 
 def sorties_reelles(gid: str, spec: dict, entrees: dict | None, quais_ids: dict[str, str]) -> dict:
-    """Ajoute au modèle les sorties réelles absentes (SORTIES_REELLES), chacune avec ses sources : ids OSM des
-    portes (entrees.json) et libellés SNCF. Placées sur le plan à côté de leur zone. Aucune entrée de voyageurs
-    (pas de source du macro-graphe) : ce sont des sorties en plus."""
+    """Ajoute au modèle les sorties réelles absentes."""
     lignes = SORTIES_REELLES.get(gid, [])
     if not lignes or entrees is None:
         return spec
@@ -605,7 +567,6 @@ def sorties_reelles(gid: str, spec: dict, entrees: dict | None, quais_ids: dict[
         if zone.startswith("QUAI:"):   # couloir d'un quai : ses accès réels, comme tous les autres
             extra["acces"] = [{"type": typ, "part": .5, "position_m": None, "vers_niveau": None, "sources": sources}]
         # longueur : distance sur le plan entre la zone et la sortie, même méthode que les sorties d'origine
-        # (construire_graphe_interne), au lieu d'une valeur fixe
         lg = max(5.0, round(math.dist(coords[z], (x, y)), 1))
         aretes.append((z, suf, typ, round(larg, 1), "bidirectionnel", lg, extra))
     return dict(spec, noeuds=noeuds, aretes=aretes)
@@ -655,7 +616,7 @@ def construire_graphe_interne(gare_id: str, spec: dict, rng: random.Random) -> d
 # Macro-graphe
 # ---------------------------------------------------------------------------
 GARES = [
-    # id, nom, lat, lon, frequentation_journaliere (valeur du groupe, à vérifier), suffixe sources
+    # id, nom, lat, lon, frequentation_journaliere
     ("GARE_NORD", "Paris Nord", 48.8809, 2.3553, 500000, "NORD"),
     ("GARE_EST", "Paris Est", 48.8768, 2.3592, 350000, "EST"),
     ("GARE_ST_LAZARE", "Paris Saint-Lazare", 48.8763, 2.3253, 450000, "ST_LAZ"),
@@ -663,7 +624,7 @@ GARES = [
     ("GARE_MONTPARNASSE", "Paris Montparnasse", 48.8412, 2.3209, 300000, "MONTPARNASSE"),
 ]
 
-# flux_generation en personnes / min ; (valeur, origine) avec origine "groupe" ou "estime"
+# flux_generation en personnes / min
 FLUX = {
     "NORD": {"parking": (10, "groupe"), "quartier": (50, "groupe"), "gare_RER": (200, "groupe"), "gare_routiere": (30, "groupe")},
     "EST": {"parking": (15, "estime"), "quartier": (50, "groupe"), "gare_RER": (100, "groupe"), "gare_routiere": (50, "groupe")},
@@ -674,7 +635,7 @@ FLUX = {
 LIBELLES = {"parking": "Parking", "quartier": "Quartier (piétons, vélos)",
             "gare_RER": "Station RER / métro / Transilien", "gare_routiere": "Gare routière (bus, taxis)"}
 PREFIXE_ID = {"parking": "PARKING", "quartier": "QUARTIER", "gare_RER": "RER", "gare_routiere": "ROUTIERE"}
-# décalage approximatif (lat, lon) de chaque source par rapport à sa gare
+# décalage approximatif
 DECALAGE = {"parking": (0.0012, -0.0015), "quartier": (-0.0018, 0.0), "gare_RER": (-0.0008, 0.0012),
             "gare_routiere": (0.0006, 0.0020)}
 # source -> gare : longueur (km), pmr, type de transport
@@ -682,7 +643,7 @@ ACCES = {"parking": (0.2, True, "marche"), "quartier": (0.3, True, "marche"),
          "gare_RER": (0.15, False, "correspondance"), "gare_routiere": (0.1, True, "marche")}
 PMR_RER = {"LYON": True}  # seule correspondance RER entièrement accessible dans notre modèle
 
-# connexions inter-gares : a, b, longueur km, temps min, capacite pers/min, pmr, type, ligne
+# connexions inter-gares
 INTER_GARES = [
     ("GARE_NORD", "GARE_EST", 0.6, 8, 150, True, "marche", "rue d'Alsace"),
     ("GARE_NORD", "GARE_ST_LAZARE", 2.4, 6, 600, True, "RER", "RER E"),
@@ -704,8 +665,7 @@ def charger_osm(chemin: Path = OSM) -> dict | None:
 
 
 def charger_opendata(dossier: Path = OPENDATA) -> dict:
-    """Données ouvertes utiles au générateur : {"frequentation": {...} | None, "lignes": [...]}.
-    Fichiers absents ou illisibles -> None / [] (repli : valeurs du groupe et INTER_GARES)."""
+    """Données ouvertes utiles au générateur : {"frequentation": {...} | None, "lignes": [...]}."""
     def lire(nom):
         try:
             return json.loads((dossier / nom).read_text("utf-8"))
@@ -715,21 +675,19 @@ def charger_opendata(dossier: Path = OPENDATA) -> dict:
     l = lire("lignes.json")
     freq = (f or {}).get("gares") or None
     if freq and set(freq) != {g[0] for g in GARES}:
-        freq = None  # calibrage seulement si les 5 gares sont présentes (sinon poids faussés)
+        freq = None  # calibrage seulement si les 5 gares sont présentes
     return {"frequentation": freq, "lignes": (l or {}).get("liaisons", [])}
 
 
 def calibrer_flux(flux_par_gare: dict[str, dict[str, float]], voyageurs_an: dict[str, float]) -> dict[str, float]:
-    """Facteur multiplicatif par gare pour que le débit total de chaque gare soit proportionnel à sa
-    fréquentation réelle, en gardant le débit total des 5 gares inchangé. O(G)."""
+    """Facteur multiplicatif par gare pour que le débit total de chaque gare soit proportionnel à sa fréquentation réelle."""
     tot_flux = sum(sum(v.values()) for v in flux_par_gare.values())
     tot_voy = sum(voyageurs_an.values())
     return {g: (tot_flux * voyageurs_an[g] / tot_voy) / sum(v.values()) for g, v in flux_par_gare.items()}
 
 
 def liaisons_inter_gares(lignes: list[dict]) -> list[tuple]:
-    """INTER_GARES, où les liaisons métro / RER sont remplacées par celles du GTFS IDFM si elles existent
-    (temps médian réel, longueur du tracé). Marche et bus restent ceux du modèle."""
+    """INTER_GARES, où les liaisons métro / RER sont remplacées par celles du GTFS IDFM si elles existent."""
     if not lignes:
         return list(INTER_GARES)
     res = [x for x in INTER_GARES if x[6] not in ("metro", "RER")]
@@ -748,9 +706,7 @@ def minutes_a_pied(longueur_km: float) -> float:
 
 
 def occupation_max(macro: dict, gid: str, facteur: float, pas: int = DUREE_TEST_POINTE) -> float:
-    """Occupation maximale (personnes présentes / capacité de la gare) atteinte en `pas` pas de simulation
-    de la gare `gid`, avec ce facteur d'entrée (affluence × profil horaire). Utilise les graphes internes
-    déjà écrits dans gares/data/. O(pas · (V + E))."""
+    """Occupation maximale."""
     sys.path.insert(0, str(DATA.parent.parent))
     from gares import config
     from gares.core.flux import ReglesGare, Simulation, flux_entrees_gare
@@ -777,15 +733,12 @@ def facteur_pointe(gid: str, dossier: Path = OPENDATA) -> float:
 
 
 def borner_pointe(capacites: dict, osm: dict | None, opendata: dict, essais: int = 14) -> tuple[dict, dict]:
-    """Macro-graphe calibré sur la fréquentation, puis mis à l'échelle par UN SEUL facteur k commun
-    aux 5 gares (l'ordre et les proportions de la fréquentation réelle sont donc conservés).
-    k est calé sur la gare la plus contrainte : à son heure de pointe, aucune gare (Nord compris) ne
-    dépasse OCCUPATION_MAX_POINTE. Renvoie (macro, {"k", "reference", "gares": {gare: occupation}})."""
+    """Macro-graphe calibré sur la fréquentation, puis mis à l'échelle par UN SEUL facteur k commun aux 5 gares."""
     def mesurer(k: float) -> tuple[dict, dict]:
         macro = construire_macro(capacites, osm, opendata, {g: k for g, *_ in GARES})
         return macro, {g: occupation_max(macro, g, facteur_pointe(g)) for g, *_ in GARES}
 
-    # dichotomie sur k : l'occupation maximale croît avec k (mais pas linéairement)
+    # dichotomie sur k : l'occupation maximale croît avec k
     bas, haut = 0.0, 1.0
     while max(mesurer(haut)[1].values()) < OCCUPATION_MAX_POINTE and haut < 16:
         bas, haut = haut, haut * 2
@@ -804,11 +757,7 @@ def borner_pointe(capacites: dict, osm: dict | None, opendata: dict, essais: int
 
 def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | None = None,
                      bride: dict | None = None) -> dict:
-    """Macro-graphe. Avec `osm` : positions, longueurs source -> gare et marche entre gares venant d'OSM.
-    Chaque gare, source et connexion porte `origine_geo` = "OpenStreetMap" ou "estimee".
-    Avec `opendata` (charger_opendata) : débits calibrés sur la fréquentation SNCF réelle, liaisons
-    métro / RER du GTFS IDFM. Sans : valeurs du groupe (repli). `bride` : multiplicateur des débits
-    (facteur commun, voir borner_pointe), appliqué seulement avec la fréquentation réelle."""
+    """Macro-graphe."""
     osm_gares = (osm or {}).get("gares", {})
     osm_paires = (osm or {}).get("paires_marche_km", {})
     freq_reelle = (opendata or {}).get("frequentation")
@@ -831,13 +780,13 @@ def construire_macro(capacites: dict, osm: dict | None = None, opendata: dict | 
         for typ in ("parking", "quartier", "gare_RER", "gare_routiere"):
             sid = f"{PREFIXE_ID[typ]}_{suf}"
             flux, origine = FLUX[suf][typ]
-            if calibrage:  # même répartition entre sources, total de la gare ∝ fréquentation réelle
+            if calibrage:  # même répartition entre sources
                 flux, origine = round(flux * calibrage[gid] * (bride or {}).get(gid, 1.0), 1), "SNCF (calibré)"
             lg, pmr, transport = ACCES[typ]
             if typ == "gare_RER":
                 pmr = PMR_RER.get(suf, False)
             so = (og or {}).get("sources", {}).get(typ)
-            if so:   # position et longueur réelles (règles de longueur appliquées par extraire_osm.py)
+            if so:   # position et longueur réelles
                 slat, slon, lg = round(so["lat"], 5), round(so["lon"], 5), round(so["longueur_m"] / 1000, 3)
             else:    # repli : décalage approximatif autour de la gare
                 dlat, dlon = DECALAGE[typ]
@@ -919,7 +868,7 @@ def main() -> None:
     print("Données OpenStreetMap :", "utilisées (gares/data/osm/)" if osm else "absentes -> valeurs estimées")
     opendata = charger_opendata()
     print("Données ouvertes :", ", ".join(k for k, v in opendata.items() if v) or "absentes -> valeurs du groupe")
-    if opendata["frequentation"]:   # calibrage sur la fréquentation réelle, mis à l'échelle (facteur commun)
+    if opendata["frequentation"]:   # calibrage sur la fréquentation réelle, mis à l'échelle
         macro, bilan = borner_pointe(capacites, osm, opendata)
         macro["mise_a_echelle"] = {"facteur_commun": bilan["k"], "reference": bilan["reference"],
                                    "occupation_cible": OCCUPATION_MAX_POINTE,
@@ -932,7 +881,7 @@ def main() -> None:
     if osm:
         macro["licence_geo"] = "Positions et distances à pied : © contributeurs OpenStreetMap, ODbL"
     (DATA / "gares_paris.json").write_text(json.dumps(macro, ensure_ascii=False, indent=2), "utf-8")
-    if journaux:   # quais / accès réels écartés ou non reliés : trace pour CORRECTIONS.md et le rapport
+    if journaux:   # quais / accès réels écartés ou non reliés
         (DATA / "osm" / "journal_quais.json").write_text(json.dumps(journaux, ensure_ascii=False, indent=1), "utf-8")
     (DATA / "proprietaires.json").write_text(json.dumps(construire_proprietaires(), ensure_ascii=False, indent=2), "utf-8")
     print("Fichiers générés dans", DATA)

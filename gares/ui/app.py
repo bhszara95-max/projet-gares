@@ -1,12 +1,4 @@
-"""Application pygame : accueil (Paris) → une gare → une page par consigne du sujet.
-
-Navigation :
-  barre du haut   : fil d'Ariane  Paris › Gare › Page   + plein écran / thème (mode daltonien retiré pour l'instant)
-  accueil         : carte de Paris, clic sur une gare
-  page d'une gare : menu latéral (une entrée par consigne), contenu, contrôles seulement si utiles
-La fenêtre s'adapte à l'écran : tout est dessiné sur une surface logique de hauteur 900, dont la largeur
-suit le format de la fenêtre (au moins 1280), puis mise à l'échelle. Plein écran : bouton ou touche F.
-"""
+"""Application pygame : accueil (Paris) → une gare → une page par consigne du sujet."""
 from __future__ import annotations
 
 import asyncio
@@ -54,7 +46,7 @@ PAGES = [  # clé, titre, groupe, étiquette, description courte
     ("f_sim", "Incendie & évacuation", "1", "Simulation", "Un feu se déclare : la fumée se propage et les voyageurs évacuent par les sorties encore libres."),
     ("itin", "Itinéraires", "2", "Itinéraire", "Choisissez un départ : l'itinéraire le plus court, le moins encombré ou accessible en fauteuil."),
 ]
-# onglets de la page Itinéraires : critère, libellé de l'onglet, libellé de la légende
+# onglets de la page Itinéraires
 ONGLETS_ITINERAIRE = [("court", "le plus court", "le plus court"), ("fluide", "le moins encombré", "le moins encombré"),
                       ("pmr", "accessible", "accessible en fauteuil")]
 TITRES = {p[0]: p[1] for p in PAGES}
@@ -62,7 +54,7 @@ TITRES_COURTS = {"gare": "La gare", "g_flux": "Flux", "f_sim": "Incendie", "itin
 ORDRE = [p[0] for p in PAGES]
 COLONNE_REPONSE = 350
 Z_SUIVI = 2.4     # « Suivre » : zoom de la caméra qui accompagne le voyageur
-PPS_SUIVI = 0.1 / config.DT   # « Suivre » : 10 s réelles pour 1 min simulée (0,6 pas par seconde) à « × 1 »
+PPS_SUIVI = 0.1 / config.DT   # « Suivre » : 10 s réelles pour 1 min simulée
 VITESSES_SUIVI = [(0.5, "× 0,5"), (1.0, "× 1"), (2.0, "× 2")]
 OUTILS_INCENDIE = [("feu", "Allumer un feu"), ("ici", "Où suis-je ?")]
 AIDE_GESTES = "Pincez ou utilisez la molette pour zoomer, glissez pour vous déplacer"
@@ -93,9 +85,8 @@ class App:
         self.W = largeur_logique(*self.fenetre.get_size())
         self.ecran = pygame.Surface((self.W, H))
         self.plein_ecran, self.taille_fenetree = False, self.fenetre.get_size()
-        self.plein_ecran_auto = False  # navigateur : le site s'ouvre dans la fenêtre (décision du groupe, 04/12/2026)
-        # navigateur : le modèle de page (web/modele_pygbag.tmpl) demande lui-même le plein écran, de façon
-        # synchrone dans le gestionnaire du clic ; Python lui donne seulement le cadre du bouton
+        self.plein_ecran_auto = False  # navigateur : le site s'ouvre dans la fenêtre
+        # navigateur : le modèle de page (web/modele_pygbag.tmpl) demande lui-même le plein écran, de façon synchrone dans le gestionnaire du clic
         self.modele_web = WEB and modele_web()
         self._cadre_publie = None
         self.echelle, self.decalage = 1.0, (0, 0)  # logique → fenêtre (mis à jour à chaque image)
@@ -128,13 +119,12 @@ class App:
         self.macro.sim.regles.facteurs_gare = self.facteurs_horaires()  # (self.macro n'existait pas encore)
         self.sc_flux: dict = {}
         self.sc_feu: dict = {}
-        # états de départ des gares (mise en route faite une seule fois, scenario.py) : précalculés pour le
-        # site, gardés en cache sur PC ; une gare sans état prêt se prépare petit à petit (progressif)
+        # états de départ des gares (mise en route faite une seule fois, scenario.py) : précalculés pour le site, gardés en cache sur PC
         self.departs: dict = S.lire_departs(S.FICHIER_DEPARTS, *(() if WEB else (S.CACHE_PC,)))
         self.preparations: dict = {}        # gid -> {"cle", "sc", "reste"} : mise en route en cours
         self.progressif = False             # vrai dans l'appli (principal) : la page s'affiche tout de suite
         self.t_pas = 0.03                   # durée moyenne d'un pas de mise en route (s), pour l'indicateur
-        if WEB:   # diagnostic du pavé tactile dans le navigateur : ajouter « #gestes » à l'adresse de la page
+        if WEB:   # diagnostic du pavé tactile dans le navigateur
             installer_pincement_navigateur()
             try:
                 if "gestes" in str(__import__("platform").window.location.hash):
@@ -212,7 +202,7 @@ class App:
                 depart = self.depart(gid, cle)
             self.sc_flux[gid] = scenario_gare(self, gid, self.macro.g, depart)
             self.sc_feu[gid] = scenario_gare(self, gid, self.macro.g, depart)
-            if depart is None:   # la page s'affiche tout de suite ; la mise en route se fait image par image
+            if depart is None:   # la page s'affiche tout de suite
                 self.preparations[gid] = {"cle": cle, "sc": scenario_gare(self, gid, self.macro.g),
                                           "reste": S.MISE_EN_ROUTE}
         self._transition(pos, zoom=1 if pos else 0)
@@ -255,8 +245,7 @@ class App:
         return True
 
     def installer_adresse(self) -> None:
-        """Navigateur : au démarrage, la page de l'adresse ; puis Précédent / Suivant et adresse tapée à la
-        main (événements popstate / hashchange, notés par un petit écouteur JavaScript)."""
+        """Navigateur : au démarrage, la page de l'adresse."""
         if not WEB:
             return
         try:
@@ -324,8 +313,7 @@ class App:
         return (gid or self.gare_active) in self.preparations
 
     def _avancer_preparations(self, budget: float = .018) -> None:
-        """Mise en route progressive : quelques pas par image (la gare affichée d'abord), sans dépasser
-        `budget` secondes de calcul par image (au moins un pas)."""
+        """Mise en route progressive : quelques pas par image."""
         t0 = time.perf_counter()
         ordre = sorted(self.preparations, key=lambda g: g != self.gare_active)
         for gid in ordre:
@@ -380,8 +368,7 @@ class App:
     # -- mise en page -----------------------------------------------------------------------------
     def construire(self) -> None:
         """Calcule les zones de la page courante et crée ses contrôles."""
-        # mode daltonien retiré de l'interface pour l'instant (palette gardée dans style.DALTONIEN)
-        # Sources et Nuit : petits liens en bas du menu (_liens_discrets) ; en haut, seulement Plein écran
+        # mode daltonien retiré de l'interface pour l'instant
         self.widgets = [
             Bouton(pygame.Rect(self.W - 146, 12, 130, 34), "Plein écran", self.basculer_plein_ecran,
                    actif=lambda: self.plein_ecran),
@@ -414,7 +401,7 @@ class App:
         self.reponse = pygame.Rect(self.visuel.right + 20, self.corps.y, COLONNE_REPONSE, self.corps.h)
         p = self.page
         if p == "itin":
-            # plus d'onglets : cliquer une ligne de l'encadré (à droite) choisit l'itinéraire affiché
+            # plus d'onglets : cliquer une ligne de l'encadré
             self.carte_iti.preparer(self.visuel)
             self._boutons_camera(self.visuel, self.carte_iti)
             # les 4 départs possibles : les autres gares, en gros boutons nommés
@@ -424,8 +411,7 @@ class App:
                 r = pygame.Rect(self.reponse.x + 22 + (k % 2) * (bw + 10), self.reponse.y + 46 + (k // 2) * 46, bw, 38)
                 self.widgets.append(Bouton(r, C.nom_gare(gid), lambda g_=gid: self._choisir_depart(g_),
                                            actif=lambda g_=gid: self.gare_de_depart() == g_))
-            # 2e rangée : d'où l'on part, autour de la gare de départ (ses 4 sources) ; seulement après le
-            # choix d'une gare de départ
+            # 2e rangée : d'où l'on part, autour de la gare de départ (ses 4 sources)
             sw = (self.reponse.w - 44 - 10) / 2
             for k, ts in enumerate(TYPES_SOURCE if self.depart_choisi else ()):
                 r = pygame.Rect(self.reponse.x + 22 + (k % 2) * (sw + 10),
@@ -449,15 +435,13 @@ class App:
             self._controles("flux" if p == "g_flux" else "incendie")
 
     def _boutons_camera(self, r: pygame.Rect, vue) -> None:
-        """En bas à gauche de la carte ou du plan (jamais zoomé) : « Recentrer », seulement quand on a zoomé ou
-        déplacé ; avant le premier geste, une indication discrète (« Pincez… glissez… », _aide_gestes)."""
+        """En bas à gauche de la carte ou du plan (jamais zoomé) : « Recentrer », seulement quand on a zoomé ou déplacé."""
         self.zone_aide = (pygame.Rect(r.x + 12, r.bottom - 46, 110, 34), vue)
         self.widgets.append(Bouton(self.zone_aide[0], "Recentrer", self.recentrer,
                                    visible=lambda: not vue.camera.identite))
 
     def _aide_gestes(self, surf) -> None:
-        """Indication discrète, la première fois qu'on ouvre une carte ou un plan ; elle disparaît après le
-        premier zoom ou déplacement (Gestes.deja_bouge)."""
+        """Indication discrète, la première fois qu'on ouvre une carte ou un plan."""
         zone = getattr(self, "zone_aide", None)
         if zone is None or self.transition or zone[1].gestes.deja_bouge or not zone[1].camera.identite:
             return
@@ -466,8 +450,7 @@ class App:
                     "midleft", alpha=225)
 
     def _boutons_etages(self, r: pygame.Rect) -> None:
-        """« Plan / Étages » en bas à droite du plan, seulement pour une gare dont les niveaux sont connus.
-        La vue Étages a une orientation fixe (la plus lisible, etages.ROTATION) : pas de bouton de rotation."""
+        """« Plan / Étages » en bas à droite du plan, seulement pour une gare dont les niveaux sont connus."""
         modes = self.vgare.modes()
         if len(modes) < 2:
             return
@@ -567,9 +550,7 @@ class App:
         self.construire()
 
     def basculer_foyer(self, v: str) -> None:
-        """Outil « Allumer un feu » : un clic ajoute un foyer, un nouveau clic sur un foyer le retire (sujet,
-        section 3.1 : feu sur un ou plusieurs nœuds). Au premier foyer, la simulation se met en pause : on peut
-        en ajouter d'autres, puis Lecture lance l'incendie."""
+        """Outil « Allumer un feu » : un clic ajoute un foyer, un nouveau clic sur un foyer le retire."""
         self._pret()
         sc = self.scenario_page
         if sc is None:
@@ -604,8 +585,7 @@ class App:
 
     @property
     def pps_effectif(self) -> float:
-        """Pas de simulation par seconde réelle : pendant « Suivre », la vitesse du voyageur (PPS_SUIVI × 0,5 /
-        1 / 2), que la simulation (et l'incendie) suit ; sinon la vitesse de lecture."""
+        """Pas de simulation par seconde réelle : pendant « Suivre », la vitesse du voyageur (PPS_SUIVI × 0,5 / 1 / 2), que la simulation (et l'incendie) suit."""
         return PPS_SUIVI * self.vitesse_suivi if self.suivi_actif else self.pas_par_seconde
 
     # -- « Où suis-je ? » -------------------------------------------------------------------------------
@@ -656,7 +636,7 @@ class App:
     def _basculer_fauteuil(self) -> None:
         self.fauteuil = not self.fauteuil
         gd = self.guide
-        if gd:   # pas un « changement d'itinéraire » de l'historique : c'est un autre voyageur
+        if gd:   # pas un « changement d'itinéraire » de l'historique
             gd.fauteuil = self.fauteuil
             gd.chemin = gd._calcul(gd.origine)
 
@@ -679,8 +659,7 @@ class App:
         return "Reprendre" if gd.pause else "Pause"
 
     def _controles_guide(self, x: int, y: int, w: int) -> None:
-        """Colonne de droite, section « Vous êtes ici » : en fauteuil, Suivre / Pause, Retirer ; le texte
-        (sortie, étapes, changements) est dessiné par _dessiner_guide."""
+        """Colonne de droite, section « Vous êtes ici » : en fauteuil, Suivre / Pause, Retirer."""
         self.y_guide = y
         y += 20 * (len(couper(nom_zone(self.guide.g, self.guide.depart), 30)[:2]) - 1)   # nom sur deux lignes
         self.widgets.append(Interrupteur(pygame.Rect(x, y + 52, w, 28), "en fauteuil", lambda: self.fauteuil,
@@ -693,8 +672,7 @@ class App:
                                   lambda: self.vitesse_suivi, lambda v: setattr(self, "vitesse_suivi", v))]
 
     def _dessiner_guide(self, surf) -> None:
-        """« Vous êtes ici » : la zone, la sortie, la distance et le temps de marche, les étapes numérotées,
-        la dernière explication d'un changement et l'historique des changements."""
+        """« Vous êtes ici » : zone, sortie, distance, étapes et changements d'itinéraire."""
         gd = self.guide
         if gd is None or not hasattr(self, "y_guide") or (self.page == "f_sim" and self.avance_ouvert):
             return
@@ -954,8 +932,7 @@ class App:
         return res
 
     def dessiner_comparaison(self, surf) -> None:
-        """Colonne des pages Itinéraire : départs, puis les 3 critères comparés dans un même encadré, puis les
-        étapes de l'itinéraire de la page (durée et distance de chaque marche)."""
+        """Colonne des pages Itinéraire : départs, puis les 3 critères comparés dans un même encadré, puis les étapes de l'itinéraire de la page."""
         from .reponses import fond_carte
         from .vue_carte import tracer_itineraire
         th, r = self.theme, self.reponse
@@ -1278,8 +1255,7 @@ class App:
         return C.phrase_bilan(sim)
 
     def chiffres_bilan(self, sim) -> list[tuple[str, int]]:
-        """Les trois chiffres du bilan, arrondis comme dans la phrase : évacués + bloqués + en attente
-        d'assistance = présents à l'alarme."""
+        """Les trois chiffres du bilan, arrondis comme dans la phrase."""
         c_ = sim.compteurs
         presents = round(c_.presents_alarme or (c_.evacues + sim.total()))
         bloques = round(sum(sim.bloques.values()) + sum(sim.pieges_couloir.values()))
@@ -1362,16 +1338,14 @@ class App:
         return 0
 
     def _legende(self, surf, items, r: pygame.Rect | None = None) -> None:
-        """LA légende de l'appli : une seule ligne, en haut à gauche du visuel de la page (plan ou carte).
-        items : (symbole, libellé). Symboles : texte, (taux, t), feu, fumee, bloque, evac, evac_pmr,
-        itineraire, itineraire_pmr, depart."""
+        """LA légende de l'appli : une seule ligne, en haut à gauche du visuel de la page (plan ou carte)."""
         th = self.theme
         r = r or (self.visuel if self.page == "itin" else self.vgare.rect)
         tailles = [R.taille_texte(lab, 11)[0] for _, lab in items]
         largeur = sum(t + (8 if sym == "texte" else 38 if str(sym).startswith("iti_") else 30)
                       for (sym, _), t in zip(items, tailles)) + 10
         boite = pygame.Rect(r.x + 4, r.y + 4, largeur, 26)
-        # tout le coin de la légende prend la couleur du fond : le plan (même zoomé) n'y apparaît jamais
+        # tout le coin de la légende prend la couleur du fond : le plan
         surf.fill(th.fond, pygame.Rect(r.x, r.y, boite.right + 4 - r.x, boite.bottom + 4 - r.y).clip(r))
         plaque = pygame.Surface(boite.size, pygame.SRCALPHA)
         pygame.draw.rect(plaque, (*th.fond[:3], 255), plaque.get_rect(), border_radius=13)   # opaque
@@ -1399,8 +1373,7 @@ class App:
         return 0 if t < config.SEUIL_ORANGE else 1 if t < config.SEUIL_ROUGE else 2
 
     def cibles_legende(self, sym) -> list:
-        """Ce que désigne un élément de la légende, à l'écran : des rectangles (zones, gares, points) ou des
-        lignes (« ligne », points) pour les itinéraires. Vide si rien de ce type n'est visible."""
+        """Ce que désigne un élément de la légende, à l'écran."""
         def autour(p, d):
             return pygame.Rect(round(p[0] - d / 2), round(p[1] - d / 2), d, d)
         p = self.page
@@ -1509,10 +1482,10 @@ class App:
             ex = zone.x + zone.w * (t - sc.historique[0]["t"]) / max(1, n - 1)
             coul = th.feu if lab == "feu" else th.texte  # ALARME en encre : le rouge reste au feu
             pygame.draw.line(surf, coul, (ex, zone.y - 7), (ex, zone.bottom + 5), 2)
-            # FEU à gauche de son repère, ALARME à droite : les deux libellés ne se chevauchent jamais
+            # FEU à gauche de son repère, ALARME à droite
             R.texte(surf, lab.upper(), (ex - 4, zone.y - 9) if lab == "feu" else (ex + 4, zone.y - 9), 9, coul,
                     style.CHIFFRES_GRAS, "bottomright" if lab == "feu" else "bottomleft")
-        if self.page == "g_flux":   # graduations en heures de la journée (toutes les 10 min, heures pleines nommées)
+        if self.page == "g_flux":   # graduations en heures de la journée
             t0 = sc.historique[0]["t"]
             minute = lambda t: (self.heure * 60 + (t - self.horloge_t0) * config.DT)  # noqa: E731
             m_deb, m_fin = minute(t0), minute(t0 + max(1, n - 1))
@@ -1553,8 +1526,7 @@ class App:
         self.liens_cartes = []
         x, y = self.corps.x, self.corps.y - 8
         cles = [p[0] for p in PAGES if p[2] in ("1", "2")]
-        # se resserre sur une fenêtre étroite (largeur logique 1280) pour tenir sur une ligne
-        # titres complets si la place le permet, sinon titres courts (jamais de texte qui déborde)
+        # se resserre sur une fenêtre étroite
         for noms, marge, ecart in ((TITRES, 58, 10), (TITRES, 54, 6), (TITRES_COURTS, 58, 10), (TITRES_COURTS, 54, 6)):
             if sum(R.taille_texte(noms[c], 13)[0] + marge for c in cles) + ecart * (len(cles) - 1) <= self.corps.w:
                 break
@@ -1780,8 +1752,7 @@ class App:
         V.marquer_vue()
 
     def _evenement_visite(self, e) -> bool:
-        """Bulles de la visite au premier plan : « Passer » ou Échap la ferme ; un clic ailleurs, Entrée,
-        Espace ou → passe à la suivante. Renvoie True si l'événement est consommé."""
+        """Bulles de la visite au premier plan : « Passer » ou Échap la ferme."""
         if self.page != "accueil":    # on a quitté l'accueil (lien, Précédent) : la visite s'arrête
             self.finir_visite()
             return False
@@ -1862,8 +1833,7 @@ class App:
             R.ligne(surf, th.panneau_bord if th.sombre else th.texte, pts[1], pts[2], 2)
 
     def _indicateur_preparation(self, surf) -> None:
-        """Petit indicateur, en haut du plan, tant que la gare affichée se met en route (seulement s'il reste
-        plus de 200 ms d'attente ; une fois montré, il reste jusqu'à la fin pour ne pas clignoter)."""
+        """Petit indicateur, en haut du plan, tant que la gare affichée se met en route."""
         attente = self.attente_restante() if self.page in ("g_flux", "f_sim") else 0.0
         if attente <= 0:
             self._indicateur = False
@@ -1963,7 +1933,7 @@ class App:
                 self.cliquer_legende(sym)
                 return
         if WEB and not self.modele_web and self.plein_ecran_auto and e.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN, pygame.FINGERDOWN):
-            # navigateur : le plein écran exige un geste de l'utilisateur, on le demande au premier clic
+            # navigateur : le plein écran exige un geste de l'utilisateur
             self.plein_ecran_auto = False
             if not (e.type == pygame.KEYDOWN and e.key == pygame.K_f) and not any(
                     w.libelle == "Plein écran" and w.rect.collidepoint(getattr(e, "pos", (-1, -1)))
@@ -2059,14 +2029,13 @@ class App:
         geste = gestes is not None and gestes.geste_actif
         image = getattr(vue, "image_geste", None)
         if gestes is not None and not (geste and image is not None and image.prete):
-            gestes.appliquer()   # une seule mise en page par image ; pendant un geste, l'image est seulement déplacée
-        if geste:   # pendant un geste : simulation et mise en route en pause, rien ne bouge sur le plan
+            gestes.appliquer()   # une seule mise en page par image
+        if geste:   # pendant un geste : simulation et mise en route en pause
             self._maj_hors_vue(dt)
             return
         self.accu += dt * self.pps_effectif if self.lecture else 0
         n = 0
-        # au plus un pas de simulation par image : un pas coûte 15 à 40 ms ; en rattraper plusieurs d'un coup
-        # faisait des images de 100 à 200 ms (saccades). À 60 images/s, la vitesse de lecture est la même.
+        # au plus un pas de simulation par image : un pas coûte 15 à 40 ms
         while self.accu >= 1 and n < 1:
             self.accu -= 1
             n += 1
@@ -2137,7 +2106,7 @@ class App:
         """PC : plein écran de la fenêtre. Navigateur : plein écran du navigateur (Fullscreen API)."""
         if WEB:
             if self.modele_web:
-                return   # déjà fait par le modèle de page, dans le gestionnaire du clic (synchrone)
+                return   # déjà fait par le modèle de page, dans le gestionnaire du clic
             doc = __import__("platform").document
             if doc.fullscreenElement:
                 doc.exitFullscreen()
@@ -2231,7 +2200,7 @@ class App:
         if (fw, fh) == (self.W, H):
             self.echelle, self.decalage = 1.0, (0, 0)
             self.fenetre.blit(self.ecran, (0, 0))
-        else:  # même proportions : pas de déformation ; marges éventuelles couleur du fond
+        else:  # même proportions : pas de déformation
             s = min(fw / self.W, fh / H)
             w, h = round(self.W * s), round(H * s)
             self.echelle, self.decalage = s, ((fw - w) // 2, (fh - h) // 2)
@@ -2279,7 +2248,7 @@ def lancer_mesure(app: "App", t_ouverture: float) -> None:
 
 
 def mesure_zoom_seule() -> bool:
-    """« #mesure-zoom » ou python -m gares --mesure-zoom : seulement la fluidité des gestes, sans instrumenter."""
+    """« #mesure-zoom » ou python main.py --mesure-zoom : seulement la fluidité des gestes, sans instrumenter."""
     if os.environ.get("GARES_MESURE") == "zoom":
         return True
     if WEB:
@@ -2309,8 +2278,7 @@ def taille_fenetre() -> tuple[int, int]:
 
 
 def signaler_chargement(cle: str, valeur) -> None:
-    """Navigateur : informe l'écran de chargement de la page (web/modele_pygbag.tmpl) : garesEtape, garesPret,
-    garesErreur. Sans effet hors du navigateur."""
+    """Navigateur : informe l'écran de chargement de la page (web/modele_pygbag.tmpl) : garesEtape, garesPret, garesErreur."""
     if not WEB:
         return
     try:
@@ -2323,7 +2291,7 @@ def signaler_chargement(cle: str, valeur) -> None:
 async def principal() -> None:
     try:
         await _principal()
-    except Exception as e:   # le site ne reste pas noir : l'écran de chargement affiche l'erreur et « Recharger »
+    except Exception as e:   # le site ne reste pas noir
         signaler_chargement("garesErreur", f"{type(e).__name__} : {e}")
         raise
 
@@ -2334,17 +2302,17 @@ async def _principal() -> None:
     if WEB:  # navigateur : le canevas prend le format de la page (suivre_navigateur)
         win = __import__("platform").window
         fenetre = pygame.display.set_mode((largeur_logique(int(win.innerWidth), int(win.innerHeight)), H))
-    elif os.environ.get("GARES_FENETRE"):   # python -m gares --fenetre : dans une fenêtre
+    elif os.environ.get("GARES_FENETRE"):   # python main.py --fenetre : dans une fenêtre
         fenetre = pygame.display.set_mode(taille_fenetre(), pygame.RESIZABLE)
-    else:   # PC : plein écran dès le démarrage (bouton « Plein écran » ou touche F pour en sortir)
+    else:   # PC : plein écran dès le démarrage
         fenetre = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
     t0 = time.perf_counter()
     app = App(fenetre)
-    app.progressif = True   # la page s'affiche tout de suite, la mise en route d'une gare se fait ensuite
+    app.progressif = True   # la page s'affiche tout de suite
     t_ouverture = time.perf_counter() - t0
     if not WEB and not os.environ.get("GARES_FENETRE"):
         app.plein_ecran, app.taille_fenetree = True, taille_fenetre()
-    if demande_mesure():   # diagnostic : python -m gares --mesure, ou « #mesure » dans l'adresse du site
+    if demande_mesure():   # diagnostic : python main.py --mesure
         lancer_mesure(app, t_ouverture)
     else:
         app.installer_adresse()   # navigateur : lien direct (#nord/flux…), Précédent / Suivant
@@ -2420,7 +2388,7 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     anim(60)
     snap("6_etages")
     app._regler_etages(False)
-    # « Où suis-je ? » : itinéraire vers la sortie modifié par la fumée (Saint-Lazare)
+    # « Où suis-je ? » : itinéraire vers la sortie modifié par la fumée
     app.ouvrir_gare("GARE_ST_LAZARE", app.carte.pos["GARE_ST_LAZARE"])
     app.aller("f_sim")
     anim(10)
@@ -2445,8 +2413,7 @@ PLANCHE = ["1_accueil", "2_plan", "3_flux", "4_incendie_avant", "5_incendie_bila
 
 
 def capturer_planches(dossier: str = "docs/captures", gare: str = "GARE_ST_LAZARE") -> list[Path]:
-    """planche_jour.png et planche_nuit.png : chaque page (thèmes jour et nuit) en 4 × 2 vignettes de
-    800 × 450, dans l'ordre de PLANCHE. Les captures de chaque page restent dans un dossier temporaire."""
+    """planche_jour.png et planche_nuit.png : toutes les pages, en jour et en nuit."""
     import tempfile
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     pygame.init()

@@ -50,8 +50,7 @@ def test_conservation_des_voyageurs_avec_l_attente():
 
 
 def test_l_attente_se_vide_vers_les_quais():
-    """Tous les voyageurs d'un train passent par le hall (part 1) : l'attente se vide au rythme Δt / durée, et
-    ils finissent par prendre leur train (aucun ne reste coincé dans le hall)."""
+    """Tous les voyageurs d'un train passent par le hall."""
     g, sim = _sim("GARE_EST", part_hall=1.0)
     h = config.HALL_PRINCIPAL["GARE_EST"]
     for _ in range(60):

@@ -1,9 +1,4 @@
-"""Tokens de design : couleurs, polices, tailles, durées. Toute l'interface passe par ce fichier.
-
-Deux directions artistiques :
-- NUIT          : « salle de contrôle de nuit » — Paris en verre sombre, Seine lumineuse, flux néon.
-- SIGNALETIQUE  : reprise de notre carte d'origine — bleus clairs, contours noirs épais, aplats francs.
-"""
+"""Tokens de design : couleurs, polices, tailles, durées."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -38,7 +33,7 @@ class Theme:
     epaisseur_bord: int
     limite_arrondissement: Couleur  # limites des arrondissements sur la carte : fines et claires (le décor
     epaisseur_limite: float         # ne doit jamais dominer l'itinéraire)
-    # fond réaliste OSM (décor discret : jamais une donnée ; les parcs restent loin du vert « occupation »)
+    # fond réaliste OSM
     parc: Couleur
     rue: Couleur
     voie_ferree: Couleur
@@ -50,12 +45,12 @@ class Theme:
     texte_inverse: Couleur
     sur_accent: Couleur        # texte posé sur la couleur d'accent
     # --- palette sémantique : UNE couleur = UN sens, sur toutes les pages (docs/rapport/CONVENTIONS.md) ---
-    accent: Couleur            # JAUNE « interface » : bouton principal, page courante, sélection, gares cliquables
+    accent: Couleur            # JAUNE « interface » : bouton principal
     itineraire: Couleur        # BLEU FONCÉ « itinéraire le plus court » (trait plein épais)
     itineraire_clair: Couleur  # BLEU CLAIR « itinéraire le moins encombré » (tirets)
     bas: Couleur               # VERT « fluide / sûr » : occupation < 40 %, sortie libre, évacuation
     moyen: Couleur             # AMBRE « attention » : occupation 40 à 80 %
-    haut: Couleur              # ROUGE « danger » : occupation ≥ 80 %, feu, zone bloquée, voyageurs bloqués, alarme
+    haut: Couleur              # ROUGE « danger » : occupation ≥ 80 %
     couloir: Couleur           # structure neutre du plan (couloirs, zones hors page Flux)
     fumee: Couleur             # GRIS « fumée »
     feu: Couleur               # = haut (rouge danger)
@@ -97,23 +92,22 @@ SIGNALETIQUE = Theme(
 
 THEMES = [NUIT, SIGNALETIQUE]
 
-# palette alternative pour le mode daltonien (Okabe-Ito : bleu ciel / jaune / vermillon)
+# palette alternative pour le mode daltonien
 DALTONIEN = (hexa("#56B4E9"), hexa("#F0E442"), hexa("#D55E00"))
 
-# VIOLET « accessible en fauteuil roulant (PMR) » : itinéraire PMR, évacuation PMR, ascenseurs (deux thèmes)
+# VIOLET « accessible en fauteuil roulant (PMR) » : itinéraire PMR, évacuation PMR, ascenseurs
 PMR = hexa("#A35CF5")
 
 # forme du trait de chaque itinéraire : reconnaissable même en noir et blanc
-# (couleur du thème ou style.PMR, forme, épaisseur en px)
 TRAITS_ITINERAIRE = {"court": ("itineraire", "plein", 6.0), "fluide": ("itineraire_clair", "tirets", 4.5),
                      "pmr": (PMR, "etapes", 2.5)}
 TIRET, ESPACE_TIRET = 12, 7      # px, itinéraire « moins encombré »
 RAYON_ETAPE = 4.5                # px, petit rond à chaque étape de l'itinéraire accessible
 
-# pictos des sources : panneaux monochromes (encre / blanc), pour ne pas réutiliser une couleur de sens
+# pictos des sources : panneaux monochromes
 PICTO_ENCRE = hexa("#111418")
 PICTO_BLANC = hexa("#FFFFFF")
-# les pastilles de ligne (M4, RER D, Bus 91) sont neutres : encre sur fond clair (thème jour), clair sur sombre
+# les pastilles de ligne
 
 # tailles de texte
 T_ENORME, T_TITRE, T_SOUS_TITRE, T_TEXTE, T_PETIT, T_MINI = 44, 26, 17, 14, 12, 10

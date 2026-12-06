@@ -36,8 +36,7 @@ def test_quais_viennent_d_osm(gid):
 @avec_osm
 @pytest.mark.parametrize("gid", GARES)
 def test_aucun_acces_invente(gid):
-    """Chaque couloir qui touche un quai liste ses accès réels, et chaque accès cite au moins une source
-    (objet OSM ou équipement SNCF). Aucun couloir de quai « du modèle »."""
+    """Chaque couloir qui touche un quai liste ses accès réels, et chaque accès cite au moins une source."""
     g = charger_gare(gid)
     quais = {v for v, n in g.noeuds.items() if n.type == "quai"}
     for a in g.aretes:
@@ -65,7 +64,7 @@ def test_regles_de_raccordement():
     assert gen.zone_cible("GARE_NORD", {"ref": "5;6", "niveau": 0}, tete, "ouest") == "H1"
     assert gen.zone_cible("GARE_LYON", {"ref": "M;N", "niveau": 1}, dict(tete, vers_niveau=1), "est") == "H2"
     assert gen.zone_cible("GARE_LYON", {"ref": "11;13", "niveau": 1}, dict(tete, vers_niveau=1), "est") == "H1"
-    # accès vers un niveau absent du modèle : non relié (jamais rattaché « au plus près »)
+    # accès vers un niveau absent du modèle : non relié
     assert gen.zone_cible("GARE_NORD", {"ref": "5;6", "niveau": 0},
                           {"type": "passerelle", "vers_niveau": 1.0, "part": .5}, "ouest") is None
     assert gen.zone_cible("GARE_EST", {"ref": "5;6", "niveau": 0},
@@ -97,8 +96,7 @@ avec_entrees = pytest.mark.skipif(gen.charger_entrees() is None, reason="pas d'e
 @avec_entrees
 @pytest.mark.parametrize("gid", GARES)
 def test_sorties_reelles_sourcees(gid):
-    """Toutes les sorties réelles ajoutées citent leurs sources (portes OSM, libellés SNCF), et elles le sont
-    toutes (aucune perdue en route)."""
+    """Toutes les sorties réelles ajoutées citent leurs sources."""
     g = charger_gare(gid)
     ajoutees = [n for n in g.noeuds.values() if n.type == "sortie" and n.extra.get("sortie_reelle")]
     assert len(ajoutees) == len(gen.SORTIES_REELLES[gid])

@@ -100,7 +100,7 @@ def test_les_onglets_choisissent_le_trace_et_les_etapes(appli):
         assert blocs and blocs[0] == ("titre", "Départ")
     appli._choisir_onglet("pmr")
     appli.dessiner()
-    # l'encadré compare toujours les trois critères ; cliquer une ligne choisit son onglet
+    # l'encadré compare toujours les trois critères
     assert [c for _, c in appli.lignes_comparaison] == ["court", "fluide", "pmr"]
     r, crit = appli.lignes_comparaison[1]
     appli.evenement(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=r.center))

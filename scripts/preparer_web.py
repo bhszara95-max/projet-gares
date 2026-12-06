@@ -1,13 +1,4 @@
-"""Prépare le dossier de la version web (pygbag) : build/site/.
-
-On n'y copie QUE ce que l'application lit : main.py, le paquet gares/ (sans caches ni
-validation.py) et les polices. Pas de tests/, docs/, scripts/, ni les extraits OSM bruts :
-de gares/data/osm/ seul seine_carte.json est lu par l'appli (tracé de la Seine).
-
-    python scripts/preparer_web.py
-    python -m pygbag --ume_block 0 build/site   # test local : http://localhost:8000
-    python -m pygbag --build --ume_block 0 build/site   # construit seulement
-"""
+"""Prépare le dossier de la version web (pygbag) : build/site/."""
 from __future__ import annotations
 
 import shutil
@@ -50,9 +41,7 @@ def preparer() -> Path:
 
 
 def precalculer_departs(fichier: Path) -> None:
-    """États de départ des 5 gares à l'heure par défaut (mise en route de la simulation, gares/ui/scenario.py) :
-    le site ouvre une gare sans refaire ce calcul. Leur empreinte (données, configuration, cœur) est vérifiée
-    à la lecture : un état périmé serait recalculé dans le navigateur."""
+    """États de départ des 5 gares à l'heure par défaut."""
     from gares.ui import scenario as S
     S.ecrire_departs(S.departs_par_defaut(), fichier)
 

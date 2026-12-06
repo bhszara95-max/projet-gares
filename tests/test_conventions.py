@@ -10,7 +10,7 @@ from gares import conventions as C
 from gares import style
 
 UI = Path(__file__).resolve().parent.parent / "gares" / "ui"
-# mots qui ne doivent plus apparaître dans un texte affiché (docs/rapport/CONVENTIONS.md, glossaire)
+# mots qui ne doivent plus apparaître dans un texte affiché
 BANNIS = [re.compile(m) for m in (r"personnes", r"τ", r"capteur", r"pers/min", r"Trajet", r"Chemin le",
                                    r"taux d'occupation", r"\bLAZ\b", r"\bMONT\b")]
 IDENTIFIANT = re.compile(r"^[A-Z0-9_]+$")   # GARE_ST_LAZARE, LAZ_M2… : identifiants, pas des textes affichés
@@ -58,8 +58,7 @@ def contraste(c1, c2) -> float:
 
 
 def test_itineraires_couleur_et_forme():
-    """Plus court = bleu foncé plein épais ; moins encombré = bleu clair en tirets ; accessible = violet fin à
-    étapes. Les formes diffèrent (lisible en noir et blanc) et les contrastes sont suffisants."""
+    """Plus court = bleu foncé plein épais ; moins encombré = bleu clair en tirets ; accessible = violet fin à étapes."""
     t = style.TRAITS_ITINERAIRE
     assert {t[c][1] for c in t} == {"plein", "tirets", "etapes"} and t["court"][2] > t["fluide"][2] > t["pmr"][2]
     for th in style.THEMES:
@@ -71,8 +70,7 @@ def test_itineraires_couleur_et_forme():
 
 
 def test_une_couleur_un_sens():
-    """Dans chaque thème : feu = rouge danger, évacuation = vert sûr, et l'itinéraire n'a pas la couleur
-    d'un autre rôle (interface, occupation, PMR, Seine)."""
+    """Dans chaque thème : feu = rouge danger, évacuation = vert sûr, et l'itinéraire n'a pas la couleur d'un autre rôle."""
     for th in style.THEMES:
         assert th.feu == th.haut and th.evacuation == th.bas
         autres = {th.accent, th.bas, th.moyen, th.haut, th.fumee, th.seine, style.PMR}

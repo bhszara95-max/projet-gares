@@ -1,14 +1,4 @@
-"""Vue en étages (2,5D) : niveau de chaque zone d'une gare et nom lisible de chaque plateau (sans pygame).
-
-Sources (inventaire validé par le groupe, voir docs/rapport/RAPPORT_NOTES.md « Vue en étages ») :
-- quais : tag OSM `level` (n.extra["niveau"]) ;
-- zones du modèle (halls, mezzanines, couloirs) : NIVEAUX_ZONES ci-dessous, déduites des accès OSM des quais
-  ou du nom de la zone ; `suppose=True` quand le niveau est une hypothèse sans source ;
-- commerces, WC, sorties : niveau de la zone à laquelle ils sont reliés (hypothèse) ;
-- sorties ajoutées : leur porte peut être à un autre niveau (n.extra["niveau_porte"], OSM).
-La numérotation (OSM) est propre à chaque gare : sur les plateaux, le NOM (« quais », « rue », « métro »)
-est plus visible que le numéro.
-"""
+"""Vue en étages (2,5D) : niveau de chaque zone d'une gare et nom lisible de chaque plateau (sans pygame)."""
 from __future__ import annotations
 
 # suffixe de la zone du modèle -> (niveau OSM de la gare, supposé ?)
@@ -21,19 +11,17 @@ NIVEAUX_ZONES: dict[str, dict[str, tuple[float, bool]]] = {
                           "H2": (3, False),   # hall Pasteur : niveau 3 (règle du générateur, accès OSM vers 3)
                           "C2": (-1, True)},  # couloir métro : niveau SUPPOSÉ (descend vers Montparnasse-Bienvenüe)
     "GARE_NORD": {"H1": (0, False), "H2": (0, False),   # halls : niveau des têtes de quai (accès OSM vers 0)
-                  "C1": (-1.5, False)},                 # mezzanine : niveaux -1 ET -2 réunis (SNCF « Niv-2 »,
-                                                        # accès OSM vers -1 et -2) : un seul plateau
+                  "C1": (-1.5, False)},                 # mezzanine : niveaux -1 ET -2 réunis
     "GARE_LYON": {"H1": (1, False), "H2": (1, False),   # halls : niveau des quais (accès de tête OSM vers 1)
                   "C1": (-1.5, False),                  # salle d'échanges : niveaux -1 et -2 réunis
                   "M1": (2, False),                     # restaurant (étage) : plateau « étage » au-dessus du hall 1
-                                                        # (hypothèse du groupe : relié par un escalier, sans numéro)
                   "E3": (-1, True)},                    # accès au parking souterrain : niveau SUPPOSÉ
     "GARE_ST_LAZARE": {"G2": (1, False),               # salle des pas perdus : niveau des quais (accès de tête)
                        "H1": (0, False), "H2": (0, False),   # cours du Havre et de Rome : niveau de la rue
                        "G1": (-1, False),               # galerie commerciale : niveau -1 (nom, portes OSM à -1)
                        "C1": (-2, False)},              # couloir métro / RER E : niveau -2 (nom, portes OSM à -2)
 }
-# vue Étages : orientation fixe de chaque gare (quarts de tour), la plus lisible (calculée une fois : le moins d’étiquettes cachées)
+# vue Étages : orientation fixe de chaque gare
 ROTATION: dict[str, int] = {"GARE_EST": 0, "GARE_MONTPARNASSE": 0, "GARE_NORD": 3, "GARE_LYON": 0, "GARE_ST_LAZARE": 0}
 
 # nom lisible de chaque plateau (numérotation OSM de la gare)
@@ -51,8 +39,7 @@ def gares_en_etages() -> list[str]:
 
 
 def niveaux(g, gid: str) -> dict[str, tuple[float, bool]] | None:
-    """Niveau de chaque zone (niveau, supposé). None si la gare n'a pas encore de vue en étages.
-    O(n · d) : un passage pour les zones connues, puis rattachement des autres à une zone voisine."""
+    """Niveau de chaque zone (niveau, supposé)."""
     table = NIVEAUX_ZONES.get(gid)
     if table is None:
         return None

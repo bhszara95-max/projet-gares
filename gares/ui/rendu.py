@@ -18,7 +18,7 @@ def police(chemin: str, taille: int) -> pygame.font.Font:
     return pygame.font.Font(chemin, taille)
 
 
-# glyphes absents de Space Grotesk : on bascule alors sur JetBrains Mono (qui les a)
+# glyphes absents de Space Grotesk : on bascule alors sur JetBrains Mono
 MANQUANTS_GROTESK = set("αβδθτΣΔΘφ⚠▶◀")
 
 
@@ -45,8 +45,7 @@ def taille_texte(s: str, taille: int, fonte=style.TEXTE) -> tuple[int, int]:
 
 def etiquette(surf, s: str, pos: Pt, taille: int, couleur, fond, fonte=style.TEXTE, ancre: str = "midtop",
               alpha: int = 200, marge: int = 10) -> pygame.Rect:
-    """Texte sur un petit fond semi-opaque (opacité `alpha`, lisible par-dessus les couloirs et les particules).
-    `marge` : largeur ajoutée au texte (les deux côtés ensemble)."""
+    """Texte sur un petit fond semi-opaque (opacité `alpha`, lisible par-dessus les couloirs et les particules)."""
     w, h = taille_texte(s, taille, fonte)
     r = pygame.Rect(0, 0, w + marge, h + 2)
     setattr(r, ancre, (round(pos[0]), round(pos[1])))

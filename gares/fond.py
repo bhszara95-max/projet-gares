@@ -1,10 +1,4 @@
-"""Fond réaliste OpenStreetMap (couche visuelle UNIQUEMENT, sans pygame).
-
-Fichiers de gares/data/osm/ écrits une fois par scripts/extraire_osm.py (--fond-carte, --plans) et
-scripts/positions_reelles.py ; l'appli ne fait aucun appel réseau. Si un fichier manque ou est illisible,
-chaque fonction renvoie None et l'appli garde son rendu schématique (repli obligatoire).
-Ces fichiers ne changent aucune donnée du graphe : ils ne servent qu'au dessin.
-"""
+"""Fond réaliste OpenStreetMap (couche visuelle UNIQUEMENT, sans pygame)."""
 from __future__ import annotations
 
 import json
@@ -34,8 +28,7 @@ def plan(gid: str) -> dict | None:
 
 
 def positions(gid: str) -> dict | None:
-    """Position réelle (m) de chaque zone d'une gare : {zone: {"x", "y", "source", …}}, ou None si le
-    fichier manque ou si une zone du graphe n'y est pas (on ne mélange pas réel et schéma)."""
+    """Position réelle (m) de chaque zone d'une gare, ou None si le fichier manque."""
     d = _lire("positions.json")
     return None if d is None else d.get("gares", {}).get(gid)
 

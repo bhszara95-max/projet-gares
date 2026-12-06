@@ -1,18 +1,4 @@
-"""Données ouvertes réelles (SNCF, IDFM, OpenStreetMap), lues hors ligne.
-
-Les fichiers sont produits une fois pour toutes par scripts/extraire_opendata.py (à partir de
-fichiers téléchargés à la main dans data_brut/) et scripts/extraire_osm.py --quais :
-
-    gares/data/opendata/frequentation.json     fréquentation annuelle des 5 gares (SNCF)
-    gares/data/opendata/profils_horaires.json  coefficients 0–1 par heure et par jour type (IDFM)
-    gares/data/opendata/lignes.json            lignes RER / métro entre nos gares : tracé, temps (IDFM GTFS)
-    gares/data/opendata/accessibilite.json     ascenseurs, escaliers mécaniques (SNCF, IDFM)
-    gares/data/osm/quais.json                  quais de chaque gare (OpenStreetMap)
-
-Aucun appel réseau. Chaque fichier est facultatif : s'il manque ou s'il est illisible, les
-fonctions renvoient None (ou une valeur neutre) et l'appli garde son modèle actuel (repli).
-Ce module n'importe pas pygame : il sert au générateur, à l'appli et aux tests.
-"""
+"""Données ouvertes réelles (SNCF, IDFM, OpenStreetMap), lues hors ligne."""
 from __future__ import annotations
 
 import json
@@ -23,8 +9,7 @@ DOSSIER = DATA / "opendata"
 JOUR_DEFAUT = "JOHV"       # jour ouvré hors vacances scolaires (nomenclature IDFM)
 HEURES_SERVICE = range(6, 24)  # 6 h – 23 h : heures retenues pour la moyenne du profil
 
-# fichier, ce qu'il apporte, producteur, licence (fiche officielle de chaque jeu), lien de la licence
-# (affichés sur l'écran « Sources » et dans le README)
+# fichier, ce qu'il apporte, producteur, licence
 LICENCE_SNCF = "https://data.sncf.com/pages/licence"
 LICENCE_OUVERTE = "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
 LICENCE_MOBILITE = "https://cloud.fabmob.io/s/eYWWJBdM3fQiFNm"
@@ -66,9 +51,7 @@ def sources(dossier: Path | None = None) -> list[dict]:
 
 # --- fréquentation --------------------------------------------------------------------------
 def poids_gares(dossier: Path | None = None) -> dict[str, float] | None:
-    """Part de chaque gare dans la fréquentation totale des 5 gares (somme = 1), ou None (repli).
-
-    Lit frequentation.json : {"gares": {"GARE_NORD": {"voyageurs_an": ...}, ...}}."""
+    """Part de chaque gare dans la fréquentation totale des 5 gares (somme = 1), ou None (repli)."""
     d = charger("frequentation.json", dossier)
     if not d:
         return None
@@ -93,11 +76,7 @@ def profil(gare: str, jour: str = JOUR_DEFAUT, dossier: Path | None = None) -> l
 
 
 def facteur_horaire(gare: str, heure: int, jour: str = JOUR_DEFAUT, dossier: Path | None = None) -> float:
-    """Multiplicateur du débit d'entrée à cette heure : profil[h] / moyenne du profil sur 6 h – 23 h.
-
-    Vaut 1 en moyenne sur la journée de service : les débits du modèle restent la « moyenne »,
-    l'heure de pointe les augmente, le creux les diminue. Sans données : 1 (repli, comportement actuel).
-    """
+    """Multiplicateur du débit d'entrée à cette heure : profil[h] / moyenne du profil sur 6 h – 23 h."""
     p = profil(gare, jour, dossier)
     if not p:
         return 1.0
@@ -107,10 +86,7 @@ def facteur_horaire(gare: str, heure: int, jour: str = JOUR_DEFAUT, dossier: Pat
 
 # --- lignes --------------------------------------------------------------------------------
 def lignes(dossier: Path | None = None) -> list[dict]:
-    """Liaisons RER / métro entre nos gares (liste vide sans données).
-
-    Chaque élément : {"ligne": "RER D", "mode": "RER", "couleur": "#00643C", "gares": [A, B],
-    "minutes": 9.0, "km": 3.6, "trace": [[lon, lat], ...]}."""
+    """Liaisons RER / métro entre nos gares (liste vide sans données)."""
     d = charger("lignes.json", dossier)
     return list(d.get("liaisons", [])) if d else []
 

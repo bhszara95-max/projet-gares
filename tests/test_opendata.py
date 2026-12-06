@@ -160,7 +160,7 @@ def test_lignes_gtfs(tmp_path):
     assert set(par) == {("RER D", ("GARE_LYON", "GARE_NORD")), ("Métro 5", ("GARE_EST", "GARE_NORD")),
                         ("Métro 4", ("GARE_EST", "GARE_NORD")), ("Métro 4", ("GARE_EST", "GARE_MONTPARNASSE")),
                         ("Métro 4", ("GARE_MONTPARNASSE", "GARE_NORD"))}  # ni bus ni Transilien
-    # toute paire de gares d'une même course est une liaison directe (sans correspondance), même via une autre gare
+    # toute paire de gares d'une même course est une liaison directe
     m4 = par[("Métro 4", ("GARE_MONTPARNASSE", "GARE_NORD"))]
     assert m4["minutes"] == 17.0 and m4["via"] == ["GARE_EST"]
     assert par[("Métro 4", ("GARE_EST", "GARE_MONTPARNASSE"))]["minutes"] == 15.5   # départ de l'Est à 12 h 01 min 30
@@ -171,7 +171,7 @@ def test_lignes_gtfs(tmp_path):
     t = opendata.trace("RER D", "GARE_NORD", "GARE_LYON", tmp_path)
     assert t[0] == pytest.approx(POS["GARE_NORD"], abs=1e-4)
     assert opendata.trace("RER D", "GARE_LYON", "GARE_NORD", tmp_path)[0] == pytest.approx(POS["GARE_LYON"], abs=1e-4)
-    # le générateur remplace les liaisons métro / RER du modèle par celles du GTFS (marche et bus gardés)
+    # le générateur remplace les liaisons métro / RER du modèle par celles du GTFS
     inter = gen.liaisons_inter_gares(opendata.lignes(tmp_path))
     lignes = {x[7] for x in inter}
     assert {"RER D", "Métro 5", "Bus 91", "rue d'Alsace"} <= lignes and "Métro 13" not in lignes

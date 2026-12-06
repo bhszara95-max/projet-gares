@@ -1,13 +1,4 @@
-"""Liens directs : l'adresse du site suit la page (#saint-lazare/incendie, #nord/flux, #lyon/itineraires…).
-Ouvrir un tel lien mène directement à la page ; Précédent / Suivant du navigateur fonctionnent.
-PUR PYTHON (pas de pygame), testé sans fenêtre (tests/test_liens.py).
-
-    accueil              ""                    (pas de #)
-    vue de la gare       "#saint-lazare"
-    Flux                 "#saint-lazare/flux"
-    Incendie             "#saint-lazare/incendie"
-    Itinéraires          "#saint-lazare/itineraires"
-"""
+"""Liens directs : l'adresse du site suit la page (#saint-lazare/incendie, #nord/flux, #lyon/itineraires…)."""
 from __future__ import annotations
 
 import unicodedata
@@ -38,8 +29,7 @@ def _normaliser(s: str) -> str:
 
 
 def lire(fragment: str) -> tuple[str, str | None] | None:
-    """(page, gare) d'un fragment d'adresse ; ("accueil", None) pour une adresse vide ; None si l'adresse
-    ne désigne aucune page (par exemple les diagnostics #mesure ou #gestes : on ne bouge pas)."""
+    """(page, gare) d'un fragment d'adresse."""
     s = (fragment or "").strip().lstrip("#").strip("/")
     if s in ("", "accueil", "paris"):
         return "accueil", None

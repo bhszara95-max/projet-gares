@@ -1,26 +1,4 @@
-"""Extraction des données ouvertes SNCF / IDFM (hors ligne) :  python scripts/extraire_opendata.py
-
-Sur le modèle de extraire_osm.py, mais SANS INTERNET : le script lit des fichiers téléchargés
-à la main dans data_brut/ (dossier ignoré par git) et écrit de petits JSON dans gares/data/opendata/ :
-
-  a) frequentation.json     fréquentation annuelle des 5 gares         <- SNCF « Fréquentation en gares »
-  b) profils_horaires.json  coefficients 0–1 par heure et jour type     <- IDFM « Validations réseau ferré :
-                                                                            profils horaires par jour type »
-  c) lignes.json            lignes RER / métro qui relient nos gares :  <- IDFM GTFS (+ tracés IDFM si présents)
-                            tracé simplifié, temps de trajet
-  d) accessibilite.json     ascenseurs, escaliers mécaniques par gare   <- SNCF élévatique + gares de voyageurs,
-                                                                            IDFM « Accessibilité en gare »,
-                                                                            NeTEx accessibilité (facultatif)
-(e) les quais viennent d'OSM :  python scripts/extraire_osm.py --quais  -> gares/data/osm/quais.json)
-
-Chaque partie est indépendante : si son fichier source manque, elle est sautée (message) et l'appli
-garde ses données actuelles (repli). Noms de fichiers : voir FICHIERS (motifs glob, insensibles à la
-casse) et la liste « Données ouvertes » du README. Ensuite : python scripts/generer_donnees.py.
-
-Aucune dépendance hors bibliothèque standard. Licences (fiches officielles) : ODbL pour les jeux SNCF
-(https://data.sncf.com/pages/licence), Licence Ouverte 2.0 pour les profils horaires et l'accessibilité IDFM,
-Licence Mobilités (IDFM) pour le GTFS IDFM, ODbL pour OSM et les tracés IDFM.
-"""
+"""Extraction des données ouvertes SNCF / IDFM (hors ligne) :  python scripts/extraire_opendata.py"""
 from __future__ import annotations
 
 import csv
@@ -42,7 +20,7 @@ BRUT = RACINE / "data_brut"
 SORTIE = RACINE / "gares" / "data" / "opendata"
 MACRO = RACINE / "gares" / "data" / "gares_paris.json"
 
-# motifs des fichiers attendus dans data_brut/ (le plus récent est pris si plusieurs correspondent)
+# motifs des fichiers attendus dans data_brut/
 FICHIERS = {
     "frequentation": ["frequentation-gares*.csv", "frequentation*gare*.csv"],
     "profils": ["validations-reseau-ferre-profils-horaires*.csv", "*profil*horaire*fer*.csv", "*profils*horaires*.csv"],
@@ -54,8 +32,7 @@ FICHIERS = {
     "netex": ["*accessibilite*gares*.xml", "*NeTEx*accessibilite*.xml"],
 }
 
-# nos 5 gares : noms exacts (normalisés) dans les jeux SNCF et IDFM. On ne prend QUE ces noms
-# (ex. « Haussmann Saint-Lazare », gare RER E distincte, n'est pas additionnée à Saint-Lazare).
+# nos 5 gares : noms exacts (normalisés) dans les jeux SNCF et IDFM
 GARES = {
     "GARE_NORD": {"sncf": ["paris gare du nord", "paris nord"], "idfm": ["gare du nord"]},
     "GARE_EST": {"sncf": ["paris est", "paris gare de l'est"], "idfm": ["gare de l'est"]},
@@ -66,7 +43,7 @@ GARES = {
 }
 JOURS = ["JOHV", "SAHV", "JOVS", "SAVS", "DIJFP"]  # nomenclature IDFM des jours types
 RAYON_ARRETS = 350        # m : un arrêt GTFS métro / RER à moins de 350 m appartient à la gare la plus proche
-RAYON_ZONE = 300          # m : … et toute sa zone de correspondance (parent_station) si l'arrêt est à moins de 300 m
+RAYON_ZONE = 300          # m : et toute sa zone de correspondance
 TOLERANCE_TRACE = 15      # m : simplification Douglas-Peucker des tracés
 MODES_GTFS = {"1": "Métro", "2": "RER"}  # route_type GTFS retenus ; « 2 » = train : on garde les lignes A–E
 
@@ -90,8 +67,7 @@ def trouver(cle: str, dossier: Path = BRUT) -> Path | None:
 
 
 def lire_csv(source) -> list[dict]:
-    """Lignes d'un CSV (chemin ou flux texte) en dictionnaires aux clés en minuscules.
-    Séparateur deviné (; , ou tabulation), encodage utf-8 (avec ou sans BOM) puis latin-1."""
+    """Lignes d'un CSV (chemin ou flux texte) en dictionnaires aux clés en minuscules."""
     if isinstance(source, Path):
         brut = source.read_bytes()
         try:
@@ -151,10 +127,7 @@ def ecrire(nom: str, contenu: dict, dossier: Path = SORTIE) -> Path:
 
 # --- a) fréquentation ----------------------------------------------------------------------------
 def frequentation(chemin: Path) -> dict:
-    """{"gares": {gid: {"voyageurs_an": n, "annee": a, "nom_sncf": ...}}, ...}
-
-    Colonne retenue : « total_voyageurs_<année> » la plus récente (voyageurs seuls, sans les
-    non-voyageurs qui traversent la gare sans prendre de train). O(n) lignes."""
+    """{"gares": {gid: {"voyageurs_an": n, "annee": a, "nom_sncf": ...}}, ...}"""
     lignes = lire_csv(chemin)
     col_nom = colonne(lignes, "nom_gare", "nom de la gare", "nom")
     cols = [c for c in (lignes[0] if lignes else {}) if re.fullmatch(r"total[ _]voyageurs[ _](\d{4})", c)]
@@ -180,10 +153,7 @@ def heure_de(tranche: str) -> int | None:
 
 
 def profils_horaires(chemin: Path) -> dict:
-    """{"gares": {gid: {jour: [24 coefficients 0–1]}}, ...}
-
-    Une gare a plusieurs lignes (une par réseau : SNCF, RATP…) : on fait la moyenne des pourcentages
-    par heure, puis on divise par le maximum de la journée (1 = heure la plus chargée). O(n)."""
+    """{"gares": {gid: {jour: [24 coefficients 0–1]}}, ...}"""
     lignes = lire_csv(chemin)
     c_nom = colonne(lignes, "libelle_arret", "nom_arret", "libelle")
     c_jour = colonne(lignes, "cat_jour", "categorie_jour")
@@ -244,8 +214,7 @@ def douglas_peucker(pts: list[tuple[float, float]], tol_m: float) -> list[tuple[
 
 def chemin_sur_lignes(morceaux: list[list[tuple[float, float]]], a: tuple[float, float],
                       b: tuple[float, float]) -> list[tuple[float, float]] | None:
-    """Plus court chemin (Dijkstra, codé à la main) sur le réseau formé par des polylignes, entre les
-    sommets les plus proches de a et de b. Gère les lignes à branches (RER). O(E log V)."""
+    """Plus court chemin."""
     adj: dict = defaultdict(list)
     cle = lambda p: (round(p[0], 5), round(p[1], 5))  # noqa: E731 — fusionne les points communs (~1 m)
     for m in morceaux:
@@ -288,8 +257,7 @@ def longueur_m(pts: list[tuple[float, float]]) -> float:
 
 def portion(forme: list[tuple[float, float]], a: tuple[float, float], b: tuple[float, float],
             tol_m: float = 300) -> list[tuple[float, float]] | None:
-    """Morceau d'une polyligne entre ses sommets les plus proches de a et de b (orienté de a vers b),
-    ou None si a ou b est à plus de tol_m de la forme. O(n)."""
+    """Morceau d'une polyligne entre ses sommets les plus proches de a et de b."""
     if len(forme) < 2:
         return None
     ia = min(range(len(forme)), key=lambda i: distance_m(forme[i], a))
@@ -300,8 +268,7 @@ def portion(forme: list[tuple[float, float]], a: tuple[float, float], b: tuple[f
 
 
 def sans_boucles(pts: list[tuple[float, float]], seuil_m: float = 40) -> list[tuple[float, float]]:
-    """Retire les allers-retours d'un tracé : si le tracé repasse à moins de seuil_m d'un point déjà
-    parcouru, tout ce qui est entre les deux est supprimé (défaut de certaines formes GTFS). O(n²)."""
+    """Retire les allers-retours d'un tracé : si le tracé repasse à moins de seuil_m d'un point déjà parcouru, tout ce qui est entre les deux est supprimé."""
     res: list[tuple[float, float]] = []
     for p in pts:
         j = next((k for k in range(len(res) - 2) if distance_m(res[k], p) < seuil_m), None)
@@ -344,16 +311,7 @@ def _minutes(hms: str) -> float | None:
 
 def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
                 positions: dict[str, tuple[float, float]] | None = None) -> dict:
-    """{"liaisons": [{ligne, mode, couleur, gares: [A, B], minutes, km, trace}], ...}
-
-    1. routes.txt : métro et RER (A–E) seulement.
-    2. stops.txt : arrêts à moins de RAYON_ARRETS de l'une de nos gares (rattachés à la plus proche).
-    3. stop_times.txt (lu en flux) : pour chaque course, suite des gares desservies ; TOUTE paire de
-       gares de la même course = une liaison directe (sans correspondance, éventuellement « via » une
-       autre de nos gares) ; temps = médiane (arrivée en B − départ de A) sur toutes les courses.
-    4. tracé : shapes.txt s'il existe, sinon le GeoJSON « Tracés des lignes » ; portion entre A et B
-       (Dijkstra sur les polylignes), simplifiée (Douglas-Peucker, TOLERANCE_TRACE).
-    O(taille de stop_times) en temps, mémoire limitée aux arrêts de nos gares."""
+    """{"liaisons": [{ligne, mode, couleur, gares: [A, B], minutes, km, trace}], ...}"""
     positions = positions or _positions_gares()
     with zipfile.ZipFile(chemin_zip) as z:
         noms = set(z.namelist())
@@ -368,8 +326,7 @@ def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
             gid, d = min(((g, distance_m(p, q)) for g, q in positions.items()), key=lambda x: x[1])
             if d <= RAYON_ARRETS:
                 arrets[s["stop_id"]] = (gid, d)
-        # zone de correspondance (parent_station) : tous les arrêts d'une zone dont un arrêt est proche d'une
-        # gare lui appartiennent (ex. Métro 4 « Montparnasse Bienvenüe », à 570 m du centre de la gare)
+        # zone de correspondance
         zones: dict = {}
         for sid, (gid, d) in arrets.items():
             par = parents.get(sid)
@@ -394,16 +351,14 @@ def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
         for trip, pas in passages.items():
             rid, shape = courses[trip]
             pas.sort()
-            # une gare peut avoir plusieurs arrêts consécutifs (quais) : on garde [gare, 1re arrivée,
-            # dernier départ, 1er arrêt, dernier arrêt]
+            # une gare peut avoir plusieurs arrêts consécutifs
             suite: list = []
             for _, gid, arr, dep, sid in pas:
                 if suite and suite[-1][0] == gid:
                     suite[-1][2], suite[-1][4] = dep, sid
                 else:
                     suite.append([gid, arr, dep, sid, sid])
-            # TOUTES les paires de gares desservies par la même course = liaison directe, sans correspondance
-            # (ex. Métro 4 Nord -> Montparnasse, en passant par l'Est). Temps : départ de A -> arrivée en B.
+            # TOUTES les paires de gares desservies par la même course = liaison directe, sans correspondance (ex. Métro 4 Nord -> Montparnasse, en passant par l'Est)
             for i in range(len(suite)):
                 for j in range(i + 1, len(suite)):
                     (ga, _, dep_a, _, sa), (gb, arr_b, _, sb, _) = suite[i], suite[j]
@@ -440,7 +395,7 @@ def lignes_gtfs(chemin_zip: Path, traces_geojson: Path | None = None,
     for cle, t in sorted(par_ligne.items()):
         nom, mode, coul, a, b = cle
         tr = None
-        if formes:   # portion de la forme GTFS entre les arrêts réellement desservis (la plus courte des courses)
+        if formes:   # portion de la forme GTFS entre les arrêts réellement desservis
             for shape, sa, sb in ex_ligne[cle]:
                 seg = portion(formes.get(shape, []), coords[sa], coords[sb])
                 seg = sans_boucles(seg) if seg else None
@@ -498,12 +453,7 @@ def type_equipement(libelle: str) -> str | None:
 
 def accessibilite(elevatique: Path | None, gares_voy: Path | None, idfm: Path | None,
                   netex: Path | None = None) -> dict:
-    """{"gares": {gid: {"statut": "donnees"|"manquant", "ascenseurs": n, "escaliers_mecaniques": n, ...}}}
-
-    SNCF : les équipements (élévatique) sont rattachés aux gares par Id_Gare, et Id_Gare aux noms
-    par le référentiel « Gares de voyageurs ». IDFM : niveau d'accessibilité de la gare (texte).
-    NeTEx (facultatif) : nombre d'ascenseurs / escaliers mécaniques par lieu d'arrêt nommé.
-    Une gare sans aucun équipement trouvé reste « manquant » : l'appli garde son modèle."""
+    """{"gares": {gid: {"statut": "donnees"|"manquant", "ascenseurs": n, "escaliers_mecaniques": n, ...}}}"""
     res = {g: {"statut": "manquant", "ascenseurs": 0, "escaliers_mecaniques": 0, "trottoirs_roulants": 0,
                "equipements": []} for g in GARES}
     fichiers = []
@@ -550,8 +500,7 @@ def accessibilite(elevatique: Path | None, gares_voy: Path | None, idfm: Path | 
 
 
 def compter_netex(chemin: Path) -> dict[str, dict[str, int]]:
-    """Compte LiftEquipment / EscalatorEquipment / TravelatorEquipment par StopPlace (NeTEx), pour nos
-    gares (nom SNCF). Lecture en flux (iterparse) : O(taille du fichier), mémoire constante."""
+    """Compte LiftEquipment / EscalatorEquipment / TravelatorEquipment par StopPlace (NeTEx), pour nos gares (nom SNCF)."""
     import xml.etree.ElementTree as ET
     res: dict = defaultdict(lambda: defaultdict(int))
     pile: list[str | None] = []

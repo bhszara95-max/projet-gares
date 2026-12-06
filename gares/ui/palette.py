@@ -1,8 +1,4 @@
-"""Écran de test des conventions : la palette (une couleur = un sens), la légende unique, les formats.
-
-    python -m gares --palette   ->  docs/captures/palette_signaletique.png, palette_nuit.png
-Pas une page de l'appli : un contrôle visuel pour le groupe (docs/rapport/CONVENTIONS.md).
-"""
+"""Écran de test des conventions : la palette (une couleur = un sens), la légende unique, les formats."""
 from __future__ import annotations
 
 import os
@@ -38,7 +34,7 @@ def dessiner_palette(app, surf: pygame.Surface) -> None:
     surf.fill(th.fond)
     W, H = surf.get_size()
     R.texte(surf, f"Conventions · thème {th.nom}", (48, 36), 30, th.texte, style.TITRE)
-    R.texte(surf, "Une couleur = un sens, sur toutes les pages. Contrôle visuel : python -m gares --palette",
+    R.texte(surf, "Une couleur = un sens, sur toutes les pages. Contrôle visuel : python main.py --palette",
             (50, 80), 14, th.texte_doux)
     # 1. palette
     y = 124
@@ -49,7 +45,7 @@ def dessiner_palette(app, surf: pygame.Surface) -> None:
         R.texte(surf, sens, (132, y + 21), 12, th.texte_doux)
         R.texte(surf, usage, (470, y + 10), 13, th.texte)
         y += 48
-    # 2. la légende unique, telle qu'elle apparaît sur chaque page (même composant, même place)
+    # 2. la légende unique, telle qu'elle apparaît sur chaque page
     x0 = 1010
     R.texte(surf, "LA LÉGENDE (toujours en haut à gauche du plan ou de la carte)", (x0, 124), 10, th.texte_doux,
             style.CHIFFRES_GRAS)
@@ -76,7 +72,7 @@ def dessiner_palette(app, surf: pygame.Surface) -> None:
     R.texte(surf, "M4", p.center, 11, th.fond, style.CHIFFRES_GRAS, "center")
     for k, t in enumerate(("parking", "quartier", "gare_RER", "gare_routiere")):
         R.picto(surf, t, (x0 + 240 + k * 30, yy + 17), 22, th)
-    # les trois traits d'itinéraire sur la carte (fond réel des deux thèmes), et en niveaux de gris
+    # les trois traits d'itinéraire sur la carte
     from .vue_carte import tracer_itineraire
     yy += 50
     R.texte(surf, "ITINÉRAIRES SUR LA CARTE · en couleur, puis en noir et blanc", (x0, yy), 10, th.texte_doux,

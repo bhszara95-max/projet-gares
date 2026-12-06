@@ -16,8 +16,7 @@ from .camera import Camera, Gestes
 from .fond_cache import FondCache, ImageGeste
 from .particules import Particules
 
-# placement des 4 sources en couronne autour de chaque gare (angles écran, degrés) — évite les chevauchements
-# Nord et Est sont très proches : pictos de Nord vers le haut / la droite, ceux d'Est vers le bas
+# placement des 4 sources en couronne autour de chaque gare
 ANGLES = {"GARE_NORD": (250, 280, 310, 340), "GARE_EST": (60, 95, 130, 165),
           "GARE_ST_LAZARE": (60, 100, 140, 180), "GARE_LYON": (-110, -70, -30, 10),
           "GARE_MONTPARNASSE": (120, 160, 200, 240)}
@@ -35,12 +34,7 @@ MENTION_OSM = "© contributeurs OpenStreetMap"
 
 
 def charger_seine(data=DATA) -> tuple[dict, bool]:
-    """Tracé de la Seine pour la carte et un booléen « vient d'OSM ».
-
-    Lit gares/data/osm/seine_carte.json (produit par scripts/extraire_osm.py) s'il existe,
-    sinon le tracé fait à la main gares/data/carte/seine.json (repli). Même format :
-    {"seine": [[lon, lat], ...], "iles": [[[lon, lat], ...], ...]}. Aucun appel réseau.
-    """
+    """Tracé de la Seine pour la carte et un booléen « vient d'OSM »."""
     osm = data / "osm" / "seine_carte.json"
     try:
         seine = json.loads(osm.read_text("utf-8"))
@@ -57,7 +51,7 @@ class VueCarte:
         self.arr = json.loads((DATA / "carte" / "arrondissements.geojson").read_text("utf-8"))
         self.seine, self.seine_osm = charger_seine()
         macro = json.loads((DATA / "gares_paris.json").read_text("utf-8"))
-        # mention ODbL dès qu'une donnée affichée vient d'OSM (Seine ou positions / distances)
+        # mention ODbL dès qu'une donnée affichée vient d'OSM
         self.mention_osm = self.seine_osm or "licence_geo" in macro
         self.cache_fond = FondCache()   # fond rendu une fois, seulement déplacé pendant un geste
         self.particules = Particules()
@@ -90,7 +84,7 @@ class VueCarte:
         w, h = (max(xs) - min(xs)) * k, max(ys) - min(ys)
         self.k = k
         g = self.app.macro.g
-        # cadrage sur les gares (Paris déborde de l'écran : effet « zoom » sur la zone utile)
+        # cadrage sur les gares
         gx = [n.x for n in g.noeuds.values() if n.type == "gare"]
         gy = [n.y for n in g.noeuds.values() if n.type == "gare"]
         self.lon0, self.lat0 = (min(gx) + max(gx)) / 2, (min(gy) + max(gy)) / 2
@@ -177,8 +171,7 @@ class VueCarte:
         return s
 
     def _fond_reel(self, s, th, ox: int, oy: int) -> None:
-        """Fond OSM discret (couche visuelle) : parcs, rues principales, rues secondaires au zoom (× 2 et plus),
-        voies ferrées qui arrivent dans les gares. Rien si carte_fond.json manque (repli)."""
+        """Fond OSM discret."""
         d = F.carte()
         if d is None:
             return
@@ -231,8 +224,7 @@ class VueCarte:
         return res
 
     def gares_etiquetees(self) -> set[str]:
-        """Itinéraire : les gares de départ et d'arrivée gardent leur grande étiquette (les gares traversées
-        ont leur nom en petit, voir dessiner)."""
+        """Itinéraire : les gares de départ et d'arrivée gardent leur grande étiquette."""
         g = self.app.macro.g
         res = {self.arrivee} if self.arrivee else set()
         if self.depart:
@@ -241,8 +233,7 @@ class VueCarte:
         return res
 
     def dessiner(self, surf: pygame.Surface) -> None:
-        """Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ;
-        sinon le rendu complet."""
+        """Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ; sinon le rendu complet."""
         th = self.app.theme
         cle = (th.nom, self.mode, tuple(self.rect))
         if self.image_geste.coller(surf, self, cle, th.fond):
@@ -301,7 +292,7 @@ class VueCarte:
                     R.disque(surf, th.texte_doux, p, 2.5)
                     p = q
                 self._badge(surf, a, p)
-        # sources : visibles autour de la gare survolée (accueil) ou partout (itinéraires)
+        # sources : visibles autour de la gare survolée
         gare_vue = self._gare_survolee()
         for v, n in g.noeuds.items():
             if n.type == "source" and (self.mode != "accueil" or n.extra["gare"] == gare_vue):
@@ -313,7 +304,7 @@ class VueCarte:
         for v, n in g.noeuds.items():
             if n.type == "gare":
                 self._gare(surf, v, n)
-        if self.mention_osm:  # licence ODbL : visible sur l'accueil et les itinéraires, sur un fond semi-transparent
+        if self.mention_osm:  # licence ODbL : visible sur l'accueil et les itinéraires
             R.etiquette(surf, MENTION_OSM, (self.rect.right - 12, self.rect.bottom - 8), 11, th.texte_doux,
                         th.fond, style.TEXTE, "bottomright", alpha=235)
         surf.set_clip(clip)
@@ -346,7 +337,7 @@ class VueCarte:
                     R.pointilles(surf, th.texte_doux, p, q, 1.5, 3, 3)
                     p = q
                 self._badge(surf, a, p)
-        # sources : le départ en grand, les autres en petits points (picto au survol)
+        # sources : le départ en grand, les autres en petits points
         for v, n in g.noeuds.items():
             if n.type != "source":
                 continue
@@ -358,7 +349,7 @@ class VueCarte:
                 R.picto(surf, n.extra["type_source"], p, 22, th)
             else:
                 R.disque(surf, pale, p, 4)
-        # gares : départ et arrivée avec étiquette, les autres en petits points pâles
+        # gares : départ et arrivée avec étiquette
         etiquetees = self.gares_etiquetees()
         sur_chemin = {x for i in chemin for x in (g.aretes[i].source, g.aretes[i].cible)}
         coul_chemin = COULEURS_CRITERES[(self.criteres_affiches or ["court"])[0]]
@@ -368,7 +359,7 @@ class VueCarte:
                 continue
             if v in etiquetees:
                 self._gare(surf, v, n)
-            else:  # gare traversée : point à la couleur du chemin ; autre gare : petit point pâle
+            else:  # gare traversée : point à la couleur du chemin
                 p = self.pos[v]
                 if v in sur_chemin:   # gare traversée : son nom aussi, en plus petit
                     R.disque(surf, th.fond if th.sombre else (255, 255, 255), p, 8)
@@ -404,7 +395,7 @@ class VueCarte:
         w, h = R.taille_texte(lab, 11, style.CHIFFRES_GRAS)
         r = pygame.Rect(0, 0, w + 14, h + 6)
         r.center = (round(p[0]), round(p[1]))
-        # pastille neutre : la couleur ne porte pas de sens ici (une couleur = un sens, docs/rapport/CONVENTIONS.md)
+        # pastille neutre : la couleur ne porte pas de sens ici
         if a.type_passage == "marche":
             R.rect_arrondi(surf, th.fond, r, 9, 1, th.texte_doux)
             R.texte(surf, lab, r.center, 11, th.texte_doux, style.CHIFFRES_GRAS, "center")
@@ -518,8 +509,7 @@ class VueCarte:
         return False
 
     def activer(self, el) -> bool:
-        """Clic (ou Entrée au clavier) : sur l'accueil, une gare s'ouvre ; sur Itinéraires, un point devient le
-        départ."""
+        """Clic (ou Entrée au clavier) : sur l'accueil, une gare s'ouvre ; sur Itinéraires, un point devient le départ."""
         g = self.app.macro.g
         if isinstance(el, str):
             if self.mode == "itineraire":
@@ -565,15 +555,13 @@ class VueCarte:
 
 
 def tracer_itineraire(surf, th, critere: str, pts, etapes=()) -> None:
-    """Trait d'un itinéraire selon son critère (style.TRAITS_ITINERAIRE) : couleur ET forme, avec un liseré
-    clair dessous pour rester visible sur la carte et sur le fond Nuit.
-    plus court : plein épais ; moins encombré : tirets ; accessible : fin, avec un rond à chaque étape."""
+    """Trait d'un itinéraire selon son critère."""
     cle, forme, ep = style.TRAITS_ITINERAIRE[critere]
     coul = getattr(th, cle) if isinstance(cle, str) else cle
     liseré = R.melange(th.fond, th.texte, .85) if th.sombre else (255, 255, 255)
     if len(pts) < 2:
         return
-    if forme == "tirets":   # en thème Nuit, liseré sombre : les espaces entre tirets restent bien visibles
+    if forme == "tirets":   # en thème Nuit, liseré sombre
         if th.sombre:
             liseré = R.melange(th.fond, th.texte, .08)
         R.polyligne_tirets(surf, liseré, pts, ep + 3.5, style.TIRET, style.ESPACE_TIRET)

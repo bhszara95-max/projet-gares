@@ -139,8 +139,7 @@ def test_ascenseurs_hachures_en_evacuation(appli, monkeypatch):
 @pytest.mark.parametrize("gid", ["GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"])
 @pytest.mark.parametrize("rotation", [0, 1, 2, 3])
 def test_etiquettes_sans_chevauchement_en_vue_etages(appli, gid, rotation):
-    """Même règle que pour les numéros de voies : aucune étiquette visible n'en touche une autre, ni une zone
-    (sauf la sienne), ni ne sort du plan utile (légende et boutons exclus)."""
+    """Même règle que pour les numéros de voies : aucune étiquette visible n'en touche une autre, ni une zone."""
     appli.ouvrir_gare(gid)
     appli._regler_etages(True)
     v = appli.vgare

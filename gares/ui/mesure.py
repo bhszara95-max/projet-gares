@@ -1,15 +1,4 @@
-"""Mesure du temps de chaque changement de page, en natif (python -m gares --mesure) et dans le navigateur
-(adresse terminée par #mesure). Outil de diagnostic : rien ne change pour l'utilisateur sans ce mode.
-
-Un « robot » (générateur appelé au début de chaque image par App.frame) enchaîne les changements de page.
-Pour chacun, on additionne le temps de CALCUL de l'appli (action + images suivantes, sans l'attente de
-l'image suivante) :
-- « visible » : l'action et la première image dessinée après elle (la page apparaît) ;
-- « complète » : jusqu'à ce que la page soit prête (plus rien à préparer en arrière-plan) ;
-- « pire image » : la plus longue des 30 images suivantes (saccade).
-Le temps est aussi réparti par poste (simulation, lecture des JSON, mise en page, étiquettes, vue Étages,
-fond de carte, itinéraires, dessin…), en temps exclusif : chaque instant compte pour le poste le plus intérieur.
-"""
+"""Mesure du temps de chaque changement de page, en natif."""
 from __future__ import annotations
 
 import functools
@@ -134,7 +123,7 @@ def tableau(resultats: list, titre: str) -> str:
     return "\n".join(lignes)
 
 
-# --- fluidité des gestes (zoom, déplacement) : python -m gares --mesure-zoom, ou « #mesure-zoom » ---------
+# --- fluidité des gestes (zoom, déplacement) : python main.py --mesure-zoom, ou « #mesure-zoom » ---------
 def scenarios_gestes(app) -> list[tuple[str, object, object]]:
     """(nom, mise en place, vue) : les écrans où l'on mesure un zoom puis un déplacement."""
     def ouvrir(gid, page, mode="plan", lecture=False):
@@ -165,8 +154,7 @@ def scenarios_gestes(app) -> list[tuple[str, object, object]]:
 
 
 def robot_gestes(app, resultats: list, images: int = 30):
-    """Générateur (une étape par image) : pour chaque écran, `images` images de pincement (zoom) puis
-    `images` images de cliquer-glisser ; temps de calcul de chaque image, et de l'image qui suit le geste."""
+    """Générateur (une étape par image) : pour chaque écran, `images` images de pincement (zoom) puis `images` images de cliquer-glisser."""
     import pygame
     for _ in range(30):
         yield

@@ -18,14 +18,14 @@ from .particules import Particules
 PERSONNES_PAR_POINT = 6  # 1 particule ≈ 6 personnes (deux fois moins de particules qu'avant)
 
 
-LARGEUR_NOM = 26  # caractères par ligne pour les noms de sorties (au-delà : retour à la ligne)
+LARGEUR_NOM = 26  # caractères par ligne pour les noms de sorties
 T_VOIE = 12       # taille des numéros de voies
 T_COMMERCE = 10   # taille des noms de commerces
 BANDE_LEGENDE, BANDE_BOUTONS = 38, 54   # vue Étages : bandes réservées à la légende et aux boutons
-APLATI = .38         # vue Étages : facteur vertical de la perspective (0,5 = isométrie exacte)
-ZOOM_DETAIL = 2.5   # vue Étages : à partir de ce zoom, les faisceaux s'ouvrent en liaisons séparées
+APLATI = .38         # vue Étages : facteur vertical de la perspective
+ZOOM_DETAIL = 2.5   # vue Étages : zoom à partir duquel les faisceaux s'ouvrent
 MARGE_PLAQUE = 6  # marge intérieure des plaques des noms de commerces
-MARGE_COLLECTEUR = 48   # écart entre les têtes de quais et le collecteur des couloirs (place des numéros)
+MARGE_COLLECTEUR = 48   # écart entre les têtes de quais et le collecteur des couloirs
 MODES = ("plan", "etages")   # plans de gare : « Plan » (le schéma, par défaut) ou « Étages » (2,5D)
 
 
@@ -41,8 +41,7 @@ def couper(s: str, n: int) -> list[str]:
 
 
 class VueGare:
-    """Une page = une idée : selon la page, le plan montre l'occupation (Flux) ou reste neutre
-    (vue de la gare, Incendie : seuls le feu, la fumée, les blocages et l'évacuation ressortent)."""
+    """Une page = une idée : selon la page, le plan montre l'occupation."""
     def __init__(self, app) -> None:
         self.app = app
         self.particules = Particules()
@@ -90,7 +89,7 @@ class VueGare:
         return self.app.couleur_taux(taux)
 
     def preparer(self, rect: pygame.Rect, gare_id: str) -> None:
-        if gare_id != self.gare_id:   # autre gare : vue d'ensemble ; même gare (autre page) : on garde le zoom
+        if gare_id != self.gare_id:   # autre gare : vue d'ensemble
             self.camera.recentrer()
         self.rect, self.gare_id = rect, gare_id
         self.niveaux = E.niveaux(self.sc.g, gare_id)
@@ -119,7 +118,7 @@ class VueGare:
         rect = self.rect
         g = self.sc.g
         xs = [n.x for n in g.noeuds.values()]
-        # le cadrage tient compte de la longueur des bandes de quais, pas seulement de leur centre
+        # le cadrage tient compte de la longueur des bandes de quais
         ys = [n.y + d * n.extra["plan"]["longueur"] / 2 for n in g.noeuds.values() if "plan" in n.extra for d in (-1, 1)]
         ys += [n.y for n in g.noeuds.values()]
         zone = rect.inflate(-190, -130).move(0, 6)
@@ -140,8 +139,7 @@ class VueGare:
         for i, a in enumerate(g.aretes):
             for v in (a.source, a.cible):
                 self.ancres[(i, v)] = self._ancre(v, g.noeuds[v], a)
-        # couloirs des quais : du point d'accès, le long de la bande, jusqu'à un collecteur horizontal
-        # au pied (ou au sommet) des bandes, puis vers la zone : lisible, sans éventail
+        # couloirs des quais : du point d'accès, le long de la bande, jusqu'à un collecteur horizontal au pied
         bandes = {v: self._bande(v, n) for v, n in g.noeuds.items() if n.type == "quai" and "plan" in n.extra}
         surf_ = [r for v, (r, _, _) in bandes.items() if g.noeuds[v].extra.get("niveau", 0) >= 0]
         sous_ = [r for v, (r, _, _) in bandes.items() if g.noeuds[v].extra.get("niveau", 0) < 0]
@@ -186,10 +184,7 @@ class VueGare:
 
     # -- vue Étages (2,5D) ---------------------------------------------------------------------
     def _mise_en_page_etages(self) -> None:
-        """Chaque niveau est un plateau en perspective isométrique, empilé avec un écart vertical. Les zones
-        gardent leur position du plan (x, y) sur le plateau de leur niveau ; les couloirs qui changent de
-        niveau (escaliers, escalators, ascenseurs) deviennent des liaisons verticales. Rotation par quarts de
-        tour. Les textes et les pictos gardent leur taille. O(n + m)."""
+        """Chaque niveau est un plateau en perspective isométrique, empilé avec un écart vertical."""
         g, rect, cam = self.sc.g, self.rect, self.camera
         niv = self.niveaux
         zs = sorted({z for z, _ in niv.values()})
@@ -219,7 +214,7 @@ class VueGare:
         def iso0(p):   # coordonnées isométriques à l'échelle 1, sans l'élévation du niveau
             x, y = tourner(p)
             return ((x - y) * c30, (x + y) * s30)
-        # emprise de chaque plateau (zones du niveau + bandes de quais), avec une marge
+        # emprise de chaque plateau
         emprise: dict = {}
         for v, (z, _) in niv.items():
             for x, y in (list(bouts[v]) if v in bouts else [monde[v]]):
@@ -228,16 +223,14 @@ class VueGare:
         marge = 18
         larg_max = max(e[2] - e[0] for e in emprise.values())
         prof_max = max(e[3] - e[1] for e in emprise.values())
-        for e in emprise.values():   # un niveau de deux zones reste un vrai plateau, avec la place de son nom
+        for e in emprise.values():   # un niveau de deux zones reste un vrai plateau
             for i0, i1, mini in ((0, 2, .3 * larg_max), (1, 3, .3 * prof_max)):
                 if e[i1] - e[i0] < mini:
                     c = (e[i0] + e[i1]) / 2
                     e[i0], e[i1] = c - mini / 2, c + mini / 2
         coins = {z: [(e[0] - marge, e[1] - marge), (e[2] + marge, e[1] - marge), (e[2] + marge, e[3] + marge),
                      (e[0] - marge, e[3] + marge)] for z, e in emprise.items()}
-        # élévation de chaque niveau : juste assez pour qu'il passe au-dessus de chaque niveau inférieur qu'il
-        # recouvrirait (mêmes abscisses écran), et au moins un petit écart pour lire l'empilement. Les niveaux
-        # déjà séparés sur le plan restent donc proches : la pile reste compacte. O(p²).
+        # élévation de chaque niveau : juste assez pour qu'il passe au-dessus de chaque niveau inférieur qu'il recouvrirait (mêmes abscisses écran), et au moins un petit écart pour lire l'empilement
         poly0 = {z: [iso0(c) for c in coins[z]] for z in zs}
         u_de = {z: (min(u for u, _ in poly0[z]), max(u for u, _ in poly0[z])) for z in zs}
         bas = {z: max(w for _, w in poly0[z]) for z in zs}
@@ -286,7 +279,7 @@ class VueGare:
                                                           round(max(ys) - min(ys)) + 1))
             else:
                 self.formes[v] = self._forme(v, n)
-        # couloirs : tout droit ; sur un quai, au point réel de ses accès (0 = tête)
+        # couloirs : tout droit
         self.ancres, self.ancre_paire, self.trace, self.index_paire = {}, {}, {}, {}
         self.dans_faisceau: dict[int, int] = {}
         for i, a in enumerate(g.aretes):
@@ -308,10 +301,7 @@ class VueGare:
         self._sens_sorties()
 
     def _faisceaux(self, niv) -> None:
-        """Vue Étages : les liaisons verticales qui relient les mêmes zones de deux plateaux (les quais d'un
-        niveau comptent comme une seule zone) forment UN faisceau : un trait épais, avec le nombre d'accès écrit
-        dessus. Particules et flèches d'évacuation le suivent. Au zoom (× 2,5 et plus), plus de faisceau : chaque
-        liaison est dessinée. O(m)."""
+        """Vue Étages : les liaisons verticales qui relient les mêmes zones de deux plateaux."""
         g = self.sc.g
         self.faisceaux, self.trace_detail = [], {}
         if self.camera.z >= ZOOM_DETAIL:
@@ -350,10 +340,7 @@ class VueGare:
                            self.rect.h - BANDE_LEGENDE - BANDE_BOUTONS)
 
     def _etiquettes_etages(self) -> None:
-        """Vue Étages : TOUTES les étiquettes sans chevauchement, entre elles et avec les zones (et les bandes de
-        quais) : noms des plateaux, nombre d'accès des faisceaux, numéros de voies, noms des sorties (avec le
-        niveau de leur porte), « niveau supposé », noms des commerces. Chacune essaie quelques places ; sans
-        place libre, elle n'est écrite qu'au survol (ou au zoom, quand la place grandit). O(e · (n + e))."""
+        """Vue Étages : TOUTES les étiquettes sans chevauchement, entre elles et avec les zones."""
         g = self.sc.g
         self.etiquettes: list[tuple[str, pygame.Rect, str | None]] = []   # visibles : (genre, cadre, zone)
         zones = {v: r for v, (f, r) in self.formes.items() if f != "quai_iso"}
@@ -378,7 +365,7 @@ class VueGare:
             self.etiquettes.append((genre, r, zone))
             return r
         h_voie = R.taille_texte("0", T_VOIE, style.CHIFFRES_GRAS)[1]
-        # noms des plateaux (toujours écrits) : près d'un coin, à l'intérieur du cadre
+        # noms des plateaux
         self.noms_plateaux = {}
         for z, poly in self.plateaux:
             nom = E.nom_plateau(self.gare_id, z)
@@ -415,7 +402,7 @@ class VueGare:
         for v, (t, q) in sorted(self.bouts_quai.items(), key=lambda kv: (kv[1][0][1], kv[1][0][0])):
             lab = C.numero_quai(g.noeuds[v].extra.get("voies", []))
             w = R.taille_texte(lab, T_VOIE, style.CHIFFRES_GRAS)[0] + 10
-            # au-delà de la tête, sinon au-delà de l'autre bout (dans le prolongement du quai)
+            # au-delà de la tête, sinon au-delà de l'autre bout
             L = math.dist(t, q) or 1
             choix = None
             for bout, autre in ((t, q), (q, t)):
@@ -433,7 +420,7 @@ class VueGare:
                 r.midbottom = (round(t[0]), round(t[1] - 4))
             self.voies[v] = {"lab": lab, "x": r.centerx, "y": r.bottom, "sens": 1, "mode": "ligne",
                              "visible": choix is not None}
-        # noms des sorties (et niveau de leur porte quand elle est à un autre niveau)
+        # noms des sorties
         self.noms_sorties = {}
         for v, n in g.noeuds.items():
             if n.type != "sortie":
@@ -501,9 +488,7 @@ class VueGare:
             self.noms_commerces[v] = (choix or premier) + (choix is not None,)
 
     def _ecarter(self, niv, fixes: set = frozenset()) -> None:
-        """Vue Étages : deux zones d'un même plateau dont les cadres (nom des sorties compris) se recouvrent à
-        l'écran sont écartées l'une de l'autre, la plus petite bougeant. Affichage seulement : les données ne
-        changent pas. Quelques passes, O(p · k²) pour k zones par plateau."""
+        """Vue Étages : écarte deux zones d'un même plateau qui se recouvrent à l'écran."""
         g = self.sc.g
         poids = {"carrefour": 3, "quai": 9, "sortie": 1, "magasin": 1, "sanitaire": 1}
         for _ in range(6):
@@ -539,9 +524,7 @@ class VueGare:
         return self.niveaux[v][0] if self.niveaux and v in self.niveaux else None
 
     def _placer_voies(self, bandes) -> dict:
-        """Numéros de voies à la tête des quais, sans chevauchement : sur une ligne s'ils tiennent, sinon en
-        biais (45°), sinon un sur deux en biais (les autres apparaissent au survol du quai). Par groupe de
-        quais (même niveau, têtes du même côté). O(q log q)."""
+        """Numéros de voies à la tête des quais, sans chevauchement : sur une ligne s'ils tiennent, sinon en biais."""
         g = self.sc.g
         groupes: dict = {}
         for v, (r, y_tete, sens) in bandes.items():
@@ -568,8 +551,7 @@ class VueGare:
                 mode, un_sur = "biais", 1
             else:
                 mode, un_sur = "biais", 2
-            # à la tête, ou au bout libre du quai (côté opposé) : là où les numéros recouvrent le moins de zones
-            # et de noms de sorties
+            # à la tête, ou au bout libre du quai
             sens0 = bandes[vs[0]][2]
             y_libre = (max(bandes[w][0].bottom for w in vs) if sens0 > 0 else min(bandes[w][0].top for w in vs))
 
@@ -589,13 +571,13 @@ class VueGare:
                     setattr(lr, "midbottom" if sens > 0 else "midtop", (r.centerx, y + (2 if sens > 0 else -2)))
                     n_ += sum(1 for o in occupe if lr.colliderect(o))
                 return n_
-            # le choix sans collision le plus proche de la tête : bout (tête / libre) et éloignement (0 à 2 rangées)
+            # le choix sans collision le plus proche de la tête
             _, bout_libre, decal = min((collisions(bl, d) * 10 + d + (0.5 if bl else 0), bl, d)
                                        for bl in (False, True) for d in range(3 - rangs + 1))
-            # au bout libre, les bandes n'ont pas la même longueur : les numéros s'alignent sur la plus longue
+            # au bout libre, les bandes n'ont pas la même longueur
             for k, w in enumerate(vs):
                 r, y_tete, sens = bandes[w]
-                if bout_libre:   # l'autre extrémité de la bande, et les libellés regardent de l'autre côté
+                if bout_libre:   # l'autre extrémité de la bande
                     y_tete, sens = y_libre, -sens
                 rang = (k // un_sur) % 2 if mode == "quinconce" else 0
                 res[w] = {"lab": labs[w], "x": r.centerx, "y": y_tete - sens * (6 + (rang + decal) * (h + 4)),
@@ -624,10 +606,7 @@ class VueGare:
         return res
 
     def _placer_noms_commerces(self) -> dict:
-        """Où écrire le nom de chaque commerce : la première position autour de la zone (droite, gauche, dessous,
-        dessus, diagonales, puis un peu plus loin) qu'aucun couloir ne traverse et qui ne recouvre aucune zone ;
-        sur deux lignes si aucune ne convient sur une seule ; à défaut, la moins encombrée. O(c · (m + n)).
-        Résultat : (ancre, point, cadre, lignes)."""
+        """Où écrire le nom de chaque commerce : la première position autour de la zone (droite, gauche, dessous, dessus, diagonales, puis un peu plus loin) qu'aucun couloir ne traverse et qui ne recouvre aucune zone."""
         g = self.sc.g
         segments = [(u, w) for t in self.trace.values() for u, w in zip(t, t[1:])]
         res = {}
@@ -730,8 +709,7 @@ class VueGare:
         return {"carrefour": "hall", "magasin": "commerce", "sanitaire": "wc"}.get(n.type, "sortie"), r
 
     def points_acces(self) -> list[tuple[float, float]]:
-        """Les points « accès au quai » à l'écran (escaliers, escalators, ascenseurs ; pas la tête du quai),
-        comme ils sont dessinés sur les bandes (Plan) ou les plateaux (Étages)."""
+        """Les points « accès au quai » à l'écran."""
         res = []
         for v, n in self.sc.g.noeuds.items():
             if n.type != "quai":
@@ -785,8 +763,7 @@ class VueGare:
 
     # -- dessin ----------------------------------------------------------------------------------
     def dessiner(self, surf: pygame.Surface) -> None:
-        """Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ;
-        sinon le rendu complet."""
+        """Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ; sinon le rendu complet."""
         th = self.app.theme
         cle = (th.nom, self.app.page, self.mode, self.gare_id, tuple(self.rect), self.neutre)
         if self.image_geste.coller(surf, self, cle, th.fond):
@@ -795,8 +772,7 @@ class VueGare:
         self.image_geste.capturer(surf, self, cle)
 
     def _cle_dessous(self) -> tuple:
-        """Tout ce dont dépendent le fond, les couloirs (et en Étages les plateaux, faisceaux et zones) : mise en
-        page, thème, page, survol, sélection et état de chaque zone et de chaque couloir. O(n + m)."""
+        """Tout ce dont dépend le dessin du fond et des couloirs."""
         app, g, sim = self.app, self.sc.g, self.sc.sim
         th = app.theme
         aretes = tuple((a.taux, a.statut) for a in g.aretes)
@@ -817,9 +793,7 @@ class VueGare:
         return any(a.type_passage == "tapis_roulant" for a in self.sc.g.aretes)
 
     def _dessous(self, surf: pygame.Surface) -> None:
-        """Fond, couloirs (Plan) ou plateaux complets (Étages) : rendus une fois dans une image, recollés tant
-        que rien ne change (cache_dessous) ; seuls les anneaux « voyageurs bloqués » (qui palpitent) sont
-        redessinés à chaque image."""
+        """Fond, couloirs (Plan) ou plateaux complets (Étages) : rendus une fois dans une image, recollés tant que rien ne change (cache_dessous)"""
         th, g = self.app.theme, self.sc.g
         cle = self._cle_dessous()
         r = self.rect.clip(surf.get_rect())
@@ -857,7 +831,7 @@ class VueGare:
         self._fumee(surf)
         self._evacuation(surf)
         self._chemin_guide(surf)
-        if self.etages:   # Étages : les zones du plateau sont dessinées avant le trait ; leurs noms repassent dessus
+        if self.etages:   # Étages : les zones du plateau sont dessinées avant le trait
             for v in self._zones_sous_guide():
                 self._noeud(surf, v, g.noeuds[v])
         if not self.etages:
@@ -873,8 +847,7 @@ class VueGare:
         surf.set_clip(clip)
 
     def _noms_commerces(self, surf) -> None:
-        """Numéros de voies et noms des commerces, par-dessus tout le plan, sur une plaque : aucun couloir ni
-        aucune zone ne les barre."""
+        """Numéros de voies et noms des commerces, par-dessus tout le plan, sur une plaque."""
         th = self.app.theme
         for v, d in self.voies.items():
             if d["visible"] or self.survol == v:
@@ -889,8 +862,7 @@ class VueGare:
                             "midtop", alpha=235, marge=MARGE_PLAQUE)
 
     def _dessiner_etages(self, surf) -> None:
-        """Du plateau le plus bas au plus haut : le plateau, ses couloirs, ses zones, puis les liaisons
-        verticales qui montent vers le plateau suivant (que celui-ci recouvre en partie : effet de profondeur)."""
+        """Du plateau le plus bas au plus haut : le plateau, ses couloirs, ses zones, puis les liaisons verticales qui montent vers le plateau suivant."""
         g = self.sc.g
         z_de = {v: self.niveau(v) for v in g.noeuds}
         for k, (z, poly) in enumerate(self.plateaux):
@@ -910,8 +882,7 @@ class VueGare:
                     self._noeud(surf, v, n)
 
     def _faisceau(self, surf, k: int, f: dict) -> None:
-        """Un faisceau de liaisons verticales : trait épais ; en Flux, couleur de l'occupation globale de ses
-        liaisons ; en Incendie, hachuré dès qu'une liaison est bloquée ; détail des liaisons au survol."""
+        """Un faisceau de liaisons verticales : trait épais."""
         th, app = self.app.theme, self.app
         taux, bloque = self.etat_faisceau(k)
         ep = 6 + 2.2 * math.sqrt(f["n"])
@@ -936,8 +907,7 @@ class VueGare:
             R.ligne(surf, th.texte, f["haut"], f["bas"], 2)
 
     def etat_faisceau(self, k: int) -> tuple[float, bool]:
-        """(occupation globale, bloqué) d'un faisceau : flux total / capacité totale de ses liaisons pendant le
-        pas ; bloqué dès qu'une de ses liaisons l'est."""
+        """(occupation globale, bloqué) d'un faisceau : flux total / capacité totale de ses liaisons pendant le pas."""
         g = self.sc.g
         aretes = [g.aretes[i] for i in self.faisceaux[k]["aretes"]]
         cap = sum(a.capacite_max for a in aretes) * self.sc.sim.dt
@@ -945,8 +915,7 @@ class VueGare:
         return taux, any(a.statut == "bloqué" for a in aretes)
 
     def _plateau(self, surf, z: float, poly) -> None:
-        """Un niveau : un plateau semi-transparent, son nom lisible (« quais », « rue », « métro ») bien visible
-        et son numéro (propre à la gare) en petit."""
+        """Un niveau : un plateau semi-transparent, son nom lisible."""
         th = self.app.theme
         couche = pygame.Surface(self.rect.size, pygame.SRCALPHA)
         ox, oy = self.rect.topleft
@@ -958,9 +927,7 @@ class VueGare:
         # nom du plateau : dessiné en dernier (_etiquettes_finales)
 
     def _etiquettes_finales(self, surf) -> None:
-        """Vue Étages : noms des plateaux, nombre d'accès des faisceaux, noms des sorties, « niveau supposé »,
-        par-dessus tout (aucun plateau ni faisceau dessiné après ne les recouvre). Placés sans chevauchement
-        par _etiquettes_etages ; ceux qui n'ont pas trouvé de place n'apparaissent qu'au survol."""
+        """Vue Étages : noms des plateaux, nombre d'accès des faisceaux, noms des sorties, « niveau supposé », par-dessus tout."""
         th = self.app.theme
         for z, (titre, nom, bloc) in self.noms_plateaux.items():
             r = R.etiquette(surf, titre, bloc.topleft, 15, th.texte, th.fond, style.TITRE, "topleft", alpha=225)
@@ -991,8 +958,7 @@ class VueGare:
                 for v in set(sim.bloques) | set(sim.pieges_couloir)}
 
     def _bilan(self, surf) -> None:
-        """Fin de l'évacuation : le plan s'estompe (zones bloquées en hachures claires) ; seules ressortent les
-        zones où restent des voyageurs bloqués, avec leur nombre."""
+        """Fin de l'évacuation : le plan s'estompe (zones bloquées en hachures claires)"""
         th, g = self.app.theme, self.sc.g
         voile = pygame.Surface(self.rect.size, pygame.SRCALPHA)
         voile.fill((*th.fond[:3], 185))
@@ -1014,10 +980,7 @@ class VueGare:
             R.texte(surf, s, b.center, 12, (255, 255, 255), style.CHIFFRES_GRAS, "center")
 
     def pastilles_bilan(self) -> list:
-        """Pastilles « N bloqués » du bilan : (zone, N, cadre de la zone, pastille, texte). Les N sont arrondis
-        au plus fort reste (leur somme = le nombre de bloqués du bilan) ; chaque pastille se place au-dessus de
-        sa zone, sinon dessous, à droite ou à gauche, là où elle ne touche ni une autre pastille ni une zone
-        mise en avant. O(k²) pour k zones avec des bloqués."""
+        """Pastilles « N bloqués » du bilan : (zone, N, cadre de la zone, pastille, texte)."""
         restes = self.restes_bloques()
         entiers = C.arrondir_plus_fort_reste(restes, round(sum(restes.values())))
         zones = [(v, n_) for v, n_ in sorted(entiers.items(), key=lambda t: (-t[1], t[0])) if n_ >= 1]
@@ -1053,7 +1016,7 @@ class VueGare:
             ep = 5 if tete else 2.4
             if tete:
                 R.polyligne(surf, base, t, ep)
-            else:   # souterrain, escalier, ascenseur : trait fin pointillé (le passage n'est pas de plain-pied)
+            else:   # souterrain, escalier, ascenseur : trait fin pointillé
                 for u, w in zip(t, t[1:]):
                     R.pointilles(surf, R.melange(base, th.fond, .25), u, w, 2.2, 6, 5)
             if a.statut == "bloqué":
@@ -1146,7 +1109,7 @@ class VueGare:
             else:   # nom : dessiné en dernier (_etiquettes_finales)
                 porte, z = n.extra.get("niveau_porte"), self.niveau(v)
                 if porte is not None and z is not None and porte != z:
-                    # porte à un autre niveau : petite liaison verticale (le niveau est écrit avec le nom)
+                    # porte à un autre niveau : petite liaison verticale
                     sens = -1 if porte > z else 1
                     x0 = r.right + 4
                     R.ligne(surf, th.texte_doux, (x0, r.centery - sens * 8), (x0, r.centery + sens * 8), 2)
@@ -1233,8 +1196,7 @@ class VueGare:
                         th.texte if sortie else R.melange(th.texte_doux, th.texte, .4), th.fond, style.TEXTE)
 
     def _fumee(self, surf) -> None:
-        """La fumée, dans une couche semi-transparente gardée en cache : refaite seulement si la fumée, la mise
-        en page ou le thème changent, et 8 fois par seconde pour son lent tourbillon. Rien sans fumée."""
+        """La fumée, dans une couche semi-transparente gardée en cache."""
         th = self.app.theme
         g = self.sc.g
         niveaux = tuple(n.niveau_fumee for n in g.noeuds.values())
@@ -1321,8 +1283,7 @@ class VueGare:
 
     # -- « Où suis-je ? » : épingle, chemin vers la sortie, voyageur qui marche ------------------------------
     def polyligne_guide(self) -> list[tuple[float, float]]:
-        """Le chemin du voyageur à l'écran : du point où il est (sur son couloir) jusqu'à la sortie, en suivant
-        le tracé des couloirs (plan : collecteurs des quais ; Étages : liaisons entre plateaux)."""
+        """Le chemin du voyageur à l'écran, de sa position jusqu'à la sortie."""
         gd = self.app.guide
         if gd is None or not gd.chemin:
             return []
@@ -1382,8 +1343,7 @@ class VueGare:
         return res
 
     def point_epingle(self, v: str) -> tuple[float, float]:
-        """Pointe de l'épingle : le coin haut-gauche d'une zone dessinée en boîte (son nom reste lisible),
-        sinon le centre de la zone."""
+        """Pointe de l'épingle : le coin haut-gauche d'une zone dessinée en boîte."""
         forme, r = self.formes.get(v, ("", None))
         if r is not None and forme in ("hall", "pilule"):
             return (r.x + 10, r.y + 3)
@@ -1478,9 +1438,7 @@ class VueGare:
         return False
 
     def activer(self, el) -> bool:
-        """Clic (ou Entrée au clavier) sur un élément : sur la vue de la gare et la page Incendie, une zone
-        reçoit l'épingle « Vous êtes ici » (le feu se choisit parmi les scénarios) ; ailleurs, l'élément est
-        sélectionné."""
+        """Clic (ou Entrée au clavier) sur un élément : sur la vue de la gare et la page Incendie, une zone reçoit l'épingle « Vous êtes ici » (le feu se choisit parmi les scénarios)"""
         if isinstance(el, str) and self.app.page == "f_sim" and self.app.outil_incendie == "feu":
             self.app.basculer_foyer(el)
             return True

@@ -1,22 +1,4 @@
-"""Positions réelles des zones de chaque gare, pour dessiner le graphe PAR-DESSUS le fond OpenStreetMap.
-
-Couche visuelle UNIQUEMENT : ce script ne change aucune donnée du graphe (zones, couloirs, longueurs,
-capacités). Il lit les graphes internes, quais.json, entrees.json et plans_fond.json, et écrit
-gares/data/osm/positions.json :
-    {gare: {zone: {"x": m, "y": m, "source": ..., (quais) "angle", "longueur", "largeur"}}}
-en mètres depuis la gare (x vers l'est, y vers le nord), comme les autres fichiers OSM.
-
-Règles (de la plus sûre à la moins sûre) :
-- quai : le quai OSM de même identifiant (centre, orientation, longueur, largeur) ;
-- sortie ajoutée : la moyenne de ses portes OSM (identifiants cités dans sa source) ;
-- sortie d'origine : la moyenne des portes OSM que le générateur lui associe (DEJA_MODELE) ;
-- hall relié à des têtes de quai : un peu au-delà des têtes de ses quais (estimée) ;
-- hall relié aux quais par des accès le long des voies : au milieu de ces accès (estimée) ;
-- autre zone (mezzanine, couloir, commerce, WC, sortie sans porte) : près de ses voisines (estimée) ;
-- toute position estimée est ramenée à l'intérieur du contour du bâtiment (hypothèse, notée « estimée »).
-Usage : python scripts/positions_reelles.py   (sans internet ; à relancer après extraire_osm.py ou
-generer_donnees.py). Affiche aussi le tableau « longueur du modèle / distance réelle » des couloirs.
-"""
+"""Positions réelles des zones de chaque gare, pour dessiner le graphe PAR-DESSUS le fond OpenStreetMap."""
 from __future__ import annotations
 
 import importlib.util
@@ -79,7 +61,7 @@ def positions_gare(gid: str, quais_osm: dict, entrees: list, fond: dict, deja: d
             if q:
                 res[v] = {"x": q["x_m"], "y": q["y_m"], "angle": q["angle"], "longueur": q["longueur_m"],
                           "largeur": q["largeur_m"], "source": f"OSM {q['osm_id']}"}
-    # 2. sorties ajoutées : leurs portes OSM ; sorties d'origine : portes associées par le générateur
+    # 2. sorties ajoutées : leurs portes OSM
     for v, n in g.noeuds.items():
         if n.type != "sortie":
             continue
@@ -100,8 +82,7 @@ def positions_gare(gid: str, quais_osm: dict, entrees: list, fond: dict, deja: d
         a = math.radians(q["angle"])
         dx, dy = math.cos(a) * q["longueur"] / 2, math.sin(a) * q["longueur"] / 2
         return (q["x"] + dx, q["y"] + dy), (q["x"] - dx, q["y"] - dy)
-    # 3. halls reliés à des têtes de quai : au-delà des têtes (l'extrémité du quai la plus proche des sorties
-    #    du hall, ou à défaut du centre de la gare)
+    # 3. halls reliés à des têtes de quai : au-delà des têtes
     for v, n in g.noeuds.items():
         if n.type != "carrefour" or v in res:
             continue
@@ -119,8 +100,7 @@ def positions_gare(gid: str, quais_osm: dict, entrees: list, fond: dict, deja: d
             d = math.dist((tx, ty), repere) or 1
             p = (tx + (repere[0] - tx) / d * AU_DELA_TETE, ty + (repere[1] - ty) / d * AU_DELA_TETE)
             res[v] = {"x": p[0], "y": p[1], "source": "estimée (au-delà des têtes de ses quais)"}
-    # 3 bis. halls et mezzanines reliés aux quais par des accès le long des voies (passerelles, escaliers) : au
-    #        milieu de ces points d'accès réels (ex. le hall Pasteur de Montparnasse, en travers des voies)
+    # 3 bis. halls et mezzanines reliés aux quais par des accès le long des voies
     for v, n in g.noeuds.items():
         if n.type != "carrefour" or v in res:
             continue
@@ -132,7 +112,7 @@ def positions_gare(gid: str, quais_osm: dict, entrees: list, fond: dict, deja: d
         if len(points) >= 2:
             res[v] = {"x": sum(x for x, _ in points) / len(points), "y": sum(y for _, y in points) / len(points),
                       "source": "estimée (au milieu de ses accès sur les quais)"}
-    # 4. le reste : près de ses voisines (plusieurs passes), dans le bâtiment
+    # 4. le reste : près de ses voisines
     for passe in range(6):
         for k, (v, n) in enumerate(g.noeuds.items()):
             if v in res:
@@ -153,8 +133,7 @@ def positions_gare(gid: str, quais_osm: dict, entrees: list, fond: dict, deja: d
 
 
 def point_acces(g, pos: dict, quai: str, arete) -> tuple[float, float]:
-    """Point réel où un couloir touche un quai : la tête (l'extrémité la plus proche de la zone où mène son
-    accès de tête) puis, le long du quai, la position de ses accès (0 = tête, comme sur le dessin)."""
+    """Point réel où un couloir touche un quai : la tête."""
     q = pos[quai]
     a = math.radians(q["angle"])
     dx, dy = math.cos(a) * q["longueur"] / 2, math.sin(a) * q["longueur"] / 2
@@ -169,8 +148,7 @@ def point_acces(g, pos: dict, quai: str, arete) -> tuple[float, float]:
 
 
 def comparer(gid: str, pos: dict) -> list:
-    """Longueur de chaque couloir dans le modèle et distance entre ses deux bouts réels (sur un quai : son
-    point d'accès). « fiable » : les deux bouts viennent d'OSM (aucune position estimée)."""
+    """Longueur de chaque couloir dans le modèle et distance entre ses deux bouts réels (sur un quai : son point d'accès)."""
     g = charger_gare(gid)
     lignes = []
     for a in g.aretes:

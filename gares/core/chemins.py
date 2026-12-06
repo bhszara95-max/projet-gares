@@ -1,27 +1,4 @@
-"""Itinéraires optimaux (section 1, question 2) et chemins d'évacuation (section 3).
-
-Algorithme : Dijkstra avec tas binaire.
-Complexité : O((n + m) log n) pour n nœuds et m arêtes — chaque arête est relâchée au plus
-une fois par sens, chaque relâchement coûte au plus un `heappush` en O(log n).
-Les coûts sont toujours positifs ou nuls (condition nécessaire à Dijkstra).
-
-Trois critères (fonction de coût w(e) d'une arête e = (u, v)) :
-- « court »  : w(e) = longueur(e)
-- « fluide » : w(e) = longueur(e) · (1 + β·τ_e² + β·τ_v²)  — pénalise les arêtes et les nœuds
-               chargés ; quadratique pour être presque neutre à faible charge (τ = 0,3 → +36 % avec β=4)
-               et très dissuasive près de la saturation (τ = 1 → ×9).
-- « pmr »    : w(e) = longueur(e) si e est praticable en fauteuil, +∞ sinon (arête retirée).
-Pour les critères « court » et « fluide » (personnes valides), un ascenseur coûte PENALITE_ASCENSEUR
-fois sa longueur : on le prend seulement s'il n'y a pas d'autre passage raisonnable.
-Dans tous les cas, une arête ou un nœud « bloqué » est retiré ; « enfumé » multiplie le coût
-par PENALITE_ENFUME.
-
-Évacuation incendie (`evacuation=True`), règles réelles :
-- les ascenseurs ne sont pas utilisés : un ascenseur est retiré, et la part d'ascenseurs d'un couloir de
-  quai mixte est retirée de sa capacité (`capacite_evacuation`) ;
-- un escalator compte comme un escalier de même largeur (DEBIT_ESCALIER par mètre) ;
-- un couloir n'est praticable en fauteuil que s'il l'est sans ascenseur (`pmr_evacuation`).
-"""
+"""Itinéraires optimaux (section 1, question 2) et chemins d'évacuation (section 3)."""
 from __future__ import annotations
 
 import heapq
@@ -33,8 +10,8 @@ BETA = 4.0
 PENALITE_ENFUME = 3.0
 PENALITE_ASCENSEUR = 8.0  # une personne valide préfère l'escalier : l'ascenseur reste aux PMR
 CRITERES = ("court", "fluide", "pmr")
-DEBIT_ESCALIER = 55        # voyageurs / (m · min) dans un escalier (même valeur que scripts/generer_donnees.py)
-LARGEUR_ACCES_ASCENSEUR = 1.0   # largeur comptée pour un accès ascenseur dans un couloir de quai (PASSAGE_ACCES)
+DEBIT_ESCALIER = 55        # voyageurs / (m · min) dans un escalier
+LARGEUR_ACCES_ASCENSEUR = 1.0   # largeur comptée pour un accès ascenseur dans un couloir de quai
 
 
 def _types_acces(a: Arete) -> list[str]:
@@ -42,9 +19,7 @@ def _types_acces(a: Arete) -> list[str]:
 
 
 def capacite_evacuation(a: Arete) -> float:
-    """Capacité d'un couloir pendant une évacuation incendie (voyageurs / min).
-    Ascenseur : 0 (pas utilisé). Escalator : capacité d'un escalier de même largeur. Couloir de quai qui
-    regroupe plusieurs accès : on retire la largeur de ses ascenseurs. Jamais plus que capacite_max. O(accès)."""
+    """Capacité d'un couloir pendant une évacuation incendie (voyageurs / min)."""
     if a.type_passage == "ascenseur":
         return 0.0
     largeur_asc = LARGEUR_ACCES_ASCENSEUR * _types_acces(a).count("ascenseur")
@@ -59,8 +34,7 @@ def capacite_evacuation(a: Arete) -> float:
 
 
 def pmr_evacuation(a: Arete) -> bool:
-    """Praticable en fauteuil pendant une évacuation : accessible, et pas grâce à un ascenseur seulement
-    (un couloir de quai n'est accessible sans ascenseur que s'il a un accès de plain-pied, « tete »)."""
+    """Praticable en fauteuil pendant une évacuation : accessible, et pas grâce à un ascenseur seulement."""
     if not a.pmr or a.type_passage == "ascenseur":
         return False
     types = _types_acces(a)
@@ -71,12 +45,7 @@ def cout(critere: str, g: Graphe, a: Arete, v: str, poids: str = "longueur",
          statut_noeud: Callable[[str], str] | None = None, statut_arete: Callable[[Arete], str] | None = None,
          evacuation: bool = False, taux_noeud: Callable[[str], float] | None = None,
          taux_arete: Callable[[Arete], float] | None = None) -> float:
-    """Coût de traversée de l'arête a pour arriver en v.
-
-    `statut_noeud(x)` / `statut_arete(a)` : l'état CONNU de celui qui calcule (information locale ou globale).
-    Par défaut, l'état enregistré dans le graphe. Le coût n'utilise jamais rien d'autre que ces deux états.
-    `taux_noeud` / `taux_arete` : l'encombrement connu (critère « fluide »), par défaut celui du graphe.
-    `evacuation` : règles d'une évacuation incendie (pas d'ascenseur, voir l'en-tête)."""
+    """Coût de traversée de l'arête a pour arriver en v."""
     n = g.noeuds[v]
     sn = statut_noeud(v) if statut_noeud else n.statut
     sa = statut_arete(a) if statut_arete else a.statut
@@ -100,12 +69,7 @@ def cout(critere: str, g: Graphe, a: Arete, v: str, poids: str = "longueur",
 
 def dijkstra(g: Graphe, depart: str | list[str], w: Callable[[Arete, str, str], float],
              inverse: bool = False) -> tuple[dict[str, float], dict[str, str | None]]:
-    """Distances et prédécesseurs depuis `depart` (un nœud ou une liste de nœuds).
-
-    Avec `inverse=True`, calcule les distances VERS `depart` (graphe transposé) : utile pour
-    obtenir en un seul passage la sortie la plus proche de chaque nœud.
-    w(a, u, v) = coût pour aller de u à v par l'arête a.
-    """
+    """Distances et prédécesseurs depuis `depart` (un nœud ou une liste de nœuds)."""
     departs = [depart] if isinstance(depart, str) else list(depart)
     dist = {v: INFINI for v in g.noeuds}
     pred: dict[str, str | None] = {v: None for v in g.noeuds}
@@ -177,12 +141,7 @@ def prochains_pas_vers(g: Graphe, cibles: list[str], critere: str = "court",
                        etat_arete: Callable[[Arete], str] | None = None, evacuation: bool = False,
                        taux_noeud: Callable[[str], float] | None = None,
                        taux_arete: Callable[[Arete], float] | None = None) -> tuple[dict[str, str | None], dict[str, float]]:
-    """Pour chaque nœud, le voisin suivant sur le meilleur chemin vers l'une des `cibles`.
-
-    Un seul Dijkstra sur le graphe transposé (multi-source depuis les cibles) : O((n+m) log n).
-    `etat_connu(v)` / `etat_arete(a)` : connaissance partielle de l'état du graphe. Quand ils sont donnés,
-    le coût n'utilise QUE ces états connus (jamais l'état réel des zones et des couloirs).
-    """
+    """Pour chaque nœud, le voisin suivant sur le meilleur chemin vers l'une des `cibles`."""
     w = _poids(g, critere, etat_connu, etat_arete, evacuation, taux_noeud, taux_arete)
     dist, pred = dijkstra(g, cibles, w, inverse=True)
     # en inverse, pred[v] est le nœud suivant sur le chemin v -> cible
@@ -196,14 +155,7 @@ def repartition_vers(g: Graphe, cibles: list[str], critere: str = "court",
                      taux_arete: Callable[[Arete], float] | None = None,
                      tolerance: float = TOLERANCE_DETOUR,
                      seulement: list[str] | None = None) -> dict[str, list[tuple[str, float]]]:
-    """Pour chaque nœud u, les couloirs à prendre vers les `cibles` et la part des voyageurs sur chacun.
-
-    Couloirs retenus : ceux qui rapprochent d'une cible (dist(v) < dist(u), donc jamais de boucle) sans grand
-    détour (w(u, v) + dist(v) ≤ (1 + tolerance) · dist(u)). Part de chacun : au prorata de sa capacité
-    (capacité d'évacuation en évacuation). Le meilleur couloir est toujours retenu. Liste vide : aucun
-    chemin connu. Sert à l'évacuation : les voyageurs d'une zone se répartissent entre les sorties dans un
-    même pas, au lieu de basculer tous ensemble d'une sortie à l'autre.
-    Coût : un Dijkstra O((n+m) log n), puis O(m) pour les parts."""
+    """Pour chaque nœud u, les couloirs à prendre vers les `cibles` et la part des voyageurs sur chacun."""
     w = _poids(g, critere, etat_connu, etat_arete, evacuation, taux_noeud, taux_arete)
     dist, pred = dijkstra(g, cibles, w, inverse=True)
     res: dict[str, list[tuple[str, float]]] = {}

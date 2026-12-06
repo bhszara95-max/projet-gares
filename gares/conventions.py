@@ -1,8 +1,4 @@
-"""Conventions de l'interface : glossaire, noms, formats des nombres. Sans pygame (testable).
-
-Règle : tout texte montré à l'écran passe par ces noms et ces fonctions. Le détail et les raisons
-sont dans docs/rapport/CONVENTIONS.md (glossaire, formats, palette, légende).
-"""
+"""Conventions de l'interface : glossaire, noms, formats des nombres."""
 from __future__ import annotations
 
 from . import config
@@ -55,8 +51,7 @@ def nombre(x: float, decimales: int = 0) -> str:
 
 
 def pourcent(fraction: float, strict: bool = False) -> str:
-    """0.853 -> « 85 % » (entier, espace avant %). strict : un total incomplet n'affiche jamais « 100 % »
-    (0.999 -> « 99 % »), ni un reste non nul « 0 % » (0.001 -> « 1 % »)."""
+    """0.853 -> « 85 % » (entier, espace avant %)."""
     p = round(100 * fraction)
     if strict and 0 < fraction < 1:
         p = min(99, max(1, p))
@@ -116,12 +111,7 @@ def seuils_occupation() -> list[tuple[float, str]]:
 
 
 def phrase_bilan(sim) -> str:
-    """Bilan d'évacuation en une phrase. La durée est TOUJOURS donnée avec le nombre de voyageurs bloqués
-    (une évacuation plus courte peut seulement vouloir dire plus de bloqués). Chiffres arrondis cohérents :
-    évacués + bloqués + en attente d'assistance = présents à l'alarme.
-    « En 6 min 20 : 95 % des voyageurs évacués, 115 voyageurs bloqués dans « X » (la fumée a coupé ses 7 couloirs). »
-    Les voyageurs en fauteuil qui ne peuvent sortir qu'en ascenseur (pas d'ascenseur en évacuation) sont
-    « en attente d'assistance », comptés à part des bloqués."""
+    """Bilan d'évacuation en une phrase."""
     c_ = sim.compteurs
     presents = c_.presents_alarme or (c_.evacues + sim.total())
     bloques = {v: sim.bloques.get(v, 0.0) + sim.pieges_couloir.get(v, 0.0)
@@ -145,9 +135,7 @@ def phrase_bilan(sim) -> str:
 
 
 def arrondir_plus_fort_reste(valeurs: dict, total: int | None = None) -> dict:
-    """Entiers dont la somme vaut exactement `total` (par défaut, la somme arrondie) : chaque valeur garde sa
-    partie entière, puis les unités qui manquent vont aux plus forts restes (méthode du plus fort reste).
-    Sert aux pastilles « N bloqués » du bilan : leur somme est le nombre de bloqués de la phrase. O(k log k)."""
+    """Entiers dont la somme vaut exactement `total`."""
     if total is None:
         total = round(sum(valeurs.values()))
     base = {k: int(v // 1) for k, v in valeurs.items()}
@@ -163,8 +151,7 @@ def numero_quai(voies: list) -> str:
 
 
 def nom_sortie(nom: str) -> str:
-    """Nom écrit sous le picto de sortie : le lieu seul (« Sortie rue de Maubeuge » -> « Rue de Maubeuge »),
-    le picto disant déjà « sortie ». Un nom qui commence ensuite par un chiffre est gardé en entier."""
+    """Nom écrit sous le picto de sortie : le lieu seul."""
     for prefixe in ("Sorties ", "Sortie "):
         if nom.startswith(prefixe):
             reste = nom[len(prefixe):]

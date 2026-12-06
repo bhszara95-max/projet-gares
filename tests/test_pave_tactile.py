@@ -1,5 +1,4 @@
-"""Pavé tactile et molette, comme sur Google Maps : deux doigts = déplacer, pincer = zoomer, molette = zoomer.
-pytest"""
+"""Pavé tactile et molette, comme sur Google Maps : deux doigts = déplacer, pincer = zoomer, molette = zoomer."""
 import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
@@ -21,8 +20,7 @@ def test_pincement_avec_ctrl_zoome():
 
 @pytest.mark.parametrize("web", [False, True])
 def test_ecarter_les_doigts_zoome(web):
-    """Écarter les doigts = ZOOMER (comme Google Maps). Windows : « molette vers le haut + Ctrl » (y > 0) ;
-    navigateur : wheel avec ctrlKey et deltaY < 0, transmis par SDL en y = −deltaY / 100 > 0."""
+    """Écarter les doigts = ZOOMER (comme Google Maps)."""
     y = 0.25 if not web else -(-6) / 100      # Windows : 0,25 cran ; navigateur : deltaY = −6 px
     sens, f = interpreter_molette(0.0, y, True, web=web)
     assert sens == "zoom" and f > 1
@@ -38,8 +36,7 @@ def test_rapprocher_les_doigts_dezoome(web):
 
 @pytest.mark.parametrize("web", [False, True])
 def test_pincement_continu_sans_grand_saut(web):
-    """Le zoom suit les doigts de façon continue : facteur proportionnel au mouvement (deux petits
-    mouvements = un grand), très proche de 1 pour un tout petit mouvement, jamais plus de PINCEMENT_MAX."""
+    """Le zoom suit les doigts de façon continue : facteur proportionnel au mouvement."""
     f = lambda y: interpreter_molette(0.0, y, True, web=web)[1]  # noqa: E731
     assert f(.02) * f(.03) == pytest.approx(f(.05))
     assert f(-.02) * f(-.03) == pytest.approx(f(-.05))

@@ -1,10 +1,4 @@
-"""Mini-visite guidée : 3 bulles sur la carte de Paris, à la toute première visite seulement.
-« Passer » (ou Échap) la ferme ; un clic ailleurs (ou Entrée, Espace, →) passe à la bulle suivante.
-Une fois vue ou passée, elle ne revient plus : mémoire du navigateur (localStorage) sur le site, petit
-fichier dans ~/.cache/gares_paris/ sur PC. Jamais dans les tests, les captures ni la mesure (elle n'est
-lancée que par principal()).
-PUR PYTHON (pas de pygame), testé sans fenêtre (tests/test_visite.py).
-"""
+"""Mini-visite guidée : 3 bulles sur la carte de Paris, à la toute première visite seulement."""
 from __future__ import annotations
 
 import sys
@@ -14,7 +8,7 @@ WEB = sys.platform == "emscripten"
 CLE_NAVIGATEUR = "gares_visite_vue"
 FICHIER_PC = Path.home() / ".cache" / "gares_paris" / "visite_vue"
 
-# (cible, titre, texte) ; cible = ce que la bulle montre sur l'accueil (calculé par l'appli)
+# (cible, titre, texte)
 ETAPES: list[tuple[str, str, str]] = [
     ("gare", "Les 5 grandes gares de Paris",
      "Cliquez une gare (sur la carte ou dans la liste) pour ouvrir son plan : Flux, Incendie, Itinéraires."),
@@ -62,7 +56,7 @@ def deja_vue(fichier: Path = FICHIER_PC) -> bool:
             v = __import__("platform").window.localStorage.getItem(CLE_NAVIGATEUR)
             return v is not None and str(v) not in ("", "None", "null", "undefined")
         except Exception:
-            return True       # mémoire du navigateur inaccessible : on ne l'impose pas à chaque visite
+            return True       # mémoire du navigateur inaccessible
     return fichier.exists()
 
 
