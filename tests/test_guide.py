@@ -12,14 +12,14 @@ import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-import pytest  # noqa: E402
+import pytest
 
-from gares import config  # noqa: E402
-from gares.core.chemins import cout, dijkstra  # noqa: E402
-from gares.core.flux import Simulation  # noqa: E402
-from gares.core.fumee import Incendie, ParametresIncendie  # noqa: E402
-from gares.core.graphe import INFINI, charger_gare  # noqa: E402
-from gares.ui.guide import Guide, accord, nom_zone  # noqa: E402
+from gares import config
+from gares.core.chemins import cout, dijkstra
+from gares.core.flux import Simulation
+from gares.core.fumee import Incendie, ParametresIncendie
+from gares.core.graphe import INFINI, charger_gare
+from gares.ui.guide import Guide, accord, nom_zone
 
 GARES = ["GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"]
 

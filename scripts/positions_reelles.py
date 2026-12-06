@@ -27,7 +27,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
-from gares.core.graphe import charger_gare  # noqa: E402
+from gares.core.graphe import charger_gare
 
 OSM = RACINE / "gares" / "data" / "osm"
 GARES = ["GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"]

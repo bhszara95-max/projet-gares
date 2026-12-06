@@ -7,12 +7,12 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
-from gares import validation as v  # noqa: E402
+from gares import validation as v
 
 SORTIE = RACINE / "docs" / "rendu_intermediaire"
 FOND, ENCRE, BLEU = "#EEF3F7", "#14181F", "#9DBBD3"

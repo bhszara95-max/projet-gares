@@ -4,10 +4,10 @@ import time
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-import pygame  # noqa: E402
-import pytest  # noqa: E402
+import pygame
+import pytest
 
-from gares.ui import app as A  # noqa: E402
+from gares.ui import app as A
 
 
 @pytest.fixture(scope="module")

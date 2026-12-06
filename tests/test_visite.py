@@ -3,11 +3,11 @@ import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-import pygame  # noqa: E402
-import pytest  # noqa: E402
+import pygame 
+import pytest 
 
-from gares.ui import app as A  # noqa: E402
-from gares.ui import visite as V  # noqa: E402
+from gares.ui import app as A  
+from gares.ui import visite as V  
 
 
 def test_trois_bulles_et_passer():

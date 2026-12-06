@@ -3,12 +3,12 @@ import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-import pygame  # noqa: E402
-import pytest  # noqa: E402
+import pygame
+import pytest
 
-from gares.core.graphe import charger_gare  # noqa: E402
-from gares.ui import app as A  # noqa: E402
-from gares.ui import etages as E  # noqa: E402
+from gares.core.graphe import charger_gare
+from gares.ui import app as A
+from gares.ui import etages as E
 
 
 def test_niveaux_de_la_gare_de_l_est():

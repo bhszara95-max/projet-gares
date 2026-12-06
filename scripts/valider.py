@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from gares import validation as v  # noqa: E402
+from gares import validation as v
 
 macro, internes = v.charger_macro(), v.charger_internes()
 ok = True

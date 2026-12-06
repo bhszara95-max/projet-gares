@@ -6,12 +6,12 @@ from pathlib import Path
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-import pygame  # noqa: E402
-import pytest  # noqa: E402
+import pygame
+import pytest
 
-from gares import fond as F  # noqa: E402
-from gares.core.graphe import charger_gare  # noqa: E402
-from gares.ui import app as A  # noqa: E402
+from gares import fond as F
+from gares.core.graphe import charger_gare
+from gares.ui import app as A
 
 OSM = Path(__file__).resolve().parent.parent / "gares" / "data" / "osm"
 GARES = ["GARE_NORD", "GARE_EST", "GARE_ST_LAZARE", "GARE_LYON", "GARE_MONTPARNASSE"]

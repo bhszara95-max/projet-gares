@@ -4,12 +4,12 @@ import os
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
-import pygame  # noqa: E402
-import pytest  # noqa: E402
+import pygame
+import pytest
 
-from gares.ui import app as A  # noqa: E402
-from gares.ui import camera as K  # noqa: E402
-from gares.ui.camera import PIXELS_PAR_UNITE, PINCEMENT_MAX, interpreter_molette  # noqa: E402
+from gares.ui import app as A
+from gares.ui import camera as K
+from gares.ui.camera import PIXELS_PAR_UNITE, PINCEMENT_MAX, interpreter_molette
 
 
 def test_pincement_avec_ctrl_zoome():
