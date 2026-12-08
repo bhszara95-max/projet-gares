@@ -509,7 +509,8 @@ class VueCarte:
             self.itineraires = {}
             return
         self.anciens = dict(self.traces)
-        self.itineraires = {c: chemins.itineraire(g, self.depart, self.arrivee, c) for c in chemins.CRITERES}
+        self.itineraires = {c: chemins.itineraire(g, self.depart, self.arrivee, c, beta=chemins.BETA_MACRO)
+                            for c in chemins.CRITERES}
         self.anim_iti = 0.0
 
     def info_survol(self) -> list[str] | None:

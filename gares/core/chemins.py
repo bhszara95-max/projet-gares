@@ -6,7 +6,8 @@ from typing import Callable
 
 from .graphe import INFINI, Arete, Graphe
 
-BETA = 4.0
+BETA = 4.0          # pénalité d'encombrement dans les gares (graphes micro)
+BETA_MACRO = 100.0  # pénalité d'encombrement sur la carte (itinéraires entre gares)
 PENALITE_ENFUME = 3.0
 PENALITE_ASCENSEUR = 8.0  # une personne valide préfère l'escalier : l'ascenseur reste aux PMR
 CRITERES = ("court", "fluide", "pmr")
@@ -44,7 +45,7 @@ def pmr_evacuation(a: Arete) -> bool:
 def cout(critere: str, g: Graphe, a: Arete, v: str, poids: str = "longueur",
          statut_noeud: Callable[[str], str] | None = None, statut_arete: Callable[[Arete], str] | None = None,
          evacuation: bool = False, taux_noeud: Callable[[str], float] | None = None,
-         taux_arete: Callable[[Arete], float] | None = None) -> float:
+         taux_arete: Callable[[Arete], float] | None = None, beta: float = BETA) -> float:
     # Coût de traversée de l'arête a pour arriver en v.
     n = g.noeuds[v]
     sn = statut_noeud(v) if statut_noeud else n.statut
@@ -61,7 +62,7 @@ def cout(critere: str, g: Graphe, a: Arete, v: str, poids: str = "longueur",
     if critere == "fluide":
         ta = taux_arete(a) if taux_arete else a.taux
         tn = taux_noeud(v) if taux_noeud else n.taux
-        base *= 1 + BETA * ta ** 2 + BETA * tn ** 2
+        base *= 1 + beta * ta ** 2 + beta * tn ** 2
     if sa == "enfumé" or sn == "enfumé":
         base *= PENALITE_ENFUME
     return base
@@ -110,11 +111,11 @@ def reconstruire(pred: dict[str, str | None], cible: str) -> list[str]:
 
 
 def itineraire(g: Graphe, depart: str, arrivee: str, critere: str = "court",
-               poids: str = "longueur") -> tuple[list[str], float]:
+               poids: str = "longueur", beta: float = BETA) -> tuple[list[str], float]:
     # Itinéraire optimal selon un critère. Renvoie (chemin, coût) ; chemin vide si impossible.
     if critere not in CRITERES:
         raise ValueError(f"critère inconnu : {critere}")
-    dist, pred = dijkstra(g, depart, lambda a, u, v: cout(critere, g, a, v, poids))
+    dist, pred = dijkstra(g, depart, lambda a, u, v: cout(critere, g, a, v, poids, beta=beta))
     if dist[arrivee] == INFINI:
         return [], INFINI
     return reconstruire(pred, arrivee), dist[arrivee]
