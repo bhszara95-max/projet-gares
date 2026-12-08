@@ -74,7 +74,8 @@ JS_NET = (
 )
 H_TIMELINE = 34  # barre fine : position + repères FEU / ALARME
 H_BARRE_HEURES = 46   # page Itinéraires : l'heure de la journée (6 h – 23 h)
-D_HEURE_LECTURE = 1.5   # secondes par heure quand la barre des heures défile
+D_HEURE_LECTURE = 4.0   # secondes par heure quand la barre des heures défile (à la vitesse ×1)
+VITESSES_HEURES = (1, 2, 4, 8)   # bouton de vitesse de la barre des heures
 COLONNE = 320
 
 GROUPES = [("1", "Simulation"), ("2", "Itinéraires")]
@@ -190,6 +191,8 @@ class App:
         self.bouton_heures: pygame.Rect | None = None
         self.zone_heures: pygame.Rect | None = None
         self.glisse_heures, self.lecture_heures, self.t_heure = False, False, 0.0
+        self.vitesse_heures = 1
+        self.bouton_vitesse: pygame.Rect | None = None
         self.contenu = pygame.Rect(0, BARRE, self.W, H - BARRE)
         self.carte.preparer(self.contenu)
         for _ in range(40):
@@ -422,9 +425,11 @@ class App:
         self.barre_heures = None
         if self.page == "accueil":
             self.contenu = pygame.Rect(0, BARRE, self.W, H - BARRE)
-            self.carte.preparer(self.contenu)
+            carte = pygame.Rect(self.contenu.x, self.contenu.y, self.contenu.w, self.contenu.h - H_BARRE_HEURES - 30)
+            self.barre_heures = pygame.Rect(carte.x + 28, carte.bottom + 14, carte.w - 56, H_BARRE_HEURES)
+            self.carte.preparer(carte)
             self.liste_gares = pygame.Rect(self.W - 330, BARRE + 24, 306, 0)
-            self._boutons_camera(self.contenu, self.carte)
+            self._boutons_camera(carte, self.carte)
             return
         self.menu = pygame.Rect(0, BARRE, MENU, H - BARRE)
         self.contenu = pygame.Rect(MENU, BARRE, self.W - MENU, H - BARRE)
@@ -1224,6 +1229,7 @@ class App:
             R.rect_arrondi(surf, self.couleur_taux(n.taux), pygame.Rect(piste.x, piste.y, max(6, piste.w * min(1, n.taux)), 6), 3)
             self.liens_gares.append((item, n.id))
         self._legende(surf, self.items_occupation(), pygame.Rect(32, BARRE + 108, 10, 10))
+        self.dessiner_barre_heures(surf)
 
     def dessiner_simulation(self, surf) -> None:
         th = self.theme
@@ -1485,7 +1491,7 @@ class App:
         surf.blit(calque, (0, 0))
         surf.set_clip(clip)
 
-    # page Itinéraires : la barre des heures
+    # carte de Paris et page Itinéraires : la barre des heures
     def _journee(self) -> J.Journee:
         # Le calcul des heures, refait si le critère des voyageurs ou l'affluence changent.
         cle = (self.critere, self.affluence, self.jour)
@@ -1499,7 +1505,7 @@ class App:
             j.avancer()
         if self.lecture_heures and not self.glisse_heures:
             self.t_heure += dt
-            if self.t_heure >= D_HEURE_LECTURE:
+            if self.t_heure >= D_HEURE_LECTURE / self.vitesse_heures:
                 self.t_heure = 0.0
                 h = self.heure + 1 if self.heure + 1 in J.HEURES else J.HEURES[0]
                 if h in j.etats:   # on n'avance pas sur une heure pas encore calculée
@@ -1539,6 +1545,11 @@ class App:
                 self.lecture_heures = not self.lecture_heures
                 self.t_heure = 0.0
                 return True
+            if self.bouton_vitesse and self.bouton_vitesse.collidepoint(e.pos):
+                k = VITESSES_HEURES.index(self.vitesse_heures) if self.vitesse_heures in VITESSES_HEURES else 0
+                self.vitesse_heures = VITESSES_HEURES[(k + 1) % len(VITESSES_HEURES)]
+                self.lecture_heures = True   # changer de vitesse lance la lecture
+                return True
             if self.zone_heures is not None:
                 self.glisse_heures = True
                 self._choisir_heure(self._heure_sous(e.pos[0]))
@@ -1552,11 +1563,19 @@ class App:
         return False
 
     def dessiner_barre_heures(self, surf) -> None:
-        # Sous la carte : 6 h – 23 h, la poignée à l'heure choisie, et en couleur les heures où
-        # « le moins encombré » prend un autre chemin que « le plus court ».
+        # Sous la carte : 6 h – 23 h, la poignée à l'heure choisie, Lecture / Pause et la vitesse.
+        # Carte de Paris : chaque heure prend la couleur de la gare la plus chargée.
+        # Itinéraires : en couleur, les heures où « le moins encombré » prend un autre chemin que « le plus court ».
         th, r, j = self.theme, self.barre_heures, self._journee()
-        zone = pygame.Rect(r.x + 52, r.y + 16, r.w - 72, 4)
+        zone = pygame.Rect(r.x + 52, r.y + 16, r.w - 126, 4)
         self.zone_heures = zone
+        # vitesse, au bout de la barre
+        bv = pygame.Rect(0, 0, 50, 28)
+        bv.midright = (r.right, zone.centery)
+        self.bouton_vitesse = bv
+        survol_v = bv.collidepoint(self.souris)
+        R.rect_arrondi(surf, R.melange(th.fond, th.accent, .22 if survol_v else .12), bv, 14)
+        R.texte(surf, f"×{self.vitesse_heures}", bv.center, 13, th.accent, style.CHIFFRES_GRAS, "center")
         b = pygame.Rect(0, 0, 30, 30)
         b.center = (r.x + 16, zone.centery)
         self.bouton_heures = b
@@ -1577,12 +1596,17 @@ class App:
             R.rect_arrondi(surf, R.melange(th.fond, th.texte, .45), fait, 2)
         else:
             R.rect_arrondi(surf, R.melange(th.fond, th.texte, .45), zone, 2)
+        if self.page == "accueil":   # chaque heure : la couleur de la gare la plus chargée
+            for h, (tn, _) in j.taux.items():
+                t = max(tn[v] for v in j.gares)
+                x0, x1 = max(zone.x, x_h(h) - pas / 2), min(zone.right, x_h(h) + pas / 2)
+                R.rect_arrondi(surf, self.couleur_taux(t), pygame.Rect(x0 + 1, zone.centery - 5, x1 - x0 - 2, 10), 4)
         # blocs d'heures où le moins encombré suit un même chemin ; colorés s'il diffère du plus court,
         # deux teintes en alternance pour voir où il change
         c = self.carte_iti
         coul = th.itineraire_clair
         teintes = (coul, R.melange(coul, th.texte, .35))
-        fluides = j.chemins_fluides(self.macro.g, c.depart, c.arrivee)
+        fluides = j.chemins_fluides(self.macro.g, c.depart, c.arrivee) if self.page == "itin" else {}
         blocs: list[list] = []   # [première heure, dernière heure, chemin, différent]
         for h in sorted(fluides):
             ch, diff = fluides[h]
@@ -1608,11 +1632,15 @@ class App:
         R.cercle(surf, th.texte, (px, zone.centery), 9, 2.5)
         R.texte(surf, f"{h} h", (px, zone.bottom + 9), 10, th.texte, style.CHIFFRES_GRAS, "midtop")
         # légende, au-dessus de la barre à droite
-        lab = ("calcul des heures…" if not j.pret else
-               "le moins encombré prend un autre chemin (un bloc par chemin)")
+        if not j.pret:
+            lab = "calcul des heures…"
+        elif self.page == "accueil":
+            lab = "occupation de la gare la plus chargée, heure par heure"
+        else:
+            lab = "le moins encombré prend un autre chemin (un bloc par chemin)"
         tw, _ = R.taille_texte(lab, 10, style.TEXTE)
         lx = zone.right - tw
-        if j.pret:
+        if j.pret and self.page == "itin":
             R.rect_arrondi(surf, coul, pygame.Rect(lx - 20, r.y - 1, 14, 8), 3)
         R.texte(surf, lab, (lx, r.y - 3), 10, th.texte_doux)
 
@@ -2207,6 +2235,7 @@ class App:
             w.maj(dt, self.souris)
         if self.page == "accueil":
             self.carte.maj(dt)
+            self._maj_heures(dt, anime)
         elif self.page == "itin":
             self.carte_iti.maj(dt)
             self._maj_heures(dt, anime)

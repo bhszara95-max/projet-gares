@@ -7,7 +7,7 @@ from typing import Callable
 from .graphe import INFINI, Arete, Graphe
 
 BETA = 4.0          # pénalité d'encombrement dans les gares (graphes micro)
-BETA_MACRO = 100.0  # pénalité d'encombrement sur la carte (itinéraires entre gares)
+BETA_MACRO = 20.0   # pénalité d'encombrement sur la carte (itinéraires entre gares)
 PENALITE_ENFUME = 3.0
 PENALITE_ASCENSEUR = 8.0  # une personne valide préfère l'escalier : l'ascenseur reste aux PMR
 CRITERES = ("court", "fluide", "pmr")

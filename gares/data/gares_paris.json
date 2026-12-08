@@ -582,7 +582,7 @@
     {
       "source": "GARE_MONTPARNASSE",
       "cible": "GARE_ST_LAZARE",
-      "capacite_max": 500,
+      "capacite_max": 75,
       "longueur": 4.24,
       "temps_traversee": 11.8,
       "accessibilite_pmr": false,
@@ -595,7 +595,7 @@
     {
       "source": "GARE_MONTPARNASSE",
       "cible": "GARE_ST_LAZARE",
-      "capacite_max": 500,
+      "capacite_max": 75,
       "longueur": 4.63,
       "temps_traversee": 10.2,
       "accessibilite_pmr": false,
@@ -608,7 +608,7 @@
     {
       "source": "GARE_LYON",
       "cible": "GARE_ST_LAZARE",
-      "capacite_max": 500,
+      "capacite_max": 75,
       "longueur": 5.39,
       "temps_traversee": 7.7,
       "accessibilite_pmr": true,
@@ -621,7 +621,7 @@
     {
       "source": "GARE_EST",
       "cible": "GARE_MONTPARNASSE",
-      "capacite_max": 500,
+      "capacite_max": 75,
       "longueur": 5.17,
       "temps_traversee": 15.2,
       "accessibilite_pmr": false,
@@ -634,7 +634,7 @@
     {
       "source": "GARE_EST",
       "cible": "GARE_NORD",
-      "capacite_max": 500,
+      "capacite_max": 75,
       "longueur": 0.46,
       "temps_traversee": 1.1,
       "accessibilite_pmr": false,
@@ -647,7 +647,7 @@
     {
       "source": "GARE_EST",
       "cible": "GARE_NORD",
-      "capacite_max": 500,
+      "capacite_max": 75,
       "longueur": 0.58,
       "temps_traversee": 1.6,
       "accessibilite_pmr": false,
@@ -660,7 +660,7 @@
     {
       "source": "GARE_LYON",
       "cible": "GARE_NORD",
-      "capacite_max": 600,
+      "capacite_max": 150,
       "longueur": 5.62,
       "temps_traversee": 7.5,
       "accessibilite_pmr": true,
@@ -673,7 +673,7 @@
     {
       "source": "GARE_NORD",
       "cible": "GARE_ST_LAZARE",
-      "capacite_max": 600,
+      "capacite_max": 150,
       "longueur": 2.45,
       "temps_traversee": 2.7,
       "accessibilite_pmr": true,
