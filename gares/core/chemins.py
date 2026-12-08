@@ -111,11 +111,15 @@ def reconstruire(pred: dict[str, str | None], cible: str) -> list[str]:
 
 
 def itineraire(g: Graphe, depart: str, arrivee: str, critere: str = "court",
-               poids: str = "longueur", beta: float = BETA) -> tuple[list[str], float]:
+               poids: str = "longueur", beta: float = BETA,
+               taux_noeud: Callable[[str], float] | None = None,
+               taux_arete: Callable[[Arete], float] | None = None) -> tuple[list[str], float]:
     # Itinéraire optimal selon un critère. Renvoie (chemin, coût) ; chemin vide si impossible.
+    # taux_noeud / taux_arete : une occupation autre que l'actuelle (barre de temps de la page Itinéraires).
     if critere not in CRITERES:
         raise ValueError(f"critère inconnu : {critere}")
-    dist, pred = dijkstra(g, depart, lambda a, u, v: cout(critere, g, a, v, poids, beta=beta))
+    dist, pred = dijkstra(g, depart, lambda a, u, v: cout(critere, g, a, v, poids, beta=beta,
+                                                         taux_noeud=taux_noeud, taux_arete=taux_arete))
     if dist[arrivee] == INFINI:
         return [], INFINI
     return reconstruire(pred, arrivee), dist[arrivee]
