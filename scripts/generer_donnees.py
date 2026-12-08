@@ -14,7 +14,7 @@ OPENDATA = DATA / "opendata"   # produit par scripts/extraire_opendata.py (facul
 QUAIS_OSM = DATA / "osm" / "quais.json"   # quais réels et leurs accès (scripts/extraire_osm.py --quais)
 ENTREES_OSM = DATA / "osm" / "entrees.json"   # entrées réelles des gares (scripts/extraire_osm.py --entrees)
 # liaisons GTFS : capacité (pers/min) par mode
-CAPACITE_MODE = {"RER": 800, "Métro": 500}
+CAPACITE_MODE = {"RER": 600, "Métro": 500}
 METRO_PMR = {"Métro 14"}
 OCCUPATION_MAX_POINTE = 0.8   # à l'heure de pointe, aucune gare ne dépasse 80 % de sa capacité
 DUREE_TEST_POINTE = 360       # pas simulés (1 h à Δt = 10 s) pour mesurer l'occupation de pointe

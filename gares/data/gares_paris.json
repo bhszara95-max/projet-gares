@@ -660,7 +660,7 @@
     {
       "source": "GARE_LYON",
       "cible": "GARE_NORD",
-      "capacite_max": 800,
+      "capacite_max": 600,
       "longueur": 5.62,
       "temps_traversee": 7.5,
       "accessibilite_pmr": true,
@@ -673,7 +673,7 @@
     {
       "source": "GARE_NORD",
       "cible": "GARE_ST_LAZARE",
-      "capacite_max": 800,
+      "capacite_max": 600,
       "longueur": 2.45,
       "temps_traversee": 2.7,
       "accessibilite_pmr": true,
