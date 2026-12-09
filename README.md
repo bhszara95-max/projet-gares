@@ -69,7 +69,6 @@ http://localhost:8000. Le site en ligne est reconstruit à chaque push (`.github
 | `scripts/` | génération et validation des données, extraction OSM et SNCF / IDFM, préparation du site |
 | `tests/` | tests unitaires (`pytest`) |
 | `assets/` | polices |
-| `docs/rendu_intermediaire/` | planches du rendu intermédiaire |
 | `docs/captures/` | une capture par page, le plan de chaque gare, la planche de toutes les pages |
 
 ## Algorithmes (codés à la main)

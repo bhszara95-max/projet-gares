@@ -31,7 +31,7 @@ def test_etat_de_depart_identique_a_la_mise_en_route(appli):
 
 
 def test_depart_partage_et_non_modifie(appli):
-    # Flux et Incendie partent du même état ; faire avancer l'un ne change ni l'autre ni l'état gardé.
+    # Flux et Incendie partent du même état. Faire avancer l'un ne change ni l'autre ni l'état gardé.
     appli.ouvrir_gare("GARE_EST")
     flux, feu = appli.sc_flux["GARE_EST"], appli.sc_feu["GARE_EST"]
     d = appli.depart("GARE_EST")
@@ -55,7 +55,7 @@ def test_recommencer_et_scenarios_sans_nouvelle_mise_en_route(appli, monkeypatch
 
 
 def test_cle_et_empreinte(appli):
-    # Un autre réglage (heure, critère) donne une autre clé ; un état d'une autre empreinte est ignoré.
+    # Un autre réglage (heure, critère) donne une autre clé. Un état d'une autre empreinte est ignoré.
     k = appli._cle_depart("GARE_NORD")
     appli.heure = 18
     assert appli._cle_depart("GARE_NORD") != k

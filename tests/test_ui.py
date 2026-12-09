@@ -28,7 +28,7 @@ def _libelles(appli):
 
 
 def test_moins_de_boutons(appli):
-    # Ni Précédent / Suivant, ni − / +, ni onglets ; « Sources » est un bouton de la barre du haut.
+    # Ni Précédent / Suivant, ni − / +, ni onglets. « Sources » est un bouton de la barre du haut.
     appli.ouvrir_gare("GARE_EST")
     for page in ("gare", "g_flux", "f_sim", "itin"):
         appli.aller(page)
@@ -188,7 +188,7 @@ def test_cadre_bouton_plein_ecran(appli):
 # bouton « ? » : aide de chaque page
 @pytest.mark.parametrize("page", ["accueil", "gare", "g_flux", "f_sim", "itin"])
 def test_aide_de_chaque_page(appli, page):
-    # Chaque page a son aide : gestes, couleurs et symboles, ce qu'on peut cliquer ; elle se dessine.
+    # Chaque page a son aide : gestes, couleurs et symboles, ce qu'on peut cliquer. Elle se dessine.
     if page == "accueil":
         appli.accueil()
     else:
@@ -213,3 +213,18 @@ def test_aide_se_ferme_d_un_clic(appli):
     assert appli.aide_ouverte
     appli.evenement(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE, unicode="", mod=0))
     assert not appli.aide_ouverte
+
+
+def test_itineraires_figes_heure_en_pause():
+    # Heure en pause : l'occupation du réseau ne bouge pas, donc « moins encombré » non plus.
+    import pygame
+    from gares.ui import app as A
+    pygame.init()
+    app = A.App(pygame.display.set_mode((1600, A.H)))
+    app.ouvrir_gare("GARE_NORD")
+    app.aller("itin")
+    app.lecture, app.lecture_heures = True, False
+    t0 = app.macro.sim.t
+    for _ in range(300):
+        app.maj(1 / 30)
+    assert app.macro.sim.t == t0

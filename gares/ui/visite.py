@@ -33,7 +33,7 @@ class Visite:
         self.etape = 0
 
     def suivante(self) -> bool:
-        # Passe à la bulle suivante ; renvoie False (et ferme) après la dernière.
+        # Passe à la bulle suivante. Renvoie False (et ferme) après la dernière.
         if self.etape is None:
             return False
         self.etape += 1

@@ -166,7 +166,7 @@ def test_regle_de_diffusion():
     inc.allumer("A")
     inc.pas()
     assert [g.noeuds[v].niveau_fumee for v in "ABC"] == [20, 0, 0]
-    inc.pas()  # B reçoit 0,5·(20−0) ; A reçoit sa source
+    inc.pas()  # B reçoit 0,5·(20−0). A reçoit sa source
     assert [g.noeuds[v].niveau_fumee for v in "ABC"] == [40, 10, 0]
     for _ in range(100):
         inc.pas()

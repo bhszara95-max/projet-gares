@@ -69,7 +69,7 @@ def test_cache_refait_quand_le_contenu_change(appli):
 
 
 def test_pendant_un_geste_l_image_est_seulement_deplacee(appli):
-    # Au début du geste, une image ; ensuite ni mise en page ni rendu, et la simulation est en pause.
+    # Au début du geste, une image. Ensuite ni mise en page ni rendu, et la simulation est en pause.
     v = _page(appli, "GARE_LYON", "g_flux", "etages")
     appli.lecture = True
     sim = appli.scenario_page.sim

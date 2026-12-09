@@ -30,7 +30,7 @@ class Particules:
             self.liste[cle] = [s + pas for s in ps if s + pas < 1.0][:400]
 
     def dessiner(self, surf, geometrie, couleur_de, rayon: float = 2.2, theme=None) -> None:
-        # geometrie(i, sens) -> polyligne ; couleur_de(i) -> couleur.
+        # geometrie(i, sens) -> polyligne. couleur_de(i) -> couleur.
         for (i, sens), ps in self.liste.items():
             if not ps:
                 continue

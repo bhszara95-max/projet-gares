@@ -71,7 +71,7 @@ class VueCarte:
 
     # géométrie
     def camera_changee(self) -> None:
-        # Zoom ou déplacement : positions et fond recalculés ; pictos et textes gardent leur taille.
+        # Zoom ou déplacement : positions et fond recalculés. Pictos et textes gardent leur taille.
         self.preparer(self.rect)
 
     def preparer(self, rect: pygame.Rect) -> None:
@@ -220,7 +220,7 @@ class VueCarte:
         return res
 
     def dessiner(self, surf: pygame.Surface) -> None:
-        # Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ; sinon le rendu complet.
+        # Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste). Sinon le rendu complet.
         th = self.app.theme
         cle = (th.nom, self.mode, tuple(self.rect))
         if self.image_geste.coller(surf, self, cle, th.fond):
@@ -297,7 +297,7 @@ class VueCarte:
         surf.set_clip(clip)
 
     def _dessiner_itineraire(self, surf: pygame.Surface) -> None:
-        # Pages Chemin : seul le chemin de la page ressort ; tout le reste est pâle, fin et sans détail.
+        # Pages Chemin : seul le chemin de la page ressort. Tout le reste est pâle, fin et sans détail.
         th, app = self.app.theme, self.app
         g = app.macro.g
         clip = surf.get_clip()
@@ -490,7 +490,7 @@ class VueCarte:
         return False
 
     def activer(self, el) -> bool:
-        # Clic (ou Entrée au clavier) : sur l'accueil, une gare s'ouvre ; sur Itinéraires, un point devient le départ.
+        # Clic (ou Entrée au clavier) : sur l'accueil, une gare s'ouvre. Sur Itinéraires, un point devient le départ.
         g = self.app.macro.g
         if isinstance(el, str):
             if self.mode == "itineraire":

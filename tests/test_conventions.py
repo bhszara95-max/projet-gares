@@ -58,7 +58,7 @@ def contraste(c1, c2) -> float:
 
 
 def test_itineraires_couleur_et_forme():
-    # Plus court = bleu foncé plein épais ; moins encombré = bleu clair en tirets ; accessible = violet fin à étapes.
+    # Plus court = bleu foncé plein épais. Moins encombré = bleu clair en tirets. Accessible = violet fin à étapes.
     t = style.TRAITS_ITINERAIRE
     assert {t[c][1] for c in t} == {"plein", "tirets", "etapes"} and t["court"][2] > t["fluide"][2] > t["pmr"][2]
     for th in style.THEMES:

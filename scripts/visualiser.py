@@ -1,4 +1,4 @@
-# Planches PNG du rendu intermédiaire
+# Planches PNG des graphes (macro-graphe et plans des gares)
 import sys
 from pathlib import Path
 
@@ -11,7 +11,7 @@ RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
 from gares import validation as v
 
-SORTIE = RACINE / "docs" / "rendu_intermediaire"
+SORTIE = RACINE / "docs" / "planches"
 FOND, ENCRE, BLEU = "#EEF3F7", "#14181F", "#9DBBD3"
 VERT, ORANGE, ROUGE = "#2E9E6A", "#F08A24", "#D7263D"
 COUL_SOURCE = {"parking": "#3D7CC9", "quartier": "#1E4E8C", "gare_RER": "#FFFFFF", "gare_routiere": "#7FA7C9"}

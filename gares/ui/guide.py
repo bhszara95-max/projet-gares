@@ -57,7 +57,7 @@ class Guide:
     fauteuil: bool = False
     zone: str = ""                                  # dernière zone atteinte
     en_route: tuple[str, str, float] | None = None  # (de, vers, fraction parcourue) pendant un couloir
-    chemin: list[str] = field(default_factory=list)  # de `origine` à la sortie ; vide : aucun chemin
+    chemin: list[str] = field(default_factory=list)  # de `origine` à la sortie. Vide : aucun chemin
     suivre: bool = False
     pause: bool = False
     historique: list[Changement] = field(default_factory=list)
@@ -88,7 +88,7 @@ class Guide:
 
     # état connu du voyageur
     def _etat(self):
-        # (etat_connu, etat_arete) du voyageur ; (None, None) sans feu (l'état du graphe : tout est libre).
+        # (etat_connu, etat_arete) du voyageur. (None, None) sans feu (l'état du graphe : tout est libre).
         if not self.feu:
             return None, None
         sim = self.sim
@@ -103,7 +103,7 @@ class Guide:
         return etat(v) if etat else self.g.noeuds[v].statut
 
     def _calcul(self, depart: str, ascenseurs: bool = False) -> list[str]:
-        # Chemin (liste de zones) de `depart` à la sortie la plus proche selon l'état connu ; [] si aucun.
+        # Chemin (liste de zones) de `depart` à la sortie la plus proche selon l'état connu. [] si aucun.
         etat, etat_a = self._etat()
         critere = "pmr" if self.fauteuil else "court"
         evacuation = self.feu and getattr(self.sim, "evacuation", False) and not ascenseurs

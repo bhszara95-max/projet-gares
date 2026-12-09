@@ -66,7 +66,7 @@ def osm(fonction, *args, **kwargs):
 
 
 def _features(centre: tuple[float, float], tags: dict, dist: int) -> gpd.GeoDataFrame:
-    # Objets OSM autour d'un point ; GeoDataFrame vide si rien n'est trouvé.
+    # Objets OSM autour d'un point. GeoDataFrame vide si rien n'est trouvé.
     try:
         return osm(ox.features_from_point, centre, tags, dist=dist)
     except ox._errors.InsufficientResponseError:
@@ -133,7 +133,7 @@ def entree_principale(gid: str, lat: float, lon: float) -> dict | None:
 
 
 def _plus_proche(f: gpd.GeoDataFrame, lat: float, lon: float, gare: tuple[float, float] | None = None) -> dict:
-    # Ligne de `f` la plus proche du point (lat, lon) ; vol d'oiseau mesuré jusqu'à `gare` (défaut : ce point).
+    # Ligne de `f` la plus proche du point (lat, lon). Vol d'oiseau mesuré jusqu'à `gare` (défaut : ce point).
     ref = gpd.GeoSeries([Point(lon, lat)], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
     g = ref if gare is None else gpd.GeoSeries([Point(gare[1], gare[0])], crs="EPSG:4326").to_crs(LAMBERT).iloc[0]
     centres = f.to_crs(LAMBERT).geometry.centroid
@@ -250,7 +250,7 @@ FUSION_ACCES = 25      # m : deux accès du même type à moins de 25 m l'un de 
 
 
 def _niveaux(row) -> set[float]:
-    # Niveaux OSM d'un objet (« 0;1 » -> {0, 1}) ; layer à défaut ; {0} si rien.
+    # Niveaux OSM d'un objet (« 0;1 » -> {0, 1}). Layer à défaut. {0} si rien.
     for c in ("level", "layer"):
         v = _tag(row, c)
         if v:
@@ -526,7 +526,7 @@ RAYON_PLAN = 450       # m : rues autour du bâtiment, sur le plan de la gare
 
 
 def _lignes(geoms, tol: float, long_min: float = 0.0) -> list:
-    # Lignes simplifiées (Douglas-Peucker, tolérance tol en m), en Lambert-93 ; morceaux trop courts écartés.
+    # Lignes simplifiées (Douglas-Peucker, tolérance tol en m), en Lambert-93. Morceaux trop courts écartés.
     res = []
     for g in geoms:
         for ligne in getattr(g, "geoms", [g]):

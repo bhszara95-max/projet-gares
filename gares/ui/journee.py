@@ -1,5 +1,5 @@
 # Barre de temps de la page Itinéraires : l'état de la carte à chaque heure de la journée (6 h – 23 h).
-# Une simulation à part tourne heure par heure (quelques pas par image) ; on garde l'état atteint à la fin de
+# Une simulation à part tourne heure par heure (quelques pas par image). On garde l'état atteint à la fin de
 # chaque heure, pour placer la carte à cette heure et savoir quand « le moins encombré » change de chemin.
 from __future__ import annotations
 

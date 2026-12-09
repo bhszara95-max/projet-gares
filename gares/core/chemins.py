@@ -114,7 +114,7 @@ def itineraire(g: Graphe, depart: str, arrivee: str, critere: str = "court",
                poids: str = "longueur", beta: float = BETA,
                taux_noeud: Callable[[str], float] | None = None,
                taux_arete: Callable[[Arete], float] | None = None) -> tuple[list[str], float]:
-    # Itinéraire optimal selon un critère. Renvoie (chemin, coût) ; chemin vide si impossible.
+    # Itinéraire optimal selon un critère. Renvoie (chemin, coût). Chemin vide si impossible.
     # taux_noeud / taux_arete : une occupation autre que l'actuelle (barre de temps de la page Itinéraires).
     if critere not in CRITERES:
         raise ValueError(f"critère inconnu : {critere}")

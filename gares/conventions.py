@@ -45,7 +45,7 @@ MOTS_INTERDITS = sorted({m for _, _, mots in GLOSSAIRE for m in mots if len(m) >
 
 # formats
 def nombre(x: float, decimales: int = 0) -> str:
-    # 4257.3 -> « 4 257 » ; (1.5, 1) -> « 1,5 ». Espace entre milliers, virgule décimale.
+    # 4257.3 -> « 4 257 ». (1.5, 1) -> « 1,5 ». Espace entre milliers, virgule décimale.
     s = f"{x:,.{decimales}f}"
     return s.replace(",", " ").replace(".", ",")
 
@@ -59,7 +59,7 @@ def pourcent(fraction: float, strict: bool = False) -> str:
 
 
 def duree(minutes: float) -> str:
-    # 6.33 -> « 6 min 20 » ; 7.7 -> « 7 min 40 » ; 0.5 -> « 30 s » ; 65 -> « 1 h 05 ». Arrondie aux 10 s.
+    # 6.33 -> « 6 min 20 ». 7.7 -> « 7 min 40 ». 0.5 -> « 30 s ». 65 -> « 1 h 05 ». Arrondie aux 10 s.
     s = round(minutes * 6) * 10
     if s < 60:
         return f"{s} s"
@@ -76,14 +76,14 @@ def duree_trajet(minutes: float) -> str:
 
 
 def distance(km: float) -> str:
-    # 0.65 -> « 650 m » (arrondi à 10 m) ; 5.83 -> « 5,8 km ».
+    # 0.65 -> « 650 m » (arrondi à 10 m). 5.83 -> « 5,8 km ».
     if km < 1:
         return f"{round(km * 100) * 10} m"
     return f"{nombre(km, 1)} km"
 
 
 def heure(h: float) -> str:
-    # 8 -> « 8 h » ; 18.5 -> « 18 h 30 ».
+    # 8 -> « 8 h ». 18.5 -> « 18 h 30 ».
     m = round((h % 1) * 60)
     return f"{int(h)} h" if m == 0 else f"{int(h)} h {m:02d}"
 

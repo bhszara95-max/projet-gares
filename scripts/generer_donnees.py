@@ -251,7 +251,7 @@ def zone_cible(gid: str, q: dict, a: dict, cote: str) -> str | None:
             return "H2" if voies(q["ref"]) and voies(q["ref"])[0].isalpha() else "H1"  # voies à lettres = hall 2
         return "C1" if descend else None
     if gid == "GARE_MONTPARNASSE":
-        # quais à 2 ; hall Pasteur au niveau 3, en travers des voies (35 à 45 % de la longueur des quais)
+        # quais à 2. Hall Pasteur au niveau 3, en travers des voies (35 à 45 % de la longueur des quais)
         if typ == "tete":
             return "H2" if niv >= 3 or part > .5 else "C1"   # quais 25 à 28 (niveau 3) : hall Pasteur / Vaugirard
         if vers is None:

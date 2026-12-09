@@ -39,7 +39,7 @@ def net(fw: float, fh: float) -> bool:
 
 
 def largeur_logique(fw: int, fh: int) -> int:
-    # Largeur logique pour une fenêtre fw × fh : hauteur 900, au moins LARGEUR_MIN ; même largeur que la
+    # Largeur logique pour une fenêtre fw × fh : hauteur 900, au moins LARGEUR_MIN. Même largeur que la
     # fenêtre si elle peut être affichée pixel pour pixel, sinon même format.
     if fw <= 0 or fh <= 0:
         return W
@@ -317,7 +317,7 @@ class App:
             pass
 
     def _suivre_adresse(self) -> None:
-        # Navigateur, à chaque image : Précédent / Suivant ou adresse tapée → la page ; page changée → adresse.
+        # Navigateur, à chaque image : Précédent / Suivant ou adresse tapée → la page. Page changée → adresse.
         try:
             win = __import__("platform").window
             nav = win.garesNav
@@ -450,7 +450,7 @@ class App:
         self.reponse = pygame.Rect(self.visuel.right + 20, self.corps.y, COLONNE_REPONSE, self.corps.h)
         p = self.page
         if p == "itin":
-            # plus d'onglets : cliquer une ligne de l'encadré ; sous la carte, la barre des heures
+            # plus d'onglets : cliquer une ligne de l'encadré. Sous la carte, la barre des heures
             self.visuel.h -= H_BARRE_HEURES + 8
             self.barre_heures = pygame.Rect(self.visuel.x, self.visuel.bottom + 8, self.visuel.w, H_BARRE_HEURES)
             self.carte_iti.preparer(self.visuel)
@@ -529,7 +529,7 @@ class App:
             vue.camera_changee()
 
     def _controles(self, p: str) -> None:
-        # Colonne de droite : l'action de la page, puis le chiffre clé ; le reste dans « Réglages » (replié).
+        # Colonne de droite : l'action de la page, puis le chiffre clé. Le reste dans « Réglages » (replié).
         c = self.colonne
         x, w, y = c.x + 20, c.w - 40, c.y + 20
         self.titres_avances = []
@@ -563,7 +563,7 @@ class App:
                 y_repli = y + 66 + 250   # place pour le bilan : phrase + trois gros chiffres
                 if self.guide:           # épingle posée : les compteurs sur une ligne, le chemin dessous
                     y_repli = y + 96
-            if self.guide and not self.avance_ouvert:   # « Vous êtes ici » ; « Réglages » tout en bas
+            if self.guide and not self.avance_ouvert:   # « Vous êtes ici ». « Réglages » tout en bas
                 self._controles_guide(x, y_repli, w)
                 y_repli = c.bottom - 44
         self.widgets.append(Repli(pygame.Rect(x, y_repli, w, 30), "Réglages", lambda: self.avance_ouvert,
@@ -849,7 +849,7 @@ class App:
         return S.facteur_gare(gid, self.heure_courante(), self.jour, self.affluence)
 
     def facteurs_horaires(self) -> dict[str, float]:
-        # Profil horaire de chaque gare à l'heure simulée (macro-graphe ; l'affluence s'applique à part).
+        # Profil horaire de chaque gare à l'heure simulée (macro-graphe. L'affluence s'applique à part).
         return {v: opendata.facteur_horaire(v, int(self.heure_courante()) % 24, self.jour)
                 for v, n in self.macro.g.noeuds.items() if n.type == "gare"} if hasattr(self, "macro") else {}
 
@@ -946,7 +946,7 @@ class App:
         return n.extra.get("type_source") if n is not None and n.type == "source" else None
 
     def _choisir_source(self, type_source: str) -> None:
-        # Partir d'une source de la gare de départ ; un 2e clic sur la même source repart de la gare.
+        # Partir d'une source de la gare de départ. Un 2e clic sur la même source repart de la gare.
         gare = self.gare_de_depart()
         if self._source_choisie() == type_source:
             self._choisir_depart(gare)
@@ -1333,7 +1333,7 @@ class App:
         return [("texte", "occupation")] + [(("taux", t), lab) for t, lab in C.seuils_occupation()]
 
     def _symbole(self, surf, sym, cx: float, y: float) -> int:
-        # Symbole de la légende (et de l'aide) centré en (cx, y) ; renvoie la place en plus qu'il prend.
+        # Symbole de la légende (et de l'aide) centré en (cx, y). Renvoie la place en plus qu'il prend.
         th = self.theme
         if isinstance(sym, tuple):  # pastille d'occupation
             R.rect_arrondi(surf, self.couleur_taux(sym[1]), pygame.Rect(cx - 7, y - 4, 14, 8), 3)
@@ -1456,7 +1456,7 @@ class App:
         return []
 
     def cliquer_legende(self, sym) -> None:
-        # Clic sur un élément de la légende : ce qu'il désigne clignote ; re-clic : on arrête.
+        # Clic sur un élément de la légende : ce qu'il désigne clignote. Re-clic : on arrête.
         if self.clignote is not None and self.clignote["sym"] == sym:
             self.clignote = None
             return
@@ -1482,7 +1482,7 @@ class App:
             if isinstance(c, tuple):   # itinéraire : le trait, épaissi
                 R.polyligne(calque, (*th.accent[:3], 190), c[1], 20)
                 continue
-            rayon = c.w // 2 if c.w == c.h else min(12, c.h // 2)   # un point : un rond ; une zone : ses coins
+            rayon = c.w // 2 if c.w == c.h else min(12, c.h // 2)   # un point : un rond. Une zone : ses coins
             R.rect_arrondi(calque, (*th.accent[:3], 40), c, rayon)
             R.rect_arrondi(calque, None, c, rayon, 3, th.texte)
         calque.set_alpha(round(255 * a))
@@ -1601,7 +1601,7 @@ class App:
                 t = max(tn[v] for v in j.gares)
                 x0, x1 = max(zone.x, x_h(h) - pas / 2), min(zone.right, x_h(h) + pas / 2)
                 R.rect_arrondi(surf, self.couleur_taux(t), pygame.Rect(x0 + 1, zone.centery - 5, x1 - x0 - 2, 10), 4)
-        # blocs d'heures où le moins encombré suit un même chemin ; colorés s'il diffère du plus court,
+        # blocs d'heures où le moins encombré suit un même chemin. Colorés s'il diffère du plus court,
         # deux teintes en alternance pour voir où il change
         c = self.carte_iti
         coul = th.itineraire_clair
@@ -1968,7 +1968,7 @@ class App:
                           pygame.FINGERMOTION)
 
     def _dessiner_visite(self, surf) -> None:
-        # Une bulle de la visite : titre, une phrase, « 1 / 3 », Passer et Suivant ; la cible est entourée.
+        # Une bulle de la visite : titre, une phrase, « 1 / 3 », Passer et Suivant. La cible est entourée.
         if self.page != "accueil":
             return
         th = self.theme
@@ -2221,7 +2221,9 @@ class App:
         while self.accu >= 1 and n < 1:
             self.accu -= 1
             n += 1
-            self.macro.avancer()
+            # carte et itinéraires : l'heure en pause fige l'occupation (sinon « moins encombré » change tout seul)
+            if self.page not in ("accueil", "itin") or self.lecture_heures:
+                self.macro.avancer()
             if self.simule and self.scenario_page and not self.en_preparation():
                 self.scenario_page.avancer()
         self.accu = min(self.accu, 1)
@@ -2275,7 +2277,7 @@ class App:
 
     # taille de la fenêtre, plein écran
     def adapter(self) -> None:
-        # Recalcule la largeur logique d'après la fenêtre ; refait la mise en page si elle change.
+        # Recalcule la largeur logique d'après la fenêtre. Refait la mise en page si elle change.
         self.fenetre = pygame.display.get_surface() or self.fenetre
         w = largeur_logique(*self.fenetre.get_size())
         if w == self.W:
@@ -2421,7 +2423,7 @@ def demande_mesure() -> bool:
 
 
 def lancer_mesure(app: "App", t_ouverture: float) -> None:
-    # Enchaîne les changements de page et affiche le tableau des temps (console ; window.garesMesure).
+    # Enchaîne les changements de page et affiche le tableau des temps (console. window.garesMesure).
     from . import mesure
     zoom_seul = mesure_zoom_seule()
     if not zoom_seul:

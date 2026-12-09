@@ -33,7 +33,7 @@ def test_chaque_gare_a_ses_niveaux(gid):
 
 def test_niveaux_supposes_et_reunis():
     lyon = E.niveaux(charger_gare("GARE_LYON"), "GARE_LYON")
-    assert lyon["LYON_E3"] == (-1.0, True) and lyon["LYON_M1"][0] == 2.0       # parking supposé ; restaurant « étage »
+    assert lyon["LYON_E3"] == (-1.0, True) and lyon["LYON_M1"][0] == 2.0       # parking supposé. Restaurant « étage »
     assert E.niveaux(charger_gare("GARE_MONTPARNASSE"), "GARE_MONTPARNASSE")["MONT_C2"] == (-1.0, True)
     assert E.numero_plateau(-1.5) == "niveaux -1 et -2"                         # Nord et Lyon : un seul plateau
 
@@ -72,7 +72,7 @@ def test_bascule_plan_etages(appli):
 
 
 def test_deux_modes_seulement_et_orientation_fixe(appli):
-    # Plans de gare : « Plan » (par défaut) et « Étages » ; plus de mode « Réel ». Orientation fixe par gare.
+    # Plans de gare : « Plan » (par défaut) et « Étages ». Plus de mode « Réel ». Orientation fixe par gare.
     v = appli.vgare
     for gid in E.NIVEAUX_ZONES:
         appli.ouvrir_gare(gid)
@@ -193,7 +193,7 @@ def test_plus_fort_reste():
 
 @pytest.mark.parametrize("etages", [False, True])
 def test_pastilles_du_bilan(appli, etages):
-    # Somme des pastilles = nombre de bloqués du bilan ; pastilles sans chevauchement.
+    # Somme des pastilles = nombre de bloqués du bilan. Pastilles sans chevauchement.
     appli.ouvrir_gare("GARE_MONTPARNASSE")
     appli.aller("f_sim")
     appli._regler_etages(etages)

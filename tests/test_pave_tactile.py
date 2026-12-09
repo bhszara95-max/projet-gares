@@ -21,7 +21,7 @@ def test_pincement_avec_ctrl_zoome():
 @pytest.mark.parametrize("web", [False, True])
 def test_ecarter_les_doigts_zoome(web):
     # Écarter les doigts = ZOOMER (comme Google Maps).
-    y = 0.25 if not web else -(-6) / 100      # Windows : 0,25 cran ; navigateur : deltaY = −6 px
+    y = 0.25 if not web else -(-6) / 100      # Windows : 0,25 cran. Navigateur : deltaY = −6 px
     sens, f = interpreter_molette(0.0, y, True, web=web)
     assert sens == "zoom" and f > 1
 
@@ -50,7 +50,7 @@ def test_pincement_continu_sans_grand_saut(web):
 
 
 def test_pincement_reconnu_dans_le_navigateur(monkeypatch):
-    # Navigateur : SDL ne transmet pas le Ctrl d'un pincement ; on le lit dans l'événement wheel (ctrlKey).
+    # Navigateur : SDL ne transmet pas le Ctrl d'un pincement. On le lit dans l'événement wheel (ctrlKey).
     pygame.init()
     a = A.App(pygame.display.set_mode((1600, A.H)))
     a.accueil()

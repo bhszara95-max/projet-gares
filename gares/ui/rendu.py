@@ -69,7 +69,7 @@ def avec_alpha(c, a: int):
 # lueurs (glow)
 @lru_cache(maxsize=256)
 def _degrade(couleur: tuple, rayon: int, additif: bool) -> pygame.Surface:
-    # Disque flou radial. Additif : surface RGB (noir = transparent) ; sinon SRCALPHA.
+    # Disque flou radial. Additif : surface RGB (noir = transparent). Sinon SRCALPHA.
     base = 48
     s = pygame.Surface((base * 2, base * 2), 0 if additif else pygame.SRCALPHA)
     if additif:

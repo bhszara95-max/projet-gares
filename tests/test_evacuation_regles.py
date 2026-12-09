@@ -13,7 +13,7 @@ def _sortie(i: str) -> Noeud:
     return Noeud(i, "sortie", 10_000, statut="sortie")
 
 
-# a) pas d'ascenseur ; voyageurs en fauteuil « en attente d'assistance »
+# a) pas d'ascenseur. Voyageurs en fauteuil « en attente d'assistance »
 def test_ascenseur_jamais_utilise_en_evacuation():
     # Quai relié à la sortie par un escalier.
     g = Graphe([Noeud("Q", "quai", 1000, 200), Noeud("H", "carrefour", 1000), _sortie("E")],
@@ -77,7 +77,7 @@ def test_generateur_donne_aux_escalators_la_capacite_d_un_escalier():
 
 # c) répartition entre les sorties (coût « moins encombré »)
 def _deux_sorties():
-    # Hall de 600 voyageurs ; sortie E1 à 10 m, sortie E2 à 14 m, même couloir (60 / min).
+    # Hall de 600 voyageurs. Sortie E1 à 10 m, sortie E2 à 14 m, même couloir (60 / min).
     return Graphe([Noeud("H", "carrefour", 1000, 600), _sortie("E1"), _sortie("E2")],
                   [Arete("H", "E1", 60, 10), Arete("H", "E2", 60, 14)])
 
@@ -136,7 +136,7 @@ def test_encombrement_mesure_sur_la_capacite_reelle_d_un_couloir_enfume():
     from gares.core.fumee import Incendie
     g = Graphe([Noeud("H", "carrefour", 1000, 600), _sortie("E")], [Arete("H", "E", 60, 10)])
     for n in g.noeuds.values():
-        n.niveau_fumee = 40.0          # au-dessus de θ1, sous θ2 ; égal partout : ne bouge pas
+        n.niveau_fumee = 40.0          # au-dessus de θ1, sous θ2. Égal partout : ne bouge pas
     sim = Simulation(g, part_pmr=0.0)
     sim.incendie = Incendie(g)
     sim.declencher_evacuation()

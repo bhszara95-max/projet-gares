@@ -61,7 +61,7 @@ class ImageGeste:
         return self.image is not None
 
     def coller(self, surf: pygame.Surface, vue, cle, fond) -> bool:
-        # Vrai si l'image du geste a été collée (rien d'autre à dessiner) ; faux hors geste.
+        # Vrai si l'image du geste a été collée (rien d'autre à dessiner). Faux hors geste.
         if not vue.gestes.geste_actif:
             self.image = None
             return False

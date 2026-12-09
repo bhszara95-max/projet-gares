@@ -326,7 +326,7 @@ class VueGare:
             self.faisceaux.append({"aretes": [i for i, _, _ in membres], "bas": bas, "haut": haut, "n": n_acces,
                                    "z": min(niv[b][0] for _, b, _ in membres),
                                    "noms": (ch[0] if ch[0] != "quais" else "quais", cb[0] if cb[0] != "quais" else "quais")})
-            for i, b, h in membres:   # la liaison suit le faisceau ; son vrai tracé reste pour le survol
+            for i, b, h in membres:   # la liaison suit le faisceau. Son vrai tracé reste pour le survol
                 self.trace_detail[i] = self.trace[i]
                 a = g.aretes[i]
                 self.trace[i] = [bas, haut] if a.source == b else [haut, bas]
@@ -763,7 +763,7 @@ class VueGare:
 
     # dessin
     def dessiner(self, surf: pygame.Surface) -> None:
-        # Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste) ; sinon le rendu complet.
+        # Pendant un geste : l'image rendue au début du geste, déplacée / mise à l'échelle (ImageGeste). Sinon le rendu complet.
         th = self.app.theme
         cle = (th.nom, self.app.page, self.mode, self.gare_id, tuple(self.rect), self.neutre)
         if self.image_geste.coller(surf, self, cle, th.fond):
@@ -1302,7 +1302,7 @@ class VueGare:
         return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
     def position_marcheur(self) -> tuple[float, float] | None:
-        # Où dessiner le voyageur qui marche (« Suivre ») ; None s'il ne marche pas.
+        # Où dessiner le voyageur qui marche (« Suivre »). None s'il ne marche pas.
         gd = self.app.guide
         if gd is None or not gd.suivre:
             return None
@@ -1336,7 +1336,7 @@ class VueGare:
         return style.PMR if gd is not None and gd.fauteuil else self.app.theme.itineraire
 
     def _chemin_guide(self, surf) -> None:
-        # Trait épais (bleu foncé ; violet en fauteuil) et flèches blanches qui défilent vers la sortie.
+        # Trait épais (bleu foncé. Violet en fauteuil) et flèches blanches qui défilent vers la sortie.
         pts = self.polyligne_guide()
         if len(pts) < 2:
             return

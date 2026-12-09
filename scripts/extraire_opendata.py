@@ -45,7 +45,7 @@ JOURS = ["JOHV", "SAHV", "JOVS", "SAVS", "DIJFP"]  # nomenclature IDFM des jours
 RAYON_ARRETS = 350        # m : un arrêt GTFS métro / RER à moins de 350 m appartient à la gare la plus proche
 RAYON_ZONE = 300          # m : et toute sa zone de correspondance
 TOLERANCE_TRACE = 15      # m : simplification Douglas-Peucker des tracés
-MODES_GTFS = {"1": "Métro", "2": "RER"}  # route_type GTFS retenus ; « 2 » = train : on garde les lignes A–E
+MODES_GTFS = {"1": "Métro", "2": "RER"}  # route_type GTFS retenus. « 2 » = train : on garde les lignes A–E
 
 
 # --- lecture ------------------------------------------------------------------------------------
@@ -100,7 +100,7 @@ def colonne(lignes: list[dict], *candidats: str, motif: str | None = None) -> st
 
 
 def nombre(s: str) -> float | None:
-    # '1 234,5' -> 1234.5 ; '' -> None.
+    # '1 234,5' -> 1234.5. '' -> None.
     s = (s or "").replace(" ", "").replace("\xa0", "").replace(" ", "").replace(",", ".")
     try:
         return float(s)
@@ -147,7 +147,7 @@ def frequentation(chemin: Path) -> dict:
 
 # --- b) profils horaires ----------------------------------------------------------------------------
 def heure_de(tranche: str) -> int | None:
-    # '13H-14H' -> 13 ; '0H-1H' -> 0 ; 'ND' -> None.
+    # '13H-14H' -> 13. '0H-1H' -> 0. 'ND' -> None.
     m = re.match(r"\s*(\d{1,2})\s*h", tranche or "", re.I)
     return int(m.group(1)) % 24 if m else None
 
@@ -440,7 +440,7 @@ def traces_depuis_geojson(chemin: Path) -> dict[str, list[list[tuple[float, floa
 
 # --- d) accessibilité ------------------------------------------------------------------------------
 def type_equipement(libelle: str) -> str | None:
-    # 'Ascenseur - Hall 1…' -> ascenseur ; 'ESC.MEC E748' / 'Esc mec…' -> escalier_mecanique ; trottoir roulant.
+    # 'Ascenseur - Hall 1…' -> ascenseur. 'ESC.MEC E748' / 'Esc mec…' -> escalier_mecanique. Trottoir roulant.
     n = normaliser(libelle)
     if n.startswith("ascenseur") or "ascenseur" in n:
         return "ascenseur"
@@ -524,7 +524,7 @@ def compter_netex(chemin: Path) -> dict[str, dict[str, int]]:
 
 # --- programme -------------------------------------------------------------------------------------
 def main(dossier: Path = BRUT, sortie: Path = SORTIE) -> dict[str, str]:
-    # Lance chaque extraction dont le fichier source est présent ; renvoie un bilan {partie: message}.
+    # Lance chaque extraction dont le fichier source est présent. Renvoie un bilan {partie: message}.
     bilan = {}
 
     def partie(nom, fichier_json, fabrique, *cles):
