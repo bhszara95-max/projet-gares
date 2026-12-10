@@ -94,7 +94,7 @@ def position_gare(mot: str, approx: tuple[float, float]) -> tuple[float, float, 
 
 
 def longueur_retenue(vol_m: float, marche_m: float | None) -> tuple[int, str]:
-    # Longueur (m) gardée pour l'arête source -> gare, et la règle appliquée (décisions du groupe, étape 2).
+    # Longueur (m) gardée pour l'arête source -> gare, et la règle appliquée (décisions du groupe).
     if marche_m is None:
         L, regle = vol_m * COEF_VOL, "vol×1,3 (pas de chemin OSM)"
     elif vol_m < SEUIL_VOL and marche_m > FACTEUR_DETOUR * vol_m:

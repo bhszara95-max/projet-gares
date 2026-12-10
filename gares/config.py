@@ -19,11 +19,11 @@ JOUR_DEFAUT = "JOHV"       # jour type IDFM : jour ouvré hors vacances scolaire
 CRITERE_DEFAUT = "fluide"  # critère de routage des voyageurs valides
 HISTORIQUE_MAX = 3000      # nombre de pas gardés pour la timeline
 
-# seuils d'occupation (section 2.5)
+# seuils d'occupation
 SEUIL_ORANGE = 0.4
 SEUIL_ROUGE = 0.8
 
-# incendie (section 3)
+# incendie
 ALPHA = 0.06               # coefficient de diffusion
 THETA1 = 30.0              # seuil « enfumé »
 THETA2 = 75.0              # seuil « bloqué »

@@ -249,7 +249,7 @@ def _appli():
 
 
 def test_deux_foyers_simultanes():
-    # Sujet 3.1 : feu sur un ou plusieurs nœuds.
+    # Feu sur un ou plusieurs nœuds.
     A, app = _appli()
     app.ouvrir_gare("GARE_ST_LAZARE")
     app.aller("f_sim")

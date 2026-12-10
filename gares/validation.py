@@ -1,4 +1,4 @@
-# Chargement et validation des fichiers JSON du projet (rendu intermédiaire).
+# Chargement et validation des fichiers JSON du projet.
 from __future__ import annotations
 
 import json

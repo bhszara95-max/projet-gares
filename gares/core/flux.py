@@ -258,7 +258,7 @@ class Simulation:
         a.extra[sens] = a.extra.get(sens, 0.0) + q
 
     def _passe(self, demandes, cap_restante) -> None:
-        # Étapes 3 à 5 du modèle minimal, sur les demandes restantes (modifiées en place).
+        # Applique les capacités puis transfère les demandes restantes (modifiées en place).
         par_arete: dict[int, float] = defaultdict(float)
         for (u, v), d in demandes.items():
             par_arete[id(self.g.arete(u, v))] += sum(d.values())

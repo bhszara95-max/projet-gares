@@ -1,4 +1,4 @@
-# Génère les fichiers JSON du projet (rendu intermédiaire).
+# Génère les fichiers JSON du projet.
 from __future__ import annotations
 
 import json
@@ -827,7 +827,7 @@ PROPRIETAIRES = [
 
 
 def construire_proprietaires() -> dict:
-    return {"avertissement": "Données FICTIVES créées pour le projet (section 4). Noms inventés.",
+    return {"avertissement": "Données FICTIVES créées pour le projet. Noms inventés.",
             "proprietaires": [{"id": pid, "nom": nom,
                                "parts": [{"centre": c, "pourcentage": pct} for c, pct in parts.items()]}
                               for pid, nom, parts in PROPRIETAIRES]}

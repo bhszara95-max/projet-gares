@@ -1,4 +1,4 @@
-# Application pygame : accueil (Paris) → une gare → une page par consigne du sujet.
+# Application pygame : accueil (Paris) → une gare → une page par fonctionnalité.
 from __future__ import annotations
 
 import asyncio
@@ -2564,7 +2564,7 @@ def capturer(dossier: str = "docs/captures") -> list[Path]:
     app.aller("g_flux")
     anim(40)
     snap("3_flux")
-    # Incendie : deux foyers allumés au clic (sujet 3.1), puis Lecture
+    # Incendie : deux foyers allumés au clic, puis Lecture
     app.aller("f_sim")
     anim(20)
     app._choisir_outil("feu")

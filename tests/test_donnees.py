@@ -1,4 +1,4 @@
-# Tests des données du rendu intermédiaire
+# Tests des données
 import pytest
 
 from gares import validation as v
@@ -13,7 +13,7 @@ def test_graphe_interne_valide(gare_id):
 
 
 @pytest.mark.parametrize("gare_id", list(INTERNES))
-def test_format_impose_section_2_3(gare_id):
+def test_format_json(gare_id):
     g = INTERNES[gare_id]
     assert set(g) >= {"noeuds", "aretes"}
     for n in g["noeuds"]:

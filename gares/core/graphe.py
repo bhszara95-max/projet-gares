@@ -97,7 +97,7 @@ class Graphe:
     # (dé)sérialisation
     @classmethod
     def depuis_json_interne(cls, d: dict) -> "Graphe":
-        # Graphe interne d'une gare, au format imposé (section 2.3).
+        # Graphe interne d'une gare, au format JSON.
         cles = {"id", "type", "capacite_max", "occupation", "capteur_fumee", "niveau_fumee", "statut", "nom", "x", "y"}
         noeuds = [Noeud(id=n["id"], type=n["type"], capacite_max=n["capacite_max"], occupation=n["occupation"],
                         capteur_fumee=n["capteur_fumee"], niveau_fumee=n["niveau_fumee"], statut=n["statut"],
@@ -114,7 +114,7 @@ class Graphe:
         return cls(noeuds, aretes, nom=d.get("gare", ""))
 
     def vers_json_interne(self) -> dict:
-        # Sérialisation au format imposé (liste d'adjacence JSON, section 2.3).
+        # Sérialisation en liste d'adjacence JSON.
         return {
             "noeuds": [{"id": n.id, "type": n.type, "capacite_max": n.capacite_max, "occupation": round(n.occupation),
                         "capteur_fumee": n.capteur_fumee, "niveau_fumee": round(n.niveau_fumee, 1),

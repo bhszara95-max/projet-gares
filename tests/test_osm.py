@@ -103,7 +103,7 @@ def test_vraies_donnees_plausibles():
     for gid, g in VRAIES["gares"].items():
         assert 48.81 < g["lat"] < 48.91 and 2.22 < g["lon"] < 2.47, gid
         for typ, s in g["sources"].items():
-            assert 50 <= s["longueur_m"] <= 950, (gid, typ, s["longueur_m"])   # décisions du groupe (étape 2)
+            assert 50 <= s["longueur_m"] <= 950, (gid, typ, s["longueur_m"])   # décisions du groupe
     assert 0.5 <= VRAIES["paires_marche_km"]["GARE_NORD|GARE_EST"] <= 0.8
 
 

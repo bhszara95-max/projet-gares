@@ -13,7 +13,7 @@ GARES = ids_gares()
 
 
 def petit_graphe():
-    # S1 — C1 — E1 (exemple du sujet) + raccourci S1—E1 par un escalier.
+    # S1 — C1 — E1 (exemple simple) + raccourci S1—E1 par un escalier.
     n = [Noeud("S1", "magasin", 40, 12), Noeud("C1", "carrefour", 60, 5), Noeud("E1", "sortie", 100, 0, statut="sortie")]
     a = [Arete("S1", "C1", 10, 8.0), Arete("C1", "E1", 15, 12.0), Arete("S1", "E1", 5, 15.0, pmr=False)]
     return Graphe(n, a)
