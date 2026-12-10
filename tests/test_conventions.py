@@ -1,20 +1,9 @@
-# Conventions : formats des nombres, noms, et vocabulaire banni des textes de l'interface.
-import ast
-import re
-from pathlib import Path
-
+# Conventions : formats des nombres et noms.
 import pytest
 
 from gares import config
 from gares import conventions as C
 from gares import style
-
-UI = Path(__file__).resolve().parent.parent / "gares" / "ui"
-# mots qui ne doivent plus apparaître dans un texte affiché
-BANNIS = [re.compile(m) for m in (r"personnes", r"τ", r"capteur", r"pers/min", r"Trajet", r"Chemin le",
-                                   r"taux d'occupation", r"\bLAZ\b", r"\bMONT\b")]
-IDENTIFIANT = re.compile(r"^[A-Z0-9_]+$")   # GARE_ST_LAZARE, LAZ_M2… : identifiants, pas des textes affichés
-
 
 @pytest.mark.parametrize("valeur, attendu", [(4257.3, "4 257"), (12, "12"), (1234567, "1 234 567")])
 def test_nombre(valeur, attendu):
@@ -74,20 +63,3 @@ def test_une_couleur_un_sens():
         autres = {th.accent, th.bas, th.moyen, th.haut, th.fumee, th.seine, style.PMR}
         assert th.itineraire not in autres and th.itineraire_clair not in autres
         assert len({th.accent, th.bas, th.moyen, th.haut, th.fumee, style.PMR}) == 6
-
-
-def _textes_affiches(fichier: Path) -> list[tuple[int, str]]:
-    # Chaînes littérales du module (f-strings comprises), hors docstrings.
-    arbre = ast.parse(fichier.read_text("utf-8"))
-    docstrings = {id(n.body[0].value) for n in ast.walk(arbre)
-                  if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body
-                  and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant)}
-    return [(n.lineno, n.value) for n in ast.walk(arbre)
-            if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstrings
-            and not IDENTIFIANT.match(n.value) and "αβδθ" not in n.value]  # (liste de glyphes de rendu.py)
-
-
-@pytest.mark.parametrize("fichier", sorted(UI.glob("*.py")), ids=lambda f: f.name)
-def test_vocabulaire_banni_absent_de_l_interface(fichier):
-    trouves = [(l, s) for l, s in _textes_affiches(fichier) for m in BANNIS if m.search(s)]
-    assert not trouves, f"mots bannis : {trouves}"

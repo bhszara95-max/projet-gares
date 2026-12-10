@@ -1,4 +1,4 @@
-# Itinéraires optimaux (section 1, question 2) et chemins d'évacuation (section 3).
+# Itinéraires optimaux et chemins d'évacuation.
 from __future__ import annotations
 
 import heapq

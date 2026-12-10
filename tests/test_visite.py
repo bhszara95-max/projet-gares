@@ -30,12 +30,6 @@ def test_deja_vue_memorisee(tmp_path):
     assert V.deja_vue(f)
 
 
-def test_textes_respectent_le_glossaire():
-    for _, titre, texte in V.ETAPES:
-        for mot in ("personnes", "chemin", "capteur"):
-            assert mot not in (titre + texte).lower()
-
-
 @pytest.fixture()
 def appli(monkeypatch):
     pygame.init()

@@ -1,4 +1,4 @@
-# Conventions de l'interface : glossaire, noms, formats des nombres.
+# Conventions de l'interface : noms, formats des nombres.
 from __future__ import annotations
 
 from . import config
@@ -14,34 +14,6 @@ ZONES = {"quai": "quai", "carrefour": "hall", "magasin": "commerce", "sanitaire"
 SOURCES = {"parking": "Parking", "quartier": "Quartier (à pied)", "gare_RER": "Métro / RER",
            "gare_routiere": "Bus / taxis"}
 STATUTS = {"libre": "libre", "enfumé": "zone enfumée", "bloqué": "zone bloquée"}
-
-# glossaire : (terme retenu, définition, mots à ne plus employer)
-GLOSSAIRE = [
-    ("voyageurs", "les personnes simulées (dans une gare ou entre les gares)", ["personnes", "gens", "usagers", "pers"]),
-    ("occupation", "part de la capacité d'une zone utilisée à un instant, en %", ["taux", "τ", "densité", "charge"]),
-    ("capacité", "nombre maximal de voyageurs dans une zone, ou par minute dans un couloir", ["cap", "c_max"]),
-    ("zone", "un lieu du plan : quai, hall, commerce, sanitaires, sortie", ["nœud", "sommet"]),
-    ("couloir", "le passage entre deux zones (escalier, escalator, rampe, ascenseur compris)", ["arête", "lien"]),
-    ("quai", "là où l'on monte dans le train", ["voie (pour le quai)"]),
-    ("hall", "grande zone de circulation", ["carrefour", "salle"]),
-    ("commerce", "boutique, restauration, presse", ["magasin", "boutique"]),
-    ("sortie", "accès vers l'extérieur de la gare (rue, parking, bus, métro / RER)", ["issue"]),
-    ("itinéraire", "le chemin calculé d'un départ à une arrivée", ["chemin", "trajet", "parcours"]),
-    ("étape", "une partie de l'itinéraire faite avec un seul moyen (à pied, une ligne)", ["tronçon", "segment"]),
-    ("liaison", "une ligne qui relie deux gares sans correspondance (métro, RER, bus, à pied)", ["connexion", "arête"]),
-    ("accessible", "praticable en fauteuil roulant (PMR : personne à mobilité réduite)", ["adapté"]),
-    ("feu", "le départ de l'incendie", ["foyer", "source"]),
-    ("fumée", "ce qui se propage depuis le feu", ["niveau de fumée f"]),
-    ("zone enfumée", "fumée présente : on peut encore passer, mais plus lentement", ["θ1"]),
-    ("zone bloquée", "trop de fumée : on ne peut plus passer", ["θ2", "infranchissable"]),
-    ("détecteur", "détecteur de fumée d'une zone", ["capteur"]),
-    ("alarme", "le moment où l'évacuation commence", ["déclenchement"]),
-    ("évacués", "voyageurs sortis de la gare après l'alarme", ["sortis"]),
-    ("bloqués", "voyageurs qui ne peuvent plus atteindre aucune sortie", ["piégés"]),
-]
-MOTS_INTERDITS = sorted({m for _, _, mots in GLOSSAIRE for m in mots if len(m) > 2 and " " not in m
-                         and m not in ("taux", "source", "chemin", "sortis", "lien", "salle", "cap")})
-
 
 # formats
 def nombre(x: float, decimales: int = 0) -> str:
