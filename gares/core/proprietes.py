@@ -37,7 +37,7 @@ def nb_aretes(adj: dict[str, set[str]]) -> int:
 
 
 def composantes_connexes(adj: dict[str, set[str]]) -> list[set[str]]:
-    # Parcours en largeur. O(n + m).
+    # Parcours en profondeur. O(n + m).
     vus, comps = set(), []
     for s in adj:
         if s in vus:
